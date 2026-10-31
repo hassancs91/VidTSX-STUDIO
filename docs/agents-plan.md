@@ -472,6 +472,15 @@ versions prefer the built-in (decided 2026-09-06). So a user copy imported
 from a file is used until an app update ships a newer built-in, and
 "Remove" on a user copy deletes it and the built-in shows again.
 
+**Publisher continuity (added 2026-10-31).** Before the version check,
+install compares signers with the copy in use and returns
+`needsConfirm: 'publisher'` when they differ: another key (matched on bytes,
+never `keyId`), or unsigned over signed. A built-in and any verified package
+count as one signer, VidTSX, so key rotation and a built-in shipped as a
+package pass silently. Replacing an unsigned copy never asks. This is the
+guard a future one-click update from `updateUrl` would rely on, since nobody
+reads the trust tag on that path (`publisher-continuity.ts`).
+
 **Updates are manual (decided 2026-09-06).** The app never checks for
 agent updates on its own and never downloads a package on its own. The
 agent card menu has "Check for update", which fetches `updateUrl` (https

@@ -12,13 +12,8 @@ vi.mock('electron', () => ({
 import { AGENT_TOOL_IDS } from '../../../shared/agents/tool-ids';
 import { ARTIFACT_KINDS, INTERACTION_KINDS } from '../../../shared/types/agents';
 import type { AgentPackageDeps } from './agent-package';
-import {
-  installAgentPackage,
-  readAgentFolder,
-  removeAgent,
-  scanAgents,
-  type AgentStoreRoots,
-} from './agent-store';
+import { readAgentFolder } from './agent-folder';
+import { installAgentPackage, removeAgent, scanAgents, type AgentStoreRoots } from './agent-store';
 import { testKeyPair, writeTestAgentPackage } from './test-package-builder';
 
 let dir: string;
@@ -206,19 +201,23 @@ describe('scan', () => {
 });
 
 describe('built-in shadowing', () => {
+  // These packages are unsigned, so installing over a built-in needs the
+  // publisher-change yes; that rule has its own tests below.
+  const overBuiltin = { confirmPublisherChange: true };
+
   it('prefers a higher user version, and the built-in on equal', async () => {
     await writeAgentFolder(roots.builtinDir, 'test/agent', { version: '2.0.0' });
 
-    await installAgentPackage(await packVersion('1.0.0'), deps, {}, roots);
+    await installAgentPackage(await packVersion('1.0.0'), deps, overBuiltin, roots);
     expect((await scanAgents(deps, roots))[0]).toMatchObject({
       origin: 'builtin',
       manifest: { version: '2.0.0' },
     });
 
-    await installAgentPackage(await packVersion('2.0.0'), deps, {}, roots);
+    await installAgentPackage(await packVersion('2.0.0'), deps, overBuiltin, roots);
     expect((await scanAgents(deps, roots))[0].origin).toBe('builtin');
 
-    await installAgentPackage(await packVersion('3.0.0'), deps, {}, roots);
+    await installAgentPackage(await packVersion('3.0.0'), deps, overBuiltin, roots);
     expect((await scanAgents(deps, roots))[0]).toMatchObject({
       origin: 'user',
       manifest: { version: '3.0.0' },
@@ -227,7 +226,7 @@ describe('built-in shadowing', () => {
 
   it('restores the built-in when the user copy is removed', async () => {
     await writeAgentFolder(roots.builtinDir, 'test/agent', { version: '1.0.0' });
-    await installAgentPackage(await packVersion('3.0.0'), deps, {}, roots);
+    await installAgentPackage(await packVersion('3.0.0'), deps, overBuiltin, roots);
 
     const removed = await removeAgent('test/agent', deps, roots);
     expect(removed.restoredBuiltin?.manifest.version).toBe('1.0.0');

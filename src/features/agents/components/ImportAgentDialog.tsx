@@ -5,24 +5,35 @@
 // details dialog shows, and decides on that. A tampered package never reaches
 // this screen: it is refused while being read.
 //
-// Install is one click either way. The two things that stop it are a package
-// that will not open (an error) and a DOWNGRADE, which asks first (§1.6).
+// Install is one click either way. What stops it is a package that will not
+// open (an error), a DIFFERENT PUBLISHER than the copy in use, or a DOWNGRADE —
+// the last two ask first (§1.6), publisher before downgrade, and the next click
+// answers yes to every question on screen.
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import type { InstalledAgent } from '@shared/types/agents';
-import { capabilitiesFor, trustTagFor } from '../services/manifest-summary';
+import type { InstallConfirmations, InstallOutcome } from '../hooks/useInstalledAgents';
+import { capabilitiesFor, publisherLabel, trustTagFor } from '../services/manifest-summary';
 import { TrustBadge } from './TrustBadge';
 
 interface Props {
   filePath: string;
   /** Resolves to the installed agent, or reports what stopped it. */
-  onInstall: (
-    filePath: string,
-    confirmDowngrade: boolean,
-  ) => Promise<{ agent?: InstalledAgent; needsConfirm?: 'downgrade'; installedVersion?: string; error?: string }>;
+  onInstall: (filePath: string, confirmed: InstallConfirmations) => Promise<InstallOutcome>;
   onClose: () => void;
   onInstalled: (agent: InstalledAgent) => void;
+}
+
+function Caution({ children }: { children: ReactNode }) {
+  return (
+    <div
+      className="rounded-[6px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber"
+      style={{ backgroundColor: 'rgba(239,159,39,0.12)' }}
+    >
+      {children}
+    </div>
+  );
 }
 
 export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }: Props) {
@@ -30,6 +41,9 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
   const [licensee, setLicensee] = useState<{ name: string; orderId?: string } | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [installing, setInstalling] = useState(false);
+  /** The questions on screen — the next Install click says yes to them. */
+  const [asked, setAsked] = useState<InstallConfirmations>({});
+  const [replacing, setReplacing] = useState<InstalledAgent | null>(null);
   const [downgradeFrom, setDowngradeFrom] = useState<string | null>(null);
 
   useEffect(() => {
@@ -48,11 +62,17 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
     };
   }, [filePath]);
 
-  const install = async (confirmDowngrade: boolean): Promise<void> => {
+  const install = async (): Promise<void> => {
     setInstalling(true);
-    const result = await onInstall(filePath, confirmDowngrade);
+    const result = await onInstall(filePath, asked);
     setInstalling(false);
+    if (result.needsConfirm === 'publisher') {
+      setAsked((prev) => ({ ...prev, publisher: true }));
+      setReplacing(result.installed ?? null);
+      return;
+    }
     if (result.needsConfirm === 'downgrade') {
+      setAsked((prev) => ({ ...prev, downgrade: true }));
       setDowngradeFrom(result.installedVersion ?? 'a newer version');
       return;
     }
@@ -103,14 +123,7 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
                 <TrustBadge tag={tag} />
                 <span className="text-[10px] text-text-dim">by {agent.manifest.author.name}</span>
               </div>
-              {tag.notice ? (
-                <div
-                  className="rounded-[6px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber"
-                  style={{ backgroundColor: 'rgba(239,159,39,0.12)' }}
-                >
-                  {tag.notice}
-                </div>
-              ) : null}
+              {tag.notice ? <Caution>{tag.notice}</Caution> : null}
               {licensee ? (
                 <div className="text-[10px] text-text-dim">Licensed to {licensee.name}</div>
               ) : null}
@@ -124,14 +137,20 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
                 ))}
               </div>
 
+              {asked.publisher ? (
+                <Caution>
+                  {replacing
+                    ? `The copy you have (${replacing.manifest.version}) is ${publisherLabel(replacing)}. `
+                    : ''}
+                  This package is {publisherLabel(agent)}, and it is not from the same publisher.
+                  Install it only if you trust where you got it.
+                </Caution>
+              ) : null}
               {downgradeFrom ? (
-                <div
-                  className="rounded-[6px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber"
-                  style={{ backgroundColor: 'rgba(239,159,39,0.12)' }}
-                >
+                <Caution>
                   Version {downgradeFrom} is already installed. Installing {agent.manifest.version}{' '}
                   replaces it with an older one.
-                </div>
+                </Caution>
               ) : null}
             </>
           )}
@@ -149,11 +168,17 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
             Cancel
           </button>
           <button
-            onClick={() => void install(downgradeFrom !== null)}
+            onClick={() => void install()}
             disabled={!agent || installing || Boolean(readError)}
             className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white disabled:opacity-40"
           >
-            {installing ? 'Installing…' : downgradeFrom ? 'Install the older version' : 'Install'}
+            {installing
+              ? 'Installing…'
+              : asked.downgrade
+                ? 'Install the older version'
+                : asked.publisher
+                  ? 'Install anyway'
+                  : 'Install'}
           </button>
         </div>
       </div>

@@ -375,6 +375,13 @@ copy already there: **newer** replaces it and keeps one `.bak`; **the same**
 reinstalls; **older** asks first. Remove deletes the user's copy — and if a
 built-in of the same id ships with the app, that one reappears.
 
+Install also compares **publishers** with the copy in use, and asks first when
+they differ: a package signed by another key, or an unsigned package over a
+signed one. A built-in counts as VidTSX's own, so only a package verified by
+VidTSX replaces one without a question. Keys are compared by their bytes, not
+by `keyId`. So **sign every version of an agent with the same key**. Replacing
+an unsigned copy, or installing a package VidTSX verifies, never asks.
+
 Where two copies of an id exist, the highest version wins; on a tie the
 built-in does.
 
