@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Workflow } from 'lucide-react';
+import type { FlowImportPreview } from '@shared/ipc/types';
 import { isFeatureEnabled } from '@shared/feature-flags';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { useFlowProjects } from '../hooks/useFlowProjects';
@@ -8,6 +9,7 @@ import { FLOWS_OPEN_EVENT, handoffFromEvent, takePendingHandoff, type FlowHandof
 import { FlowProjectList } from './FlowProjectList';
 import { NewFlowDialog } from './NewFlowDialog';
 import { FlowDetailsDialog } from './FlowDetailsDialog';
+import { ImportFlowDialog } from './ImportFlowDialog';
 import { FlowWorkspace, type FlowView } from './FlowWorkspace';
 import type { FlowCardAction } from './FlowCardMenu';
 
@@ -51,6 +53,9 @@ function FlowsScreenInner() {
   const [showNew, setShowNew] = useState(false);
   const [details, setDetails] = useState<string | null>(null);
   const [active, setActive] = useState<OpenFlow | null>(null);
+  // F2: a package main has read but not installed — the Install / Cancel step.
+  const [consent, setConsent] = useState<{ filePath: string; preview: FlowImportPreview } | null>(null);
+  const [installing, setInstalling] = useState(false);
 
   // W8 Stage 5: a session frozen from the agent stage. Main holds the
   // proposal; an EMPTY row is created for it (source `frozen`, the session
@@ -128,12 +133,21 @@ function FlowsScreenInner() {
     [create, showToast],
   );
 
-  // W8 Stage 6: a `.vidtsxflow` installs under Installed (the unsigned /
-  // unverified notice is the toast); a bare flow.json becomes one of My flows;
-  // an older version than the installed one asks first.
+  // W8 Stage 6: a `.vidtsxflow` installs under Installed; a bare flow.json
+  // becomes one of My flows; an older version than the installed one asks
+  // first. F2: a package is only READ by the first call — main answers
+  // `needsConfirm: 'install'` and the dialog's Install sends `confirmInstall`.
   const importFlow = useCallback(
-    async (path?: string, confirmDowngrade?: boolean) => {
-      const res = await window.api.flowsImport({ ...(path ? { path } : {}), ...(confirmDowngrade ? { confirmDowngrade: true } : {}) });
+    async (path?: string, confirmDowngrade?: boolean, confirmInstall?: boolean): Promise<void> => {
+      const res = await window.api.flowsImport({
+        ...(path ? { path } : {}),
+        ...(confirmDowngrade ? { confirmDowngrade: true } : {}),
+        ...(confirmInstall ? { confirmInstall: true } : {}),
+      });
+      if (res.needsConfirm === 'install' && res.preview) {
+        setConsent({ filePath: res.filePath ?? path ?? '', preview: res.preview });
+        return;
+      }
       if (res.success) {
         for (const warning of res.warnings ?? []) showToast(warning, 'info');
         showToast(`Imported "${res.project?.name ?? 'flow'}"`, 'success');
@@ -142,7 +156,7 @@ function FlowsScreenInner() {
       }
       if (res.needsConfirm === 'downgrade') {
         if (window.confirm(`Version ${res.installedVersion ?? '?'} of this flow is installed. Replace it with the older one in this file?`)) {
-          await importFlow(path, true);
+          await importFlow(path, true, confirmInstall);
         }
         return;
       }
@@ -255,6 +269,22 @@ function FlowsScreenInner() {
         }}
       />
       <FlowDetailsDialog flowId={details} onClose={() => setDetails(null)} />
+      {consent ? (
+        <ImportFlowDialog
+          preview={consent.preview}
+          installing={installing}
+          onCancel={() => setConsent(null)}
+          onInstall={() => {
+            const { filePath } = consent;
+            setInstalling(true);
+            void (async () => {
+              await importFlow(filePath, false, true);
+              setInstalling(false);
+              setConsent(null);
+            })();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

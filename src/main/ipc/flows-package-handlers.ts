@@ -45,6 +45,9 @@ export async function handleFlowsPendingPackage(): Promise<FlowsPendingPackageRe
 }
 
 async function settleImport(outcome: ImportOutcome): Promise<FlowsImportResponse> {
+  if (outcome.kind === 'needs-consent') {
+    return { success: false, needsConfirm: 'install', filePath: outcome.filePath, preview: outcome.preview };
+  }
   if (outcome.kind === 'needs-confirm') {
     return { success: false, needsConfirm: outcome.needsConfirm, installedVersion: outcome.installedVersion };
   }
@@ -74,6 +77,7 @@ export async function handleFlowsImport(_event: IpcMainInvokeEvent, data: FlowsI
       packageDeps: buildFlowPackageDeps(),
       hasTool: (id: string) => Boolean(getNode(id)),
       ...(data.confirmDowngrade ? { confirmDowngrade: true } : {}),
+      ...(data.confirmInstall ? { confirmInstall: true } : {}),
     };
     if (data.json) return await settleImport(importFlowJson(data.json, deps));
 

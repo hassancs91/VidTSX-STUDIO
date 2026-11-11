@@ -41,6 +41,9 @@ function importDeps(): ImportDeps {
     packageDeps: { manifestContext: { appVersion: '1.1.0', toolIds: AGENT_TOOL_IDS } },
     hasTool: (id) => (AGENT_TOOL_IDS as readonly string[]).includes(id),
     roots: { userDir: path.join(dir, 'user'), builtinDir: path.join(dir, 'builtin') },
+    // These cases are about the install itself: the user already pressed
+    // Install (F2's consent step is pinned in flow-import-consent.test.ts).
+    confirmInstall: true,
   };
 }
 
