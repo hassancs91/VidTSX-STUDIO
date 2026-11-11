@@ -92,8 +92,9 @@ export const FAL_VIDEO_MODELS: readonly VideoModelCatalogEntry[] = [
   // fal usage page on 2026-10-31: 64 s of Kling 3 Pro, audio off, = $7.168
   // ($0.112/s). That page shows every row at the flat $0.14 and divides the
   // cost by it ("51.20 seconds"), so its Quantity is not real seconds. The
-  // catalog has one rate per model, so it carries the audio-off one (what
-  // flows send).
+  // headline rate is the audio-off one (what flows send by default); the
+  // audio-on rate from the model pages rides in `pricePerSecondWithAudioUsd`
+  // (bug P1: the Videos panel starts with audio on).
   {
     id: 'kling-3-pro',
     name: 'Kling 3 Pro',
@@ -107,8 +108,8 @@ export const FAL_VIDEO_MODELS: readonly VideoModelCatalogEntry[] = [
     allowedDurations: [3, 5, 6, 8, 10, 12, 15],
     durationRange: { min: 3, max: 15 },
     allowedAspectRatios: ['16:9', '9:16', '1:1'],
-    // $0.168/s with audio on.
     pricePerSecondUsd: 0.112,
+    pricePerSecondWithAudioUsd: 0.168,
   },
   {
     id: 'kling-3-standard',
@@ -123,8 +124,8 @@ export const FAL_VIDEO_MODELS: readonly VideoModelCatalogEntry[] = [
     allowedDurations: [3, 5, 6, 8, 10, 12, 15],
     durationRange: { min: 3, max: 15 },
     allowedAspectRatios: ['16:9', '9:16', '1:1'],
-    // $0.126/s with audio on.
     pricePerSecondUsd: 0.084,
+    pricePerSecondWithAudioUsd: 0.126,
   },
   {
     id: 'kling-4',

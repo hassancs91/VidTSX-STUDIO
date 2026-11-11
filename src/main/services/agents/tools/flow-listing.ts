@@ -35,7 +35,10 @@ export function pricedNodeLine(node: FlowNode): PricedNodeLine | null {
     const model = typeof node.config.model === 'string' && node.config.model ? node.config.model : undefined;
     const seconds = asNumber(node.config.durationSeconds) ?? 5;
     const resolution = typeof node.config.resolution === 'string' ? node.config.resolution : '';
-    const usd = model ? estimateVideoClipCost(model, seconds, resolution as '' | '480p' | '720p' | '1080p' | '4k') : undefined;
+    const audio = node.config.generateAudio === 'on';
+    const usd = model
+      ? estimateVideoClipCost(model, seconds, resolution as '' | '480p' | '720p' | '1080p' | '4k', audio)
+      : undefined;
     const cost = usd !== undefined ? `≈ $${formatUsd(usd)}` : 'per-second price, model unknown';
     return {
       nodeId: node.id,

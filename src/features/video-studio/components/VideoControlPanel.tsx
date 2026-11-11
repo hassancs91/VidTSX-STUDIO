@@ -74,7 +74,7 @@ export function VideoControlPanel({
 
   const modes = model ? availableModes(model) : (['generate'] as VideoPanelMode[]);
   const refLimits = model?.supports.references;
-  const cost = model ? estimatedCostUsd(model, resolution, durationSeconds) : null;
+  const cost = model ? estimatedCostUsd(model, resolution, durationSeconds, generateAudio) : null;
   const costApprox = model ? isCostRateApproximate(model, resolution) : false;
 
   const usingReferences =

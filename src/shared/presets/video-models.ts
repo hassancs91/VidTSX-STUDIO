@@ -124,6 +124,12 @@ export interface VideoModelCatalogEntry {
   pricePerSecondUsd?: number;
   /** Per-resolution rates, where the provider publishes them. */
   pricePerSecondByResolutionUsd?: Partial<Record<VideoResolution, number>>;
+  /**
+   * The rate with "Generate audio" on, where the provider bills audio extra
+   * (Kling 3: the headline rate is the audio-off one). Wins over both rates
+   * above when audio is requested; absent → audio costs nothing extra.
+   */
+  pricePerSecondWithAudioUsd?: number;
 }
 
 export {

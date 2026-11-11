@@ -9,16 +9,35 @@ interface PricedModel {
   id: string;
   pricePerSecondUsd?: number;
   pricePerSecondByResolutionUsd?: Partial<Record<VideoResolution, number>>;
+  supportsAudio?: boolean;
+  pricePerSecondWithAudioUsd?: number;
 }
 
-/** `$0.08/s`, or `price unknown` when the catalog has no rate. */
+/**
+ * `$0.08/s`, or `price unknown` when the catalog has no rate. A model that
+ * bills audio extra names both: `$0.112/s, $0.168/s with audio` (bug P1).
+ */
 export function videoModelPriceTag(model: PricedModel, resolution?: VideoResolution | ''): string {
   const rate = videoRatePerSecond(model, resolution);
-  return rate === undefined ? 'price unknown' : `$${trimZeros(rate)}/s`;
+  if (rate === undefined) return 'price unknown';
+  const withAudio = videoRatePerSecond(model, resolution, true);
+  return withAudio !== undefined && withAudio !== rate
+    ? `$${trimZeros(rate)}/s, $${trimZeros(withAudio)}/s with audio`
+    : `$${trimZeros(rate)}/s`;
 }
 
-/** The per-second rate for a model, per resolution where the provider publishes one. */
-export function videoRatePerSecond(model: PricedModel, resolution?: VideoResolution | ''): number | undefined {
+/**
+ * The per-second rate for a model, per resolution where the provider publishes
+ * one; with audio on, the audio rate where the model bills audio extra.
+ */
+export function videoRatePerSecond(
+  model: PricedModel,
+  resolution?: VideoResolution | '',
+  generateAudio = false,
+): number | undefined {
+  if (generateAudio && model.supportsAudio !== false && model.pricePerSecondWithAudioUsd !== undefined) {
+    return model.pricePerSecondWithAudioUsd;
+  }
   if (resolution && model.pricePerSecondByResolutionUsd?.[resolution] !== undefined) {
     return model.pricePerSecondByResolutionUsd[resolution];
   }
@@ -35,10 +54,11 @@ export function estimateVideoClipCost(
   modelId: string,
   durationSeconds: number,
   resolution?: VideoResolution | '',
+  generateAudio = false,
 ): number | undefined {
   const model = VIDEO_MODEL_CATALOG.find((m) => m.id === modelId);
   if (!model) return undefined;
-  const rate = videoRatePerSecond(model, resolution);
+  const rate = videoRatePerSecond(model, resolution, generateAudio);
   if (rate === undefined || !(durationSeconds > 0)) return undefined;
   return Math.round(rate * durationSeconds * 1000) / 1000;
 }

@@ -107,7 +107,7 @@ export function VideoModelOptionsField({ providerId, model, config, onPatch }: P
     );
   }
 
-  const cost = estimatedCostUsd(info, resolution || undefined, durationSeconds);
+  const cost = estimatedCostUsd(info, resolution || undefined, durationSeconds, generateAudio);
   const costApprox = isCostRateApproximate(info, resolution || undefined);
 
   return (

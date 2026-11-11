@@ -73,6 +73,8 @@ export interface VideoModelInfoIpc {
   pricePerSecondUsd?: number;
   /** Per-resolution rates, where the provider publishes them. */
   pricePerSecondByResolutionUsd?: Partial<Record<string, number>>;
+  /** The rate with audio on, where audio is billed extra (Kling 3). */
+  pricePerSecondWithAudioUsd?: number;
 }
 
 export interface VideoProvidersGetResponse {

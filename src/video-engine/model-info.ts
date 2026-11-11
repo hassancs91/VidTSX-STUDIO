@@ -36,6 +36,9 @@ export function toVideoModelInfo(entry: VideoModelCatalogEntry): VideoModelInfo 
     ...(entry.pricePerSecondByResolutionUsd
       ? { pricePerSecondByResolutionUsd: { ...entry.pricePerSecondByResolutionUsd } }
       : {}),
+    ...(entry.pricePerSecondWithAudioUsd !== undefined
+      ? { pricePerSecondWithAudioUsd: entry.pricePerSecondWithAudioUsd }
+      : {}),
   };
 }
 
@@ -66,13 +69,19 @@ export function withReferenceLimits(
 /**
  * The per-second rate to estimate a job at: the resolution's own published
  * rate where the catalog carries one, else the model's headline (720p) rate,
- * else zero. Informational — the provider is the billing authority.
+ * else zero. With audio on, a model that bills audio extra (Kling 3) is
+ * estimated at its audio rate (bug P1). Informational — the provider is the
+ * billing authority.
  */
 export function modelRatePerSecond(
   model: VideoModelInfo | undefined,
   resolution: VideoResolution | undefined,
+  generateAudio = false,
 ): number {
   if (!model) return 0;
+  if (generateAudio && model.supports.audio && model.pricePerSecondWithAudioUsd !== undefined) {
+    return model.pricePerSecondWithAudioUsd;
+  }
   const byResolution = resolution
     ? model.pricePerSecondByResolutionUsd?.[resolution]
     : undefined;

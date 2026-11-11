@@ -63,14 +63,20 @@ export function clampMode(model: VideoModelInfoIpc, wanted: VideoRouteMode): Vid
  * What the job is expected to cost, at the rate published for the resolution
  * being requested where fal lists one. Falls back to the model's single list
  * rate — which is the 720p rate, so a 480p job on a model with no per-
- * resolution rates still reads high. Informational either way: the provider
- * is the billing authority.
+ * resolution rates still reads high. With "Generate audio" on, a model that
+ * bills audio extra (Kling 3) is estimated at its audio rate — before, the
+ * panel showed the audio-off price with audio on by default (bug P1).
+ * Informational either way: the provider is the billing authority.
  */
 export function estimatedCostUsd(
   model: VideoModelInfoIpc,
   resolution: string | undefined,
   durationSeconds: number,
+  generateAudio = false,
 ): number | null {
+  if (generateAudio && model.supports.audio && model.pricePerSecondWithAudioUsd !== undefined) {
+    return model.pricePerSecondWithAudioUsd * durationSeconds;
+  }
   const byResolution = resolution ? model.pricePerSecondByResolutionUsd?.[resolution] : undefined;
   const rate = byResolution ?? model.pricePerSecondUsd;
   if (rate === undefined) return null;
