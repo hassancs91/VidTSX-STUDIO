@@ -39,12 +39,19 @@ export interface MeasuredTokens {
  * 13, Standard 1; Sonnet 5.5 Quick 9, Standard 5, Craft 7). Most of a run's
  * cost is the cache write of the system prompt, so the budgets cost about the
  * same on Sonnet. A model or budget with no runs uses Sonnet 5.5's row.
+ *
+ * Quick (U1, GPU e2e 2026-11-10): the 1.9.0 builder's Quick run on the
+ * Claude API key took 1 look in 33 s (1,549 out, 59,186 cache read, 22,305
+ * cache write; AI › Usage $0.0842; input tokens not recorded, a handful). It
+ * is the low end now; the high end is the cheapest 10-12..10-21 Quick run (a
+ * build that needs more turns). The dearest of those (12k out, 165k cache
+ * write, ≈ $0.85) was an outlier and made the hint ~3.5× too high.
  */
 export const MEASURED_BUILD_TOKENS: Record<string, Partial<Record<BuildBudget, MeasuredTokens>>> = {
   'claude-sonnet-5-5': {
     quick: {
-      low: { input: 16, output: 2_523, cacheRead: 625_177, cacheCreation: 36_101 },
-      high: { input: 12, output: 12_185, cacheRead: 351_680, cacheCreation: 164_763 },
+      low: { input: 0, output: 1_549, cacheRead: 59_186, cacheCreation: 22_305 },
+      high: { input: 16, output: 2_523, cacheRead: 625_177, cacheCreation: 36_101 },
     },
     standard: {
       low: { input: 12, output: 7_229, cacheRead: 368_737, cacheCreation: 90_025 },

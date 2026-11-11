@@ -8,6 +8,7 @@ const resolveProviderInfo = vi.fn();
 vi.mock('../agents/tool-support', () => ({ resolveProviderInfo: (...a: unknown[]) => resolveProviderInfo(...a) }));
 
 import {
+  API_KEY_CACHE_WRITE_MULTIPLIER,
   CLAUDE_PRICES,
   claudePriceFor,
   estimateBuildCost,
@@ -17,7 +18,7 @@ import {
   tokensCost,
 } from './build-cost';
 import { parseOpenRouterPricing, resetOpenRouterModelCache } from './openrouter-model-check';
-import { MEASURED_BUILD_TOKENS } from '@shared/tsx-engine/build-budgets';
+import { costEstimateText, MEASURED_BUILD_TOKENS } from '@shared/tsx-engine/build-budgets';
 
 const SUBSCRIPTION = { id: 'claude-subscription', type: 'agent-sdk', authMode: 'subscription', defaultModel: 'claude-sonnet-5-5' };
 const API_KEY = { id: 'claude-api', type: 'agent-sdk', authMode: 'api-key', defaultModel: 'claude-sonnet-5-5' };
@@ -49,9 +50,9 @@ afterEach(() => {
 
 describe('the price rule against the stored builds', () => {
   // The SDK's own total_cost_usd of the runs the profiles were taken from (runs/P0/vt-profile, *.debug.json).
+  // Those runs wrote the 1-hour cache (2× input per cache write).
   const STORED: Array<[string, 'quick' | 'standard' | 'craft', 'low' | 'high', number]> = [
-    ['claude-sonnet-5-5', 'quick', 'low', 0.2958084],
-    ['claude-sonnet-5-5', 'quick', 'high', 0.852487],
+    ['claude-sonnet-5-5', 'quick', 'high', 0.2958084],
     ['claude-sonnet-5-5', 'standard', 'low', 0.5075804],
     ['claude-sonnet-5-5', 'standard', 'high', 0.9276322],
     ['claude-sonnet-5-5', 'craft', 'low', 0.382351],
@@ -66,6 +67,35 @@ describe('the price rule against the stored builds', () => {
     const perToken = { input: p.input / 1e6, output: p.output / 1e6, cacheRead: p.cacheRead / 1e6, cacheWrite: (2 * p.input) / 1e6 };
     const cost = tokensCost(MEASURED_BUILD_TOKENS[model][budget]![end], perToken);
     expect(Math.abs(cost / sdkCost - 1)).toBeLessThan(0.01);
+  });
+
+  it('the U1 Quick run on the API key (AI › Usage $0.0842) bills its cache writes at 1.25× input', () => {
+    // 1,549 out + 59,186 cache read + 22,305 cache write on Sonnet 5.5: 2× gives $0.117, 1.25× gives $0.083
+    // (the remainder is the unrecorded input tokens). An API-key run writes the 5-minute cache.
+    const p = CLAUDE_PRICES['claude-sonnet-5-5'];
+    const perToken = { input: p.input / 1e6, output: p.output / 1e6, cacheRead: p.cacheRead / 1e6, cacheWrite: (API_KEY_CACHE_WRITE_MULTIPLIER * p.input) / 1e6 };
+    const cost = tokensCost(MEASURED_BUILD_TOKENS['claude-sonnet-5-5'].quick!.low, perToken);
+    expect(Math.abs(cost / 0.0842 - 1)).toBeLessThan(0.02);
+  });
+});
+
+describe('U1: the Quick hint on the Claude API key', () => {
+  it('brackets the measured $0.0842 build instead of a ~3.5× higher range', async () => {
+    const est = await estimateForProvider(API_KEY as never, '', 'quick');
+    if (est.kind !== 'usd') throw new Error('usd');
+    expect(est.low).toBeLessThanOrEqual(0.0842);
+    expect(est.low).toBeGreaterThan(0.07);
+    expect(est.high).toBeGreaterThan(0.0842);
+    expect(est.high).toBeLessThan(0.3);
+    expect(costEstimateText(est)).toBe('≈ $0.08–0.24');
+  });
+
+  it('keeps Standard above Quick and Craft at its measured range, at the API-key cache rate', async () => {
+    const quick = await estimateForProvider(API_KEY as never, '', 'quick');
+    const standard = await estimateForProvider(API_KEY as never, '', 'standard');
+    if (quick.kind !== 'usd' || standard.kind !== 'usd') throw new Error('usd');
+    expect(standard.low).toBeGreaterThan(quick.low);
+    expect(standard.high).toBeGreaterThan(quick.high);
   });
 });
 
@@ -116,15 +146,16 @@ describe('estimateForProvider', () => {
     const est = await estimateForProvider(API_KEY as never, '', 'craft');
     expect(est).toMatchObject({ kind: 'usd', source: 'claude', model: 'claude-sonnet-5-5' });
     if (est.kind !== 'usd') throw new Error('usd');
-    expect(est.low).toBeCloseTo(0.382, 2);
-    expect(est.high).toBeCloseTo(0.926, 2);
+    // The measured Craft tokens, cache writes at 1.25× input (an API-key run writes the 5-minute cache).
+    expect(est.low).toBeCloseTo(0.285, 2);
+    expect(est.high).toBeCloseTo(0.667, 2);
   });
 
   it('uses the measured Opus tokens on Opus', async () => {
     const est = await estimateForProvider(API_KEY as never, 'claude-opus-5-5', 'craft');
     if (est.kind !== 'usd') throw new Error('usd');
-    expect(est.low).toBeCloseTo(1.55, 1);
-    expect(est.high).toBeCloseTo(3.4, 1);
+    expect(est.low).toBeCloseTo(1.33, 1);
+    expect(est.high).toBeCloseTo(2.88, 1);
   });
 
   it('is "cost unknown" for an unpriced Claude model on a key', async () => {
