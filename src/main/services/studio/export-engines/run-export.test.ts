@@ -159,6 +159,26 @@ describe('runStudioExport', () => {
     await expect(run('job-no-fonts')).rejects.toThrow('stop after the engine started');
   });
 
+  it('creates a missing output folder before the engine renders (E1: a fresh profile has no Videos\\VidTSX)', async () => {
+    const outputDir = path.join(tmpDir, 'fresh-profile', 'Videos', 'VidTSX');
+    await expect(fs.access(outputDir)).rejects.toThrow();
+    let existedWhenEngineStarted = false;
+    produce.mockImplementation(async () => {
+      existedWhenEngineStarted = (await fs.stat(outputDir)).isDirectory();
+      throw new Error('stop after the engine started');
+    });
+    await expect(run('job-fresh-profile', path.join(outputDir, 'first-export.mp4'))).rejects.toThrow('stop after the engine started');
+    expect(existedWhenEngineStarted).toBe(true);
+  });
+
+  it('fails before rendering, with a clear message, when the output folder cannot be created', async () => {
+    const blocker = path.join(tmpDir, 'not-a-folder');
+    await fs.writeFile(blocker, 'a file where the folder should be');
+    await expect(run('job-bad-folder', path.join(blocker, 'VidTSX', 'out.mp4'))).rejects.toThrow(/^Could not create the export folder /);
+    expect(produce).not.toHaveBeenCalled();
+    await expect(fs.access(path.join(tmpDir, 'export', 'job-bad-folder'))).rejects.toThrow();
+  });
+
   it("gives the engine's Remotion temp folders the job's scratch, and removes it after a failure", async () => {
     let seen = '';
     produce.mockImplementation(async () => {

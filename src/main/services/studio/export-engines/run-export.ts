@@ -90,6 +90,18 @@ export async function runStudioExport(options: StudioExportRunOptions): Promise<
     throw new Error(fonts.message);
   }
 
+  // The output folder (E1): a fresh profile has no Videos\VidTSX, and the mux at the very
+  // end can't create it. Made here, after the refusals and before the first frame, so a
+  // folder that can't be made fails now instead of after the whole render.
+  const outputDir = path.dirname(options.outputPath);
+  try {
+    await fs.mkdir(outputDir, { recursive: true });
+  } catch (err) {
+    active.delete(options.jobId);
+    log.warn('Export refused: output folder could not be created', { jobId: options.jobId, outputDir, error: err instanceof Error ? err.message : String(err) });
+    throw new Error(`Could not create the export folder ${outputDir}. Pick another output folder and export again.`);
+  }
+
   const workDir = path.join(getTempDir(), 'export', options.jobId);
   // Remotion's own temporary folders for this job (its copy of every source, the browser
   // profile) are made here, so they leave with the scratch on success, cancel and failure.
