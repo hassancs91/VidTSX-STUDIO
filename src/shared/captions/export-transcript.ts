@@ -1,40 +1,47 @@
 import type { TranscriptSegment, TranscriptResult } from '@shared/ipc/types';
+import { buildSubtitleCues, type SubtitleCue } from './subtitle-cues';
 
-function formatSrtTime(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
-  const ms = Math.floor((seconds % 1) * 1000);
+// Whole milliseconds first, so 38.8 s prints as 38,800 and not 38,799.
+function formatTime(seconds: number, msSeparator: ',' | '.'): string {
+  const totalMs = Math.max(0, Math.round(seconds * 1000));
+  const h = Math.floor(totalMs / 3_600_000);
+  const m = Math.floor((totalMs % 3_600_000) / 60_000);
+  const s = Math.floor((totalMs % 60_000) / 1000);
+  const ms = totalMs % 1000;
 
-  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')},${ms.toString().padStart(3, '0')}`;
+  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}${msSeparator}${ms.toString().padStart(3, '0')}`;
 }
 
-function formatVttTime(seconds: number): string {
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
-  const ms = Math.floor((seconds % 1) * 1000);
+// SRT has no speaker syntax: the label leads the first line ("A: …"), the
+// same convention as the plain-text export.
+function srtText(cue: SubtitleCue): string {
+  const [first, ...rest] = cue.lines;
+  return [cue.speaker ? `${cue.speaker}: ${first}` : first, ...rest].join('\n');
+}
 
-  return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}.${ms.toString().padStart(3, '0')}`;
+// WebVTT names the speaker with a voice span on the first line.
+function vttText(cue: SubtitleCue): string {
+  const [first, ...rest] = cue.lines;
+  return [cue.speaker ? `<v ${cue.speaker}>${first}` : first, ...rest].join('\n');
 }
 
 export function toSRT(segments: TranscriptSegment[]): string {
-  return segments
-    .map((seg, index) => {
-      const startTime = formatSrtTime(seg.start);
-      const endTime = formatSrtTime(seg.end);
-      return `${index + 1}\n${startTime} --> ${endTime}\n${seg.text}\n`;
+  return buildSubtitleCues(segments)
+    .map((cue, index) => {
+      const startTime = formatTime(cue.start, ',');
+      const endTime = formatTime(cue.end, ',');
+      return `${index + 1}\n${startTime} --> ${endTime}\n${srtText(cue)}\n`;
     })
     .join('\n');
 }
 
 export function toVTT(segments: TranscriptSegment[]): string {
   const header = 'WEBVTT\n\n';
-  const cues = segments
-    .map((seg) => {
-      const startTime = formatVttTime(seg.start);
-      const endTime = formatVttTime(seg.end);
-      return `${startTime} --> ${endTime}\n${seg.text}\n`;
+  const cues = buildSubtitleCues(segments)
+    .map((cue) => {
+      const startTime = formatTime(cue.start, '.');
+      const endTime = formatTime(cue.end, '.');
+      return `${startTime} --> ${endTime}\n${vttText(cue)}\n`;
     })
     .join('\n');
 
