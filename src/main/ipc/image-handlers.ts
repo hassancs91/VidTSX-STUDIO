@@ -309,6 +309,13 @@ export async function handleImageGenerate(
       return { success: false, error: err.message, blocked: err.toBlockInfo() };
     }
     const error = err instanceof Error ? err.message : 'Image generation failed';
+    // B1: a refused / failed generation used to leave no trace in the app log.
+    log.warn('Image generation failed', {
+      operation: data.operation,
+      provider: data.providerId || imageEngine.getActiveProvider() || 'unknown',
+      model: data.model,
+      error: error.slice(0, 500),
+    });
     return { success: false, error };
   } finally {
     if (data.callId && activeImageGenerates.get(data.callId) === ctrl) {

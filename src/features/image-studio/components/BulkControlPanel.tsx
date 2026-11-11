@@ -6,6 +6,7 @@ import { ASPECT_RATIO_KEYS } from '../services/aspect-ratios';
 import { STYLE_PRESETS as DEFAULT_STYLE_PRESETS, CONTENT_PRESETS as DEFAULT_CONTENT_PRESETS } from '../services/style-presets';
 import { parseBulkJson, validateBulkPrompts } from '../services/bulk-generation';
 import { useBulkGeneration } from '../hooks/useBulkGeneration';
+import { BulkJobLog } from './BulkJobLog';
 import { ReferenceImageLibrary } from '@shared/components/ReferenceImageLibrary';
 import type { ImageModelInfoIpc, ContentPresetSetting, StylePresetSetting } from '../../../shared/ipc/types';
 import type { ImageStudioEntry } from '../../../shared/ipc/types';
@@ -456,23 +457,8 @@ export function BulkControlPanel({
                 style={{ width: `${bulk.totalProgress.percent}%` }}
               />
             </div>
-            {/* Job log */}
-            <div className="flex flex-col gap-0.5 max-h-[120px] overflow-auto pr-1">
-              {bulk.jobs.map((job, i) => (
-                <div key={job.id} className="text-[10px] flex items-center gap-1">
-                  <span className="text-text-dim w-4 shrink-0">{i + 1}:</span>
-                  <span className={`truncate flex-1 ${job.status === 'error' ? 'text-accent-red' : job.status === 'done' ? 'text-accent-green' : 'text-text-muted'}`}>
-                    {job.prompt.slice(0, 30)}{job.prompt.length > 30 ? '...' : ''}
-                  </span>
-                  <span className="shrink-0">
-                    {job.status === 'pending' && '○'}
-                    {job.status === 'generating' && <span className="text-accent-amber">◐</span>}
-                    {job.status === 'done' && `✓ ${job.images.length}`}
-                    {job.status === 'error' && '✗'}
-                  </span>
-                </div>
-              ))}
-            </div>
+            {/* Job log — a failed prompt shows its reason (B1) */}
+            <BulkJobLog jobs={bulk.jobs} />
           </div>
         ) : null}
       </div>

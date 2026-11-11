@@ -1,8 +1,9 @@
 import { useState, useCallback, useRef } from 'react';
 import type { ImageStudioEntry } from '../../../shared/ipc/types';
-import type { AspectRatioPreset } from '../types';
+import type { AspectRatioPreset, BulkJobError } from '../types';
 import { ASPECT_RATIOS } from '../services/aspect-ratios';
 import { STYLE_PRESETS, CONTENT_PRESETS } from '../services/style-presets';
+import { formatBulkError } from '../services/bulk-error';
 
 export type BulkJobStatus = 'pending' | 'generating' | 'done' | 'error';
 
@@ -11,7 +12,8 @@ export interface BulkJob {
   prompt: string;
   status: BulkJobStatus;
   images: ImageStudioEntry[];
-  error?: string;
+  /** Set when status is 'error': the reason the row shows (B1). */
+  error?: BulkJobError;
 }
 
 export interface BulkSettings {
@@ -104,7 +106,7 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
         if (!result.success || !result.images) {
           setJobs((prev) =>
             prev.map((j, i) =>
-              i === index ? { ...j, status: 'error' as BulkJobStatus, error: result.error || 'Generation failed' } : j
+              i === index ? { ...j, status: 'error' as BulkJobStatus, error: formatBulkError(result.error) } : j
             )
           );
           return;
@@ -135,7 +137,7 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
         );
       } catch (err) {
         if (abortRef.current) return;
-        const error = err instanceof Error ? err.message : 'Generation failed';
+        const error = formatBulkError(err);
         setJobs((prev) =>
           prev.map((j, i) =>
             i === index ? { ...j, status: 'error' as BulkJobStatus, error } : j
