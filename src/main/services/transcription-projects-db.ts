@@ -3,11 +3,14 @@ import { app } from 'electron';
 import { mkdirSync } from 'fs';
 import path from 'path';
 import type {
+  CaptionWord,
+  TranscribeEngine,
   TranscriptionProjectData,
   TranscriptionProjectListEntry,
   TranscriptSegment,
 } from '../../shared/ipc/types';
 import { logEngine } from '../../logging/log-engine';
+import { ensureTranscriptionSchema } from './transcription-projects-schema';
 
 const log = logEngine.createLogger('transcription-projects-db');
 
@@ -35,33 +38,7 @@ export function getDb(): Database.Database {
   db.pragma('foreign_keys = ON');
   db.pragma('synchronous = NORMAL');
 
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS transcription_projects (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      source_file_path TEXT NOT NULL,
-      source_file_name TEXT NOT NULL,
-      source_file_type TEXT NOT NULL,
-      model_id TEXT NOT NULL,
-      language TEXT NOT NULL,
-      result_language TEXT NOT NULL,
-      result_duration REAL NOT NULL,
-      result_text TEXT NOT NULL,
-      created_at INTEGER NOT NULL,
-      updated_at INTEGER NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS idx_transcription_projects_updated_at
-      ON transcription_projects(updated_at DESC);
-
-    CREATE TABLE IF NOT EXISTS transcription_segments (
-      project_id TEXT NOT NULL REFERENCES transcription_projects(id) ON DELETE CASCADE,
-      segment_id INTEGER NOT NULL,
-      start_time REAL NOT NULL,
-      end_time REAL NOT NULL,
-      text TEXT NOT NULL,
-      PRIMARY KEY (project_id, segment_id)
-    );
-  `);
+  ensureTranscriptionSchema(db);
 
   return db;
 }
@@ -93,6 +70,8 @@ interface ProjectRow {
   result_text: string;
   created_at: number;
   updated_at: number;
+  /** Null for rows saved before T1. */
+  engine: string | null;
 }
 
 interface ListRow extends ProjectRow {
@@ -104,6 +83,8 @@ interface SegmentRow {
   start_time: number;
   end_time: number;
   text: string;
+  speaker: string | null;
+  words_json: string | null;
 }
 
 function rowToListEntry(row: ListRow): TranscriptionProjectListEntry {
@@ -119,12 +100,43 @@ function rowToListEntry(row: ListRow): TranscriptionProjectListEntry {
   };
 }
 
+function isCaptionWord(w: unknown): w is CaptionWord {
+  if (typeof w !== 'object' || w === null) return false;
+  const o = w as Record<string, unknown>;
+  return (
+    typeof o.text === 'string' &&
+    typeof o.start === 'number' &&
+    typeof o.end === 'number' &&
+    (o.confidence === undefined || typeof o.confidence === 'number')
+  );
+}
+
+/** A bad column loses the segment's words, never the whole transcript. */
+function parseWords(json: string | null): CaptionWord[] | undefined {
+  if (json === null) return undefined;
+  try {
+    const parsed: unknown = JSON.parse(json);
+    if (!Array.isArray(parsed) || !parsed.every(isCaptionWord)) return undefined;
+    return parsed.map((w) => ({
+      text: w.text,
+      start: w.start,
+      end: w.end,
+      ...(w.confidence !== undefined ? { confidence: w.confidence } : {}),
+    }));
+  } catch {
+    return undefined;
+  }
+}
+
 function rowToSegment(row: SegmentRow): TranscriptSegment {
+  const words = parseWords(row.words_json);
   return {
     id: row.segment_id,
     start: row.start_time,
     end: row.end_time,
     text: row.text,
+    ...(words ? { words } : {}),
+    ...(row.speaker !== null ? { speaker: row.speaker } : {}),
   };
 }
 
@@ -135,6 +147,7 @@ function rowToProject(row: ProjectRow, segments: TranscriptSegment[]): Transcrip
     sourceFilePath: row.source_file_path,
     sourceFileName: row.source_file_name,
     sourceFileType: row.source_file_type as 'video' | 'audio',
+    ...(row.engine !== null ? { engine: row.engine as TranscribeEngine } : {}),
     modelId: row.model_id,
     language: row.language,
     result: {
@@ -173,17 +186,18 @@ export async function saveTranscriptionProject(project: TranscriptionProjectData
   const upsertProject = database.prepare(
     `INSERT INTO transcription_projects
        (id, name, source_file_path, source_file_name, source_file_type,
-        model_id, language, result_language, result_duration, result_text,
+        engine, model_id, language, result_language, result_duration, result_text,
         created_at, updated_at)
      VALUES
        (@id, @name, @sourceFilePath, @sourceFileName, @sourceFileType,
-        @modelId, @language, @resultLanguage, @resultDuration, @resultText,
+        @engine, @modelId, @language, @resultLanguage, @resultDuration, @resultText,
         @createdAt, @updatedAt)
      ON CONFLICT(id) DO UPDATE SET
        name = excluded.name,
        source_file_path = excluded.source_file_path,
        source_file_name = excluded.source_file_name,
        source_file_type = excluded.source_file_type,
+       engine = excluded.engine,
        model_id = excluded.model_id,
        language = excluded.language,
        result_language = excluded.result_language,
@@ -198,8 +212,8 @@ export async function saveTranscriptionProject(project: TranscriptionProjectData
 
   const insertSegment = database.prepare(
     `INSERT INTO transcription_segments
-       (project_id, segment_id, start_time, end_time, text)
-     VALUES (?, ?, ?, ?, ?)`
+       (project_id, segment_id, start_time, end_time, text, speaker, words_json)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`
   );
 
   const txn = database.transaction(() => {
@@ -209,6 +223,7 @@ export async function saveTranscriptionProject(project: TranscriptionProjectData
       sourceFilePath: project.sourceFilePath,
       sourceFileName: project.sourceFileName,
       sourceFileType: project.sourceFileType,
+      engine: project.engine ?? null,
       modelId: project.modelId,
       language: project.language,
       resultLanguage: project.result.language,
@@ -222,7 +237,15 @@ export async function saveTranscriptionProject(project: TranscriptionProjectData
     // if the user re-runs transcription with a different model.
     deleteSegments.run(project.id);
     for (const seg of project.result.segments) {
-      insertSegment.run(project.id, seg.id, seg.start, seg.end, seg.text);
+      insertSegment.run(
+        project.id,
+        seg.id,
+        seg.start,
+        seg.end,
+        seg.text,
+        seg.speaker ?? null,
+        seg.words ? JSON.stringify(seg.words) : null
+      );
     }
   });
   txn();
@@ -239,7 +262,7 @@ export async function loadTranscriptionProject(
 
   const segmentRows = database
     .prepare(
-      `SELECT segment_id, start_time, end_time, text
+      `SELECT segment_id, start_time, end_time, text, speaker, words_json
        FROM transcription_segments
        WHERE project_id = ?
        ORDER BY segment_id ASC`
