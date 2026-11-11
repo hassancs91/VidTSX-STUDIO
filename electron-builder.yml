@@ -171,6 +171,10 @@ asarUnpack:
   # (src/analysis-engine/worker.ts, DirectML first). Per-platform binaries;
   # the non-shipped platforms are excluded in `files` below.
   - "node_modules/onnxruntime-node/**"
+  # sharp's native binding + libvips DLLs (@img/sharp-<platform>-<arch>) — imported
+  # by @huggingface/transformers' Node build (library search, bug L2). A DLL must be
+  # a real file for the OS loader.
+  - "node_modules/@img/**"
   # The TSX builder's library set (TSX_BUILDER_DESIGN.md T4 Rev 2): `check` bundles
   # a piece with esbuild, a native binary that cannot read inside app.asar, so
   # every package of src/shared/tsx-engine/builder-libraries.ts and everything it
@@ -321,10 +325,17 @@ files:
   # provider only (Rev 1 decision 1). Linux binaries never ship; the win/mac
   # cross-platform and DirectML exclusions live under win.files / mac.files.
   - "!node_modules/onnxruntime-node/bin/napi-v6/linux/**/*"
-  # ── @huggingface/transformers still excluded — embedding feature not exposed
-  # in v0.1 (its worker only ever loads on an embedding loadModel() call, which
-  # nothing in the UI issues). The Content Safety worker uses raw onnxruntime.
-  - "!node_modules/@huggingface/transformers/**/*"
+  # ── @huggingface/transformers SHIPS: library search's Smart mode embeds with it
+  # in the engine child (src/library-search-engine/embedder.ts; bug L2 — excluding
+  # it broke every packaged build). Its Node build (dist/transformers.node.mjs)
+  # imports onnxruntime-node + onnxruntime-common + sharp and INLINES the bits of
+  # onnxruntime-web it uses, so the onnxruntime-web package (128 MB of wasm) never
+  # loads and stays out. Only the Node builds of transformers ship.
+  # scripts/after-pack-check.cjs fails the build when any of this regresses.
+  - "!node_modules/onnxruntime-web/**/*"
+  - "!node_modules/@huggingface/transformers/src/**/*"
+  - "!node_modules/@huggingface/transformers/types/**/*"
+  - "!node_modules/@huggingface/transformers/dist/{transformers.js,transformers.min.js,transformers.web.js,transformers.web.min.js,transformers.node.min.cjs,transformers.node.min.mjs,ort-wasm-simd-threaded.jsep.mjs}"
   # ── sherpa-onnx (local STT/TTS) disabled in v0.1. Packages stay in node_modules for
   # dev (lazy-loaded via try/catch in src/audio-engine/audio-engine.ts:60-63, so the
   # app handles their absence gracefully). When shipping transcription/audio features:
