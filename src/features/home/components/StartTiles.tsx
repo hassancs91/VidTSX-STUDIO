@@ -11,7 +11,7 @@ const ICON = { size: 18, strokeWidth: 1.5 } as const;
  *  build without Flows shows five. */
 export const START_TILES: HomeStartTile[] = [
   { id: 'edit', screen: 'studio', title: 'Edit a video', description: 'New Studio project — footage, cuts, captions, shots' },
-  { id: 'motion', screen: 'creator', title: 'Create a motion graphic', description: 'TSX composition from a prompt or in Agent mode' },
+  { id: 'motion', screen: 'creator', title: 'Create a motion graphic', description: 'TSX composition from a prompt or a template' },
   { id: 'agent', screen: 'agents', title: 'Run an agent', description: 'Pick an agent and start from a quick start' },
   { id: 'image', screen: 'image-studio', title: 'Generate an image', description: 'Cloud or local image models' },
   { id: 'video', screen: 'video-studio', title: 'Generate a video', description: 'Cloud video models with your own keys' },

@@ -34,13 +34,37 @@ async function exists(p: string): Promise<boolean> {
   }
 }
 
+function isAlreadyExists(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && ['EEXIST', 'ERR_FS_CP_EEXIST'].includes(String((err as { code?: unknown }).code));
+}
+
+/** One seeding per (root, resources) pair at a time — Studio's first open
+ *  lists presets from several places at once (bug L1). */
+const inFlight = new Map<string, Promise<string[]>>();
+
 /**
  * Copy every built-in preset folder that has never been seeded into the
- * library. Returns the ids copied this call. Best-effort per preset: one
- * broken resource folder must not block the others, and nothing here throws
- * — a listing must never fail because seeding did.
+ * library. Returns the ids copied by this seeding (callers that join an
+ * in-flight seeding get the same list). Best-effort per preset: one broken
+ * resource folder must not block the others, and nothing here throws — a
+ * listing must never fail because seeding did. Single-flight: concurrent
+ * calls share one run. Idempotent: a target that already exists (another
+ * process got there first) counts as seeded, not as an error.
  */
 export async function ensureBuiltinPresets(root: string, builtinDir: string): Promise<string[]> {
+  const key = `${path.resolve(root)}|${path.resolve(builtinDir)}`;
+  const running = inFlight.get(key);
+  if (running) return running;
+  const run = seedBuiltinPresets(root, builtinDir);
+  inFlight.set(key, run);
+  try {
+    return await run;
+  } finally {
+    inFlight.delete(key);
+  }
+}
+
+async function seedBuiltinPresets(root: string, builtinDir: string): Promise<string[]> {
   let entries;
   try {
     entries = await fs.readdir(builtinDir, { withFileTypes: true });
@@ -60,18 +84,22 @@ export async function ensureBuiltinPresets(root: string, builtinDir: string): Pr
     const dest = path.join(presetsDir, id);
     try {
       if (!(await exists(dest))) {
-        await fs.cp(source, dest, { recursive: true });
+        await fs.cp(source, dest, { recursive: true, force: false });
         copied.push(id);
       }
       ledger.seeded.push(id);
     } catch (err) {
-      log.warn('Could not seed built-in preset', { id, error: String(err) });
+      if (isAlreadyExists(err)) ledger.seeded.push(id); // someone else seeded it first
+      else log.warn('Could not seed built-in preset', { id, error: String(err) });
     }
   }
   if (copied.length > 0 || ledger.seeded.length > 0) {
     try {
       await fs.mkdir(presetsDir, { recursive: true });
-      await fs.writeFile(ledgerPath, JSON.stringify(ledger, null, 2), 'utf-8');
+      // Merge with the ledger on disk so another writer's ids are never lost.
+      const onDisk = await readLedger(ledgerPath);
+      const seeded = [...new Set([...onDisk.seeded, ...ledger.seeded])];
+      await fs.writeFile(ledgerPath, JSON.stringify({ seeded }, null, 2), 'utf-8');
     } catch (err) {
       log.warn('Could not write the preset seed ledger', { error: String(err) });
     }
