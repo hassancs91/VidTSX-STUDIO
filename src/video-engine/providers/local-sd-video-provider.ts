@@ -19,6 +19,7 @@ import type {
   VideoProviderRequest,
 } from '../types';
 import { VideoEngineError } from '../types';
+import { logEngine } from '../../logging/log-engine';
 import { framesForDuration, LOCAL_VIDEO_ASPECTS, LOCAL_VIDEO_DURATIONS, sizeForAspect } from './local-video-request';
 
 /** The slice of the local sd-cli video engine this provider drives (injected, so tests need no Electron). */
@@ -44,18 +45,38 @@ export interface LocalSdVideoProviderOptions {
 /** sd-cli's classified failure that a CPU-placement retry can answer. */
 const OUT_OF_MEMORY = 'out-of-memory';
 
+const log = logEngine.createLogger('LocalSdVideo');
+
+interface RetryRung {
+  flags: Partial<LocalVideoRequest>;
+  /** Shown on the job card while the retry runs. */
+  label: string;
+  /** Only answers an out-of-memory in the VAE decode (tiling doesn't shrink sampling). */
+  decodeOnly?: boolean;
+}
+
 /**
- * CPU placement escalation on out-of-memory, one rung per retry: first the
- * weights offloaded and the text encoder on the CPU (Wan's umt5 encoder
- * expands to 5.9 GB), then the VAE too (its decode of 33 frames at 832×480
- * overflowed a 6 GB card after all 20 sampling steps). Each rung keeps the
- * GPU for as much as still fits; a rung the request already satisfies is
- * skipped.
+ * Escalation on out-of-memory, one rung per retry, under the same job (V1):
+ * first the decode in tiles on the GPU, then the weights offloaded + the text
+ * encoder on the CPU (Wan's umt5 expands to 5.9 GB), still tiling. The VAE is
+ * never moved to the CPU automatically: a CPU decode of a default Wan clip
+ * took 26–64 GB of commit and hours without finishing on every GPU e2e
+ * machine, so that is the user's call, named in the failure message. sd-cli
+ * has no option to save or reload the sampled latents, so every retry samples
+ * again — the card says so. A rung the request already satisfies is skipped.
  */
-const RETRY_LADDER: ReadonlyArray<Partial<LocalVideoRequest>> = [
-  { offloadToCpu: true, clipOnCpu: true },
-  { offloadToCpu: true, clipOnCpu: true, vaeOnCpu: true },
+const RETRY_LADDER: readonly RetryRung[] = [
+  { flags: { vaeTiling: true }, label: 'decoding in tiles on the GPU', decodeOnly: true },
+  {
+    flags: { offloadToCpu: true, clipOnCpu: true, vaeTiling: true },
+    label: 'weights offloaded, text encoder on the CPU, decoding in tiles',
+  },
 ];
+
+const DECODE_OOM_GIVE_UP =
+  'Ran out of GPU memory decoding the video, even in tiles with the weights offloaded. ' +
+  'Decoding on the CPU instead needs tens of GB of RAM and can take hours, so the app does not try it on its own. ' +
+  'Try a shorter clip, another aspect ratio or a smaller model.';
 
 function satisfies(request: LocalVideoRequest, rung: Partial<LocalVideoRequest>): boolean {
   return (Object.keys(rung) as Array<keyof LocalVideoRequest>).every((key) => request[key] === rung[key]);
@@ -66,6 +87,8 @@ interface LocalJob {
   /** The engine request currently carrying this job (changes on a retry). */
   engineId: string;
   request: LocalVideoRequest;
+  /** What the current retry is doing, shown on the card (V1); unset before any retry. */
+  retryNote?: string;
   /** Rungs of RETRY_LADDER used so far. */
   retries: number;
   progress?: VideoJobProgress;
@@ -219,7 +242,7 @@ export class LocalSdVideoProvider implements VideoProvider {
     }
     switch (job.status) {
       case 'pending':
-        return { status: 'pending' };
+        return { status: 'pending', ...(job.progress ? { progress: job.progress } : {}) };
       case 'running':
         return { status: 'running', ...(job.progress ? { progress: job.progress } : {}) };
       case 'completed': {
@@ -272,7 +295,12 @@ export class LocalSdVideoProvider implements VideoProvider {
       const job = this.jobFor(p.requestId);
       if (!job) return;
       job.status = 'running';
-      job.progress = { step: p.step, totalSteps: p.totalSteps, percent: p.percent };
+      // After the last step sd-cli decodes with no progress line: say so (V1).
+      const decoding = p.totalSteps > 0 && p.step >= p.totalSteps;
+      const note = [job.retryNote, decoding ? 'Sampling done, decoding the frames (can take minutes)' : undefined]
+        .filter(Boolean)
+        .join(' · ');
+      job.progress = { step: p.step, totalSteps: p.totalSteps, percent: p.percent, ...(note ? { note } : {}) };
     };
     this.engine.onComplete = (requestId, result) => {
       const job = this.jobFor(requestId);
@@ -284,32 +312,40 @@ export class LocalSdVideoProvider implements VideoProvider {
     this.engine.onError = (requestId, error, code) => {
       const job = this.jobFor(requestId);
       if (!job) return;
-      // Out of memory after the last sampling step is the VAE decode: go
-      // straight to the rung that moves the VAE, rather than sampling again
-      // only to fail at the same place.
+      // Out of memory after the last sampling step is the VAE decode; earlier
+      // it is sampling, which a tiling-only rung can't help.
       const decodeFailed =
         job.progress !== undefined && job.progress.totalSteps > 0 && job.progress.step >= job.progress.totalSteps;
-      if (code === OUT_OF_MEMORY && decodeFailed) {
-        const vaeRung = RETRY_LADDER.findIndex((r) => r.vaeOnCpu);
-        if (vaeRung > job.retries) job.retries = vaeRung;
+      const outOfMemory = code === OUT_OF_MEMORY;
+      if (outOfMemory) {
+        while (
+          job.retries < RETRY_LADDER.length &&
+          (satisfies(job.request, RETRY_LADDER[job.retries].flags) || (RETRY_LADDER[job.retries].decodeOnly && !decodeFailed))
+        ) {
+          job.retries++;
+        }
       }
-      while (job.retries < RETRY_LADDER.length && satisfies(job.request, RETRY_LADDER[job.retries])) job.retries++;
-      const rung = code === OUT_OF_MEMORY ? RETRY_LADDER[job.retries] : undefined;
+      const rung = outOfMemory ? RETRY_LADDER[job.retries] : undefined;
+      const stage = decodeFailed ? 'the decode' : 'sampling';
       if (rung) {
-        // Same job, next rung of the ladder; the fit estimate counts the model
-        // file, not what sd-cli actually keeps on the card.
-        const retryRequest: LocalVideoRequest = { ...job.request, ...rung };
+        // Same job, next rung — visible on the card and in the log, never silent.
+        const retryRequest: LocalVideoRequest = { ...job.request, ...rung.flags };
         const retryId = this.engine.enqueue(retryRequest);
         job.retries += 1;
+        job.retryNote =
+          `Out of GPU memory in ${stage}. Retry ${job.retries} of ${RETRY_LADDER.length}: ${rung.label} ` +
+          '(sampling runs again, sd-cli cannot keep the sampled frames)';
+        log.warn('Out of GPU memory, retrying', { modelId: job.request.modelId, stage, rung: job.retries, flags: rung.flags });
         job.request = retryRequest;
         job.engineId = retryId;
         job.status = 'pending';
-        job.progress = undefined;
+        job.progress = { step: 0, totalSteps: 0, percent: 0, note: job.retryNote };
         this.byEngineId.set(retryId, this.byEngineId.get(requestId) ?? requestId);
         return;
       }
+      if (outOfMemory) log.warn('Out of GPU memory, no retry left', { modelId: job.request.modelId, stage });
       job.status = 'failed';
-      job.error = error;
+      job.error = outOfMemory && decodeFailed && !job.request.vaeOnCpu ? DECODE_OOM_GIVE_UP : error;
       this.releaseInput(job);
     };
   }

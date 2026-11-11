@@ -122,6 +122,8 @@ export interface VideoGenerationRequest {
   clipOnCpu?: boolean;
   /** Run the VAE on the CPU (`--vae-on-cpu`). */
   vaeOnCpu?: boolean;
+  /** `--vae-tiling`: decode on the GPU in tiles (V1; planned by the preflight, first OOM retry rung). */
+  vaeTiling?: boolean;
 }
 
 export interface VideoGenerationResult {

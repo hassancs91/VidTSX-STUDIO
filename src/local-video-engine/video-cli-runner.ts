@@ -71,6 +71,9 @@ export function buildVideoArgs(
   if (request.clipOnCpu) {
     args.push('--clip-on-cpu');
   }
+  if (request.vaeTiling) {
+    args.push('--vae-tiling');
+  }
   if (request.vaeOnCpu) {
     args.push('--vae-on-cpu');
   }

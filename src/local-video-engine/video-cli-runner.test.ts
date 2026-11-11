@@ -80,6 +80,14 @@ describe('buildVideoArgs', () => {
     expect(args).toContain('--offload-to-cpu');
   });
 
+  it('passes --vae-tiling only when the request asks for it (V1)', () => {
+    expect(buildVideoArgs(wanModel(), req({}), 'o.webm')).not.toContain('--vae-tiling');
+    const args = buildVideoArgs(wanModel(), req({ vaeTiling: true, clipOnCpu: true }), 'o.webm');
+    expect(args).toContain('--vae-tiling');
+    expect(args).toContain('--clip-on-cpu');
+    expect(args).not.toContain('--vae-on-cpu');
+  });
+
   it('maps the full LTX companion set to its flags', () => {
     const model = wanModel({
       family: 'ltx',

@@ -111,6 +111,8 @@ export interface VideoJobProgress {
   step: number;
   totalSteps: number;
   percent: number;
+  /** What the run is doing beyond the step count (decoding, an out-of-memory retry and its rung — V1). */
+  note?: string;
 }
 
 export type VideoPollResult =

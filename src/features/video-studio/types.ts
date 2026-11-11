@@ -51,7 +51,7 @@ export interface VideoJobView extends VideoJobSeed {
   status: 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
   submittedAt: number;
   /** Step progress while running — the local sd-cli provider reports it; cloud providers do not. */
-  progress?: { step: number; totalSteps: number; percent: number };
+  progress?: { step: number; totalSteps: number; percent: number; note?: string };
   error?: string;
   blocked?: import('../../shared/content-safety').ContentSafetyBlockInfo;
   /** A cancel is in flight; the push settles it. */
