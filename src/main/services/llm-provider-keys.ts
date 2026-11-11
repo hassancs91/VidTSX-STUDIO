@@ -14,10 +14,15 @@ export const llmProviderKeys = {
     return { ...rest, hasApiKey: Boolean(apiKey) };
   },
 
-  /** A renderer-sent provider as main stores/uses it: typed key, else the stored key. */
+  /**
+   * A renderer-sent provider as main stores/uses it: a typed key, else no key
+   * when the renderer sent the remove intent (X1), else the stored key.
+   */
   withStoredKey(provider: LlmProviderConfig, stored: ProviderConfig[]): ProviderConfig {
-    const { apiKey, hasApiKey: _hasApiKey, ...rest } = provider;
-    const key = apiKey && apiKey.trim() ? apiKey : stored.find((p) => p.id === provider.id)?.apiKey;
+    const { apiKey, hasApiKey: _hasApiKey, removeApiKey, ...rest } = provider;
+    if (apiKey && apiKey.trim()) return { ...rest, apiKey };
+    if (removeApiKey) return rest;
+    const key = stored.find((p) => p.id === provider.id)?.apiKey;
     return key ? { ...rest, apiKey: key } : rest;
   },
 };

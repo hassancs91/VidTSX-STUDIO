@@ -127,6 +127,52 @@ describe('S1 — save and test use main\'s stored key', () => {
     expect(saved.find((p) => p.id === 'claude-api')?.apiKey).toBe(NEW_KEY);
   });
 
+  it('X1 — an explicit remove intent deletes the stored key, and nothing echoes a key', async () => {
+    state.providers = [claudeApi];
+    const { providers } = await handleLlmProvidersGet();
+    const edited = providers.map((p) => (p.id === 'claude-api' ? { ...p, removeApiKey: true } : p));
+    const result = await handleLlmProvidersSave(event, { providers: edited, activeProvider: 'claude-api' });
+
+    expect(result.success).toBe(true);
+    expect(JSON.stringify(result)).not.toContain(FAKE_KEY);
+    const saved = state.saved?.providers as ProviderConfig[];
+    const claude = saved.find((p) => p.id === 'claude-api');
+    expect(claude).toBeDefined();
+    expect(claude).not.toHaveProperty('apiKey');
+    expect(claude).not.toHaveProperty('removeApiKey');
+    expect(JSON.stringify(saved)).not.toContain(FAKE_KEY);
+
+    // The next read reports no key (and still carries none).
+    state.providers = saved;
+    const after = await handleLlmProvidersGet();
+    expect(after.providers.find((p) => p.id === 'claude-api')?.hasApiKey).toBe(false);
+    expect(JSON.stringify(after)).not.toContain(FAKE_KEY);
+  });
+
+  it('X1 — a typed key wins over a stale remove intent', async () => {
+    state.providers = [claudeApi];
+    const { providers } = await handleLlmProvidersGet();
+    const edited = providers.map((p) =>
+      p.id === 'claude-api' ? { ...p, removeApiKey: true, apiKey: NEW_KEY } : p,
+    );
+    await handleLlmProvidersSave(event, { providers: edited, activeProvider: 'claude-api' });
+
+    const saved = state.saved?.providers as ProviderConfig[];
+    expect(saved.find((p) => p.id === 'claude-api')?.apiKey).toBe(NEW_KEY);
+    for (const p of saved) expect(p).not.toHaveProperty('removeApiKey');
+  });
+
+  it('X1 — a connection test with a remove intent does not use the stored key', async () => {
+    state.providers = [claudeApi];
+    const { providers } = await handleLlmProvidersGet();
+    const provider = providers.find((p) => p.id === 'claude-api');
+    if (!provider) throw new Error('claude-api missing');
+    await handleLlmProviderTest(event, { provider: { ...provider, removeApiKey: true } });
+
+    const registered = state.registered[0] as ProviderConfig | undefined;
+    expect(registered?.apiKey).toBeUndefined();
+  });
+
   it('a connection test without a key runs with the stored key', async () => {
     state.providers = [claudeApi];
     const { providers } = await handleLlmProvidersGet();

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Eye, EyeOff, Check, X, Loader2 } from 'lucide-react';
 import { Button, StatusBadge, TextInput } from '@shared/components';
 import type { LlmProviderConfig } from '@shared/ipc/types';
+import { llmKeyIntent } from '@shared/services/llm-key-intent';
 import { CapabilityBadge } from './CapabilityBadge';
 import { EnabledToggle } from './EnabledToggle';
 
@@ -31,8 +32,10 @@ export function LlmProviderRow({ provider, isCustom, testState, onUpdate, onTest
   const [expanded, setExpanded] = useState(false);
   const isSubscription = provider.authMode === 'subscription';
   const needsApiKey = provider.authMode === 'api-key';
-  // Main never sends a saved key (S1); `apiKey` is only what the user types here.
-  const hasKey = !!provider.hasApiKey || !!provider.apiKey;
+  // Main never sends a saved key (S1); `apiKey` is only what the user types here,
+  // and "Remove key" only sends an intent (X1).
+  const hasKey = llmKeyIntent.hasKey(provider);
+  const removing = llmKeyIntent.isRemoving(provider);
 
   return (
     <div className={`p-3 ${provider.enabled ? '' : 'opacity-60'}`} style={{ borderBottom: '0.5px solid var(--color-border)' }}>
@@ -43,6 +46,7 @@ export function LlmProviderRow({ provider, isCustom, testState, onUpdate, onTest
           <CapabilityBadge label="LLMs" />
           {isSubscription && <StatusBadge tone="success">Subscription</StatusBadge>}
           {isCustom && <StatusBadge tone="warn">Custom</StatusBadge>}
+          {needsApiKey && removing && <StatusBadge tone="warn">Removing on save</StatusBadge>}
           {needsApiKey && hasKey && !expanded && (
             <StatusBadge tone="success">Key saved</StatusBadge>
           )}
@@ -96,9 +100,16 @@ export function LlmProviderRow({ provider, isCustom, testState, onUpdate, onTest
                 <TextInput
                   type={showKey ? 'text' : 'password'}
                   value={provider.apiKey || ''}
-                  onChange={(e) => onUpdate(provider.id, { apiKey: e.target.value })}
-                  placeholder={provider.hasApiKey ? 'Enter a new key to replace...' : 'Enter API key...'}
+                  onChange={(e) => onUpdate(provider.id, llmKeyIntent.type(e.target.value))}
+                  placeholder={
+                    removing
+                      ? 'Key will be removed on save'
+                      : provider.hasApiKey
+                        ? 'Enter a new key to replace...'
+                        : 'Enter API key...'
+                  }
                   className="flex-1"
+                  aria-label={`${provider.name} API key`}
                 />
                 <button
                   className="flex items-center justify-center w-[26px] h-[26px] rounded-[6px] text-text-muted hover:bg-app-hover transition-colors"
@@ -107,6 +118,17 @@ export function LlmProviderRow({ provider, isCustom, testState, onUpdate, onTest
                 >
                   {showKey ? <EyeOff size={14} strokeWidth={2} /> : <Eye size={14} strokeWidth={2} />}
                 </button>
+                {provider.hasApiKey && !provider.removeApiKey && (
+                  <button
+                    type="button"
+                    onClick={() => onUpdate(provider.id, llmKeyIntent.remove())}
+                    className="cursor-pointer px-1 text-[10px] text-text-dim transition-colors hover:text-accent-red"
+                    title="Remove this key on save"
+                    data-llm-key-remove={provider.id}
+                  >
+                    Remove key
+                  </button>
+                )}
               </div>
             </div>
           )}

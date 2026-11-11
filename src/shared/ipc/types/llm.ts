@@ -23,6 +23,11 @@ export interface LlmProviderConfig {
   apiKey?: string;
   /** Set by main in llmProvidersGet: a key is stored for this provider. */
   hasApiKey?: boolean;
+  /**
+   * WRITE-ONLY intent (bug X1): delete main's stored key for this provider on
+   * save (a typed `apiKey` still wins). Never stored, never sent back.
+   */
+  removeApiKey?: boolean;
   baseURL?: string;
   defaultModel: string;
   enabled: boolean;
