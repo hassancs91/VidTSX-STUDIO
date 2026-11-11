@@ -76,6 +76,11 @@ export const generateImageTool: AgentToolDef<GenerateImageArgs> = {
   ports: {
     label: 'Generate Image',
     category: 'image',
+    // R1: cloud images bill per image; the Run form prices each node from its
+    // provider + model (`shared/flows/node-price.ts`), this is the fallback.
+    priced: true,
+    priceHint: () =>
+      'per image on a cloud provider (fal Nano Banana Pro $0.15, Nano Banana 2 $0.04); free on Local or a subscription',
     inputs: [
       { id: 'prompt', label: 'Prompt', dataType: 'text', required: true, argKey: 'prompt' },
       { id: 'sourceImage', label: 'Source', dataType: 'image', argKey: 'sourceImage' },

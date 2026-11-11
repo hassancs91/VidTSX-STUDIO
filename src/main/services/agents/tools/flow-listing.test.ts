@@ -21,7 +21,7 @@ vi.mock('../../flows/flow-service', () => ({
 }));
 
 await import('./registry');
-const { clearFlowListingCacheForTests, describeFlow, installedFlowsListing, pricedNodesOf, pricedSummary } = await import('./flow-listing');
+const { clearFlowListingCacheForTests, describeFlow, installedFlowsListing, pricedNodeLine, pricedNodesOf, pricedSummary } = await import('./flow-listing');
 
 const ROOT = path.resolve(__dirname, '../../../../../resources/flows/vidtsx');
 async function fixture(name: string): Promise<FlowDoc> {
@@ -38,14 +38,36 @@ describe('priced listing', () => {
   it('prices add-effect from its model and duration (Kling 2.5 Turbo Pro, 5 s ≈ $0.35)', async () => {
     const doc = await fixture('add-effect');
     const priced = pricedNodesOf(doc);
-    expect(priced).toHaveLength(1);
-    expect(priced[0]).toMatchObject({ nodeId: 'n-clip', toolId: 'generate_video', usd: 0.35 });
-    expect(priced[0].text).toBe('generate_video (kling-2.5-turbo-pro, 5 s ≈ $0.35)');
-    expect(pricedSummary(doc)).toBe('Priced steps: generate_video (kling-2.5-turbo-pro, 5 s ≈ $0.35) — expect about $0.35.');
+    // R1: the image step is named too; it is left on the active provider, which
+    // the cached listing can't know, so it carries the per-image hint, no usd.
+    expect(priced).toHaveLength(2);
+    expect(priced[0]).toMatchObject({ nodeId: 'n-image', toolId: 'generate_image' });
+    expect(priced[0].usd).toBeUndefined();
+    expect(priced[0].text).toContain('per image on a cloud provider');
+    expect(priced[1]).toMatchObject({ nodeId: 'n-clip', toolId: 'generate_video', usd: 0.35 });
+    expect(priced[1].text).toBe('generate_video (kling-2.5-turbo-pro, 5 s ≈ $0.35)');
+    expect(pricedSummary(doc)).toContain('— at least $0.35 plus the steps without a known rate.');
   });
 
-  it('a flow with no priced node says so', async () => {
-    expect(pricedSummary(await fixture('thumbnail'))).toBe('Priced steps: none (LLM turns run on the session provider).');
+  it('R1: an image node pinned to a provider + model is priced from them; a local one is free', () => {
+    const node = (config: Record<string, unknown>) => ({
+      id: 'n',
+      toolId: 'generate_image',
+      position: { x: 0, y: 0 },
+      config,
+      pause: false,
+    });
+    expect(pricedNodeLine(node({ providerId: 'fal', model: 'nano-banana-2', count: 3 }))).toMatchObject({
+      text: 'generate_image (fal nano-banana-2, 3 images ≈ $0.12)',
+      usd: 0.12,
+    });
+    expect(pricedNodeLine(node({ providerId: 'local', model: 'sdxl-lightning' }))).toBeNull();
+  });
+
+  it('R1: a flow whose LLM + image steps run on the session / active provider names them, with no total', async () => {
+    const summary = pricedSummary(await fixture('thumbnail'));
+    expect(summary).toContain('generate_text (billed per token');
+    expect(summary).not.toContain('expect about');
   });
 
   it('describes a flow with its id, steps, outputs, priced line and params', async () => {

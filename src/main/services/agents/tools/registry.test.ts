@@ -148,7 +148,8 @@ describe('registry ports and node specs', () => {
     expect(video?.priced).toBe(true);
     expect(video?.priceHint).toMatch(/\$\d/);
     expect(video?.priceHint).toContain('/s');
-    expect(listNodeSpecs(ALL).find((s) => s.id === 'generate_image')?.priced).toBeUndefined();
+    // R1: cloud images bill per image — the image node is priced too.
+    expect(listNodeSpecs(ALL).find((s) => s.id === 'generate_image')?.priced).toBe(true);
   });
 
   it('each node has exactly one primary output the canvas can derive sinks from', () => {

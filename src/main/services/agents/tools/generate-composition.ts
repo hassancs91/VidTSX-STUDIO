@@ -112,6 +112,9 @@ export const generateCompositionTool: AgentToolDef<GenerateCompositionArgs> = {
   ports: {
     label: 'Generate Composition',
     category: 'composition',
+    // R1: a build bills tokens on the Claude API key (a Quick build measured $0.08).
+    priced: true,
+    priceHint: () => 'billed per token on the Claude API key (a Quick build measured ≈ $0.08); free on a subscription',
     inputs: [
       { id: 'brief', label: 'Brief', dataType: 'text', required: true, argKey: 'brief' },
       { id: 'image', label: 'Image', dataType: 'image', argKey: 'referenceImage' },

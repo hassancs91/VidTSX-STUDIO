@@ -98,6 +98,9 @@ export const generateTextTool: AgentToolDef<GenerateTextArgs> = {
   ports: {
     label: 'Generate Text',
     category: 'text',
+    // R1: an LLM call bills tokens on an API-key provider.
+    priced: true,
+    priceHint: () => 'billed per token on an API-key provider; free on a subscription or a local model',
     inputs: [{ id: 'prompt', label: 'Prompt', dataType: 'text', required: true, argKey: 'prompt' }],
     outputs: [{ id: 'text', label: 'Text', dataType: 'text', from: 'field:text' }],
     configSchema: [
