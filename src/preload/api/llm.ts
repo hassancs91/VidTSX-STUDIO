@@ -3,6 +3,7 @@ import { IPC } from '../../shared/ipc/channels';
 import type {
   LlmCancelRequest,
   LlmCancelResponse,
+  LlmClaudeSignInResponse,
   LlmChatGenerateRequest,
   LlmChatGenerateResponse,
   LlmGenerateRequest,
@@ -29,4 +30,7 @@ export const llmApi = {
     ipcRenderer.invoke(IPC.LLM_CHAT_GENERATE, data),
   llmCancel: (data?: LlmCancelRequest): Promise<LlmCancelResponse> =>
     ipcRenderer.invoke(IPC.LLM_CANCEL, data),
+  /** C1: Claude Code sign-in window (bundled exe, updates off). */
+  llmClaudeSignIn: (): Promise<LlmClaudeSignInResponse> =>
+    ipcRenderer.invoke(IPC.LLM_CLAUDE_SIGN_IN),
 };

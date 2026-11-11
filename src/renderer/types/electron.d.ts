@@ -65,6 +65,7 @@ import type {
   LlmChatGenerateResponse,
   LlmCancelRequest,
   LlmCancelResponse,
+  LlmClaudeSignInResponse,
   SkillsListResponse,
   ImageStudioFolderCreateRequest,
   ImageStudioFolderCreateResponse,
@@ -280,6 +281,7 @@ export interface ElectronAPI {
   llmGenerate: (data: LlmGenerateRequest) => Promise<LlmGenerateResponse>;
   llmChatGenerate: (data: LlmChatGenerateRequest) => Promise<LlmChatGenerateResponse>;
   llmCancel: (data?: LlmCancelRequest) => Promise<LlmCancelResponse>;
+  llmClaudeSignIn: () => Promise<LlmClaudeSignInResponse>;
 
   skillsList: () => Promise<SkillsListResponse>;
 

@@ -9,7 +9,7 @@ import { logEngine } from "../../logging/log-engine";
 const log = logEngine.createLogger('ClaudeSession');
 
 export const CLI_NOT_INSTALLED_MSG =
-  "Claude Code CLI is not installed. Install it with: npm install -g @anthropic-ai/claude-code";
+  "The Claude Code program that ships with VidTSX is missing. Reinstall VidTSX, then sign in from AI › Providers › Claude (subscription) › Sign in.";
 
 /** Fields shared by SDKResultSuccess/SDKResultError that signal a failed run. */
 export interface SdkResultErrorFields {

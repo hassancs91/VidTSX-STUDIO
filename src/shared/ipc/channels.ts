@@ -149,6 +149,7 @@ export const IPC = {
   LLM_GENERATE: 'llm:generate',
   LLM_CHAT_GENERATE: 'llm:chat:generate',
   LLM_CANCEL: 'llm:cancel',
+  LLM_CLAUDE_SIGN_IN: 'llm:claude:sign-in',
 
   // Skills registry
   SKILLS_LIST: 'skills:list',

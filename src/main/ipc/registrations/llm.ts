@@ -8,6 +8,7 @@ import {
   handleLlmChatGenerate,
   handleLlmCancel,
 } from '../llm-handlers';
+import { handleLlmClaudeSignIn } from '../claude-sign-in-handlers';
 import {
   handleSkillsList,
 } from '../skills-handlers';
@@ -19,5 +20,6 @@ export function registerLlmIpc(): void {
   ipcMain.handle(IPC.LLM_GENERATE, handleLlmGenerate);
   ipcMain.handle(IPC.LLM_CHAT_GENERATE, handleLlmChatGenerate);
   ipcMain.handle(IPC.LLM_CANCEL, handleLlmCancel);
+  ipcMain.handle(IPC.LLM_CLAUDE_SIGN_IN, handleLlmClaudeSignIn);
   ipcMain.handle(IPC.SKILLS_LIST, handleSkillsList);
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Loader2, X } from 'lucide-react';
 import { Button, StatusBadge, TextInput } from '@shared/components';
 import type { LlmProviderConfig } from '@shared/ipc/types';
+import { useClaudeSignIn } from '../../hooks/useClaudeSignIn';
 import { CapabilityBadge } from './CapabilityBadge';
 import { EnabledToggle } from './EnabledToggle';
 import type { LlmProviderTestState } from './LlmProviderRow';
@@ -21,6 +22,7 @@ interface LlmSubscriptionRowProps {
  */
 export function LlmSubscriptionRow({ provider, testState, onUpdate, onTest }: LlmSubscriptionRowProps) {
   const [expanded, setExpanded] = useState(false);
+  const claude = useClaudeSignIn();
   const result = testState && !testState.testing ? testState : undefined;
 
   return (
@@ -52,8 +54,19 @@ export function LlmSubscriptionRow({ provider, testState, onUpdate, onTest }: Ll
       }
       detail={
         <div className="text-[11px] leading-snug text-text-muted">
-          Uses the Claude Code sign-in on this machine — nothing to enter. Run <code className="text-text-primary">claude</code> once in a
-          terminal if you have not signed in yet.
+          Uses the Claude Code sign-in on this machine — nothing to enter. Not signed in yet? Click{' '}
+          <button
+            type="button"
+            onClick={() => void claude.signIn()}
+            disabled={claude.opening}
+            className="cursor-pointer text-accent-light underline-offset-2 hover:underline disabled:cursor-default disabled:opacity-60"
+          >
+            Sign in
+          </button>
+          : a window opens, finish in your browser, then Test connection.
+          {claude.result && !claude.result.success && (
+            <span className="mt-1 block text-accent-red">{claude.result.error}</span>
+          )}
         </div>
       }
       actions={

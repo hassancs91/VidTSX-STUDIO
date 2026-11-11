@@ -169,3 +169,9 @@ export interface LlmChatGenerateResponse {
   debugLog?: string[];
   usage?: LlmUsageIpc;
 }
+
+/** C1: opens the bundled Claude Code's sign-in in its own window, updates off. */
+export interface LlmClaudeSignInResponse {
+  success: boolean;
+  error?: string;
+}
