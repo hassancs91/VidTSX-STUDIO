@@ -233,7 +233,11 @@ export function planSyncProbes(project: StudioProject, options: SyncPlanOptions)
       t,
       frame,
       clipId: slot.clip.id,
-      sourceSec: (slot.clip.sourceIn ?? 0) + (t - slot.clip.timelineStart),
+      // D1: a sped clip plays (t − start) × speed of source.
+      sourceSec:
+        (slot.clip.sourceIn ?? 0) +
+        (t - slot.clip.timelineStart) *
+          (slot.clip.speed !== undefined && slot.clip.speed > 0 ? slot.clip.speed : 1),
       exportRect: slot.rects.exportRect,
       sourceRect: slot.rects.sourceRect,
       overlays,

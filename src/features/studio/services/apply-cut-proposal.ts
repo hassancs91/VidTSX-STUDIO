@@ -7,11 +7,11 @@
 // lane loses is also taken out of the tracks that don't play a cut asset —
 // shots placed against the footage stay aligned with it (ripple-ops.ts).
 //
-// Cut spans are SOURCE seconds; clips map them through sourceIn/duration.
+// Cut spans are SOURCE seconds; clips map them through sourceIn/duration/speed.
 
 import { masterLane } from '@shared/studio';
 import type { StudioClip, StudioProposal, StudioTimeline } from '../types';
-import { MIN_CLIP_DURATION, makeClipId } from './timeline-ops';
+import { MIN_CLIP_DURATION, clipRate, makeClipId } from './timeline-ops';
 import { cutSpanFromClips, cutSpanFromMarkers } from './ripple-ops';
 
 interface Span {
@@ -46,37 +46,38 @@ function acceptedSpansByAsset(proposal: StudioProposal): Map<string, Span[]> {
   return byAsset;
 }
 
-/** The clip's source range minus the cut spans, in source seconds. */
-function keptPieces(sourceIn: number, sourceEnd: number, cuts: Span[]): Span[] {
+/** The clip's source range minus the cut spans, in source seconds. A piece
+ *  must last MIN_CLIP_DURATION on the timeline, i.e. that × rate of source. */
+function keptPieces(sourceIn: number, sourceEnd: number, cuts: Span[], rate: number): Span[] {
+  const minSource = MIN_CLIP_DURATION * rate;
   const pieces: Span[] = [];
   let cursor = sourceIn;
   for (const cut of cuts) {
     if (cut.end <= sourceIn || cut.start >= sourceEnd) continue;
     const from = Math.max(cut.start, sourceIn);
-    if (from - cursor >= MIN_CLIP_DURATION) pieces.push({ start: cursor, end: from });
+    if (from - cursor >= minSource) pieces.push({ start: cursor, end: from });
     cursor = Math.max(cursor, Math.min(cut.end, sourceEnd));
   }
-  if (sourceEnd - cursor >= MIN_CLIP_DURATION) pieces.push({ start: cursor, end: sourceEnd });
+  if (sourceEnd - cursor >= minSource) pieces.push({ start: cursor, end: sourceEnd });
   return pieces;
 }
 
 /** The clip's timeline spans that are NOT in `pieces` — what a cut removes. */
 function removedTimelineSpans(clip: StudioClip, pieces: Span[]): Span[] {
   const sourceIn = clip.sourceIn ?? 0;
+  const rate = clipRate(clip);
+  const toTimeline = (t: number) => clip.timelineStart + (t - sourceIn) / rate;
   const spans: Span[] = [];
   let cursor = sourceIn;
   for (const piece of pieces) {
     if (piece.start - cursor > 1e-9) {
-      spans.push({
-        start: clip.timelineStart + (cursor - sourceIn),
-        end: clip.timelineStart + (piece.start - sourceIn),
-      });
+      spans.push({ start: toTimeline(cursor), end: toTimeline(piece.start) });
     }
     cursor = piece.end;
   }
-  if (sourceIn + clip.duration - cursor > 1e-9) {
+  if (sourceIn + clip.duration * rate - cursor > 1e-9) {
     spans.push({
-      start: clip.timelineStart + (cursor - sourceIn),
+      start: toTimeline(cursor),
       end: clip.timelineStart + clip.duration,
     });
   }
@@ -151,9 +152,12 @@ export function applyCutProposal(
         next.push(shift > 0 ? { ...clip, timelineStart: newStart } : clip);
         continue;
       }
+      // D1: cuts are SOURCE seconds; the clip plays duration × speed of source,
+      // and every kept piece lasts its source length ÷ speed on the timeline.
       const sourceIn = clip.sourceIn ?? 0;
-      const pieces = keptPieces(sourceIn, sourceIn + clip.duration, cuts);
-      const kept = pieces.reduce((sum, p) => sum + (p.end - p.start), 0);
+      const rate = clipRate(clip);
+      const pieces = keptPieces(sourceIn, sourceIn + clip.duration * rate, cuts, rate);
+      const kept = pieces.reduce((sum, p) => sum + (p.end - p.start) / rate, 0);
       if (pieces.length === 1 && Math.abs(kept - clip.duration) < 1e-6) {
         // Untouched by any cut — only the ripple shift applies.
         next.push(shift > 0 ? { ...clip, timelineStart: newStart } : clip);
@@ -169,11 +173,11 @@ export function applyCutProposal(
           ...clip,
           id: index === 0 ? clip.id : makeClipId(),
           timelineStart: cursor,
-          duration: piece.end - piece.start,
+          duration: (piece.end - piece.start) / rate,
           sourceIn: piece.start,
           origin: { by: 'agent', proposalId: proposal.id },
         });
-        cursor += piece.end - piece.start;
+        cursor += (piece.end - piece.start) / rate;
       });
       shift += clip.duration - kept;
     }

@@ -255,7 +255,7 @@ export function trimClipRippleAll(
     }
     const sourceLimit =
       sourceDuration !== undefined
-        ? start + Math.max(MIN_CLIP_DURATION, sourceDuration - sourceIn)
+        ? start + Math.max(MIN_CLIP_DURATION, (sourceDuration - sourceIn) / clipRate(clip))
         : Number.POSITIVE_INFINITY;
     const newEnd = Math.min(sourceLimit, atSeconds);
     if (newEnd <= end + EPS) return timeline;
@@ -272,7 +272,7 @@ export function trimClipRippleAll(
   }
   // Reveal earlier source: the clip and everything after it move right by the
   // extension, then the clip's start comes back to where it was.
-  const earliest = Math.max(0, start - sourceIn);
+  const earliest = Math.max(0, start - sourceIn / clipRate(clip));
   const newStart = Math.max(earliest, atSeconds);
   const delta = start - newStart;
   if (delta <= EPS) return timeline;

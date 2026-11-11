@@ -92,12 +92,13 @@ describe('resolveCutAnchor — the fixed { timelineStart: t } fallback', () => {
     expect(resolveCutAnchor(tl, { cut: 1, offset: -0.5 }, 0.7)).toMatchObject({ ok: true, t: 2.5, at: { timelineStart: 2.5 } });
   });
 
-  it('a speed-2 clip after the cut with offset ≠ 0 (the renderer mapping ignores speed)', () => {
+  it('a speed-2 clip after the cut with offset ≠ 0 anchors to source (the shared mapping applies speed since D1)', () => {
     const tl = timelineOf([video('e3v-c1', 0, 3, 0), video('e3v-c2', 3, 3, 4, { speed: 2 })]);
+    // 0.5 s of timeline at 2× = 1 s of source after sourceIn 4 → source 5, which maps back to 3.5.
     expect(resolveCutAnchor(tl, { cut: 1, offset: 0.5 }, 0.7)).toEqual({
       ok: true,
       t: 3.5,
-      at: { timelineStart: 3.5 },
+      at: { anchorAssetId: expect.any(String), sourceStart: 5 },
       atLabel: '0.50 s after cut 1 (0:03.50 on the timeline)',
     });
   });

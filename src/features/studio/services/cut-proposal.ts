@@ -12,7 +12,7 @@ import { masterLane } from '@shared/studio';
 import { mapSourceSpanToTimeline } from '@shared/studio/source-span-map';
 import type { CutQaItem, CutQaReport } from '@shared/types/studio-cut-plan';
 import type { StudioProposal, StudioProposalItem, StudioTimeline } from '../types';
-import { clipEndTime } from './timeline-ops';
+import { clipEndTime, clipRate } from './timeline-ops';
 
 export {
   DEAD_AIR_MIN,
@@ -140,8 +140,8 @@ export interface QaSpot {
  * inside a span the proposal removes (an editorial tail can land past its
  * cut's start; a dragged edge can swallow a join) plays at that cut's join —
  * the kept edge, what the user will hear. Null when no clip plays it (trimmed
- * away) or the item names no asset. Clip speed is not applied, like
- * `mapCutItemToTimeline` and the cut apply.
+ * away) or the item names no asset. Source offsets go through the clip's
+ * speed, like `mapCutItemToTimeline` and the cut apply (D1).
  */
 export function mapQaItemToTimeline(
   result: StudioTimeline,
@@ -194,8 +194,10 @@ function sourceTimeOnTimeline(
       .sort((a, b) => a.timelineStart - b.timelineStart);
     for (const clip of clips) {
       const sourceIn = clip.sourceIn ?? 0;
-      if (t < sourceIn - QA_EDGE_SLACK_S || t > sourceIn + clip.duration + QA_EDGE_SLACK_S) continue;
-      return clip.timelineStart + Math.min(Math.max(t - sourceIn, 0), clip.duration);
+      const rate = clipRate(clip);
+      const sourceEnd = sourceIn + clip.duration * rate;
+      if (t < sourceIn - QA_EDGE_SLACK_S || t > sourceEnd + QA_EDGE_SLACK_S) continue;
+      return clip.timelineStart + Math.min(Math.max((t - sourceIn) / rate, 0), clip.duration);
     }
   }
   return null;

@@ -5,8 +5,9 @@
 // clip the insert is ANCHORED to that footage's source second — it follows
 // later trims and ripples until applied — but only when the shared
 // source→timeline mapping (what the renderer does at apply) puts the span's
-// first region exactly at `t`; otherwise (speed ≠ 1, the same source played
-// earlier, an image / TSX side) it is the fixed `{ timelineStart: t }`.
+// first region exactly at `t` (the mapping applies clip speed since D1);
+// otherwise (the same source played earlier, an image / TSX side) it is the
+// fixed `{ timelineStart: t }`.
 
 import type { StudioClip, StudioTimeline } from '../../../../shared/types/studio';
 import { formatTimelineTc, masterTimelineModel } from '../../../../shared/studio/timeline-cuts';
