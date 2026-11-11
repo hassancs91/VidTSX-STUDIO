@@ -1,0 +1,93 @@
+/**
+ * Image-model memory estimate for the offload planner (bug I1). Pure: file
+ * names + sizes + resolution in, a per-stage {@link MemoryBudget} out.
+ *
+ * Weights = file sizes, except fp8 safetensors: the Vulkan sd-cli has no fp8
+ * type and converts them to f16 on load, doubling them in VRAM (measured on
+ * Flux: t5xxl_fp8_e4m3fn 4.9 GB on disk → text encoders 9,318 MiB in VRAM).
+ *
+ * Compute buffers scale with the pixel count. Only families measured on a real
+ * GPU carry a calibration; every other family keeps the fit badge's flat
+ * activation overhead and no decode term, so its argv doesn't change until it
+ * is measured (I3/I2 add `sdxl` here from their own measurements).
+ */
+import type { MemoryBudget } from '@shared/model-library/offload-plan';
+import type { CompanionRequirement, SdModelFamily } from './types';
+
+const GIB = 1024 ** 3;
+/** Same flat sampling overhead the fit badge uses (`fit.ts` ACTIVATION_OVERHEAD_GB). */
+const DEFAULT_SAMPLING_GIB = 1.5;
+
+/** Compute buffers of a family at 1 MP (1024²), GiB; scaled linearly by pixels. */
+export interface SdComputeProfile {
+  samplingGiBPerMP: number;
+  decodeGiBPerMP: number;
+  encodeGiB: number;
+}
+
+/**
+ * Measured calibrations (GPU e2e test, 2026-11-10/11):
+ * - flux1 sampling: 1024² on the A10G peaked at 20.6 GiB with 15.7 GiB of
+ *   weights resident → ≤ ~4.5 GiB incl. the context; 4 GiB/MP.
+ * - flux1 decode: the FLUX.1 AE decoder has the SD/SDXL VAE decoder's widths;
+ *   the SDXL Lightning 1024² decode peaked at 14.8 GiB with ~3.8 GiB of weights
+ *   (T4 + A10G) → ~10.5 GiB/MP. Flux at the app's defaults (15.7 GiB weights)
+ *   then needs ~26 GiB: the OOM seen on both the 15 GiB T4 and the 22.5 GiB A10G.
+ * - flux1 T5 encode: small next to the weights; 0.5 GiB.
+ */
+export const SD_COMPUTE_PROFILES: Partial<Record<SdModelFamily, SdComputeProfile>> = {
+  flux1: { samplingGiBPerMP: 4, decodeGiBPerMP: 10.5, encodeGiB: 0.5 },
+};
+
+export interface SdMemoryFile {
+  fileName: string;
+  sizeBytes: number;
+}
+
+export interface SdMemoryInput {
+  family: SdModelFamily;
+  /** All-in-one checkpoint: encoders + VAE are inside the model file. */
+  allInOne?: boolean;
+  model: SdMemoryFile;
+  companions: Array<SdMemoryFile & { kind: CompanionRequirement['kind'] }>;
+  width: number;
+  height: number;
+}
+
+const FP8_NAME = /fp8|e4m3|e5m2/i;
+
+/** VRAM a weights file takes once loaded, GiB (fp8 → f16 doubles it). */
+export function loadedWeightsGiB(file: SdMemoryFile): number {
+  const factor = FP8_NAME.test(file.fileName) ? 2 : 1;
+  return (Math.max(0, file.sizeBytes) * factor) / GIB;
+}
+
+/** True when the family's compute buffers are calibrated from measurements. */
+export function isCalibratedFamily(family: SdModelFamily): boolean {
+  return SD_COMPUTE_PROFILES[family] !== undefined;
+}
+
+/** Per-stage memory a generation needs (see the module comment). */
+export function estimateSdMemory(input: SdMemoryInput): MemoryBudget {
+  const mp = (Math.max(1, input.width) * Math.max(1, input.height)) / (1024 * 1024);
+  const profile = SD_COMPUTE_PROFILES[input.family];
+  const sampling = profile ? profile.samplingGiBPerMP * mp : DEFAULT_SAMPLING_GIB;
+  const decode = profile ? profile.decodeGiBPerMP * mp : 0;
+  const encode = profile ? profile.encodeGiB : 0;
+
+  let encodersGiB = 0;
+  let vaeGiB = 0;
+  if (!input.allInOne) {
+    for (const companion of input.companions) {
+      const gib = loadedWeightsGiB(companion);
+      if (companion.kind === 'vae') vaeGiB += gib;
+      else encodersGiB += gib;
+    }
+  }
+
+  return {
+    textEncoders: { weightsGiB: encodersGiB, computeGiB: encodersGiB > 0 ? encode : 0 },
+    diffusion: { weightsGiB: loadedWeightsGiB(input.model), computeGiB: sampling },
+    vae: { weightsGiB: vaeGiB, computeGiB: decode },
+  };
+}

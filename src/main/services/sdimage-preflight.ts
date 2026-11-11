@@ -6,12 +6,19 @@
  * family floor → size estimate) and grades it against the detected hardware.
  * Used both for the at-a-glance fit badge (scan) and to guard the generation
  * path (block "won't fit", auto-enable CPU offload when "over VRAM").
+ *
+ * Bug I1: the generation path also plans the offload flags from the files sd-cli
+ * will really load (model + text encoders + VAE, fp8 counted as f16) and the
+ * resolution's compute buffers, so e.g. Flux 1024² gets `--clip-on-cpu` (and
+ * `--vae-on-cpu` on a 16 GB card) instead of running out of GPU memory.
  */
+import { stat } from 'fs/promises';
 import { evaluateFit, type FitRequirement, type FitResult } from '@shared/model-library/fit';
 import type { InstalledModel } from '@shared/model-library/types';
 import { ModelLibraryError } from '@shared/model-library/types';
-import type { SdGenerationRequest, SdModelFamily, SdModelMeta } from '../../local-image-engine/types';
+import type { ResolvedSdModel, SdGenerationRequest, SdModelFamily, SdModelMeta } from '../../local-image-engine/types';
 import { imageLocalEngine } from '../../local-image-engine';
+import { applySdOffloadPlan, type OffloadedRequest } from '../../local-image-engine/offload-request';
 import { getLastScan, scanImageLibrary } from './sdimage-library';
 import { FAMILY_REQUIREMENTS } from '../../local-image-engine/family-presets';
 import { SD_MODEL_CATALOG, type SdModelProfile } from '../../local-image-engine/model-registry';
@@ -61,11 +68,47 @@ function hasOffloadFlag(request: SdGenerationRequest): boolean {
   return Boolean(request.offloadToCpu || request.clipOnCpu || request.vaeOnCpu);
 }
 
+/** On-disk sizes of every file sd-cli will load for this model (0 when unreadable). */
+async function fileSizesFor(resolved: ResolvedSdModel, request: SdGenerationRequest): Promise<Map<string, number>> {
+  const { companionPaths } = resolved;
+  const paths = [
+    resolved.modelFilePath,
+    companionPaths.clipL,
+    companionPaths.t5xxl,
+    companionPaths.llm,
+    request.vaePath ?? companionPaths.vae,
+  ].filter((p): p is string => Boolean(p));
+  const sizes = new Map<string, number>();
+  for (const filePath of paths) {
+    try {
+      sizes.set(filePath, (await stat(filePath)).size);
+    } catch {
+      sizes.set(filePath, 0);
+    }
+  }
+  return sizes;
+}
+
+/**
+ * Plan the offload flags for one request on the detected VRAM (I1). Exported so
+ * other local image paths (and I2/I3's tuning) reuse the exact same decision.
+ */
+export async function planSdRequestOffload(
+  modelId: string,
+  request: SdGenerationRequest,
+): Promise<OffloadedRequest | null> {
+  const resolved = imageLocalEngine.tryResolve(modelId);
+  if (!resolved) return null;
+  const [sizes, hardware] = await Promise.all([fileSizesFor(resolved, request), getPreflightHardware()]);
+  return applySdOffloadPlan(resolved, request, (p) => sizes.get(p) ?? 0, hardware.vramGB);
+}
+
 /**
  * Generation-path preflight (backlog A5): block models too big for VRAM *and*
- * RAM with a friendly typed error; auto-enable CPU offload for over-VRAM
- * models instead of letting sd-cli OOM. Missing/unscanned models fall through
- * to the engine's own "not installed" handling.
+ * RAM with a friendly typed error; switch on the CPU-offload flags the VRAM plan
+ * needs (I1) instead of letting sd-cli OOM; otherwise auto-enable offload for
+ * over-VRAM models as before. Missing/unscanned models fall through to the
+ * engine's own "not installed" handling.
  */
 export async function applySdGenerationPreflight(
   request: SdGenerationRequest,
@@ -82,7 +125,13 @@ export async function applySdGenerationPreflight(
   if (fit.level === 'wont-fit') {
     throw new ModelLibraryError('insufficient-memory', fit.reason);
   }
-  if (fit.level === 'offload' && !hasOffloadFlag(request)) {
+  if (hasOffloadFlag(request)) return { request, autoOffloadEnabled: false };
+
+  const planned = await planSdRequestOffload(modelId, request);
+  if (planned?.applied) {
+    return { request: planned.request, autoOffloadEnabled: true };
+  }
+  if (fit.level === 'offload') {
     return { request: { ...request, offloadToCpu: true }, autoOffloadEnabled: true };
   }
   return { request, autoOffloadEnabled: false };

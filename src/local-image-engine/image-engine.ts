@@ -65,6 +65,21 @@ export class ImageLocalEngine {
     return this.activeModelId;
   }
 
+  /**
+   * Resolve a model's absolute model + companion paths without generating
+   * (the main-process memory preflight sizes the files). Null when the engine
+   * isn't initialised or the model/companions don't resolve; generation then
+   * reports that through its own typed error.
+   */
+  tryResolve(modelId: string): ResolvedSdModel | null {
+    if (!this.resolver) return null;
+    try {
+      return this.resolver.resolve(modelId);
+    } catch {
+      return null;
+    }
+  }
+
   setActiveModel(modelId: string): void {
     const installed = this.getAvailableModels().some((m) => m.id === modelId);
     if (!installed) {
