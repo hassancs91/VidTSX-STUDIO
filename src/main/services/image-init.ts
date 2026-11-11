@@ -8,6 +8,7 @@ import { installContentSafetyGuard } from './content-safety/install';
 import { loadSettings, getProviderCredentials, getCloudflareAccountId } from './settings';
 import { getProviderImageModels } from './provider-models';
 import { applySdGenerationPreflight } from './sdimage-preflight';
+import { ensureSdImageEngine } from './sdimage-init';
 import { resolveImageModelParams } from './image-model-params';
 import { logEngine } from '../../logging/log-engine';
 
@@ -37,7 +38,9 @@ export const INSTANCE_IMAGE_PROVIDER_IDS: readonly string[] = [
  * (Re-)register the local sd-cli bridge with the cloud image engine. Safe to
  * call repeatedly — settings saves rebuild the provider registry, so this runs
  * again after each rebuild. Registered even when sd-cli/models are missing:
- * the provider then reports zero models and the UI hides it.
+ * the provider then reports zero models and the UI hides it. The engine init
+ * (library scan + sd-cli path) stays lazy: the provider runs it on its first
+ * listing, readiness check or generation, never at startup.
  */
 export function registerLocalImageProvider(): void {
   // Guard first: any caller that can register a provider can trigger a
@@ -48,6 +51,9 @@ export function registerLocalImageProvider(): void {
   imageEngine.registerInstance(
     new LocalSdImageProvider(LOCAL_IMAGE_PROVIDER_ID, {
       prepare: async (request) => (await applySdGenerationPreflight(request)).request,
+      // F1: every caller (flow step, agent tool, assistant, IPC) inits the
+      // engine on demand — not only the Images / AI Models screens.
+      ensure: ensureSdImageEngine,
     }),
   );
 }

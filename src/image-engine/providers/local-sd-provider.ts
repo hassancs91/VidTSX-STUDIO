@@ -79,14 +79,38 @@ export function toSdRequest(
 const SD_CLI_MISSING = 'sd-cli is not installed. Set it up in AI Models → Image first.';
 const NO_LOCAL_MODEL = 'No local image model is ready. Download one in AI Models → Image first.';
 
+export interface LocalSdImageProviderOptions {
+  prepare?: SdRequestPreparer;
+  /**
+   * Initialise the local engine on demand (models-folder scan + sd-cli path).
+   * Main injects its memoized `ensureSdImageEngine`, so a flow, agent or
+   * assistant call finds sd-cli without the Images screen having opened first
+   * (bug F1). Called before every sd-cli check; the memo makes repeats free.
+   */
+  ensure?: () => Promise<void>;
+}
+
 export class LocalSdImageProvider implements ImageProvider {
   readonly id: string;
 
   private readonly prepare?: SdRequestPreparer;
+  private readonly ensure?: () => Promise<void>;
 
-  constructor(id: string, options?: { prepare?: SdRequestPreparer }) {
+  constructor(id: string, options?: LocalSdImageProviderOptions) {
     this.id = id;
     this.prepare = options?.prepare;
+    this.ensure = options?.ensure;
+  }
+
+  /** Run the injected engine init; a failure surfaces as this provider's error. */
+  private async ensureEngine(): Promise<void> {
+    if (!this.ensure) return;
+    try {
+      await this.ensure();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new ImageEngineError(`The local image engine could not start: ${message}`, this.id, undefined, err);
+    }
   }
 
   /** The active local model, else the first ready one — what a model-less request runs on. */
@@ -95,6 +119,8 @@ export class LocalSdImageProvider implements ImageProvider {
   }
 
   getSupportedModels(): ImageModelInfo[] {
+    // The engine init is lazy: kick it so the next listing is complete.
+    if (this.ensure) void this.ensure().catch(() => {});
     if (!imageLocalEngine.isSdCliAvailable()) return [];
     return imageLocalEngine
       .getAvailableModels()
@@ -116,12 +142,14 @@ export class LocalSdImageProvider implements ImageProvider {
 
   /** sd-cli installed and a local model ready: what a request without `model` needs. */
   async readiness(): Promise<ImageProviderReadiness> {
+    await this.ensureEngine();
     if (!imageLocalEngine.isSdCliAvailable()) return { ready: false, reason: SD_CLI_MISSING };
     if (!this.defaultModel) return { ready: false, reason: NO_LOCAL_MODEL };
     return { ready: true };
   }
 
   async generate(request: ImageGenerationRequest): Promise<ImageGenerationResponse> {
+    await this.ensureEngine();
     if (!imageLocalEngine.isSdCliAvailable()) {
       throw new ImageEngineError(SD_CLI_MISSING, this.id);
     }
