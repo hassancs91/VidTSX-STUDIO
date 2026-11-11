@@ -6,6 +6,8 @@ import { RenderItemDetails } from './RenderItemDetails';
 import { SyncCheckPanel } from './SyncCheckPanel';
 import { getFormatLabel, formatResolution, formatFileSize } from '../services/queue-manager';
 import { isSyncCheckableJob } from '../services/sync-check';
+import { isRetryable } from '../services/queue-retry';
+import { clampPercent } from '@shared/render-percent';
 import { useJobProgress } from '../contexts/RenderQueueContext';
 import { useExportSyncCheck } from '../hooks/useExportSyncCheck';
 
@@ -74,11 +76,11 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
             phase === 'bundling' ? 'Bundling' :
             phase === 'finishing' ? (liveProgress?.message ?? 'Finishing') :
             phase === 'verifying' ? 'Verifying' : 'Working';
-          return `${label}... ${Math.round(progress)}%`;
+          return `${label}... ${clampPercent(progress)}%`;
         }
         // An engine's notice while it renders (docs/export-engines-plan.md D4).
-        if (liveProgress?.message) return `${liveProgress.message} ${Math.round(progress)}%`;
-        return `${Math.round(progress)}%`;
+        if (liveProgress?.message) return `${liveProgress.message} ${clampPercent(progress)}%`;
+        return `${clampPercent(progress)}%`;
       }
       case 'queued':
         return 'Queued';
@@ -191,11 +193,13 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
               )}
             </>
           )}
+          {isRetryable(job) && (
+            <Button variant="secondary" onClick={() => onRetry(job.id)}>
+              Retry
+            </Button>
+          )}
           {job.status === 'error' && (
             <>
-              <Button variant="secondary" onClick={() => onRetry(job.id)}>
-                Retry
-              </Button>
               <button
                 onClick={() => setShowError(!showError)}
                 className="text-[11px] text-text-muted hover:text-text-secondary transition-colors"

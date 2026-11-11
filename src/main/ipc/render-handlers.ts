@@ -25,6 +25,7 @@ import { getOutputFolder, getRenderTimeoutSeconds, getRenderDefaultCpuUsage, get
 import { cancelStudioExport, readExportContext, runStudioExport } from '../services/studio/export-engines';
 import { IPC } from '../../shared/ipc/channels';
 import { renderCpuUsageConcurrency } from '../../shared/render-cpu-usage';
+import { clampPercent } from '../../shared/render-percent';
 import { withVersionAssets } from '../services/tsx-builder/version-assets';
 
 /** The server a bundle URL is served from, or null for anything that is not a URL. */
@@ -80,7 +81,9 @@ export async function handleRenderStart(
     webContents.send(IPC.RENDER_PROGRESS, {
       jobId,
       phase,
-      percent,
+      // One convention for every phase: 0–100 (Remotion's bundle() already
+      // reports 0–100; the old `percent * 100` showed "Bundling... 5125%").
+      percent: clampPercent(percent),
       framesRendered,
       totalFrames,
       message,
@@ -146,7 +149,7 @@ export async function handleRenderStart(
           sendProgress(0, 'bundling', 'Bundling caption composition...');
           const bundleResult = await bundleComposition(entryPath, {
             skipWrapper: true,
-            onProgress: (percent) => sendProgress(Math.round(percent * 100), 'bundling', 'Bundling caption composition...'),
+            onProgress: (percent) => sendProgress(percent, 'bundling', 'Bundling caption composition...'),
           });
           await cleanup();
 
@@ -196,7 +199,7 @@ export async function handleRenderStart(
           sendProgress(0, 'bundling', 'Bundling composition...');
           const bundleResult = await bundleComposition(data.filePath, {
             toneAudioPath,
-            onProgress: (percent) => sendProgress(Math.round(percent * 100), 'bundling', 'Bundling composition...'),
+            onProgress: (percent) => sendProgress(percent, 'bundling', 'Bundling composition...'),
           });
           if (!bundleResult.success || !bundleResult.serveUrl) {
             if (toneCleanup) toneCleanup().catch(() => {});

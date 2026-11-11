@@ -1,5 +1,6 @@
 import { logEngine } from '../../logging/log-engine';
 import { listBundleCompositions } from './bundle-compositions';
+import { clampPercent } from '../../shared/render-percent';
 
 const log = logEngine.createLogger('Bundler');
 import { createHash } from 'crypto';
@@ -172,6 +173,7 @@ export async function ensureAssetServerUrl(): Promise<string> {
 }
 
 export interface BundleOptions {
+  /** 0–100, as Remotion's bundle() reports it (rounded and clamped here). */
   onProgress?: (percent: number) => void;
   skipWrapper?: boolean;
   toneAudioPath?: string;
@@ -209,7 +211,7 @@ function bundleInWorker(
     };
     signal?.addEventListener('abort', onAbort, { once: true });
     worker.on('message', (msg: BundleWorkerReply) => {
-      if (msg.type === 'progress') onProgress?.(msg.percent);
+      if (msg.type === 'progress') onProgress?.(clampPercent(msg.percent));
       else if (msg.type === 'done') settle(() => resolve(msg.bundlePath));
       else settle(() => reject(new Error(msg.message)));
     });

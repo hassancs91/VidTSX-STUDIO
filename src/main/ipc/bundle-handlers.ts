@@ -13,7 +13,7 @@ export async function handleBundleCreate(
   data: BundleCreateRequest
 ): Promise<BundleCreateResponse> {
   try {
-    const result = await bundleComposition(data.filePath, (percent) => {
+    const result = await bundleComposition(data.filePath, { onProgress: (percent) => {
       // Send progress to renderer
       const webContents = event.sender;
       if (!webContents.isDestroyed()) {
@@ -22,7 +22,7 @@ export async function handleBundleCreate(
           percent,
         });
       }
-    });
+    } });
 
     if (result.success) {
       return {

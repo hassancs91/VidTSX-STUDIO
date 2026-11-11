@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef, us
 import type { RenderQueueJob, RenderPhase } from '@shared/ipc/types';
 import type { AddJobOptions } from '../types';
 import { generateOutputPath, generateJobId } from '../services/queue-manager';
+import { retryJobInList } from '../services/queue-retry';
 
 interface ProgressData {
   percent: number;
@@ -327,7 +328,7 @@ export function RenderQueueProvider({ children }: RenderQueueProviderProps) {
     });
   }, [jobs, startNextJob]);
 
-  // Retry a failed job in place (same row, fresh output path)
+  // Retry a failed or cancelled job in place (same row, fresh output path)
   const retryJob = useCallback(async (id: string) => {
     if (!videosDirRef.current) {
       const { path: dir } = await window.api.renderGetVideosDir();
@@ -337,25 +338,9 @@ export function RenderQueueProvider({ children }: RenderQueueProviderProps) {
 
     setJobs((prev) => {
       const target = prev.find((j) => j.id === id);
-      if (!target || target.status !== 'error') return prev;
-
-      const newOutputPath = generateOutputPath(target.compositionId, dir, target.codec);
-
-      const updated = prev.map((j) =>
-        j.id === id
-          ? {
-              ...j,
-              status: 'queued' as const,
-              progress: 0,
-              framesRendered: 0,
-              totalFrames: 0,
-              error: undefined,
-              startedAt: undefined,
-              completedAt: undefined,
-              outputPath: newOutputPath,
-            }
-          : j
-      );
+      if (!target) return prev;
+      const updated = retryJobInList(prev, id, generateOutputPath(target.compositionId, dir, target.codec));
+      if (updated === prev) return prev;
       setTimeout(() => startNextJob(updated), 100);
       return updated;
     });
