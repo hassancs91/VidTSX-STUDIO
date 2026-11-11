@@ -31,7 +31,8 @@ export function LlmProviderRow({ provider, isCustom, testState, onUpdate, onTest
   const [expanded, setExpanded] = useState(false);
   const isSubscription = provider.authMode === 'subscription';
   const needsApiKey = provider.authMode === 'api-key';
-  const hasKey = !!provider.apiKey;
+  // Main never sends a saved key (S1); `apiKey` is only what the user types here.
+  const hasKey = !!provider.hasApiKey || !!provider.apiKey;
 
   return (
     <div className={`p-3 ${provider.enabled ? '' : 'opacity-60'}`} style={{ borderBottom: '0.5px solid var(--color-border)' }}>
@@ -96,7 +97,7 @@ export function LlmProviderRow({ provider, isCustom, testState, onUpdate, onTest
                   type={showKey ? 'text' : 'password'}
                   value={provider.apiKey || ''}
                   onChange={(e) => onUpdate(provider.id, { apiKey: e.target.value })}
-                  placeholder="Enter API key..."
+                  placeholder={provider.hasApiKey ? 'Enter a new key to replace...' : 'Enter API key...'}
                   className="flex-1"
                 />
                 <button
@@ -124,7 +125,7 @@ export function LlmProviderRow({ provider, isCustom, testState, onUpdate, onTest
             <Button
               variant="secondary"
               onClick={() => onTest(provider)}
-              disabled={testState?.testing || !provider.enabled || (needsApiKey && !provider.apiKey)}
+              disabled={testState?.testing || !provider.enabled || (needsApiKey && !hasKey)}
             >
               {testState?.testing ? (
                 <span className="flex items-center gap-1.5">

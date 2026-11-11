@@ -7,6 +7,7 @@ const log = logEngine.createLogger('LLMHandlers');
 import type { LlmToolPermission, LLMTurnUsage, ProviderConfig } from '../../engine/types';
 import { getLlmProviders, saveLlmProviders, getProviderCredentials } from '../services/settings';
 import { initLLMEngine } from '../services/llm-init';
+import { llmProviderKeys } from '../services/llm-provider-keys';
 import { extractHtmlCode } from '../../engine/utils';
 import { aiUsageService } from '../services/ai-usage';
 import type {
@@ -93,7 +94,8 @@ export async function handleLlmProvidersGet(): Promise<LlmProvidersGetResponse> 
         : resolvedActive;
 
     return {
-      providers: returned,
+      // S1: keys stay in main — the renderer sees `hasApiKey` only.
+      providers: returned.map(llmProviderKeys.redact),
       activeProvider: activeOut,
       presets: visiblePresets,
     };
@@ -111,7 +113,11 @@ export async function handleLlmProvidersSave(
   data: LlmProvidersSaveRequest
 ): Promise<LlmProvidersSaveResponse> {
   try {
-    await saveLlmProviders(data.providers, data.activeProvider);
+    // The renderer never holds a saved key (S1): a provider sent without one
+    // keeps the key main stores for that id; a typed key replaces it.
+    const { providers: stored } = await getLlmProviders();
+    const toSave = data.providers.map((p) => llmProviderKeys.withStoredKey(p, stored));
+    await saveLlmProviders(toSave, data.activeProvider);
 
     // Re-materialize the engine from the just-saved settings via the same
     // path boot uses. Registering `data.providers` raw here used to drop the
@@ -135,7 +141,8 @@ export async function handleLlmProviderTest(
   data: LlmProviderTestRequest
 ): Promise<LlmProviderTestResponse> {
   try {
-    const config: ProviderConfig = { ...data.provider, enabled: true };
+    const { providers: stored } = await getLlmProviders();
+    const config: ProviderConfig = { ...llmProviderKeys.withStoredKey(data.provider, stored), enabled: true };
     const testId = `__test_${config.id}_${Date.now()}`;
     const testConfig: ProviderConfig = { ...config, id: testId };
 

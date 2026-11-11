@@ -15,7 +15,14 @@ export interface LlmProviderConfig {
   name: string;
   type: 'agent-sdk' | 'anthropic-compat' | 'openai-compat' | 'gemini' | 'local';
   authMode: 'subscription' | 'api-key';
+  /**
+   * WRITE-ONLY: a key the user just typed, sent renderer → main on save/test.
+   * Main never sends a key back (CLAUDE.md, bug S1) — read `hasApiKey`.
+   * Empty/absent on save or test = keep / use main's stored key.
+   */
   apiKey?: string;
+  /** Set by main in llmProvidersGet: a key is stored for this provider. */
+  hasApiKey?: boolean;
   baseURL?: string;
   defaultModel: string;
   enabled: boolean;

@@ -78,7 +78,7 @@ export function configuredProviderIds(
   for (const [id, has] of Object.entries(hasKeys)) if (has) ids.add(id);
   for (const p of llmProviders) {
     if (isProviderKeyId(p.id)) continue; // shared-credential preset: the key above decides
-    if (p.authMode === 'subscription' ? p.enabled : !!p.apiKey) ids.add(p.id);
+    if (p.authMode === 'subscription' ? p.enabled : !!(p.hasApiKey || p.apiKey)) ids.add(p.id);
   }
   return ids;
 }

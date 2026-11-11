@@ -25,7 +25,8 @@ interface LlmKeyRowProps {
 export function LlmKeyRow({ provider, legacy, testState, onUpdate, onTest }: LlmKeyRowProps) {
   const [showKey, setShowKey] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const hasKey = !!provider.apiKey;
+  // Main never sends a saved key (S1); `apiKey` is only what the user types here.
+  const hasKey = !!provider.hasApiKey || !!provider.apiKey;
 
   return (
     <ProviderGridRow
@@ -59,7 +60,7 @@ export function LlmKeyRow({ provider, legacy, testState, onUpdate, onTest }: Llm
             type={showKey ? 'text' : 'password'}
             value={provider.apiKey || ''}
             onChange={(e) => onUpdate(provider.id, { apiKey: e.target.value })}
-            placeholder="Enter API key…"
+            placeholder={provider.hasApiKey ? 'Enter a new key to replace…' : 'Enter API key…'}
             className="flex-1"
             aria-label={`${provider.name} API key`}
           />
