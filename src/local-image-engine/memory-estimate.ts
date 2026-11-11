@@ -9,7 +9,7 @@
  * Compute buffers scale with the pixel count. Only families measured on a real
  * GPU carry a calibration; every other family keeps the fit badge's flat
  * activation overhead and no decode term, so its argv doesn't change until it
- * is measured (I3/I2 add `sdxl` here from their own measurements).
+ * is measured (`flux1` from I1, `sdxl` from I3/I2).
  */
 import type { MemoryBudget } from '@shared/model-library/offload-plan';
 import type { CompanionRequirement, SdModelFamily } from './types';
@@ -23,6 +23,12 @@ export interface SdComputeProfile {
   samplingGiBPerMP: number;
   decodeGiBPerMP: number;
   encodeGiB: number;
+  /**
+   * VAE compute with `--vae-tiling` (sd-cli's default 32×32-latent tiles, i.e.
+   * 256² px, so it doesn't scale with the image size). Absent = tiling is not
+   * offered for the family (no figure to plan with).
+   */
+  tiledDecodeGiB?: number;
 }
 
 /**
@@ -34,9 +40,22 @@ export interface SdComputeProfile {
  *   (T4 + A10G) → ~10.5 GiB/MP. Flux at the app's defaults (15.7 GiB weights)
  *   then needs ~26 GiB: the OOM seen on both the 15 GiB T4 and the 22.5 GiB A10G.
  * - flux1 T5 encode: small next to the weights; 0.5 GiB.
+ * - sdxl (I3/I2, SDXL Lightning Q8 all-in-one, 3.8 GiB of weights, 1024²):
+ *   nvidia-smi peaks 15,194 MiB txt2img / 15,303 MiB img2img (A10G, idle
+ *   ~0.46 GiB included), and on the 15.0 GiB T4 the runs OOMed at the decode
+ *   about every other image while sampling 14.7–15.0 GiB → the run's own need
+ *   sits at ~14.5–14.6 GiB with ±0.5 GiB run to run (1 Hz sampling misses the
+ *   spike). Decode = 10.75 GiB/MP to that edge + 1.0 GiB/MP so "fits" means
+ *   fits every time, not every other time: 1024² is then over every 16 GB card
+ *   and under every 20/24 GB one. The img2img VAE encode runs before the decode
+ *   and is smaller (measured +0.1 GiB on the whole run), so the decode term
+ *   covers the edit path. Sampling ~2 GiB/MP (it never OOMed).
+ * - sdxl tiled: unmeasured; a 256² tile at the decode rate is ~0.7 GiB,
+ *   doubled for tile overlap/blend buffers → 1.5 GiB.
  */
 export const SD_COMPUTE_PROFILES: Partial<Record<SdModelFamily, SdComputeProfile>> = {
   flux1: { samplingGiBPerMP: 4, decodeGiBPerMP: 10.5, encodeGiB: 0.5 },
+  sdxl: { samplingGiBPerMP: 2, decodeGiBPerMP: 11.75, encodeGiB: 0, tiledDecodeGiB: 1.5 },
 };
 
 export interface SdMemoryFile {
@@ -88,6 +107,10 @@ export function estimateSdMemory(input: SdMemoryInput): MemoryBudget {
   return {
     textEncoders: { weightsGiB: encodersGiB, computeGiB: encodersGiB > 0 ? encode : 0 },
     diffusion: { weightsGiB: loadedWeightsGiB(input.model), computeGiB: sampling },
-    vae: { weightsGiB: vaeGiB, computeGiB: decode },
+    vae: {
+      weightsGiB: vaeGiB,
+      computeGiB: decode,
+      ...(profile?.tiledDecodeGiB !== undefined ? { tiledComputeGiB: Math.min(decode, profile.tiledDecodeGiB) } : {}),
+    },
   };
 }

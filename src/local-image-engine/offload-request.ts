@@ -52,6 +52,7 @@ function enabledFlags(flags: OffloadFlags): Partial<OffloadFlags> {
   if (flags.offloadToCpu) out.offloadToCpu = true;
   if (flags.clipOnCpu) out.clipOnCpu = true;
   if (flags.vaeOnCpu) out.vaeOnCpu = true;
+  if (flags.vaeTiling) out.vaeTiling = true;
   return out;
 }
 
@@ -74,7 +75,7 @@ export function applySdOffloadPlan(
   vramGiB: number | null | undefined,
 ): OffloadedRequest {
   const plan = planOffload(estimateSdMemory(sdMemoryInputFor(resolved, request, sizeOf)), vramGiB);
-  const userChose = Boolean(request.offloadToCpu || request.clipOnCpu || request.vaeOnCpu);
+  const userChose = Boolean(request.offloadToCpu || request.clipOnCpu || request.vaeOnCpu || request.vaeTiling);
   if (userChose || plan.level === 'unknown' || !planHasOffload(plan)) {
     return { request, plan, applied: false };
   }

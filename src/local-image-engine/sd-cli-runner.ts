@@ -79,6 +79,10 @@ export function buildArgs(
     args.push('--vae-on-cpu');
   }
 
+  if (request.vaeTiling) {
+    args.push('--vae-tiling');
+  }
+
   if (request.threads !== undefined && request.threads > 0) {
     args.push('-t', String(request.threads));
   }

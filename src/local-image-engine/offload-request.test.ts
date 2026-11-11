@@ -57,7 +57,9 @@ const GPU_24 = 24564 / 1024; // RTX 4090-class 24 GB
 
 function offloadArgs(resolved: ResolvedSdModel, vram: number | null, request = REQ): string[] {
   const { request: planned } = applySdOffloadPlan(resolved, request, sizeOf, vram);
-  return buildArgs(resolved, planned, 'out.png').filter((a) => a.endsWith('-on-cpu') || a === '--offload-to-cpu');
+  return buildArgs(resolved, planned, 'out.png').filter(
+    (a) => a.endsWith('-on-cpu') || a === '--offload-to-cpu' || a === '--vae-tiling',
+  );
 }
 
 describe('I1 — Flux.1 Schnell Q4 1024² gets the offload flags it needs', () => {
@@ -136,8 +138,8 @@ describe('I1 — models that fit keep their argv unchanged', () => {
     expect(offloadArgs(SD15, 4096 / 1024)).toEqual([]);
   });
 
-  it('SDXL Lightning 1024² on the T4: no flag (decode not calibrated yet — I3/I2)', () => {
-    expect(offloadArgs(SDXL_LIGHTNING, T4)).toEqual([]);
+  it('SD 1.5 at 512² img2img on a 4 GB card: no flag', () => {
+    expect(offloadArgs(SD15, 4096 / 1024, { ...REQ, operation: 'img2img', sourceImagePath: 'src.png' })).toEqual([]);
   });
 
   it('the planner picks the first ladder step that fits', () => {
@@ -148,5 +150,65 @@ describe('I1 — models that fit keep their argv unchanged', () => {
     };
     expect(planOffload(budget, 8).flags).toEqual({ offloadToCpu: false, clipOnCpu: false, vaeOnCpu: false });
     expect(planOffload(budget, 8).level).toBe('fits');
+  });
+});
+
+describe('I3 + I2 — SDXL Lightning 1024² (txt2img ×4, img2img edit) on 16 GB cards', () => {
+  const EDIT: SdGenerationRequest = { ...REQ, operation: 'img2img', sourceImagePath: 'teapot.png', strength: 0.75 };
+
+  it('the old argv (no flag) is over a 16 GB card: the measured edge OOM', () => {
+    const budget = estimateSdMemory({ family: 'sdxl', model: { fileName: 'sdxl_lightning_4step.q8_0.gguf', sizeBytes: 4_098_988_672 },
+      companions: [], width: 1024, height: 1024 });
+    const none = { offloadToCpu: false, clipOnCpu: false, vaeOnCpu: false };
+    expect(estimatePeakVramGiB(budget, none)).toBeGreaterThan(GPU_16 - 0.75);
+    expect(estimatePeakVramGiB(budget, none)).toBeLessThan(A10G - 0.75); // passed 4/4 on the A10G
+  });
+
+  it('txt2img on the T4 (15.0 GiB): --vae-tiling only (decode stays on the GPU)', () => {
+    expect(offloadArgs(SDXL_LIGHTNING, T4)).toEqual(['--vae-tiling']);
+  });
+
+  it('txt2img on a 16 GB consumer card: --vae-tiling', () => {
+    expect(offloadArgs(SDXL_LIGHTNING, GPU_16)).toEqual(['--vae-tiling']);
+  });
+
+  it('img2img edit on the T4 and on a 16 GB card: --vae-tiling', () => {
+    expect(offloadArgs(SDXL_LIGHTNING, T4, EDIT)).toEqual(['--vae-tiling']);
+    expect(offloadArgs(SDXL_LIGHTNING, GPU_16, EDIT)).toEqual(['--vae-tiling']);
+  });
+
+  it('every image of a bulk ×4 gets the same plan (one sd-cli process per image)', () => {
+    for (let i = 0; i < 4; i++) {
+      expect(offloadArgs(SDXL_LIGHTNING, GPU_16, { ...REQ, seed: 42 + i })).toEqual(['--vae-tiling']);
+    }
+  });
+
+  it('24 GB (A10G 22.5 GiB and a 24 GB card): no flag, txt2img and img2img', () => {
+    expect(offloadArgs(SDXL_LIGHTNING, A10G)).toEqual([]);
+    expect(offloadArgs(SDXL_LIGHTNING, GPU_24)).toEqual([]);
+    expect(offloadArgs(SDXL_LIGHTNING, A10G, EDIT)).toEqual([]);
+    expect(offloadArgs(SDXL_LIGHTNING, GPU_24, EDIT)).toEqual([]);
+  });
+
+  it('SDXL at 768² on a 16 GB card fits untiled', () => {
+    expect(offloadArgs(SDXL_LIGHTNING, GPU_16, { ...REQ, width: 768, height: 768 })).toEqual([]);
+  });
+
+  it('an 8 GB card tiles the 1024² decode too', () => {
+    const planned = applySdOffloadPlan(SDXL_LIGHTNING, REQ, sizeOf, 8192 / 1024);
+    expect(planned.plan.level).toBe('fits');
+    expect(offloadArgs(SDXL_LIGHTNING, 8192 / 1024)).toEqual(['--vae-tiling']);
+  });
+
+  it('a user-set --vae-tiling is the user\'s choice and left alone', () => {
+    const own = { ...REQ, vaeTiling: true };
+    const planned = applySdOffloadPlan(SDXL_LIGHTNING, own, sizeOf, T4);
+    expect(planned.applied).toBe(false);
+    expect(planned.request).toBe(own);
+  });
+
+  it('Flux keeps I1\'s plan: tiling is not offered to a family without a measured tiled decode', () => {
+    expect(offloadArgs(FLUX, T4)).toEqual(['--clip-on-cpu', '--vae-on-cpu']);
+    expect(offloadArgs(FLUX, GPU_24)).toEqual(['--clip-on-cpu']);
   });
 });

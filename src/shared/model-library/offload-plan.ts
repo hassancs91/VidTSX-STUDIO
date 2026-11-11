@@ -16,6 +16,11 @@
 export interface StageMemory {
   weightsGiB: number;
   computeGiB: number;
+  /**
+   * Compute buffer when the stage runs in tiles (`--vae-tiling`, VAE only).
+   * Absent = no tiled figure for this model, so tiling is never chosen for it.
+   */
+  tiledComputeGiB?: number;
 }
 
 /** Memory a generation needs, split by the stages the offload flags move. */
@@ -32,17 +37,23 @@ export interface OffloadFlags {
   offloadToCpu: boolean;
   clipOnCpu: boolean;
   vaeOnCpu: boolean;
+  /** `--vae-tiling`: the VAE stays on the GPU but decodes/encodes in tiles (I3/I2). */
+  vaeTiling?: boolean;
 }
 
 /**
  * Flag sets in the order they are tried: cheapest slowdown first. Measured on
  * Flux 1024² (T4): CLIP on the CPU costs ~1 min, the VAE decode on the CPU
- * ~5 min, so CLIP goes first. Callers may pass their own ladder (e.g. one with
- * VAE tiling) to {@link planOffload}.
+ * ~5 min, so CLIP goes first. VAE tiling keeps the decode on the GPU (seconds)
+ * and goes before both; a budget without a tiled VAE figure gains nothing from
+ * a tiling step, so the ladder skips past it (Flux keeps I1's plan). Callers
+ * may pass their own ladder to {@link planOffload}.
  */
 export const DEFAULT_OFFLOAD_LADDER: readonly OffloadFlags[] = [
   { offloadToCpu: false, clipOnCpu: false, vaeOnCpu: false },
+  { offloadToCpu: false, clipOnCpu: false, vaeOnCpu: false, vaeTiling: true },
   { offloadToCpu: false, clipOnCpu: true, vaeOnCpu: false },
+  { offloadToCpu: false, clipOnCpu: true, vaeOnCpu: false, vaeTiling: true },
   { offloadToCpu: false, clipOnCpu: false, vaeOnCpu: true },
   { offloadToCpu: false, clipOnCpu: true, vaeOnCpu: true },
   { offloadToCpu: true, clipOnCpu: true, vaeOnCpu: true },
@@ -74,7 +85,10 @@ function round1(n: number): number {
 export function estimatePeakVramGiB(budget: MemoryBudget, flags: OffloadFlags): number {
   const gpuStages: StageMemory[] = [budget.diffusion];
   if (!flags.clipOnCpu) gpuStages.push(budget.textEncoders);
-  if (!flags.vaeOnCpu) gpuStages.push(budget.vae);
+  if (!flags.vaeOnCpu) {
+    const tiled = flags.vaeTiling ? budget.vae.tiledComputeGiB : undefined;
+    gpuStages.push(tiled === undefined ? budget.vae : { ...budget.vae, computeGiB: tiled });
+  }
 
   if (flags.offloadToCpu) {
     // Weights live in RAM; each stage's weights visit VRAM while it runs.
@@ -121,5 +135,5 @@ export function planOffload(
 
 /** True when the plan turns on at least one offload flag. */
 export function planHasOffload(plan: OffloadPlan): boolean {
-  return plan.flags.offloadToCpu || plan.flags.clipOnCpu || plan.flags.vaeOnCpu;
+  return plan.flags.offloadToCpu || plan.flags.clipOnCpu || plan.flags.vaeOnCpu || Boolean(plan.flags.vaeTiling);
 }

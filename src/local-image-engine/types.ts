@@ -109,6 +109,8 @@ export interface SdGenerationRequest {
   clipOnCpu?: boolean;
   /** VAE-on-CPU: keep VAE model on CPU */
   vaeOnCpu?: boolean;
+  /** `--vae-tiling`: VAE decode/encode in tiles on the GPU to cut its peak (I3/I2) */
+  vaeTiling?: boolean;
   /** Number of threads for CPU inference */
   threads?: number;
   /** Path to a separate VAE model file */

@@ -65,7 +65,7 @@ export async function evaluateInstalledFit(installed: InstalledModel<SdModelMeta
 
 /** True when the request already opts into any CPU-offload flag. */
 function hasOffloadFlag(request: SdGenerationRequest): boolean {
-  return Boolean(request.offloadToCpu || request.clipOnCpu || request.vaeOnCpu);
+  return Boolean(request.offloadToCpu || request.clipOnCpu || request.vaeOnCpu || request.vaeTiling);
 }
 
 /** On-disk sizes of every file sd-cli will load for this model (0 when unreadable). */
