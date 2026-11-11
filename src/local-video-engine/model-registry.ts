@@ -189,6 +189,14 @@ const WAN21_1_3B_DEFAULTS = {
   sampler: 'euler',
 };
 
+// Wan `requirements` (bug V1, 2026-11-11): minVramGB = the smallest card on
+// which the Videos panel's DEFAULT clip (5 s 16:9) runs with at most the text
+// encoder on the CPU + VAE tiling (video-memory-estimate's plan, calibrated
+// from the Flame A10G runs); smaller cards still run, with weight offload.
+// minRamGB = loaded weights (umt5 5.9 GiB + model + VAE [+ clip vision]) +
+// 8 GiB for the OS/app — no CPU VAE decode (that needs 26–64 GB and is never
+// planned). Measured: the 14B sampled at 32 GB without paging; the 1.3B at
+// 15.8 GB. Pinned by model-registry-minimums.test.ts.
 export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
   {
     id: 'wan21-t2v-1.3b-q4',
@@ -204,7 +212,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     sourceUrl: 'https://huggingface.co/samuelchristlie/Wan2.1-T2V-1.3B-GGUF',
     downloadUrl:
       'https://huggingface.co/samuelchristlie/Wan2.1-T2V-1.3B-GGUF/resolve/main/Wan2.1-T2V-1.3B-Q4_0.gguf',
-    requirements: { minVramGB: 6, minRamGB: 16 },
+    requirements: { minVramGB: 8, minRamGB: 16 },
     meta: {
       family: 'wan21',
       defaults: WAN21_1_3B_DEFAULTS,
@@ -224,7 +232,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     sourceUrl: 'https://huggingface.co/samuelchristlie/Wan2.1-T2V-1.3B-GGUF',
     downloadUrl:
       'https://huggingface.co/samuelchristlie/Wan2.1-T2V-1.3B-GGUF/resolve/main/Wan2.1-T2V-1.3B-Q8_0.gguf',
-    requirements: { minVramGB: 6, minRamGB: 16 },
+    requirements: { minVramGB: 10, minRamGB: 16 },
     meta: {
       family: 'wan21',
       defaults: WAN21_1_3B_DEFAULTS,
@@ -272,7 +280,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     sourceUrl: 'https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF',
     downloadUrl:
       'https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF/resolve/main/Wan2.2-TI2V-5B-Q4_0.gguf',
-    requirements: { minVramGB: 8, minRamGB: 24 },
+    requirements: { minVramGB: 12, minRamGB: 24 },
     meta: {
       family: 'wan22',
       // Wan 2.2 TI2V 5B is a native 720p/24fps model
@@ -293,7 +301,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     sourceUrl: 'https://huggingface.co/city96/Wan2.1-T2V-14B-gguf',
     downloadUrl:
       'https://huggingface.co/city96/Wan2.1-T2V-14B-gguf/resolve/main/wan2.1-t2v-14b-Q4_0.gguf',
-    requirements: { minVramGB: 12, minRamGB: 32 },
+    requirements: { minVramGB: 16, minRamGB: 32 },
     meta: {
       family: 'wan21',
       defaults: WAN21_1_3B_DEFAULTS,
@@ -314,7 +322,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     sourceUrl: 'https://huggingface.co/city96/Wan2.1-I2V-14B-480P-gguf',
     downloadUrl:
       'https://huggingface.co/city96/Wan2.1-I2V-14B-480P-gguf/resolve/main/wan2.1-i2v-14b-480p-Q4_0.gguf',
-    requirements: { minVramGB: 12, minRamGB: 32 },
+    requirements: { minVramGB: 20, minRamGB: 32 },
     meta: {
       family: 'wan21',
       defaults: WAN21_1_3B_DEFAULTS,

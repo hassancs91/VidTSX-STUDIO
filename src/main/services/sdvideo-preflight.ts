@@ -67,7 +67,10 @@ export async function applySdVideoPreflight(request: VideoGenerationRequest): Pr
     };
     log.info('Video memory plan applied', { modelId: request.modelId, level: plan.level, flags: plan.flags, peakVramGiB: plan.peakVramGiB });
   }
-  if (fit.level === 'offload' && planned.offloadToCpu === undefined) {
+  // The coarse model-file rule only for uncalibrated families (LTX, LingBot):
+  // a Wan plan already counts the weights, and the Wan minVramGB is sized for
+  // the 5 s default clip, so it must not force offload on a short clip that fits.
+  if (!plan && fit.level === 'offload' && planned.offloadToCpu === undefined) {
     log.info('CPU offload auto-enabled (model larger than VRAM)', { modelId: request.modelId });
     planned = { ...planned, offloadToCpu: true };
   }

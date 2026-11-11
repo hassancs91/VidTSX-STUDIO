@@ -161,7 +161,7 @@ function videoInstalledToIpc(
     lastUsedAt: record?.lastUsedAt ?? null,
     useCount: record?.useCount ?? 0,
     fit: fitFor(
-      { minVramGB: profile?.requirements?.minVramGB, sizeBytes: model.sizeBytes },
+      { minVramGB: profile?.requirements?.minVramGB, minRamGB: profile?.requirements?.minRamGB, sizeBytes: model.sizeBytes },
       hardware,
     ),
   };
@@ -174,7 +174,7 @@ async function scanVideoCategory(): Promise<ModelsScanResponse> {
   const installedIds = new Set(scan.installed.map((m) => m.id));
 
   const profiles: ProfileModelIpc[] = VIDEO_MODEL_CATALOG.map((p) => {
-    const requirement = { minVramGB: p.requirements?.minVramGB, sizeBytes: p.sizeBytes };
+    const requirement = { minVramGB: p.requirements?.minVramGB, minRamGB: p.requirements?.minRamGB, sizeBytes: p.sizeBytes };
     return {
       id: p.id,
       name: p.name,

@@ -5,6 +5,7 @@ import type { FitResult } from '@shared/model-library/fit';
 const LEVEL_STYLES: Record<string, { label: string; tone: 'success' | 'warn' | 'error' }> = {
   ok: { label: 'Fits', tone: 'success' },
   tight: { label: 'Tight', tone: 'warn' },
+  'low-ram': { label: 'Low RAM', tone: 'warn' },
   offload: { label: 'CPU offload', tone: 'warn' },
   'wont-fit': { label: 'Too big', tone: 'error' },
 };

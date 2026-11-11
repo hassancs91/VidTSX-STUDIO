@@ -11,8 +11,12 @@
  * electron, or global state — unit-tested in isolation.
  */
 
-/** Fit verdict. `unknown` = VRAM couldn't be detected (never scare the user). */
-export type FitLevel = 'ok' | 'tight' | 'offload' | 'wont-fit' | 'unknown';
+/**
+ * Fit verdict. `unknown` = VRAM couldn't be detected (never scare the user).
+ * `low-ram` = VRAM fits (or is unknown) but the machine has less system RAM
+ * than the model's declared minimum (bug V1).
+ */
+export type FitLevel = 'ok' | 'tight' | 'low-ram' | 'offload' | 'wont-fit' | 'unknown';
 
 export interface FitRequirement {
   /**
@@ -20,6 +24,8 @@ export interface FitRequirement {
    * preset). Optional — models without one rely purely on the size estimate.
    */
   minVramGB?: number;
+  /** Declared system-RAM minimum in GB (profile `requirements`). Optional — no RAM check without it. */
+  minRamGB?: number;
   /** Model file size in bytes — drives the size-based VRAM estimate. */
   sizeBytes: number;
 }
@@ -47,6 +53,39 @@ const ACTIVATION_OVERHEAD_GB = 1.5;
 const TIGHT_BAND_GB = 1.5;
 /** Offloaded weights must fit within this fraction of total RAM (leave OS/app headroom). */
 const RAM_HEADROOM_FACTOR = 0.85;
+/**
+ * Detected RAM may sit this far under a declared minimum and still meet it:
+ * a nominal 16 GB machine reports ~15.8 GiB, a 32 GB one ~31.7.
+ */
+const RAM_MIN_SLACK_GB = 1;
+
+/** The declared RAM minimum the machine misses, or null (no minimum / RAM unknown / enough). */
+function missedRamMinimum(requirement: FitRequirement, ramGB: number | null): number | null {
+  const min = requirement.minRamGB;
+  if (!min || ramGB === null || ramGB <= 0) return null;
+  return ramGB + RAM_MIN_SLACK_GB < min ? min : null;
+}
+
+/**
+ * Apply the RAM minimum to a VRAM verdict. `ok` / `tight` / `unknown` become
+ * `low-ram`; `offload` keeps its level (the generation preflight acts on it)
+ * and names the RAM in its reason; `wont-fit` is already the worst case.
+ */
+function withRamMinimum(fit: FitResult, requirement: FitRequirement, ramGB: number | null): FitResult {
+  const minRam = missedRamMinimum(requirement, ramGB);
+  if (minRam === null || ramGB === null) return fit;
+  const ram = `needs ~${minRam} GB of system RAM, you have ${round1(ramGB)} GB`;
+  if (fit.level === 'offload') {
+    return { ...fit, reason: `${fit.reason} It also ${ram}.` };
+  }
+  if (fit.level === 'wont-fit') return fit;
+  return {
+    ...fit,
+    level: 'low-ram',
+    canOffload: true,
+    reason: `Low memory: ${ram} — it may page heavily or fail. (GPU: ${fit.reason})`,
+  };
+}
 
 function gbFromBytes(bytes: number): number {
   return Math.max(0, bytes) / 1_000_000_000;
@@ -95,6 +134,11 @@ export function hardwareTierFor(neededVramGB: number): HardwareTier {
  * @param hardware detected `vramGB` / `ramGB` (either may be unknown).
  */
 export function evaluateFit(requirement: FitRequirement, hardware: FitHardware): FitResult {
+  return withRamMinimum(evaluateVramFit(requirement, hardware), requirement, hardware.ramGB ?? null);
+}
+
+/** The VRAM verdict (with the RAM-headroom `wont-fit` for offloaded weights). */
+function evaluateVramFit(requirement: FitRequirement, hardware: FitHardware): FitResult {
   const estimateGB = gbFromBytes(requirement.sizeBytes) + ACTIVATION_OVERHEAD_GB;
   // Effective need: never below the size estimate, never below a declared floor.
   const neededVramGB = estimateNeededVramGB(requirement);
