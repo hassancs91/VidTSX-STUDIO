@@ -5,6 +5,7 @@ import { app } from 'electron';
 import { audioEngine } from '../../audio-engine';
 import { llmLocalEngine } from '../../llm-engine';
 import { isSdCliInstalled } from './sdimage-models';
+import { parseCudaVersion } from './nvidia-smi-cuda';
 import type { SystemInfoGetResponse } from '../../shared/ipc/types';
 
 // ─── GPU / CUDA detection via nvidia-smi ──────────────────────────
@@ -40,13 +41,7 @@ function detectGpu(): Promise<GpuResult | null> {
 
       // Second query: parse CUDA version from nvidia-smi header
       execFile(bin, [], { timeout: 5000, windowsHide: true }, (err2, stdout2) => {
-        let cudaVersion: string | null = null;
-        if (!err2 && stdout2) {
-          const match = stdout2.match(/CUDA Version:\s*([\d.]+)/);
-          if (match) {
-            cudaVersion = match[1];
-          }
-        }
+        const cudaVersion = !err2 && stdout2 ? parseCudaVersion(stdout2) : null;
         resolve({ name, vramTotalMB, vramFreeMB, cudaVersion });
       });
     });
