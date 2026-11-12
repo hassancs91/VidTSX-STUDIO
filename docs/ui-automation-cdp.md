@@ -250,7 +250,8 @@ the request carries no path of its own:
   requested filters accept, so one list can serve an image field and an audio
   field in the same run.
 - `VIDTSX_SAVE_PICK=<path>` — Save dialogs opened through `showSaveDialogForSender`
-  (`src/main/utils/save-dialog.ts`; today 3D › Save As): that path, as if chosen.
+  (`src/main/utils/save-dialog.ts`; today 3D, Images and Videos › Save As, and the
+  screenshot Save): that path, as if chosen.
 
 A double-click on a package is driven by a SECOND `electron.exe .` on the same
 `--user-data-dir` with the package path on argv: it hits the single-instance

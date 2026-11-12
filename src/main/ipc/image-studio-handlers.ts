@@ -1,4 +1,4 @@
-import { clipboard, nativeImage, dialog, BrowserWindow } from 'electron';
+import { clipboard, nativeImage } from 'electron';
 import { copyFile } from 'fs/promises';
 import path from 'path';
 import type { IpcMainInvokeEvent } from 'electron';
@@ -22,6 +22,7 @@ import {
   getImageBuffer,
 } from '../services/image-studio-db';
 import { validateSaveImageInput } from '../services/image-studio-validation';
+import { showSaveDialogForSender } from '../utils/save-dialog';
 
 export async function handleImageStudioSave(
   _event: IpcMainInvokeEvent,
@@ -73,7 +74,7 @@ export async function handleImageStudioDelete(
 }
 
 export async function handleImageStudioSaveAs(
-  _event: IpcMainInvokeEvent,
+  event: IpcMainInvokeEvent,
   data: ImageStudioSaveAsRequest
 ): Promise<ImageStudioSaveAsResponse> {
   try {
@@ -84,13 +85,9 @@ export async function handleImageStudioSaveAs(
     }
 
     const sourcePath = path.join(basePath, entry.fileName);
-    const win = BrowserWindow.getFocusedWindow();
-    if (!win) {
-      return { success: false, error: 'No focused window' };
-    }
-
     const ext = path.extname(entry.fileName).slice(1);
-    const result = await dialog.showSaveDialog(win, {
+    // X-G1a: the asking window owns the dialog (not getFocusedWindow(); restored if minimized).
+    const result = await showSaveDialogForSender(event.sender, {
       title: 'Save Image',
       defaultPath: entry.fileName,
       filters: [{ name: `${ext.toUpperCase()} Image`, extensions: [ext] }],
