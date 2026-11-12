@@ -29,6 +29,7 @@ import {
 } from '../settings';
 import { getUpdateBlockers } from './update-gate';
 import { normalizeReleaseNotes } from './release-notes';
+import { configureAutoUpdater } from './updater-config';
 
 /** Delay after launch before the first check — keeps startup I/O clean. */
 const FIRST_CHECK_DELAY_MS = 30_000;
@@ -339,15 +340,15 @@ export function initUpdater(win: BrowserWindow): void {
     // electron-updater's own logger: its "error" lines duplicate what the 'error'
     // event above already classifies, so they stay warnings (breadcrumbs), never
     // crash-report events of their own.
-    autoUpdater.logger = {
-      info: (message?: unknown) => logEngine.info('Updater', String(message)),
-      warn: (message?: unknown) => logEngine.warn('Updater', String(message)),
-      error: (message?: unknown) => logEngine.warn('Updater', String(message)),
-    };
-    autoUpdater.autoDownload = false; // driven by our own setting instead
-    autoUpdater.autoInstallOnAppQuit = true;
-    autoUpdater.allowPrerelease = channel === 'beta';
-    if (devUpdateForced) autoUpdater.forceDevUpdateConfig = true;
+    configureAutoUpdater(autoUpdater, {
+      channel,
+      devUpdateForced,
+      logger: {
+        info: (message?: unknown) => logEngine.info('Updater', String(message)),
+        warn: (message?: unknown) => logEngine.warn('Updater', String(message)),
+        error: (message?: unknown) => logEngine.warn('Updater', String(message)),
+      },
+    });
 
     wireEvents();
 
