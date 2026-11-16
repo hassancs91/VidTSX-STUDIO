@@ -114,7 +114,7 @@ export function GlbViewer({ url, className, controls = false, autoRotate = false
           <button
             type="button"
             onClick={() => setWireframe((w) => !w)}
-            className={`px-1.5 h-[22px] rounded text-[10px] border transition-colors ${wireframe ? 'bg-accent/20 border-accent text-accent-light' : 'bg-black/40 border-white/20 text-white/70 hover:text-white'}`}
+            className={`px-1.5 h-[22px] rounded text-[10px] border transition-colors ${wireframe ? 'bg-white border-black/20 text-black font-semibold' : 'bg-black/40 border-white/20 text-white/70 hover:text-white'}`}
             title="Toggle wireframe"
           >
             Wireframe
@@ -124,7 +124,7 @@ export function GlbViewer({ url, className, controls = false, autoRotate = false
               key={b}
               type="button"
               onClick={() => setBackground(b)}
-              className={`px-1.5 h-[22px] rounded text-[10px] border transition-colors ${background === b ? 'bg-accent/20 border-accent text-accent-light' : 'bg-black/40 border-white/20 text-white/70 hover:text-white'}`}
+              className={`px-1.5 h-[22px] rounded text-[10px] border transition-colors ${background === b ? 'bg-white border-black/20 text-black font-semibold' : 'bg-black/40 border-white/20 text-white/70 hover:text-white'}`}
               title={`${b} background`}
             >
               {b}
