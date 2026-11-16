@@ -65,7 +65,7 @@ export function ImageParamFields({
       <div className={`grid gap-2 ${columns === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
         {compact.map((field) => (
           <label key={field.key} className="flex flex-col gap-1 min-w-0">
-            <span className="text-[10px] text-text-dim">{field.label}</span>
+            <span className="text-[10px] text-text-muted">{field.label}</span>
             {field.kind === 'select' ? (
               <select
                 className={`${INPUT_CLASS} h-[26px] cursor-pointer`}
@@ -97,7 +97,7 @@ export function ImageParamFields({
       </div>
       {wide.map((field) => (
         <label key={field.key} className="flex flex-col gap-1">
-          <span className="text-[10px] text-text-dim">{field.label}</span>
+          <span className="text-[10px] text-text-muted">{field.label}</span>
           <textarea
             className={`${INPUT_CLASS} py-1.5 h-[56px] resize-none`}
             value={values[field.key] === undefined ? '' : String(values[field.key])}

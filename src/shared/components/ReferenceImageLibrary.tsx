@@ -236,7 +236,7 @@ export function ReferenceImageLibrary({
 
   return (
     <div>
-      <div className="text-[10px] text-text-dim mb-1">
+      <div className="text-[10px] text-text-muted mb-1">
         {label}{entries.length > 0 && ` (${enabledCount}/${entries.length} active)`}
       </div>
 

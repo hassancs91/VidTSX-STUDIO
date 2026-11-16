@@ -105,7 +105,7 @@ export function StatusStrip({ status }: Props) {
               onClick={() => goToScreen(isFeatureEnabled(cell.screen) ? cell.screen : 'ai-models', cell.section)}
               title={cell.title}
               data-home-status={cell.id}
-              className="min-w-0 flex items-center gap-2 px-3 h-[37px] text-left hover:bg-app-raise transition-colors"
+              className="min-w-0 flex items-center gap-2 px-3 h-[37px] text-left hover:bg-app-raise transition-colors focus-visible:-outline-offset-2"
               style={{
                 borderRight: '0.5px solid var(--color-border)',
                 borderBottom: '0.5px solid var(--color-border)',

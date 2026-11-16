@@ -96,6 +96,20 @@
   font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
+/* Keyboard focus: one cyan ring (the mockups' rule) for a control that has no
+   focus style of its own, in place of Chromium's default ring. `:focus-visible`
+   only, so clicking a button draws nothing. In the base layer on purpose: every
+   utility (`outline-none`, `focus:outline-none`) and every inline style still
+   wins, so a field that marks focus with its border looks as before. Not on
+   html, body or embedded documents (Chromium draws no ring there either), and
+   not on user content in the Remotion Player. */
+@layer base {
+  :focus-visible:not(html, body, iframe, embed, object, webview, .__remotion-player, .__remotion-player *) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
 /* Skeleton loader animations */
 @keyframes skeleton-shimmer {
   0% { transform: translateX(-100%); }

@@ -26,10 +26,6 @@ const KIND_DOT: Record<Kind, string> = {
  *  `Infinity` puts every poster back in its box. */
 const POSTER_FILLS_FROM_ASPECT = 1.6;
 
-/** Stretches the shared poster over the whole media area. Its box is sized by
- *  inline styles, so these must be the important variants. */
-const POSTER_FILL = 'w-full! h-full! max-w-none! rounded-none! border-0!';
-
 /** The icon tile for the kinds that have no poster of their own. */
 function KindTile({ icon }: { icon: React.ReactNode }) {
   return (
@@ -80,12 +76,15 @@ export function ContinueCard({ item, posterSrc, palette, onOpen }: Props) {
             height={item.height}
             name={item.title}
             palette={palette}
-            className={fills ? POSTER_FILL : ''}
+            fill={fills}
           />
         )}
         {item.kind === 'motion' && <KindTile icon={<Wand2 size={21} strokeWidth={1.5} />} />}
         {item.kind === 'session' && <KindTile icon={<Bot size={21} strokeWidth={1.5} />} />}
-        <span className="absolute left-[7px] top-[7px] flex items-center gap-[5px] px-1.5 py-0.5 rounded-[5px] bg-app-deep/[0.72] font-mono text-[9px] leading-[1.35] uppercase tracking-[0.08em] text-text-secondary">
+        <span
+          aria-hidden="true"
+          className="absolute left-[7px] top-[7px] flex items-center gap-[5px] px-1.5 py-0.5 rounded-[5px] bg-app-deep/[0.72] font-mono text-[9px] leading-[1.35] uppercase tracking-[0.08em] text-text-secondary"
+        >
           <span className={`block w-[5px] h-[5px] rounded-full ${KIND_DOT[item.kind]}`} />
           {KIND_LABEL[item.kind]}
         </span>

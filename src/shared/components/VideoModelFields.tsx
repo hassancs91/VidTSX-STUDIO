@@ -40,7 +40,7 @@ export function VideoModelFields({
     <>
       {/* Duration — discrete values become chips, a range becomes a slider */}
       <div>
-        <div className="text-[10px] text-text-dim mb-1">
+        <div className="text-[10px] text-text-muted mb-1">
           Duration
           {durations.kind === 'range' && (
             <span className="text-text-dim/70">
@@ -81,7 +81,7 @@ export function VideoModelFields({
 
       {/* Aspect ratio */}
       <div>
-        <div className="text-[10px] text-text-dim mb-1">Aspect Ratio</div>
+        <div className="text-[10px] text-text-muted mb-1">Aspect Ratio</div>
         <div className="flex flex-wrap gap-1">
           {model.aspectRatios.map((ratio) => (
             <button
@@ -102,7 +102,7 @@ export function VideoModelFields({
       {/* Resolution — absent on models whose endpoint has no resolution field */}
       {model.resolutions && model.resolutions.length > 0 && (
         <div>
-          <div className="text-[10px] text-text-dim mb-1">Resolution</div>
+          <div className="text-[10px] text-text-muted mb-1">Resolution</div>
           <div className="flex flex-wrap gap-1">
             {model.resolutions.map((res) => (
               <button

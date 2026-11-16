@@ -79,8 +79,8 @@ export function ReferenceImagePicker({ images, onChange, disabled = false }: Pro
 
   return (
     <div>
-      <div className="text-[10px] text-text-dim mb-1">
-        Reference Images <span className="text-text-dim">({images.length}/{MAX_IMAGES})</span>
+      <div className="text-[10px] text-text-muted mb-1">
+        Reference Images <span className="text-text-muted">({images.length}/{MAX_IMAGES})</span>
       </div>
 
       {images.length > 0 && (
