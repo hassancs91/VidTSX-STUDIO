@@ -102,7 +102,7 @@ export function PickCard({
                     background: selected ? 'var(--color-accent)' : 'transparent',
                   }}
                 >
-                  {selected ? <Check size={9} strokeWidth={2.5} className="text-white" /> : null}
+                  {selected ? <Check size={9} strokeWidth={2.5} className="text-on-accent" /> : null}
                 </span>
                 <span className="min-w-0">
                   <span

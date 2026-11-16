@@ -121,7 +121,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
           className="w-8 h-8 rounded flex items-center justify-center shrink-0"
           style={{ backgroundColor: statusColors[job.status] }}
         >
-          <span className="text-white">
+          <span className={job.status === 'queued' || job.status === 'cancelled' ? 'text-text-primary' : 'text-on-accent'}>
             <PlayIcon />
           </span>
         </div>

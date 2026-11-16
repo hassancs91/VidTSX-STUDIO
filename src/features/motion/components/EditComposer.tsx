@@ -79,7 +79,7 @@ export function EditComposer({ prompt, onPromptChange, budget, onBudgetChange, p
                 key={choice.value}
                 onClick={() => onBudgetChange(choice.value)}
                 className={`px-[6px] py-[3px] text-[10px] transition-colors duration-150 cursor-pointer ${
-                  budget === choice.value ? 'bg-accent text-white' : 'bg-app-base text-text-muted hover:bg-app-hover'
+                  budget === choice.value ? 'bg-app-active text-text-primary font-semibold' : 'bg-app-base text-text-muted hover:bg-app-hover'
                 }`}
                 style={{ borderRight: i < BUDGET_CHOICES.length - 1 ? '0.5px solid var(--color-border)' : 'none' }}
                 data-edit-budget={choice.value}

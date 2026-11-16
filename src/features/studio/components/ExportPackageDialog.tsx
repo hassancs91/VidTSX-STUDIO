@@ -217,7 +217,7 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
                 Cancel
               </Button>
               <Button
-                variant="primary"
+                variant="hero"
                 onClick={() => void handleExport()}
                 disabled={!project || planning || exporting}
                 data-export-package-confirm

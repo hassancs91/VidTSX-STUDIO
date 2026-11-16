@@ -484,7 +484,7 @@ export function BulkControlPanel({
             Cancel ({bulk.totalProgress.percent}%)
           </Button>
         ) : (
-          <Button variant="primary" onClick={handleGenerate} disabled={!canGenerate} className="w-full">
+          <Button variant="hero" onClick={handleGenerate} disabled={!canGenerate} className="w-full">
             Generate All ({validPrompts.length})
           </Button>
         )}

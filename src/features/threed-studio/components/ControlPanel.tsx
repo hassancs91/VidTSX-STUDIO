@@ -199,7 +199,7 @@ export function ControlPanel({ runtime, job, error, onGenerate, onCancel, onDism
             </div>
           </div>
         ) : (
-          <Button variant="primary" onClick={generate} disabled={!canGenerate} className="w-full" title={!draft ? 'Add a photo first' : undefined}>
+          <Button variant="hero" onClick={generate} disabled={!canGenerate} className="w-full" title={!draft ? 'Add a photo first' : undefined}>
             Generate 3D model
           </Button>
         )}

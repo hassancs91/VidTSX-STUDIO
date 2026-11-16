@@ -151,7 +151,7 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
           <button
             onClick={() => void install(downgradeFrom !== null)}
             disabled={!agent || installing || Boolean(readError)}
-            className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white disabled:opacity-40"
+            className="rounded-[6px] bg-spectrum px-2.5 py-1 text-[11px] text-on-accent disabled:opacity-40"
           >
             {installing ? 'Installing…' : downgradeFrom ? 'Install the older version' : 'Install'}
           </button>

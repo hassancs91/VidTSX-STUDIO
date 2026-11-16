@@ -604,7 +604,7 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
             </p>
             <button
               onClick={reloadWebview}
-              className="px-4 py-1.5 text-[11px] bg-accent text-white rounded hover:bg-accent/80 transition-colors"
+              className="px-4 py-1.5 text-[11px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover rounded hover:bg-app-active transition-colors"
             >
               Reload Preview
             </button>

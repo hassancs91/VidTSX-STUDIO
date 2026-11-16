@@ -47,7 +47,7 @@ export function AssetSearchBar({ query, onQuery, category, onCategory, chip, onC
             onClick={() => onCategory(option.value)}
             className={`px-2 py-1 rounded text-[11px] transition-colors ${
               category === option.value
-                ? 'bg-accent text-white'
+                ? 'bg-app-active text-text-primary font-semibold'
                 : 'bg-app-surface text-text-secondary hover:bg-app-hover'
             }`}
           >
@@ -61,7 +61,7 @@ export function AssetSearchBar({ query, onQuery, category, onCategory, chip, onC
           onClick={onClearChip}
           title="Clear this filter"
           data-chip-filter
-          className="flex items-center gap-1 px-2 py-1 rounded text-[11px] bg-accent text-white hover:opacity-90"
+          className="flex items-center gap-1 px-2 py-1 rounded text-[11px] bg-app-active text-text-primary font-semibold hover:bg-app-hover"
         >
           {chipLabel(chip)}
           <span aria-hidden>×</span>

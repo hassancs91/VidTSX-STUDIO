@@ -83,7 +83,7 @@ export function MemoryEntryForm({ kind, memory, onSave, onCancel }: Props) {
         <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>
           Cancel
         </Button>
-        <Button type="submit" variant="primary" disabled={!text.trim() || submitting}>
+        <Button type="submit" variant="hero" disabled={!text.trim() || submitting}>
           {submitting ? 'Saving…' : memory ? 'Save' : 'Add'}
         </Button>
       </div>

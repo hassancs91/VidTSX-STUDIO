@@ -12,7 +12,7 @@ export function MessageBubble({ message, selected, onSelect }: { message: AIChat
         <div
           onClick={onSelect}
           className={`max-w-[85%] px-3 py-2 rounded-[12px] rounded-br-[4px] text-[13px] leading-relaxed cursor-pointer transition-all ${selected ? 'ring-2 ring-white/30' : ''}`}
-          style={{ backgroundColor: 'var(--color-accent)', color: '#fff' }}
+          style={{ backgroundColor: 'var(--color-app-active)', color: 'var(--color-text-primary)' }}
         >
           {message.images && message.images.length > 0 && (
             <div className="flex gap-1.5 mb-2 flex-wrap">

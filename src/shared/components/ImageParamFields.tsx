@@ -13,7 +13,7 @@ interface ImageParamFieldsProps {
 }
 
 const INPUT_CLASS =
-  'w-full bg-app-base border border-border rounded px-2 text-[11px] text-text-primary outline-none focus:border-accent placeholder:text-text-dim disabled:opacity-50';
+  'w-full bg-app-deep border border-border-input rounded-[8px] px-2 text-[11px] text-text-primary outline-none focus:border-accent placeholder:text-text-dim disabled:opacity-50';
 
 function placeholderFor(field: ImageParamField, defaults?: ImageModelParams): string {
   const value = defaults?.[field.key];

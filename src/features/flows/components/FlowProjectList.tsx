@@ -37,7 +37,7 @@ export function FlowProjectList({ projects, onCreate, onImport, onOpen, onAction
         <p className="mt-4 text-[14px] text-text-muted">No flows yet</p>
         <p className="mt-1 text-[12px] text-text-dim">Create a flow to chain prompts, images and generators visually.</p>
         <div className="mt-5 flex items-center gap-2">
-          <button onClick={onCreate} className="inline-flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] bg-accent text-white hover:opacity-90 text-[11px]">
+          <button onClick={onCreate} className="inline-flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] bg-spectrum text-on-accent hover:brightness-110 text-[11px]">
             <Plus size={12} strokeWidth={2} />
             New Flow
           </button>
@@ -59,7 +59,7 @@ export function FlowProjectList({ projects, onCreate, onImport, onOpen, onAction
             <Upload size={12} strokeWidth={2} />
             Import
           </button>
-          <button onClick={onCreate} className="inline-flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] bg-accent text-white hover:opacity-90 text-[11px]">
+          <button onClick={onCreate} className="inline-flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] bg-spectrum text-on-accent hover:brightness-110 text-[11px]">
             <Plus size={12} strokeWidth={2} />
             New Flow
           </button>

@@ -68,26 +68,26 @@ function NavButton({
       onClick={onClick}
       className={`
         group relative flex flex-col items-center justify-center gap-[1px]
-        w-[53px] h-[53px] rounded-[10px]
+        w-[53px] h-[53px] rounded-[12px]
         transition-colors duration-150
-        ${isActive ? "bg-app-active text-accent-light" : "text-text-muted hover:bg-app-hover"}
+        ${isActive ? "bg-app-hover text-accent shadow-fringe" : "text-text-muted hover:bg-app-raise"}
       `}
     >
       {/* Badge */}
       {item.badge !== undefined && item.badge > 0 && (
         <span
-          className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-accent text-white text-[9px] font-medium flex items-center justify-center"
+          className="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-accent text-on-accent text-[9px] font-bold flex items-center justify-center"
         >
           {item.badge > 9 ? '9+' : item.badge}
         </span>
       )}
       <span
-        className={`transition-transform duration-150 group-hover:scale-110 group-active:scale-95 ${isActive ? "text-accent-light" : "text-text-muted"}`}
+        className={`transition-transform duration-150 group-hover:scale-110 group-active:scale-95 ${isActive ? "text-accent" : "text-text-muted"}`}
       >
         {item.icon}
       </span>
       <span
-        className={`text-[10px] leading-none ${isActive ? "text-accent-light" : "text-text-dim"}`}
+        className={`text-[10px] leading-none ${isActive ? "text-text-primary" : "text-text-dim"}`}
       >
         {item.label}
       </span>

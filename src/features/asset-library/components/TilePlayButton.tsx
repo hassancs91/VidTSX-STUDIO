@@ -41,7 +41,7 @@ export function TilePlayButton({ playing, failed, url, onToggle }: TilePlayButto
       className={`
         absolute bottom-1 left-1 w-7 h-7 rounded-full
         flex items-center justify-center transition-colors
-        ${playing ? 'bg-accent text-white' : 'bg-app-surface'}
+        ${playing ? 'bg-accent text-on-accent' : 'bg-app-surface'}
         ${!available ? 'text-text-dim cursor-default' : failed ? 'text-accent-red cursor-pointer' : ''}
         ${available && !failed && !playing ? 'text-text-secondary hover:text-text-primary cursor-pointer' : ''}
       `}

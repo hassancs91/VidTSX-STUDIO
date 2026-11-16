@@ -17,7 +17,7 @@ export interface ParamFieldProps {
 const SLIDER_MAX_STEPS = 1000;
 
 const inputClass =
-  'w-full h-[26px] bg-app-base text-text-primary rounded-[6px] px-2 outline-none text-[11px] disabled:opacity-50';
+  'w-full h-[26px] bg-app-deep text-text-primary rounded-[8px] px-2 outline-none text-[11px] disabled:opacity-50';
 const inputStyle = { border: '0.5px solid var(--color-border-input)' } as const;
 
 type Focusable = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -102,7 +102,7 @@ export function ParamField({ control, value, onChange, onPickFile, fileUrl, disa
             aria-label={control.label}
           >
             <span
-              className="absolute top-[2px] w-[14px] h-[14px] rounded-full bg-white transition-all"
+              className={`absolute top-[2px] w-[14px] h-[14px] rounded-full transition-all ${on ? 'bg-on-accent' : 'bg-text-muted'}`}
               style={{ left: on ? 16 : 2 }}
             />
           </button>
@@ -213,7 +213,7 @@ export function ParamField({ control, value, onChange, onPickFile, fileUrl, disa
           placeholder={control.placeholder}
           disabled={disabled}
           rows={3}
-          className="w-full bg-app-base text-text-primary rounded-[6px] px-2 py-1.5 outline-none text-[11px] resize-none disabled:opacity-50"
+          className="w-full bg-app-deep text-text-primary rounded-[8px] px-2 py-1.5 outline-none text-[11px] resize-none disabled:opacity-50"
           style={{ ...inputStyle, fontFamily: 'inherit' }}
           aria-label={control.label}
           {...focusHandlers()}

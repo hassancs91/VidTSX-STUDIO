@@ -79,7 +79,7 @@ export function ProjectBrowser({ onOpen, newProjectToken, onNewProjectShown }: P
               Import
             </span>
           </Button>
-          <Button variant="primary" size="sm" onClick={() => setShowNew(true)}>
+          <Button variant="hero" size="sm" onClick={() => setShowNew(true)}>
             <span className="flex items-center gap-1">
               <Plus size={13} strokeWidth={2} />
               New Project

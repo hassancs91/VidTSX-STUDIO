@@ -95,7 +95,7 @@ export function SelectField<V extends string>({
               className="flex-1 h-[24px] rounded-[4px] text-[10px] font-medium transition-colors"
               style={{
                 backgroundColor: active ? 'var(--color-accent)' : 'var(--color-app-active)',
-                color: active ? '#fff' : 'var(--color-text-muted)',
+                color: active ? 'var(--color-on-accent)' : 'var(--color-text-muted)',
               }}
             >
               {opt.label}

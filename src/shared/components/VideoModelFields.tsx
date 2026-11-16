@@ -13,8 +13,9 @@ interface VideoModelFieldsProps {
   disabled?: boolean;
 }
 
-const CHIP_ON = 'bg-accent/20 text-accent-light border border-accent';
-const CHIP_OFF = 'bg-app-base text-text-muted border border-border hover:border-text-dim';
+// Chosen option (Prism): the active surface, primary text, weight 600. No accent fill.
+const CHIP_ON = 'bg-app-active text-text-primary font-semibold border border-border-hover';
+const CHIP_OFF = 'bg-app-base text-text-muted font-medium border border-border-input hover:border-border-hover';
 
 /**
  * Duration, aspect, resolution and audio — every option read from the chosen
@@ -54,7 +55,7 @@ export function VideoModelFields({
               <button
                 key={value}
                 type="button"
-                className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+                className={`px-2 py-1 rounded-[7px] text-[11px] transition-colors ${
                   durationSeconds === value ? CHIP_ON : CHIP_OFF
                 }`}
                 onClick={() => onDurationChange(value)}
@@ -86,7 +87,7 @@ export function VideoModelFields({
             <button
               key={ratio}
               type="button"
-              className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+              className={`px-2 py-1 rounded-[7px] text-[11px] transition-colors ${
                 aspectRatio === ratio ? CHIP_ON : CHIP_OFF
               }`}
               onClick={() => onAspectRatioChange(ratio)}
@@ -107,7 +108,7 @@ export function VideoModelFields({
               <button
                 key={res}
                 type="button"
-                className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+                className={`px-2 py-1 rounded-[7px] text-[11px] transition-colors ${
                   resolution === res ? CHIP_ON : CHIP_OFF
                 }`}
                 onClick={() => onResolutionChange(res)}

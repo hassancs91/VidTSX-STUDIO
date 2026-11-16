@@ -101,7 +101,7 @@ export function PresetsDialog({
                 type="button"
                 onClick={() => setEditing('new')}
                 data-preset-new
-                className="px-3 py-1.5 rounded bg-accent text-white text-[11px] font-medium hover:opacity-90"
+                className="px-3 py-1.5 rounded bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover text-[11px] font-medium hover:bg-app-active"
               >
                 New preset
               </button>

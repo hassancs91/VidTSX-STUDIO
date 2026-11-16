@@ -142,7 +142,7 @@ export function RunFormView({ doc, specs, runState, prefill, onRun, onCancel, on
                   onClick={() => onRun({ mode, params: values, ...(brandId !== undefined ? { brandId } : {}) })}
                   disabled={blocked !== null}
                   title={blocked ?? (mode === 'attended' ? 'Run with checkpoints' : 'Run unattended')}
-                  className="flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] bg-accent text-white hover:opacity-90 text-[11px] font-medium disabled:opacity-40"
+                  className="flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] bg-spectrum text-on-accent hover:brightness-110 text-[11px] font-medium disabled:opacity-40"
                   data-run-start
                 >
                   <Play size={11} strokeWidth={2} fill="currentColor" />

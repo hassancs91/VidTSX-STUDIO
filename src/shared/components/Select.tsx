@@ -34,8 +34,8 @@ export function Select({
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         className={`
-          w-full appearance-none bg-app-base text-text-primary
-          rounded-[6px] pl-[8px] pr-[26px] focus:outline-none
+          w-full appearance-none bg-app-deep text-text-primary
+          rounded-[8px] pl-[8px] pr-[26px] focus:outline-none
           disabled:opacity-50 disabled:cursor-not-allowed
           ${sizeClasses}
         `}

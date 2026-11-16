@@ -100,7 +100,7 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
                     onClick={() => gen.setOrientation(o)}
                     className={`px-3 h-[30px] text-[11px] transition-colors ${
                       gen.orientation === o
-                        ? 'bg-accent text-white'
+                        ? 'bg-app-active text-text-primary font-semibold'
                         : 'bg-app-surface text-text-muted hover:text-text-primary'
                     }`}
                   >
@@ -117,7 +117,7 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
                 onClick={() => gen.setIncludeText(!gen.includeText)}
                 className={`h-[30px] px-3 rounded-[6px] text-[11px] transition-colors ${
                   gen.includeText
-                    ? 'bg-accent text-white'
+                    ? 'bg-app-active text-text-primary font-semibold'
                     : 'bg-app-surface text-text-muted hover:text-text-primary'
                 }`}
                 style={{ border: '0.5px solid var(--color-border)' }}
@@ -131,7 +131,7 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
           <button
             onClick={gen.generate}
             disabled={!canGenerate}
-            className="h-[34px] px-4 rounded-[6px] bg-accent text-white text-[12px] font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+            className="h-[34px] px-4 rounded-[6px] bg-spectrum text-on-accent text-[12px] font-medium hover:brightness-110 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {gen.loading ? 'Generating...' : 'Generate Thumbnail Ideas'}
           </button>
@@ -160,7 +160,7 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
                   </button>
                   <button
                     onClick={gen.sendToImageStudio}
-                    className="h-[28px] px-3 rounded-[6px] bg-accent text-white text-[11px] font-medium hover:opacity-90 transition-opacity"
+                    className="h-[28px] px-3 rounded-[6px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover text-[11px] font-medium hover:bg-app-active transition-opacity"
                   >
                     Send to Image Studio
                   </button>

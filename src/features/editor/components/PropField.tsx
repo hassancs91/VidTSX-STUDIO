@@ -60,7 +60,7 @@ export function PropField({ prop, value, onChange }: PropFieldProps) {
           aria-label={prop.name}
         >
           <span
-            className="absolute top-[2px] w-[14px] h-[14px] rounded-full bg-white transition-all"
+            className={`absolute top-[2px] w-[14px] h-[14px] rounded-full transition-all ${on ? 'bg-on-accent' : 'bg-text-muted'}`}
             style={{ left: on ? 16 : 2 }}
           />
         </button>

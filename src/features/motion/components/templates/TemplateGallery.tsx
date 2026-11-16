@@ -72,7 +72,7 @@ export function TemplateGallery({ templates, loading, error, onOpen, onImport, i
                 key={c || 'all'}
                 onClick={() => setCategory(c)}
                 className={`px-2 py-[4px] rounded-[6px] text-[10px] transition-colors duration-150 cursor-pointer ${
-                  category === c ? 'bg-accent text-white' : 'text-text-muted hover:bg-app-hover'
+                  category === c ? 'bg-app-active text-text-primary font-semibold' : 'text-text-muted hover:bg-app-hover'
                 }`}
                 style={{ border: category === c ? '0.5px solid transparent' : '0.5px solid var(--color-border)' }}
               >

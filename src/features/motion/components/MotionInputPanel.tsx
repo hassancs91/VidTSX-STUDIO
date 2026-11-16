@@ -201,7 +201,7 @@ export function MotionInputPanel({
 
           <div className="px-3 pb-3">
             <Button
-              variant="primary"
+              variant="hero"
               onClick={onGenerate}
               disabled={!prompt.trim() || !selectedProvider}
               className="w-full"

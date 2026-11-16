@@ -56,7 +56,7 @@ export function DescribeConsentDialog({
             type="button"
             onClick={onAllow}
             data-consent-allow
-            className="px-3 py-1.5 rounded bg-accent text-white text-[12px] font-medium hover:opacity-90"
+            className="px-3 py-1.5 rounded bg-spectrum text-on-accent text-[12px] font-medium hover:brightness-110"
           >
             Allow and describe
           </button>

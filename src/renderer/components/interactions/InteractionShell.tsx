@@ -90,7 +90,7 @@ export function InteractionShell({
           <button
             onClick={onSend}
             disabled={!canSend || busy}
-            className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white hover:opacity-90 disabled:opacity-40"
+            className="rounded-[6px] bg-app-hover px-2.5 py-1 text-[11px] text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active disabled:opacity-40"
           >
             {sendLabel}
           </button>

@@ -340,7 +340,7 @@ export function ImageAITesterScreen({ onBack }: { onBack: () => void }) {
                   </Button>
                 ) : (
                   <Button
-                    variant="primary"
+                    variant="hero"
                     onClick={handleGenerate}
                     disabled={!selectedModelId || !prompt.trim()}
                   >

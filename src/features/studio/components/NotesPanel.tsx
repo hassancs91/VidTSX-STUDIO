@@ -73,7 +73,7 @@ export function NotesPanel({ projectId }: Props) {
             style={{ border: '0.5px solid var(--color-border)' }}
             data-notes-name
           />
-          <button type="submit" className="text-[11px] px-2 py-1 rounded-[6px] bg-accent text-white">
+          <button type="submit" className="text-[11px] px-2 py-1 rounded-[6px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover">
             Create
           </button>
           <button type="button" onClick={() => setNaming(false)} className="text-[11px] text-text-muted hover:text-text-primary">

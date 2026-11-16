@@ -348,7 +348,7 @@ function NoProviderState() {
             new CustomEvent('vidtsx:navigate', { detail: { screen: 'ai-models', section: 'providers' } }),
           )
         }
-        className="mt-1 rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white"
+        className="mt-1 rounded-[6px] bg-app-hover px-2.5 py-1 text-[11px] text-text-primary ring-1 ring-inset ring-border-hover"
       >
         Open the AI page
       </button>

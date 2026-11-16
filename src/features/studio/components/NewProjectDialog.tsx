@@ -121,7 +121,7 @@ export function NewProjectDialog({ isOpen, onClose, onCreate }: Props) {
           <Button type="button" variant="secondary" onClick={handleClose} disabled={submitting}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" disabled={!name.trim() || submitting}>
+          <Button type="submit" variant="hero" disabled={!name.trim() || submitting}>
             {submitting ? 'Creating…' : 'Create'}
           </Button>
         </div>

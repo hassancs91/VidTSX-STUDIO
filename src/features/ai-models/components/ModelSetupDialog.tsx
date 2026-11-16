@@ -118,7 +118,7 @@ export function ModelSetupDialog({
         <div className="flex items-center justify-end gap-2">
           <Button variant="secondary" size="sm" onClick={onCancel}>Cancel</Button>
           <Button
-            variant="primary"
+            variant="hero"
             size="sm"
             onClick={() =>
               onConfirm({ family, name: name.trim() || undefined, allInOne: family === 'flux1' && allInOne, mode })

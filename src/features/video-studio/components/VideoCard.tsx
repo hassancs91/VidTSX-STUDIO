@@ -201,7 +201,7 @@ export function VideoCard({
         title={selected ? 'Deselect' : 'Select'}
         className={`absolute top-2 left-2 z-20 w-[20px] h-[20px] rounded-full flex items-center justify-center transition-all ${
           selected
-            ? 'bg-accent text-white opacity-100'
+            ? 'bg-accent text-on-accent opacity-100'
             : 'bg-black/50 border border-white/40 text-transparent hover:bg-black/70'
         } ${showCheckbox ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
       >

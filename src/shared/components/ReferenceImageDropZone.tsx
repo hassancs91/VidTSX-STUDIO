@@ -32,7 +32,7 @@ export function ReferenceImageDropZone({ onFiles }: ReferenceImageDropZoneProps)
   return (
     <>
       <div
-        className="flex flex-col items-center justify-center border border-dashed border-border rounded-lg py-3 px-3 cursor-pointer hover:border-text-dim hover:bg-app-base/50 transition-colors"
+        className="flex flex-col items-center justify-center border border-dashed border-border-hover rounded-[10px] py-3 px-3 cursor-pointer hover:border-text-dim hover:bg-app-base/50 transition-colors"
         onClick={() => inputRef.current?.click()}
         onDrop={handleDrop}
         onDragOver={handleDragOver}

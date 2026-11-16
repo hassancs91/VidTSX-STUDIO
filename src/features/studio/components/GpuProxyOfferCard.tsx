@@ -45,7 +45,7 @@ export function GpuProxyOfferCard({ offer }: { offer: GpuProxyOffer }) {
               <button
                 type="button"
                 onClick={offer.close}
-                className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90"
+                className="rounded-[6px] bg-app-hover px-2.5 py-1 text-[11px] font-medium text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active"
                 data-gpu-proxy-offer-close
               >
                 OK
@@ -56,7 +56,7 @@ export function GpuProxyOfferCard({ offer }: { offer: GpuProxyOffer }) {
                   type="button"
                   disabled={downloading}
                   onClick={() => void offer.download()}
-                  className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90 disabled:opacity-60"
+                  className="rounded-[6px] bg-app-hover px-2.5 py-1 text-[11px] font-medium text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active disabled:opacity-60"
                   data-gpu-proxy-offer-download
                 >
                   {downloading ? `Downloading… ${percent !== null ? `${Math.round(percent)}%` : ''}` : 'Download'}

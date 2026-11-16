@@ -78,7 +78,7 @@ export function RunControls({ runState, onRun, onCancel, onResume }: Props) {
           )}
           <button
             onClick={onRun}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-accent text-white hover:opacity-90 text-[11px] font-medium"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-spectrum text-on-accent hover:brightness-110 text-[11px] font-medium"
             data-run-start
           >
             <Play size={11} strokeWidth={2} fill="currentColor" />

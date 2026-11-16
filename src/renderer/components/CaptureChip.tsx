@@ -40,7 +40,7 @@ export function CaptureChip() {
       <button
         type="button"
         onClick={() => trigger('capture')}
-        className="shrink-0 rounded-[6px] bg-accent px-2 py-1 text-[11px] font-medium text-white hover:opacity-90"
+        className="shrink-0 rounded-[6px] bg-app-hover px-2 py-1 text-[11px] font-medium text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active"
       >
         Capture now
       </button>

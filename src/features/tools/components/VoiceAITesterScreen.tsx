@@ -199,7 +199,7 @@ function TtsTab({
       {/* Generate button */}
       <div className="flex items-center gap-3">
         <Button
-          variant="primary"
+          variant="hero"
           onClick={handleGenerate}
           disabled={tts.generating || !selectedTtsModelId || !text.trim()}
         >

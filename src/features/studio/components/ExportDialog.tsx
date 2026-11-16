@@ -301,7 +301,7 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, jobs
           <Button variant="secondary" size="sm" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
-          <Button variant="primary" size="sm" onClick={() => void handleExport()} disabled={busy || loading} data-export-confirm>
+          <Button variant="hero" size="sm" onClick={() => void handleExport()} disabled={busy || loading} data-export-confirm>
             {busy ? 'Preparing…' : rangeLabel ? 'Export range' : 'Export'}
           </Button>
         </div>

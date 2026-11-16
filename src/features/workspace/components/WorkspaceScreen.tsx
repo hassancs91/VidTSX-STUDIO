@@ -441,7 +441,7 @@ export function WorkspaceScreen() {
                 onClick={() => setViewMode('visual')}
                 className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   viewMode === 'visual'
-                    ? 'bg-accent text-white'
+                    ? 'bg-app-active text-text-primary font-semibold'
                     : 'bg-transparent text-text-secondary hover:text-text-primary'
                 }`}
               >
@@ -451,7 +451,7 @@ export function WorkspaceScreen() {
                 onClick={() => setViewMode('code')}
                 className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${
                   viewMode === 'code'
-                    ? 'bg-accent text-white'
+                    ? 'bg-app-active text-text-primary font-semibold'
                     : 'bg-transparent text-text-secondary hover:text-text-primary'
                 }`}
                 style={{ borderLeft: '0.5px solid var(--color-border)' }}

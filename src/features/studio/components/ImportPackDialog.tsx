@@ -188,7 +188,7 @@ export function ImportPackDialog({ filePath, onClose }: Props) {
           <button
             onClick={() => void install()}
             disabled={!pkg || installing || Boolean(error) || pkg.action === 'same' || installable === 0}
-            className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white disabled:opacity-40"
+            className="rounded-[6px] bg-spectrum px-2.5 py-1 text-[11px] text-on-accent disabled:opacity-40"
             data-import-install
           >
             {installing

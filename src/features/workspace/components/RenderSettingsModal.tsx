@@ -309,7 +309,7 @@ export function RenderSettingsModal({
               }}
             >
               <span
-                className="block rounded-full bg-white transition-transform"
+                className={`block rounded-full transition-transform ${includeAudio ? 'bg-on-accent' : 'bg-text-muted'}`}
                 style={{
                   width: 14,
                   height: 14,
@@ -370,7 +370,7 @@ export function RenderSettingsModal({
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="primary" onClick={handleRender}>
+          <Button variant="hero" onClick={handleRender}>
             Render
           </Button>
         </div>

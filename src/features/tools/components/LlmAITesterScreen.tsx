@@ -131,7 +131,7 @@ function CompletionTab({
             </Button>
           ) : (
             <Button
-              variant="primary"
+              variant="hero"
               onClick={handleGenerate}
               disabled={!hook.selectedModelId || !prompt.trim() || hook.modelLoading}
             >
@@ -388,7 +388,7 @@ function ChatTab({
           <Button variant="primary" onClick={hook.cancel}>Stop</Button>
         ) : (
           <Button
-            variant="primary"
+            variant="hero"
             onClick={handleSend}
             disabled={!input.trim() || !hook.selectedModelId || hook.modelLoading}
           >

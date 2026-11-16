@@ -49,7 +49,7 @@ export function AssetToolbar({
         onClick={onImport}
         className="
           flex items-center gap-1.5 px-3 py-1.5 rounded
-          bg-accent text-white text-[12px] font-medium
+          bg-spectrum text-on-accent text-[12px] font-medium
           hover:opacity-90 transition-opacity
         "
       >

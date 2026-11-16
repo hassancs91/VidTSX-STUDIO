@@ -134,7 +134,7 @@ export function OrganizeDialog({
               onClick={onApply}
               disabled={applying || acceptedCount === 0}
               data-organize-apply
-              className="px-3 py-1.5 rounded bg-accent text-white text-[12px] font-medium hover:opacity-90 disabled:opacity-40"
+              className="px-3 py-1.5 rounded bg-spectrum text-on-accent text-[12px] font-medium hover:brightness-110 disabled:opacity-40"
             >
               {applying ? 'Moving…' : `Apply ${acceptedCount} move${acceptedCount === 1 ? '' : 's'}`}
             </button>

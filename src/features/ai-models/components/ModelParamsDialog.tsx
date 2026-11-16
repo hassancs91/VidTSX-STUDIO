@@ -80,7 +80,7 @@ export function ModelParamsDialog({
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" onClick={onCancel} disabled={busy}>Cancel</Button>
             <Button
-              variant="primary"
+              variant="hero"
               size="sm"
               onClick={() => void onSave(hasAnyImageParams(values) ? values : null)}
               disabled={busy || !dirty || schema.fields.length === 0}

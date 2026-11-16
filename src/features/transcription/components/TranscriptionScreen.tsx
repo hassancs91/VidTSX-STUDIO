@@ -427,7 +427,7 @@ export function TranscriptionScreen() {
                 </Button>
               ) : (
                 <Button
-                  variant="primary"
+                  variant="hero"
                   onClick={handleTranscribe}
                   disabled={!canTranscribe}
                   className="w-full"

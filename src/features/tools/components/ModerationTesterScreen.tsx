@@ -165,7 +165,7 @@ export function ModerationTesterScreen({ onBack }: ModerationTesterScreenProps) 
               <button
                 onClick={handleSubmit}
                 disabled={!input.trim() || checking}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-accent text-white text-[11px] font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover text-[11px] font-medium hover:bg-app-active transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ShieldIcon />
                 {checking ? 'Checking...' : 'Check'}

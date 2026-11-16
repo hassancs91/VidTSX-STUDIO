@@ -28,7 +28,7 @@ export function AssetChips({ meta, active, onChip }: AssetChipsProps) {
             data-chip={isOrigin ? `origin:${chip.origin}` : `tag:${chip.tag}`}
             className={`px-1.5 py-px rounded text-[10px] transition-colors ${
               selected
-                ? 'bg-accent text-white'
+                ? 'bg-app-active text-text-primary font-semibold'
                 : isOrigin
                   ? 'text-accent-light hover:bg-app-hover'
                   : 'bg-app-surface text-text-secondary hover:bg-app-hover'

@@ -306,7 +306,7 @@ export function VideoControlPanel({
 
       <div className="p-3 border-t border-border">
         <Button
-          variant="primary"
+          variant="hero"
           onClick={handleGenerate}
           disabled={!canGenerate}
           className="w-full"

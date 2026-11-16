@@ -9,11 +9,11 @@ interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function IconButton({ icon, label, active, className = "", ...props }: IconButtonProps) {
   const stateClasses = active
     ? "bg-app-active text-accent-light"
-    : "text-text-muted hover:bg-app-hover";
+    : "text-text-muted hover:bg-app-hover hover:text-text-primary";
 
   return (
     <button
-      className={`flex items-center justify-center w-[28px] h-[28px] rounded-[6px] transition-colors duration-150 ${stateClasses} ${className}`}
+      className={`flex items-center justify-center w-[28px] h-[28px] rounded-[8px] transition-colors duration-150 ${stateClasses} ${className}`}
       title={label}
       {...props}
     >

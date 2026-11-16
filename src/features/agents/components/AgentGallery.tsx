@@ -107,7 +107,7 @@ export function AgentGallery({ onOpenAgent }: Props) {
         <span className="text-[13px] font-medium text-text-secondary">Agents</span>
         <button
           onClick={() => void pickFile()}
-          className="flex items-center gap-1 rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white"
+          className="flex items-center gap-1 rounded-[6px] bg-app-hover px-2.5 py-1 text-[11px] text-text-primary ring-1 ring-inset ring-border-hover"
         >
           <Plus size={11} strokeWidth={2} />
           Import
@@ -185,7 +185,7 @@ function EmptyGallery({ onImport }: { onImport: () => void }) {
       </div>
       <button
         onClick={onImport}
-        className="mt-1 flex items-center gap-1 rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white"
+        className="mt-1 flex items-center gap-1 rounded-[6px] bg-app-hover px-2.5 py-1 text-[11px] text-text-primary ring-1 ring-inset ring-border-hover"
       >
         <Upload size={11} strokeWidth={2} />
         Import an agent

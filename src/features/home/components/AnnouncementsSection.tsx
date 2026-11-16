@@ -57,7 +57,7 @@ export function AnnouncementsSection() {
                   type="button"
                   onClick={() => void window.api.appOpenExternal({ url: message.url as string })}
                   data-news-cta
-                  className="px-2.5 py-1 rounded-[5px] bg-accent text-white text-[10px] font-medium hover:opacity-90 transition-opacity"
+                  className="px-2.5 py-1 rounded-[5px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover text-[10px] font-medium hover:bg-app-active transition-opacity"
                 >
                   {message.cta ?? 'Learn more'}
                 </button>

@@ -69,7 +69,7 @@ export function CrashReportingPrompt() {
               type="button"
               disabled={busy}
               onClick={() => void answer(true)}
-              className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90 disabled:opacity-60"
+              className="rounded-[6px] bg-app-hover px-2.5 py-1 text-[11px] font-medium text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active disabled:opacity-60"
             >
               Enable
             </button>

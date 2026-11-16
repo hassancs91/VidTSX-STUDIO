@@ -125,7 +125,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
               disabled={chat.loading}
               className={`px-[6px] py-[2px] text-[9px] transition-colors cursor-pointer ${
                 chat.thinkingLevel === level.value
-                  ? 'bg-accent text-white'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-base text-text-muted hover:bg-app-hover'
               }`}
               style={{ borderRight: idx < THINKING_LEVELS.length - 1 ? '0.5px solid var(--color-border)' : 'none' }}
@@ -144,7 +144,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
               disabled={chat.loading}
               className={`px-[5px] py-[2px] text-[9px] transition-colors cursor-pointer ${
                 chat.loopCount === n
-                  ? 'bg-accent text-white'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-base text-text-muted hover:bg-app-hover'
               }`}
               style={{ borderRight: i !== 4 ? '0.5px solid var(--color-border)' : 'none' }}
@@ -200,7 +200,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
         <button
           onClick={() => setShowSystem(!showSystem)}
           className={`text-[9px] px-1.5 py-0.5 rounded-[4px] cursor-pointer transition-colors ${
-            showSystem ? 'bg-accent text-white' : 'text-text-dim hover:text-text-muted'
+            showSystem ? 'bg-app-active text-text-primary font-semibold' : 'text-text-dim hover:text-text-muted'
           }`}
           style={!showSystem ? { border: '0.5px solid var(--color-border)' } : {}}
           title="System prompt"
@@ -378,7 +378,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
                 <button
                   onClick={handleSend}
                   disabled={!input.trim() || !chat.selectedProvider}
-                  className="shrink-0 px-3 py-2 rounded-[8px] text-[11px] font-medium bg-accent text-white hover:opacity-90 transition-colors cursor-pointer disabled:opacity-30"
+                  className="shrink-0 px-3 py-2 rounded-[8px] text-[11px] font-medium bg-spectrum text-on-accent hover:brightness-110 transition-colors cursor-pointer disabled:opacity-30"
                 >
                   Send
                 </button>

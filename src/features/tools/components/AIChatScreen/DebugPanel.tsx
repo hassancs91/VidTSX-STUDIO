@@ -19,7 +19,7 @@ export function DebugPanel({ message }: { message: AIChatMessage | null }) {
             className="text-[9px] font-medium px-1.5 py-0.5 rounded"
             style={{
               backgroundColor: message.role === 'user' ? 'var(--color-accent)' : 'rgba(34,197,94,0.15)',
-              color: message.role === 'user' ? '#fff' : 'rgb(34,197,94)',
+              color: message.role === 'user' ? 'var(--color-on-accent)' : 'rgb(34,197,94)',
             }}
           >
             {message.role}

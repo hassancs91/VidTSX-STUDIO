@@ -64,7 +64,7 @@ export function VideoViewer({ artifact, resolved, loading, error }: ArtifactView
           <button
             onClick={toggle}
             title={playing ? 'Pause' : 'Play'}
-            className="flex items-center justify-center w-[26px] h-[26px] rounded-full bg-accent text-white shrink-0"
+            className="flex items-center justify-center w-[26px] h-[26px] rounded-full bg-accent text-on-accent shrink-0"
           >
             {playing ? <Pause size={12} /> : <Play size={12} className="ml-[1px]" />}
           </button>

@@ -235,7 +235,7 @@ export function BrandForm({
           onClick={() => void submit()}
           disabled={saving}
           data-brand-save
-          className="px-3 py-1.5 rounded bg-accent text-white text-[11px] font-medium hover:opacity-90 disabled:opacity-50"
+          className="px-3 py-1.5 rounded bg-spectrum text-on-accent text-[11px] font-medium hover:brightness-110 disabled:opacity-50"
         >
           {saving ? 'Saving…' : brand ? 'Save changes' : 'Create brand'}
         </button>

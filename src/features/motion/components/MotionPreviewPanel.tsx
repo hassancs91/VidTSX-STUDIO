@@ -501,7 +501,7 @@ export function MotionPreviewPanel({
               codeEditor.cancelPendingSave();
               onOverwrite(codeEditor.content);
             }}
-            className="!bg-accent-amber hover:!opacity-90"
+            className="!bg-accent-amber !text-on-accent hover:!opacity-90"
           >
             Overwrite
           </Button>

@@ -54,7 +54,7 @@ export function ThumbnailTesterScreen({ onBack }: ThumbnailTesterScreenProps) {
               onClick={() => setActiveTab('simulated')}
               className={`px-3 py-1 text-[11px] font-medium transition-colors ${
                 activeTab === 'simulated'
-                  ? 'bg-accent text-white'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-surface text-text-muted hover:text-text-primary'
               }`}
             >
@@ -64,7 +64,7 @@ export function ThumbnailTesterScreen({ onBack }: ThumbnailTesterScreenProps) {
               onClick={() => setActiveTab('live')}
               className={`flex items-center gap-1.5 px-3 py-1 text-[11px] font-medium transition-colors ${
                 activeTab === 'live'
-                  ? 'bg-accent text-white'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-surface text-text-muted hover:text-text-primary'
               }`}
             >
@@ -149,7 +149,7 @@ export function ThumbnailTesterScreen({ onBack }: ThumbnailTesterScreenProps) {
                       onClick={() => tester.setLayoutMode(opt.value)}
                       className={`flex-1 py-1.5 text-[11px] font-medium transition-colors ${
                         tester.layoutMode === opt.value
-                          ? 'bg-accent text-white'
+                          ? 'bg-app-active text-text-primary font-semibold'
                           : 'bg-app-surface text-text-muted hover:text-text-primary'
                       }`}
                     >
@@ -162,7 +162,7 @@ export function ThumbnailTesterScreen({ onBack }: ThumbnailTesterScreenProps) {
               {/* Randomize */}
               <button
                 onClick={tester.randomizePosition}
-                className="flex items-center justify-center gap-2 py-2 rounded-[6px] bg-accent text-white text-[12px] font-medium hover:bg-accent-light transition-colors"
+                className="flex items-center justify-center gap-2 py-2 rounded-[6px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover text-[12px] font-medium hover:bg-app-active transition-colors"
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="16 3 21 3 21 8" />

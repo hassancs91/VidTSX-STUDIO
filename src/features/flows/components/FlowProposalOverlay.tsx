@@ -114,7 +114,7 @@ export function FlowProposalOverlay({ proposal, current, specs, busy, error, onA
         <button
           onClick={onAccept}
           disabled={busy || diff.empty}
-          className="flex items-center gap-1 h-[24px] px-2.5 rounded-[5px] text-[11px] bg-accent text-white hover:opacity-90 disabled:opacity-40"
+          className="flex items-center gap-1 h-[24px] px-2.5 rounded-[5px] text-[11px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active disabled:opacity-40"
           data-proposal-accept
         >
           <Check size={12} strokeWidth={2} />

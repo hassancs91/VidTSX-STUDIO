@@ -1268,7 +1268,7 @@ export function EditorShell({ projectId, onBack }: Props) {
           </Button>
         )}
         <Button
-          variant="primary"
+          variant="hero"
           size="sm"
           className="h-[26px] px-3"
           data-export-button

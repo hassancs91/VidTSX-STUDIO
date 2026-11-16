@@ -33,7 +33,7 @@ export function MotionModeToggle({ mode, onChange, disabled }: Props) {
           onClick={() => onChange(m.value)}
           disabled={disabled}
           className={`px-2.5 py-[3px] text-[10px] font-medium transition-colors duration-150 cursor-pointer ${
-            mode === m.value ? 'bg-accent text-white' : 'bg-app-base text-text-muted hover:bg-app-hover'
+            mode === m.value ? 'bg-app-active text-text-primary font-semibold' : 'bg-app-base text-text-muted hover:bg-app-hover'
           }`}
           style={{ borderRight: i < MODES.length - 1 ? '0.5px solid var(--color-border)' : 'none' }}
         >

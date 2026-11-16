@@ -55,7 +55,7 @@ export function CreateFolderDialog({ onConfirm, onCancel }: CreateFolderDialogPr
           </button>
           <button
             type="button"
-            className="h-[28px] px-3 rounded text-[11px] bg-accent text-white hover:bg-accent-light transition-colors disabled:opacity-40"
+            className="h-[28px] px-3 rounded text-[11px] bg-spectrum text-on-accent hover:brightness-110 transition-colors disabled:opacity-40"
             onClick={handleSubmit}
             disabled={!name.trim()}
           >

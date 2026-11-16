@@ -119,7 +119,7 @@ export function MemoryProposalCard({ proposal, agentName, error, onResolve }: Pr
           onClick={accept}
           disabled={trimmed.length === 0}
           data-memory-proposal-accept
-          className="rounded-[6px] bg-accent px-2.5 py-1 text-[10px] text-white hover:opacity-90 disabled:opacity-40"
+          className="rounded-[6px] bg-app-hover px-2.5 py-1 text-[10px] text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active disabled:opacity-40"
         >
           {edited ? 'Save edited' : 'Remember it'}
         </button>

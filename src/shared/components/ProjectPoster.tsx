@@ -8,11 +8,13 @@ export interface PosterPalette {
   accent: string;
 }
 
-/** UI_SPEC accent tones — the placeholder when a project has no brand. */
+/** The placeholder when a project has no brand: a quiet, flat tile from the
+ *  app tokens (calm Prism: no gradient tiles behind content). A project WITH a
+ *  brand still paints its own palette. */
 export const DEFAULT_POSTER_PALETTE: PosterPalette = {
-  primary: '#7F77DD',
-  secondary: '#1e1030',
-  accent: '#c8b4ff',
+  primary: 'var(--color-app-raise)',
+  secondary: 'var(--color-app-raise)',
+  accent: 'var(--color-text-muted)',
 };
 
 interface Props {
@@ -22,7 +24,7 @@ interface Props {
   width: number;
   height: number;
   name: string;
-  /** Brand palette for the placeholder; absent = the UI_SPEC accent. */
+  /** Brand palette for the placeholder; absent = the quiet token tile. */
   palette?: PosterPalette | null;
   /** Rendered height in px; width follows the aspect ratio. */
   boxHeight?: number;

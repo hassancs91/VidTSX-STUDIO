@@ -122,7 +122,7 @@ export function FrameExtractorResults({
           </button>
           <button
             onClick={onSaveAll}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] text-[11px] text-white bg-accent hover:brightness-110 transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] text-[11px] text-text-primary ring-1 ring-inset ring-border-hover bg-app-hover hover:bg-app-active transition-all"
           >
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 2V8.5" />

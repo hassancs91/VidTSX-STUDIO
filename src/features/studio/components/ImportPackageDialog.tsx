@@ -164,7 +164,7 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
                 Close
               </Button>
               <Button
-                variant="primary"
+                variant="hero"
                 onClick={() => onOpenProject(report.projectId)}
                 data-import-open-project
               >
@@ -231,7 +231,7 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
                       Cancel
                     </Button>
                     <Button
-                      variant="primary"
+                      variant="hero"
                       onClick={() => void handleImport()}
                       disabled={importing}
                       data-import-package-confirm

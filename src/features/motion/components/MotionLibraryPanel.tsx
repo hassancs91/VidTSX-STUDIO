@@ -371,7 +371,7 @@ export function MotionLibraryPanel({
               </span>
             )}
             {isActiveVersion && !isRenamingThis && (
-              <span className="text-[8px] px-[3px] py-[0.5px] rounded-[3px] bg-accent text-white shrink-0 ml-1">
+              <span className="text-[8px] px-[3px] py-[0.5px] rounded-[3px] bg-accent text-on-accent shrink-0 ml-1">
                 active
               </span>
             )}
@@ -744,7 +744,7 @@ export function MotionLibraryPanel({
         </p>
         <div className="flex items-center gap-2 justify-end">
           <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-          <Button variant="primary" onClick={handleConfirmDelete} className="!bg-accent-red hover:!opacity-90">
+          <Button variant="primary" onClick={handleConfirmDelete} className="!bg-accent-red !text-on-accent hover:!opacity-90">
             Delete
           </Button>
         </div>

@@ -95,7 +95,7 @@ export function ReferenceImagePicker({ images, onChange, disabled = false }: Pro
               <button
                 type="button"
                 disabled={disabled}
-                className="absolute -top-1 -right-1 w-[16px] h-[16px] rounded-full bg-accent-red text-white flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity disabled:cursor-not-allowed"
+                className="absolute -top-1 -right-1 w-[16px] h-[16px] rounded-full bg-accent-red text-on-accent flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity disabled:cursor-not-allowed"
                 onClick={() => removeAt(i)}
               >
                 x
