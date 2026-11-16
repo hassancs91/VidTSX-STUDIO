@@ -6,12 +6,13 @@ interface Props {
   children?: ReactNode;
 }
 
-/** A section's header row — the UI_SPEC panel-header type (11 px, 500,
- *  text-muted) with the section's controls on the right. */
+/** A section's header row — the Prism section label (mono, capitals by CSS,
+ *  text-muted, the size it always had) with the section's controls on the
+ *  right. */
 export function SectionRow({ title, children }: Props) {
   return (
-    <div className="flex items-center justify-between h-[26px] mb-2">
-      <span className="text-[11px] font-medium text-text-muted">{title}</span>
+    <div className="flex items-center justify-between h-[22px] mb-2">
+      <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-text-muted">{title}</span>
       {children && <div className="flex items-center gap-1">{children}</div>}
     </div>
   );
