@@ -83,13 +83,13 @@ function FlowWorkspaceInner({ flowId, onBack, initialView = 'run', prefill, prop
                 (e.target as HTMLInputElement).blur();
               }
             }}
-            className="bg-transparent text-[13px] font-medium text-text-secondary outline-none focus:bg-app-hover px-1.5 py-0.5 rounded"
+            className="bg-transparent text-[13px] font-semibold text-text-primary outline-none focus:bg-app-hover px-1.5 py-0.5 rounded-[6px]"
           />
         ) : (
           <span className="text-[13px] text-text-muted">Loading…</span>
         )}
 
-        <div className="inline-flex items-center rounded-[6px] bg-app-base p-[2px] ml-2" style={{ border: '0.5px solid var(--color-border-input)' }} role="tablist" data-flow-view-switch>
+        <div className="inline-flex items-center rounded-[8px] bg-app-base p-[2px] ml-2" style={{ border: '0.5px solid var(--color-border-input)' }} role="tablist" data-flow-view-switch>
           {(
             [
               { id: 'run', label: 'Run', icon: Play },
@@ -101,8 +101,8 @@ function FlowWorkspaceInner({ flowId, onBack, initialView = 'run', prefill, prop
               role="tab"
               aria-selected={view === id}
               onClick={() => setView(id)}
-              className={`flex items-center gap-1 h-[20px] px-2.5 rounded-[4px] text-[11px] transition-colors ${
-                view === id ? 'bg-app-active text-accent-light' : 'text-text-muted hover:text-text-secondary'
+              className={`flex items-center gap-1 h-[20px] px-2.5 rounded-[6px] text-[11px] transition-colors focus-visible:-outline-offset-2 ${
+                view === id ? 'bg-app-active text-text-primary font-semibold' : 'text-text-muted hover:text-text-secondary'
               }`}
               data-flow-view={id}
             >

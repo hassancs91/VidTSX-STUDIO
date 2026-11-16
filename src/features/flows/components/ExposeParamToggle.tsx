@@ -19,8 +19,8 @@ export function ExposeParamToggle({ bound, onExpose, onUnexpose }: Props) {
       type="button"
       onClick={bound ? onUnexpose : onExpose}
       title={bound ? `Bound to the run parameter "${bound.label}" — click to unbind` : 'Expose as a run parameter'}
-      className={`flex items-center gap-1 shrink-0 h-[18px] px-1.5 rounded-[4px] text-[10px] transition-colors ${
-        bound ? 'bg-app-active text-accent-light' : 'text-text-dim hover:text-text-secondary hover:bg-app-hover'
+      className={`flex items-center gap-1 shrink-0 h-[18px] px-1.5 rounded-[5px] border-[0.5px] text-[10px] transition-colors ${
+        bound ? 'border-accent/35 text-accent' : 'border-border-input text-text-dim hover:text-text-secondary hover:bg-app-hover'
       }`}
       data-expose-toggle={bound ? 'bound' : 'free'}
     >

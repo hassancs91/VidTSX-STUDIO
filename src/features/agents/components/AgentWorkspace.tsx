@@ -207,13 +207,13 @@ export function AgentWorkspace({ agent, onBack, openSession }: Props) {
         <button
           onClick={onBack}
           title="All agents"
-          className="flex items-center justify-center w-[22px] h-[22px] rounded-[5px] text-text-muted hover:bg-app-hover"
+          className="flex items-center justify-center w-[22px] h-[22px] rounded-[6px] text-text-muted hover:bg-app-hover hover:text-text-primary"
         >
           <ArrowLeft size={14} strokeWidth={1.75} />
         </button>
-        <Bot size={14} strokeWidth={1.5} className="text-accent-light" />
-        <span className="text-[13px] font-medium text-text-secondary">{agent.manifest.name}</span>
-        <span className="text-[10px] text-text-dim">{agent.manifest.version}</span>
+        <Bot size={14} strokeWidth={1.5} className="text-text-secondary" />
+        <span className="text-[13px] font-semibold text-text-primary">{agent.manifest.name}</span>
+        <span className="font-mono text-[10px] text-text-dim">{agent.manifest.version}</span>
       </div>
 
       {!providers.loaded ? (
@@ -338,7 +338,7 @@ function NoProviderState() {
   return (
     <div className="flex-1 flex flex-col items-center justify-center gap-2.5 text-center px-6">
       <Bot size={48} strokeWidth={1} className="text-text-ghost" />
-      <div className="text-[14px] text-text-muted">Configure an AI provider to use agents</div>
+      <div className="font-display text-[14px] font-semibold text-text-secondary">Configure an AI provider to use agents</div>
       <div className="text-[12px] text-text-dim max-w-[340px] leading-snug">
         Agents run on your own provider key. Add one on the AI page, then come back.
       </div>
@@ -348,7 +348,7 @@ function NoProviderState() {
             new CustomEvent('vidtsx:navigate', { detail: { screen: 'ai-models', section: 'providers' } }),
           )
         }
-        className="mt-1 rounded-[6px] bg-app-hover px-2.5 py-1 text-[11px] text-text-primary ring-1 ring-inset ring-border-hover"
+        className="mt-1 rounded-[8px] bg-app-hover px-2.5 py-1 text-[11px] font-semibold text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active"
       >
         Open the AI page
       </button>

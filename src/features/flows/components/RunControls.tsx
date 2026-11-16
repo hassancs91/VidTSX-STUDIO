@@ -14,7 +14,11 @@ function StatusBadge({ runState }: { runState: RunState }) {
     const doneCount = Object.values(runState.nodes).filter((s) => s.status === 'done').length;
     const totalCount = Object.values(runState.nodes).length;
     return (
-      <span className="flex items-center gap-1 text-[11px] text-text-muted" data-run-status={runState.status}>
+      <span
+        className="flex items-center gap-1.5 h-[20px] px-[7px] rounded-[6px] font-mono text-[11px] text-text-secondary"
+        style={{ border: '0.5px solid var(--color-border-hover)' }}
+        data-run-status={runState.status}
+      >
         <Loader2 size={11} strokeWidth={1.8} className="animate-spin text-accent" />
         {runState.status === 'queued' ? 'Starting' : runState.status === 'paused' ? 'Paused' : 'Running'}{' '}
         {doneCount}/{totalCount}
@@ -23,7 +27,7 @@ function StatusBadge({ runState }: { runState: RunState }) {
   }
   if (runState.status === 'success') {
     return (
-      <span className="flex items-center gap-1 text-[11px] text-emerald-400" data-run-status="success">
+      <span className="flex items-center gap-1 text-[11px] text-accent-green" data-run-status="success">
         <CheckCircle2 size={11} strokeWidth={1.8} />
         Complete
       </span>
@@ -49,7 +53,12 @@ function StatusBadge({ runState }: { runState: RunState }) {
 }
 
 const SECONDARY =
-  'flex items-center gap-1.5 px-3 py-1 rounded-md bg-app-surface text-text-secondary hover:bg-app-hover text-[11px] font-medium';
+  'flex items-center gap-1.5 px-3 py-1 rounded-[8px] text-text-secondary hover:bg-app-hover hover:text-text-primary text-[11px] font-medium';
+const SECONDARY_BORDER = { border: '0.5px solid var(--color-border-hover)' } as const;
+// Cancel stops a run: the app's one outlined-red style (mockup batch 3, decision D11).
+const DANGER =
+  'flex items-center gap-1.5 px-3 py-1 rounded-[8px] text-accent-red hover:bg-accent-red/10 text-[11px] font-semibold';
+const DANGER_BORDER = { border: '0.5px solid color-mix(in srgb, var(--color-accent-red) 45%, transparent)' } as const;
 
 export function RunControls({ runState, onRun, onCancel, onResume }: Props) {
   const active = isRunActive(runState.status);
@@ -58,7 +67,7 @@ export function RunControls({ runState, onRun, onCancel, onResume }: Props) {
     <div className="flex items-center gap-2">
       <StatusBadge runState={runState} />
       {active ? (
-        <button onClick={onCancel} className={SECONDARY} style={{ border: '0.5px solid var(--color-border)' }}>
+        <button onClick={onCancel} className={DANGER} style={DANGER_BORDER}>
           <Square size={11} strokeWidth={2} />
           Cancel
         </button>
@@ -68,7 +77,7 @@ export function RunControls({ runState, onRun, onCancel, onResume }: Props) {
             <button
               onClick={onResume}
               className={SECONDARY}
-              style={{ border: '0.5px solid var(--color-border)' }}
+              style={SECONDARY_BORDER}
               title="Rerun from the first step that did not finish"
               data-run-resume
             >
@@ -78,7 +87,7 @@ export function RunControls({ runState, onRun, onCancel, onResume }: Props) {
           )}
           <button
             onClick={onRun}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-spectrum text-on-accent hover:brightness-110 text-[11px] font-medium"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-[8px] bg-spectrum text-on-accent hover:brightness-110 text-[11px] font-bold"
             data-run-start
           >
             <Play size={11} strokeWidth={2} fill="currentColor" />

@@ -66,23 +66,22 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
   const tag = agent ? trustTagFor(agent) : null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-scrim backdrop-blur-[3px] p-6" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[440px] rounded-[8px] bg-app-surface"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="w-full max-w-[440px] rounded-[14px] bg-app-surface border border-border-hover shadow-dialog"
       >
         <div
-          className="flex items-center justify-between px-3 h-[40px]"
+          className="flex items-center justify-between px-4 h-[40px]"
           style={{ borderBottom: '0.5px solid var(--color-border)' }}
         >
-          <span className="text-[13px] font-medium text-text-secondary">Import an agent</span>
-          <button onClick={onClose} title="Close" className="text-text-muted hover:text-text-primary">
+          <span className="font-display text-[13px] font-semibold tracking-[-0.01em] text-text-primary">Import an agent</span>
+          <button onClick={onClose} title="Close" className="text-text-muted hover:text-text-primary transition-colors p-1 -m-1 rounded hover:bg-app-hover">
             <X size={14} strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="p-3 space-y-3">
+        <div className="p-4 space-y-3">
           {readError ? (
             <div className="flex items-start gap-2 text-[11px] text-accent-red leading-snug whitespace-pre-wrap">
               <AlertTriangle size={12} strokeWidth={1.75} className="shrink-0 mt-[2px]" />
@@ -93,20 +92,19 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
           ) : (
             <>
               <div className="flex items-baseline gap-2">
-                <span className="text-[13px] font-medium text-text-primary">{agent.manifest.name}</span>
-                <span className="text-[10px] text-text-dim">{agent.manifest.version}</span>
+                <span className="text-[13px] font-semibold text-text-primary">{agent.manifest.name}</span>
+                <span className="font-mono text-[10px] text-text-dim">{agent.manifest.version}</span>
               </div>
               <div className="text-[11px] text-text-secondary leading-snug">
                 {agent.manifest.description}
               </div>
               <div className="flex items-center gap-2">
-                <TrustBadge tag={tag} />
+                <TrustBadge tag={tag} builtIn={agent.origin === 'builtin'} />
                 <span className="text-[10px] text-text-dim">by {agent.manifest.author.name}</span>
               </div>
               {tag.notice ? (
                 <div
-                  className="rounded-[6px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber"
-                  style={{ backgroundColor: 'rgba(239,159,39,0.12)' }}
+                  className="rounded-[8px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber bg-accent-amber/10"
                 >
                   {tag.notice}
                 </div>
@@ -126,8 +124,7 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
 
               {downgradeFrom ? (
                 <div
-                  className="rounded-[6px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber"
-                  style={{ backgroundColor: 'rgba(239,159,39,0.12)' }}
+                  className="rounded-[8px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber bg-accent-amber/10"
                 >
                   Version {downgradeFrom} is already installed. Installing {agent.manifest.version}{' '}
                   replaces it with an older one.
@@ -138,12 +135,12 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
         </div>
 
         <div
-          className="flex items-center justify-end gap-2 px-3 py-2"
+          className="flex items-center justify-end gap-2 px-4 py-3"
           style={{ borderTop: '0.5px solid var(--color-border)' }}
         >
           <button
             onClick={onClose}
-            className="rounded-[6px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover"
+            className="rounded-[8px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary"
             style={{ border: '0.5px solid var(--color-border-hover)' }}
           >
             Cancel
@@ -151,7 +148,7 @@ export function ImportAgentDialog({ filePath, onInstall, onClose, onInstalled }:
           <button
             onClick={() => void install(downgradeFrom !== null)}
             disabled={!agent || installing || Boolean(readError)}
-            className="rounded-[6px] bg-spectrum px-2.5 py-1 text-[11px] text-on-accent disabled:opacity-40"
+            className="rounded-[8px] bg-spectrum px-2.5 py-1 text-[11px] font-bold text-on-accent hover:brightness-110 disabled:opacity-40 disabled:hover:brightness-100"
           >
             {installing ? 'Installing…' : downgradeFrom ? 'Install the older version' : 'Install'}
           </button>

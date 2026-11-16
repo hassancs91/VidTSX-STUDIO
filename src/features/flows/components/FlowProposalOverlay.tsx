@@ -14,7 +14,7 @@ interface Props {
   onDiscard: () => void;
 }
 
-const CHANGE_COLOR = { added: '#34d399', removed: 'var(--color-accent-red)', changed: '#f59e0b' } as const;
+const CHANGE_COLOR = { added: 'var(--color-accent-green)', removed: 'var(--color-accent-red)', changed: 'var(--color-accent-amber)' } as const;
 const CHANGE_LABEL = { added: 'added', removed: 'removed', changed: 'changed' } as const;
 
 function Row({ change, children }: { change: 'added' | 'removed' | 'changed'; children: React.ReactNode }) {
@@ -50,8 +50,8 @@ export function FlowProposalOverlay({ proposal, current, specs, busy, error, onA
 
   return (
     <div
-      className="absolute top-3 left-1/2 -translate-x-1/2 z-20 w-[420px] max-h-[70%] flex flex-col rounded-[8px] bg-app-surface shadow-lg"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="absolute top-3 left-1/2 -translate-x-1/2 z-20 w-[420px] max-h-[70%] flex flex-col rounded-[12px] bg-app-surface shadow-float"
+      style={{ border: '0.5px solid var(--color-border-hover)' }}
       data-flow-proposal={proposal.id}
       data-flow-proposal-source={proposal.source ?? 'builder'}
     >
@@ -61,10 +61,10 @@ export function FlowProposalOverlay({ proposal, current, specs, busy, error, onA
         ) : (
           <Sparkles size={13} strokeWidth={1.75} className="text-accent" />
         )}
-        <span className="text-[12px] font-medium text-text-primary">
+        <span className="font-display text-[12px] font-semibold text-text-primary">
           {proposal.source === 'frozen' ? 'Frozen from session' : 'Flow Builder proposes'}
         </span>
-        <span className="ml-auto text-[10px] text-text-dim">
+        <span className="ml-auto font-mono text-[10px] text-text-dim">
           {proposal.flowId ? 'edit' : 'new flow'} · {proposal.doc.graph.nodes.length} nodes
         </span>
       </div>
@@ -105,7 +105,8 @@ export function FlowProposalOverlay({ proposal, current, specs, busy, error, onA
         <button
           onClick={onDiscard}
           disabled={busy}
-          className="flex items-center gap-1 h-[24px] px-2.5 rounded-[5px] text-[11px] text-text-muted hover:bg-app-hover disabled:opacity-40"
+          className="flex items-center gap-1 h-[24px] px-2.5 rounded-[7px] text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary disabled:opacity-40"
+          style={{ border: '0.5px solid var(--color-border-hover)' }}
           data-proposal-discard
         >
           <X size={12} strokeWidth={2} />
@@ -114,7 +115,7 @@ export function FlowProposalOverlay({ proposal, current, specs, busy, error, onA
         <button
           onClick={onAccept}
           disabled={busy || diff.empty}
-          className="flex items-center gap-1 h-[24px] px-2.5 rounded-[5px] text-[11px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active disabled:opacity-40"
+          className="flex items-center gap-1 h-[24px] px-2.5 rounded-[7px] text-[11px] font-semibold bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active disabled:opacity-40"
           data-proposal-accept
         >
           <Check size={12} strokeWidth={2} />

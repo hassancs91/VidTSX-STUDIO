@@ -161,7 +161,7 @@ export function MemoryDialog({ isOpen, onClose, canPropose, agentScope }: Props)
                 : {})}
             >
               {atCap && (
-                <div className="text-[10px] text-amber-400 leading-snug" data-memory-cap-note>
+                <div className="text-[10px] text-accent-amber leading-snug" data-memory-cap-note>
                   You&rsquo;re at the {MAX_ACTIVE_RULES}-rule cap — turn a rule off to make room
                   for a new one.
                 </div>
@@ -207,8 +207,7 @@ export function MemoryDialog({ isOpen, onClose, canPropose, agentScope }: Props)
                 maxLength={MEMORY_TEXT_LIMITS.profile}
                 rows={3}
                 placeholder="Durable facts that set context — e.g. “AI coding tutorials for developers, 8–15 minutes, direct and practical.”"
-                className="w-full resize-none bg-app-base text-[11px] text-text-primary placeholder:text-text-ghost rounded-[6px] px-2 py-1.5 outline-none leading-snug"
-                style={{ border: '0.5px solid var(--color-border-input)' }}
+                className="w-full resize-none bg-app-deep text-[11px] text-text-primary placeholder:text-text-dim rounded-[8px] px-2 py-1.5 outline-none border-[0.5px] border-border-input focus:border-accent leading-snug"
                 data-memory-profile
               />
               <div className="flex items-center justify-between">
@@ -227,6 +226,7 @@ export function MemoryDialog({ isOpen, onClose, canPropose, agentScope }: Props)
                   {profileDirty && (
                     <Button
                       variant="primary"
+                      className="focus-visible:-outline-offset-2"
                       onClick={() => void saveProfile()}
                       disabled={!profileText.trim()}
                     >
@@ -274,7 +274,7 @@ function TierSection({
     <section className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between">
         <div className="flex items-baseline gap-1.5">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted">{title}</span>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">{title}</span>
           {detail && <span className="text-[9px] text-text-ghost">{detail}</span>}
         </div>
         {actionLabel && onAction && (
@@ -283,7 +283,7 @@ function TierSection({
             onClick={onAction}
             disabled={actionDisabled}
             data-memory-add={actionLabel}
-            className="px-2 py-0.5 rounded text-[10px] text-accent-blue hover:bg-accent-blue/15 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-2 py-0.5 rounded-[6px] text-[10px] text-accent hover:bg-accent/10 disabled:opacity-40 disabled:cursor-not-allowed focus-visible:-outline-offset-2"
           >
             {actionLabel}
           </button>
@@ -313,13 +313,13 @@ function ScopeTabs({
           type="button"
           onClick={() => onChange(value)}
           data-memory-scope-tab={value}
-          className={`px-2 py-[3px] rounded-[5px] text-[10px] transition-colors ${
+          className={`px-2 py-[3px] rounded-[6px] text-[10px] transition-colors focus-visible:-outline-offset-2 ${
             scope === value
-              ? 'bg-app-active text-accent-light'
+              ? 'bg-app-active text-text-primary font-semibold'
               : 'text-text-muted hover:bg-app-hover'
           }`}
           style={{
-            border: `0.5px solid ${scope === value ? 'var(--color-accent)' : 'var(--color-border-hover)'}`,
+            border: `0.5px solid ${scope === value ? 'var(--color-border-hover)' : 'var(--color-border-input)'}`,
           }}
         >
           {value === 'agent' ? agentName : 'All agents'}

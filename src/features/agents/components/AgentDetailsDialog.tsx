@@ -30,33 +30,32 @@ export function AgentDetailsDialog({
   const capabilities = capabilitiesFor(manifest);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-6" onClick={onClose}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-scrim backdrop-blur-[3px] p-6" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[460px] max-h-[80vh] overflow-y-auto rounded-[8px] bg-app-surface"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="w-full max-w-[460px] max-h-[80vh] overflow-y-auto rounded-[14px] bg-app-surface border border-border-hover shadow-dialog"
       >
         <div
-          className="flex items-center justify-between px-3 h-[40px] sticky top-0 bg-app-surface"
+          className="flex items-center justify-between px-4 h-[40px] sticky top-0 bg-app-surface"
           style={{ borderBottom: '0.5px solid var(--color-border)' }}
         >
-          <span className="text-[13px] font-medium text-text-secondary">{manifest.name}</span>
-          <button onClick={onClose} title="Close" className="text-text-muted hover:text-text-primary">
+          <span className="font-display text-[13px] font-semibold tracking-[-0.01em] text-text-primary">{manifest.name}</span>
+          <button onClick={onClose} title="Close" className="text-text-muted hover:text-text-primary transition-colors p-1 -m-1 rounded hover:bg-app-hover">
             <X size={14} strokeWidth={1.75} />
           </button>
         </div>
 
-        <div className="p-3 space-y-3">
+        <div className="p-4 space-y-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <TrustBadge tag={tag} />
-            <span className="text-[10px] text-text-dim">
+            <TrustBadge tag={tag} builtIn={agent.origin === 'builtin'} />
+            <span className="font-mono text-[10px] text-text-dim">
               {manifest.version} · {manifest.author.name}
               {manifest.license ? ` · ${manifest.license}` : ''}
             </span>
           </div>
           <div className="text-[11px] text-text-secondary leading-snug">{manifest.description}</div>
           {tag.notice ? (
-            <div className="rounded-[6px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber" style={{ backgroundColor: 'rgba(239,159,39,0.12)' }}>
+            <div className="rounded-[8px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber bg-accent-amber/10">
               {tag.notice}
             </div>
           ) : null}
@@ -87,7 +86,7 @@ export function AgentDetailsDialog({
                 <button
                   onClick={onCheckUpdate}
                   disabled={checking}
-                  className="rounded-[6px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover disabled:opacity-50"
+                  className="rounded-[8px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary disabled:opacity-50"
                   style={{ border: '0.5px solid var(--color-border-hover)' }}
                 >
                   {checking ? 'Checking…' : 'Check for update'}
@@ -113,7 +112,7 @@ function UpdateLine({ state }: { state: Props['updateState'] }) {
   return state.compatible ? (
     <button
       onClick={() => void window.api.appOpenExternal({ url: state.url })}
-      className="text-[10px] text-accent-light underline"
+      className="text-[10px] text-accent underline"
     >
       Version {state.version} is available — open the download page
     </button>

@@ -42,7 +42,7 @@ export function ImageSetViewer({ artifact, resolved, loading, error }: ArtifactV
             <button
               key={url}
               onClick={() => setOpen(i)}
-              className="group relative aspect-square rounded-[8px] overflow-hidden bg-app-hover"
+              className="group relative aspect-square rounded-[8px] overflow-hidden bg-app-deep"
               style={{ border: '0.5px solid var(--color-border)' }}
             >
               <img src={url} alt={artifact.title} className="w-full h-full object-cover" />
@@ -65,7 +65,7 @@ export function ImageSetViewer({ artifact, resolved, loading, error }: ArtifactV
           <button
             onClick={() => setOpen(null)}
             title="Close (Esc)"
-            className="absolute top-4 right-4 flex items-center justify-center w-[28px] h-[28px] rounded-[6px] bg-app-surface text-text-muted hover:text-text-primary"
+            className="absolute top-4 right-4 flex items-center justify-center w-[28px] h-[28px] rounded-[8px] bg-app-surface border border-border-hover text-text-muted hover:text-text-primary hover:bg-app-hover"
           >
             <X size={14} strokeWidth={1.75} />
           </button>

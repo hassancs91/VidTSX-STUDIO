@@ -75,7 +75,7 @@ export function RunOutputs({ doc, specs, runState }: Props) {
         ) : textOutputs.length > 0 ? (
           <div className="h-full overflow-y-auto p-4 space-y-3">
             {textOutputs.map((o, i) => (
-              <div key={`${o.label}-${i}`} className="rounded-[8px] bg-app-surface p-3" style={{ border: '0.5px solid var(--color-border)' }}>
+              <div key={`${o.label}-${i}`} className="rounded-[12px] bg-app-surface p-3" style={{ border: '0.5px solid var(--color-border)' }}>
                 <div className="text-[11px] font-medium text-text-muted mb-1">{o.label}</div>
                 <pre className="text-[12px] text-text-secondary whitespace-pre-wrap font-[inherit]" data-text-output>
                   {String(o.value.kind === 'artifact' ? '' : o.value.value)}
@@ -104,7 +104,7 @@ function OutputsEmpty({ status }: { status: RunState['status'] }) {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-2.5 text-center px-6">
       <Sparkles size={48} strokeWidth={1} className={running ? 'text-accent animate-pulse' : 'text-text-ghost'} />
-      <div className="text-[14px] text-text-muted">{running ? 'Working…' : 'Nothing made yet'}</div>
+      <div className="font-display text-[14px] font-semibold text-text-secondary">{running ? 'Working…' : 'Nothing made yet'}</div>
       <div className="text-[12px] text-text-dim max-w-[320px] leading-snug">
         {running ? 'Outputs appear here as the steps finish.' : 'Fill in the parameters and press Run. The flow’s outputs appear here.'}
       </div>

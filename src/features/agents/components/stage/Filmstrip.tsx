@@ -24,7 +24,7 @@ export function Filmstrip({ artifacts, selectedId, onSelect }: Props) {
   if (artifacts.length === 0) return null;
   return (
     <div
-      className="flex items-center gap-1.5 px-2 h-[56px] shrink-0 overflow-x-auto bg-app-deep"
+      className="flex items-center gap-1.5 px-2 h-[56px] shrink-0 overflow-x-auto bg-app-surface"
       style={{ borderTop: '0.5px solid var(--color-border)' }}
     >
       {artifacts.map((artifact) => {
@@ -35,21 +35,22 @@ export function Filmstrip({ artifacts, selectedId, onSelect }: Props) {
             key={artifact.id}
             onClick={() => onSelect(artifact.id)}
             title={`${artifact.title} (${artifact.id})`}
-            className={`flex flex-col items-center justify-center gap-1 w-[64px] h-[42px] shrink-0 rounded-[6px] ${
-              selected ? 'bg-app-active' : 'bg-app-surface hover:bg-app-hover'
+            // The result on show is the selected thing of the strip: the fringe.
+            className={`flex flex-col items-center justify-center gap-1 w-[64px] h-[42px] shrink-0 rounded-[6px] focus-visible:-outline-offset-2 ${
+              selected ? 'bg-app-active shadow-fringe' : 'bg-app-deep hover:bg-app-hover'
             }`}
             style={{
-              border: `0.5px solid ${selected ? 'var(--color-accent)' : 'var(--color-border)'}`,
+              border: `0.5px solid ${selected ? 'var(--color-border-hover)' : 'var(--color-border-input)'}`,
             }}
           >
             <Icon
               size={13}
               strokeWidth={1.5}
-              className={selected ? 'text-accent-light' : 'text-text-muted'}
+              className={selected ? 'text-text-primary' : 'text-text-muted'}
             />
             <span
               className={`w-full px-1 truncate text-[9px] ${
-                selected ? 'text-accent-light' : 'text-text-dim'
+                selected ? 'text-text-primary' : 'text-text-dim'
               }`}
             >
               {artifact.title}

@@ -14,7 +14,7 @@ interface Props {
   variant?: 'submenu' | 'list';
 }
 
-const ROW = 'w-full flex items-center gap-2 px-3 py-1.5 text-left text-[12px] text-text-secondary hover:bg-app-hover';
+const ROW = 'w-full flex items-center gap-2 px-3 py-1.5 text-left text-[12px] text-text-secondary hover:bg-app-hover focus-visible:-outline-offset-2';
 
 /**
  * "Run a flow on this" (flows plan §1.8, W8 Stage 6): the flows whose run
@@ -61,8 +61,8 @@ export function RunFlowMenu({ kind, value, onDone, variant = 'submenu' }: Props)
       </button>
       {open && (
         <div
-          className="absolute left-full top-0 -mt-1 ml-0.5 min-w-[200px] py-1 rounded-md bg-app-surface shadow-lg z-50"
-          style={{ border: '0.5px solid var(--color-border)' }}
+          className="absolute left-full top-0 -mt-1 ml-0.5 min-w-[200px] py-1 rounded-[10px] bg-app-raise/85 backdrop-blur-[14px] shadow-float z-50"
+          style={{ border: '0.5px solid var(--color-border-hover)' }}
         >
           {rows}
         </div>

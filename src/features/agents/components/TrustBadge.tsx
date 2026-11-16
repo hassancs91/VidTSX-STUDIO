@@ -2,18 +2,27 @@
 
 import type { TrustTag } from '../types';
 
-const TONE: Record<TrustTag['tone'], { color: string; background: string }> = {
-  accent: { color: 'var(--color-accent-light)', background: 'rgba(127, 119, 221, 0.16)' },
-  warning: { color: 'var(--color-accent-amber)', background: 'rgba(239, 159, 39, 0.14)' },
-  neutral: { color: 'var(--color-text-muted)', background: 'var(--color-app-hover)' },
+// On the app's one badge set (the tones of `@shared/components/StatusBadge`):
+// an outlined pill, the tone in its text and edge. Mint = built-in, plain
+// outline = verified, amber = anything unverified. It is not the shared
+// component itself because that one is mono, and the longest label here
+// ("Unverified. Use at your own risk") has to fit a 180 px card on one line.
+const TONE: Record<'success' | 'warn' | 'neutral', string> = {
+  success: 'text-accent-green border-accent-green/35',
+  warn: 'text-accent-amber border-accent-amber/35',
+  neutral: 'text-text-secondary border-border-hover',
 };
 
-export function TrustBadge({ tag, title }: { tag: TrustTag; title?: string }) {
+function toneFor(tag: TrustTag, builtIn: boolean): keyof typeof TONE {
+  if (tag.tone === 'warning') return 'warn';
+  return tag.tone === 'accent' && builtIn ? 'success' : 'neutral';
+}
+
+export function TrustBadge({ tag, title, builtIn = false }: { tag: TrustTag; title?: string; builtIn?: boolean }) {
   return (
     <span
       title={title ?? tag.notice ?? tag.label}
-      className="inline-block rounded-[4px] px-[5px] py-[1px] text-[9px] whitespace-nowrap"
-      style={TONE[tag.tone]}
+      className={`inline-block rounded-[5px] border px-[5px] py-[1px] text-[9px] font-medium whitespace-nowrap ${TONE[toneFor(tag, builtIn)]}`}
     >
       {tag.label}
     </span>

@@ -56,8 +56,8 @@ export function WebPageViewer({ artifact, resolved, loading, error }: ArtifactVi
                 title={`${label} (${WEB_PAGE_VIEWPORTS[id].width} px)`}
                 aria-pressed={active}
                 data-web-page-width={id}
-                className={`flex items-center gap-1 rounded-[5px] px-2 py-[3px] text-[11px] ${
-                  active ? 'bg-app-active text-text-primary' : 'text-text-muted hover:bg-app-hover'
+                className={`flex items-center gap-1 rounded-[6px] px-2 py-[3px] text-[11px] ${
+                  active ? 'bg-app-active text-text-primary font-semibold' : 'text-text-muted hover:bg-app-hover'
                 }`}
               >
                 <Icon size={11} strokeWidth={1.75} />
@@ -65,7 +65,7 @@ export function WebPageViewer({ artifact, resolved, loading, error }: ArtifactVi
               </button>
             );
           })}
-          <span className="ml-auto text-[10px] text-text-dim truncate">
+          <span className="ml-auto font-mono text-[10px] text-text-dim truncate">
             Sandboxed · no network · {inlineKb} KB inlined
           </span>
         </div>

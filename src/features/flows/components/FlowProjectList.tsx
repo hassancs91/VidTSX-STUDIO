@@ -27,17 +27,22 @@ export function groupFor(project: Pick<FlowProjectSummary, 'source'>): Group {
   return 'mine';
 }
 
-const SECONDARY = 'inline-flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] text-[11px] text-text-secondary hover:bg-app-hover';
+const SECONDARY = 'inline-flex items-center gap-1.5 h-[26px] px-3 rounded-[8px] text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary';
+// New Flow: the one hero of the list.
+const HERO = 'inline-flex items-center gap-1.5 h-[26px] px-3 rounded-[8px] bg-spectrum text-on-accent hover:brightness-110 text-[11px] font-bold';
+// The list's own title. The mockup draws it as large display type (22 px);
+// the app had it at 13 px. To go back: 'text-[13px] font-medium text-text-secondary'.
+const LIST_TITLE_CLASS = 'font-display text-[22px] font-semibold tracking-[-0.02em] text-text-primary';
 
 export function FlowProjectList({ projects, onCreate, onImport, onOpen, onAction }: Props) {
   if (projects.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-full p-8 text-text-muted">
         <Workflow size={48} strokeWidth={1} className="text-text-ghost" />
-        <p className="mt-4 text-[14px] text-text-muted">No flows yet</p>
+        <p className="mt-4 font-display text-[14px] font-semibold text-text-secondary">No flows yet</p>
         <p className="mt-1 text-[12px] text-text-dim">Create a flow to chain prompts, images and generators visually.</p>
         <div className="mt-5 flex items-center gap-2">
-          <button onClick={onCreate} className="inline-flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] bg-spectrum text-on-accent hover:brightness-110 text-[11px]">
+          <button onClick={onCreate} className={HERO}>
             <Plus size={12} strokeWidth={2} />
             New Flow
           </button>
@@ -53,13 +58,13 @@ export function FlowProjectList({ projects, onCreate, onImport, onOpen, onAction
   return (
     <div className="h-full overflow-auto p-6">
       <div className="flex items-center justify-between mb-5">
-        <h1 className="text-[13px] font-medium text-text-secondary">Flows</h1>
+        <h1 className={LIST_TITLE_CLASS}>Flows</h1>
         <div className="flex items-center gap-2">
           <button onClick={onImport} className={SECONDARY} style={{ border: '0.5px solid var(--color-border-hover)' }} data-flow-import>
             <Upload size={12} strokeWidth={2} />
             Import
           </button>
-          <button onClick={onCreate} className="inline-flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] bg-spectrum text-on-accent hover:brightness-110 text-[11px]">
+          <button onClick={onCreate} className={HERO}>
             <Plus size={12} strokeWidth={2} />
             New Flow
           </button>
@@ -70,7 +75,7 @@ export function FlowProjectList({ projects, onCreate, onImport, onOpen, onAction
         const rows = projects.filter((p) => groupFor(p) === group.id);
         return (
           <section key={group.id} className="mb-6" data-flow-group={group.id}>
-            <h2 className="text-[11px] font-medium text-text-muted mb-2">
+            <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted mb-2">
               {group.label}
               <span className="text-text-dim"> · {rows.length}</span>
             </h2>

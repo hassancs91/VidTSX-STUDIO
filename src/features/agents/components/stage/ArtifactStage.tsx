@@ -86,7 +86,7 @@ function StageEmpty() {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-2.5 text-center px-6">
       <Sparkles size={48} strokeWidth={1} className="text-text-ghost" />
-      <div className="text-[14px] text-text-muted">Nothing made yet</div>
+      <div className="font-display text-[14px] font-semibold text-text-secondary">Nothing made yet</div>
       <div className="text-[12px] text-text-dim max-w-[320px] leading-snug">
         Documents, compositions, images and finished videos appear here as the agent produces them.
       </div>
