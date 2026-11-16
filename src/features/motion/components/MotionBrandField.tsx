@@ -25,11 +25,11 @@ export function MotionBrandField({ brands, selectedBrandId, onChange, disabled }
 
   return (
     <div className="px-3 pb-3 flex flex-col gap-1">
-      <label className="text-[10px] text-text-dim">
-        Brand <span className="text-text-dim">(optional)</span>
+      <label className="text-[10px] text-text-muted">
+        Brand <span className="text-text-muted">(optional)</span>
       </label>
       <select
-        className="bg-app-base border border-border rounded-[6px] px-2 py-1.5 text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer w-full"
+        className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent cursor-pointer w-full"
         value={selectedBrandId}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}

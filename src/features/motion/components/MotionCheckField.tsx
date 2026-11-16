@@ -22,7 +22,7 @@ export function MotionCheckField({ name, label, hint, checked, onChange, disable
           disabled={disabled}
           className="accent-accent cursor-pointer"
         />
-        <span className="text-[11px] text-text-muted">{label}</span>
+        <span className="text-[11px] text-text-secondary">{label}</span>
         {hint && <span className="text-[9px] text-text-dim">{hint}</span>}
       </label>
     </div>

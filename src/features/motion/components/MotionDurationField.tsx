@@ -15,8 +15,8 @@ export function MotionDurationField({ duration, onDurationChange, autoDuration, 
   return (
     <div className="px-3 pb-3 flex flex-col gap-1" data-motion-duration>
       <div className="flex items-center justify-between">
-        <label className="text-[10px] text-text-dim">
-          Duration <span className="text-text-dim">{autoDuration ? '(builder decides)' : `(${duration}s)`}</span>
+        <label className="text-[10px] text-text-muted">
+          Duration <span className="text-text-muted">{autoDuration ? '(builder decides)' : `(${duration}s)`}</span>
         </label>
         <label className="flex items-center gap-1 cursor-pointer">
           <input
@@ -26,7 +26,7 @@ export function MotionDurationField({ duration, onDurationChange, autoDuration, 
             disabled={disabled}
             className="accent-accent cursor-pointer"
           />
-          <span className="text-[9px] text-text-dim">Auto</span>
+          <span className="text-[9px] text-text-muted">Auto</span>
         </label>
       </div>
       <input
@@ -39,7 +39,7 @@ export function MotionDurationField({ duration, onDurationChange, autoDuration, 
         className="w-full accent-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         style={{ height: 18 }}
       />
-      <div className="flex justify-between text-[9px] text-text-dim">
+      <div className="flex justify-between font-mono text-[9px] text-text-dim">
         <span>{DURATION_RANGE.min}s</span>
         <span>{DURATION_RANGE.max}s</span>
       </div>

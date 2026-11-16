@@ -65,23 +65,23 @@ export function MoveToFolderMenu({
   return (
     <div
       ref={ref}
-      className="fixed z-50 bg-app-surface rounded-[6px] shadow-lg overflow-hidden"
+      className="fixed z-50 bg-app-surface rounded-[10px] shadow-float overflow-hidden"
       style={{
         left: position.left,
         top: position.top,
         width: MENU_WIDTH,
-        border: '0.5px solid var(--color-border)',
+        border: '0.5px solid var(--color-border-hover)',
       }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div className="px-2 pt-2 pb-1 text-[10px] text-text-dim uppercase tracking-wider">
+      <div className="px-2 pt-2 pb-1 font-mono text-[10px] text-text-dim uppercase tracking-[0.14em]">
         Move to…
       </div>
       <div className="max-h-64 overflow-y-auto pb-1">
         {isInsideFolder && (
           <button
             onClick={() => onPick(null)}
-            className="w-full flex items-center gap-2 px-2 py-1.5 text-[12px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors cursor-pointer text-left"
+            className="w-full flex items-center gap-2 px-2 py-1.5 text-[12px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors cursor-pointer text-left focus-visible:-outline-offset-2"
           >
             <span className="shrink-0 text-text-dim">
               <FolderIcon open={false} />
@@ -98,7 +98,7 @@ export function MoveToFolderMenu({
             <button
               key={folder.folderPath}
               onClick={() => onPick(folder.folderPath)}
-              className="w-full flex items-center gap-2 px-2 py-1.5 text-[12px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors cursor-pointer text-left"
+              className="w-full flex items-center gap-2 px-2 py-1.5 text-[12px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors cursor-pointer text-left focus-visible:-outline-offset-2"
             >
               <span className="shrink-0 text-text-dim">
                 <FolderIcon open={false} />

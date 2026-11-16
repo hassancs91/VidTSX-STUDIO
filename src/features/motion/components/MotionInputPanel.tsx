@@ -21,6 +21,23 @@ import { MotionCraftFields, type MotionCraftFieldsProps } from './MotionCraftFie
 const FPS_CHOICES = FPS_OPTIONS.map((n) => ({ value: n, label: String(n) }));
 const RATIO_CHOICES = ASPECT_RATIO_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
 
+// Prism plan section 9 item 3: Build is pinned to the bottom of the input panel,
+// so it stays in reach however far the settings scroll. `false` puts it back at
+// the end of the scrolling settings, as before 2.0. Nothing else reads this.
+const PIN_BUILD_FOOTER = true;
+// The soft edge above the pinned footer (the settings fade out under it, as the
+// mockup draws). `false` leaves only the footer's top line.
+const BUILD_FOOTER_FADE = true;
+const BUILD_FOOTER_FADE_CLASS =
+  "before:content-[''] before:absolute before:inset-x-0 before:bottom-full before:h-[34px] before:pointer-events-none before:bg-linear-to-t before:from-app-surface before:to-transparent";
+const BUILD_FOOTER_CLASS = PIN_BUILD_FOOTER
+  ? `sticky bottom-0 z-[1] mt-auto shrink-0 px-3 pt-[10px] pb-[9px] bg-app-surface border-t-[0.5px] border-border ${BUILD_FOOTER_FADE ? BUILD_FOOTER_FADE_CLASS : ''}`
+  : 'px-3 pb-3';
+// The last field clears the fade when the panel is scrolled to its end.
+const LAST_FIELD_CLASS = PIN_BUILD_FOOTER && BUILD_FOOTER_FADE ? 'px-3 pb-9' : 'px-3 pb-3';
+
+const FIELD_LABEL = 'text-[10px] text-text-muted';
+
 interface MotionInputPanelProps {
   /** `Prompt` starts a build (P3 part 2); `Templates` fills one in. */
   mode: MotionInputMode;
@@ -126,9 +143,9 @@ export function MotionInputPanel({
       {/* Prompt */}
       {!templatesMode && (
         <div className="px-3 pb-3 flex flex-col gap-2">
-          <label className="text-[11px] text-text-muted font-medium">What do you want to create?</label>
+          <label className="text-[11px] text-text-secondary font-semibold">What do you want to create?</label>
           <textarea
-            className="bg-app-base text-text-primary rounded-[6px] px-3 py-2 resize-none focus:outline-none"
+            className="bg-app-deep text-text-primary rounded-[10px] px-3 py-2 resize-none focus:outline-none"
             style={{
               fontSize: 12,
               border: '0.5px solid var(--color-border-input)',
@@ -149,7 +166,7 @@ export function MotionInputPanel({
       {!templatesMode && (
         <>
           <div className="px-3 pb-2 flex flex-col gap-1">
-            <label className="text-[10px] text-text-dim">Provider</label>
+            <label className={FIELD_LABEL}>Provider</label>
             <ProviderSelect
               providers={providers}
               value={selectedProvider}
@@ -161,7 +178,7 @@ export function MotionInputPanel({
           </div>
 
           <div className="px-3 pb-2 flex flex-col gap-1">
-            <label className="text-[10px] text-text-dim">Model</label>
+            <label className={FIELD_LABEL}>Model</label>
             <ModelSelect
               models={picker.models}
               defaultModel={picker.defaultModel}
@@ -195,21 +212,21 @@ export function MotionInputPanel({
           <MotionBrandField brands={brands} selectedBrandId={selectedBrandId} onChange={onBrandChange} />
 
           {/* Reference Images */}
-          <div className="px-3 pb-3">
+          <div className={LAST_FIELD_CLASS}>
             <MotionReferenceImagePicker images={referenceImages} onChange={onReferenceImagesChange} />
           </div>
 
-          <div className="px-3 pb-3">
+          <div className={BUILD_FOOTER_CLASS}>
             <Button
               variant="hero"
               onClick={onGenerate}
               disabled={!prompt.trim() || !selectedProvider}
-              className="w-full"
+              className="w-full h-[30px]"
               data-motion-build
             >
               Build
             </Button>
-            <div className="text-[9px] text-text-dim mt-1 text-center">Ctrl+Enter</div>
+            <div className="font-mono text-[9px] text-text-dim mt-1 text-center">Ctrl+Enter</div>
           </div>
         </>
       )}

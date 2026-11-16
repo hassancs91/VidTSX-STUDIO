@@ -122,7 +122,7 @@ export function TemplatePreviewPanel({ session }: TemplatePreviewPanelProps) {
   return (
     <div className="flex-1 flex flex-col min-w-0" data-template-preview>
       <div
-        className="flex items-center h-[36px] px-2 gap-1 shrink-0 bg-app-surface"
+        className="flex items-center h-[36px] px-2 gap-0.5 shrink-0 bg-app-base"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
         {TABS.map((tab) => {
@@ -131,9 +131,9 @@ export function TemplatePreviewPanel({ session }: TemplatePreviewPanelProps) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-1 rounded-[6px] text-[11px] transition-colors duration-150 cursor-pointer ${
+              className={`px-3 py-1 rounded-[8px] text-[11px] transition-colors duration-150 cursor-pointer ${
                 activeTab === tab.id
-                  ? 'bg-app-active text-accent-light'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : tab.id === 'rendered' && !hasVideo
                     ? 'text-text-dim'
                     : 'text-text-muted hover:bg-app-hover'
@@ -155,7 +155,7 @@ export function TemplatePreviewPanel({ session }: TemplatePreviewPanelProps) {
                 value={backdrop}
                 onChange={(e) => { if (isTemplateBackdrop(e.target.value)) changeBackdrop(e.target.value); }}
                 data-template-backdrop
-                className="h-[22px] bg-app-base text-text-secondary rounded-[5px] px-1.5 outline-none text-[10px] cursor-pointer"
+                className="h-[22px] bg-app-deep text-text-secondary rounded-[6px] px-1.5 outline-none text-[10px] cursor-pointer"
                 style={{ border: '0.5px solid var(--color-border-input)' }}
               >
                 {TEMPLATE_BACKDROPS.map((b) => (
@@ -165,7 +165,7 @@ export function TemplatePreviewPanel({ session }: TemplatePreviewPanelProps) {
             </label>
           )}
           {loaderState.config && template && (
-            <span className="text-[10px] text-text-dim">
+            <span className="font-mono text-[10px] text-text-dim">
               {loaderState.config.width}×{loaderState.config.height} · {(loaderState.config.durationInFrames / loaderState.config.fps).toFixed(1)}s
             </span>
           )}
@@ -179,7 +179,7 @@ export function TemplatePreviewPanel({ session }: TemplatePreviewPanelProps) {
 
       <div className="flex-1 min-h-0 flex flex-col">
         {activeTab === 'preview' && (
-          <div className="flex-1 min-h-0 m-2 bg-app-player rounded-lg overflow-hidden">
+          <div className="flex-1 min-h-0 m-2 bg-app-player rounded-[12px] overflow-hidden" style={{ border: '0.5px solid var(--color-border)' }}>
             {!template ? (
               <div className="flex items-center justify-center h-full">
                 <span className="text-[12px] text-text-dim">Pick a template to preview it</span>

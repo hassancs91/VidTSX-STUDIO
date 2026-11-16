@@ -22,10 +22,9 @@ export function TemplateCard({ template, onOpen, onRemove }: TemplateCardProps) 
         title={manifest.description || manifest.name}
         data-template-id={manifest.id}
         data-template-origin={template.origin}
-        className="flex-1 min-w-0 flex flex-col text-left bg-app-surface rounded-[8px] overflow-hidden cursor-pointer transition-colors duration-150 hover:border-[#444]"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="flex-1 min-w-0 flex flex-col text-left bg-app-raise rounded-[10px] overflow-hidden cursor-pointer transition-colors duration-150 border-[0.5px] border-border-input hover:border-border-hover focus-visible:-outline-offset-2"
       >
-        <div className="w-full aspect-video bg-app-player flex items-center justify-center overflow-hidden">
+        <div className="relative w-full aspect-video bg-app-player flex items-center justify-center overflow-hidden">
           {thumbnailUrl && !thumbFailed ? (
             <img
               src={thumbnailUrl}
@@ -37,18 +36,19 @@ export function TemplateCard({ template, onOpen, onRemove }: TemplateCardProps) 
           ) : (
             <span className="px-2 text-[11px] text-text-dim text-center">{manifest.name}</span>
           )}
+          {/* On the picture, so the name below keeps its whole line (two cards across). */}
+          {manifest.overlay && (
+            <span
+              className="absolute left-[5px] top-[5px] text-[9px] px-[5px] py-[1px] rounded-[4px] bg-app-deep/[0.72] text-text-secondary"
+              title="Transparent background — sits over your footage"
+            >
+              Overlay
+            </span>
+          )}
         </div>
         <div className="w-full px-2 py-1.5 flex flex-col gap-0.5">
           <div className="flex items-center gap-1.5">
-            <span className="flex-1 min-w-0 truncate text-[11px] font-medium text-text-primary">{manifest.name}</span>
-            {manifest.overlay && (
-              <span
-                className="shrink-0 text-[9px] px-[5px] py-[1px] rounded-[4px] bg-app-hover text-text-muted"
-                title="Transparent background — sits over your footage"
-              >
-                Overlay
-              </span>
-            )}
+            <span className="flex-1 min-w-0 truncate text-[11px] font-semibold text-text-primary">{manifest.name}</span>
           </div>
           <span className="text-[10px] text-text-dim truncate">
             {categoryLabel(manifest.category)}
