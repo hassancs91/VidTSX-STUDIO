@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import type { GalleryFolder } from '../types';
+import { LOOK } from './prism-look';
 
 interface FolderCardProps {
   folder: GalleryFolder;
@@ -63,10 +64,8 @@ export function FolderCard({ folder, onClick, onRename, onDelete, onDrop }: Fold
 
   return (
     <div
-      className={`relative rounded-lg overflow-hidden cursor-pointer group border transition-colors ${
-        dragOver
-          ? 'border-accent bg-accent/10'
-          : 'border-border bg-app-surface hover:border-text-dim'
+      className={`relative overflow-hidden cursor-pointer group transition-colors ${LOOK.card} ${
+        dragOver ? LOOK.cardDrop : LOOK.cardIdle
       }`}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -123,7 +122,7 @@ export function FolderCard({ folder, onClick, onRename, onDelete, onDrop }: Fold
             onBlur={handleRenameSubmit}
             onKeyDown={handleRenameKeyDown}
             onClick={(e) => e.stopPropagation()}
-            className="w-full text-[11px] bg-app-base border border-accent rounded px-1 py-0.5 text-text-primary focus:outline-none"
+            className="w-full text-[11px] bg-app-deep border border-accent rounded-[6px] px-1 py-0.5 text-text-primary focus:outline-none"
             autoFocus
           />
         ) : (
@@ -138,7 +137,7 @@ export function FolderCard({ folder, onClick, onRename, onDelete, onDrop }: Fold
         <div className="absolute top-1 right-1 flex gap-0.5">
           <button
             type="button"
-            className="w-[22px] h-[22px] rounded flex items-center justify-center bg-black/50 hover:bg-black/70 text-white/80 hover:text-white transition-colors"
+            className={`w-[22px] h-[22px] rounded flex items-center justify-center bg-black/50 hover:bg-black/70 text-white/80 hover:text-white transition-colors ${LOOK.focusInset}`}
             title="Rename"
             onClick={(e) => {
               e.stopPropagation();
@@ -153,7 +152,7 @@ export function FolderCard({ folder, onClick, onRename, onDelete, onDrop }: Fold
           </button>
           <button
             type="button"
-            className="w-[22px] h-[22px] rounded flex items-center justify-center bg-black/50 hover:bg-red-600/80 text-white/80 hover:text-white transition-colors"
+            className={`w-[22px] h-[22px] rounded flex items-center justify-center bg-black/50 text-white/80 transition-colors ${LOOK.mediaDeleteHover} ${LOOK.focusInset}`}
             title="Delete folder"
             onClick={(e) => {
               e.stopPropagation();

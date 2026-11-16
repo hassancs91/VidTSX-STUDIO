@@ -11,6 +11,7 @@ import { VideoGallery } from './VideoGallery';
 import { FolderBreadcrumb } from './FolderBreadcrumb';
 import { CreateFolderDialog } from './CreateFolderDialog';
 import { DeleteFolderDialog } from './DeleteFolderDialog';
+import { LOOK } from './prism-look';
 
 const FolderPlusIcon = () => (
   <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -173,10 +174,10 @@ export function VideoStudioScreen() {
             onNavigateRoot={handleNavigateRoot}
           />
         ) : (
-          <span className="text-[13px] font-medium text-text-secondary">Videos</span>
+          <span className={`text-[13px] ${LOOK.screenTitle}`}>Videos</span>
         )}
-        <span className="text-[11px] text-text-dim">·</span>
-        <span className="text-[11px] text-text-dim">{videos.length}</span>
+        <span className={`text-[11px] ${LOOK.toolbarMeta}`}>·</span>
+        <span className={`text-[11px] ${LOOK.toolbarMeta}`}>{videos.length}</span>
 
         <div className="flex-1" />
 
@@ -184,7 +185,7 @@ export function VideoStudioScreen() {
         {activeFolderId === null && (
           <button
             type="button"
-            className="h-[26px] px-2.5 rounded flex items-center gap-1.5 text-[11px] text-text-secondary hover:text-text-primary hover:bg-app-hover transition-colors"
+            className={`h-[26px] px-2.5 flex items-center gap-1.5 text-[11px] ${LOOK.toolbarButton}`}
             onClick={() => setShowCreateFolder(true)}
             title="New folder"
           >
@@ -196,7 +197,7 @@ export function VideoStudioScreen() {
         {/* Refresh */}
         <button
           type="button"
-          className="h-[26px] w-[26px] rounded flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-app-hover transition-colors"
+          className={`h-[26px] w-[26px] flex items-center justify-center ${LOOK.toolbarIconButton}`}
           onClick={() => void refresh()}
           title="Refresh"
         >
@@ -225,7 +226,7 @@ export function VideoStudioScreen() {
         </div>
         {/* Resize handle */}
         <div
-          className="w-[4px] shrink-0 cursor-col-resize hover:bg-accent/30 active:bg-accent/50 transition-colors"
+          className="w-[4px] shrink-0 cursor-col-resize hover:bg-border-hover active:bg-border-hover transition-colors"
           onMouseDown={onResizeStart}
           style={{ borderRight: '0.5px solid var(--color-border)' }}
         />

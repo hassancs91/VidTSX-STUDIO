@@ -70,7 +70,7 @@ export function VideoModelPickerField({ label, providerId, model, onChange }: Pr
   if (providers === null) {
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">{label}</span>
+        <span className="text-[10px] text-text-muted">{label}</span>
         <div className="text-[11px] text-text-dim">Loading providers…</div>
       </div>
     );
@@ -79,7 +79,7 @@ export function VideoModelPickerField({ label, providerId, model, onChange }: Pr
   if (providers.length === 0) {
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">{label}</span>
+        <span className="text-[10px] text-text-muted">{label}</span>
         <div className="text-[11px] text-text-dim">
           No video providers configured. Add a Fal or BytePlus key in AI → Providers, or download a local
           video model in AI → Video.
@@ -93,7 +93,7 @@ export function VideoModelPickerField({ label, providerId, model, onChange }: Pr
   return (
     <div className="flex flex-col gap-2">
       <label className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">
+        <span className="text-[10px] text-text-muted">
           {label} — Provider
         </span>
         <Select
@@ -105,7 +105,7 @@ export function VideoModelPickerField({ label, providerId, model, onChange }: Pr
       </label>
       {providerId && (
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted">
+          <span className="text-[10px] text-text-muted">
             {label} — Model
           </span>
           <Select

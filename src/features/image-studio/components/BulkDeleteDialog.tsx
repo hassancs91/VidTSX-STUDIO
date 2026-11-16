@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { LOOK } from './prism-look';
 
 interface BulkDeleteDialogProps {
   count: number;
@@ -17,14 +18,14 @@ export function BulkDeleteDialog({ count, onConfirm, onCancel }: BulkDeleteDialo
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+      className={`fixed inset-0 z-50 flex items-center justify-center ${LOOK.scrim}`}
       onClick={onCancel}
     >
       <div
-        className="bg-app-surface border border-border rounded-lg p-4 w-[340px] shadow-xl"
+        className={`p-4 w-[340px] ${LOOK.dialog}`}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-[13px] font-medium text-text-primary mb-2">
+        <h3 className={`text-[13px] mb-2 ${LOOK.dialogTitle}`}>
           Delete {count} image{count !== 1 ? 's' : ''}?
         </h3>
         <p className="text-[11px] text-text-dim mb-3">
@@ -33,14 +34,14 @@ export function BulkDeleteDialog({ count, onConfirm, onCancel }: BulkDeleteDialo
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            className="h-[28px] px-3 rounded text-[11px] text-text-secondary hover:text-text-primary transition-colors"
+            className={`h-[28px] px-3 text-[11px] ${LOOK.btnGhost}`}
             onClick={onCancel}
           >
             Cancel
           </button>
           <button
             type="button"
-            className="h-[28px] px-3 rounded text-[11px] bg-red-600 text-white hover:bg-red-700 transition-colors"
+            className={`h-[28px] px-3 text-[11px] ${LOOK.btnDanger}`}
             onClick={onConfirm}
           >
             Delete {count}

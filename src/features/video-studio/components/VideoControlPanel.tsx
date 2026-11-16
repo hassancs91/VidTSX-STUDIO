@@ -12,6 +12,7 @@ import {
   isCostRateApproximate,
 } from '@shared/video/model-constraints';
 import type { VideoGenerationSettings, VideoPanelMode } from '../types';
+import { LOOK } from './prism-look';
 
 const MODE_LABELS: Record<VideoPanelMode, string> = {
   generate: 'Generate',
@@ -146,20 +147,18 @@ export function VideoControlPanel({
 
   return (
     <div
-      className="flex flex-col h-full shrink-0 bg-app-surface overflow-auto"
+      className={`h-full shrink-0 bg-app-surface ${LOOK.pinRoot}`}
       style={{ borderRight: '0.5px solid var(--color-border)' }}
     >
-      <div className="p-3 flex flex-col gap-3 flex-1">
+      <div className={`p-3 flex flex-col gap-3 ${LOOK.pinScroll}`}>
         {/* Mode tabs — only the routes this model actually has */}
         <div className="flex gap-1">
           {modes.map((m) => (
             <button
               key={m}
               type="button"
-              className={`flex-1 py-1.5 rounded text-[11px] font-medium transition-colors ${
-                mode === m
-                  ? 'bg-accent/20 text-accent-light border border-accent'
-                  : 'bg-app-base text-text-muted border border-border hover:border-text-dim'
+              className={`flex-1 py-1.5 text-[11px] ${LOOK.modeTab} ${
+                mode === m ? LOOK.modeTabOn : LOOK.modeTabOff
               }`}
               onClick={() => setMode(m)}
             >
@@ -170,9 +169,9 @@ export function VideoControlPanel({
 
         {/* Prompt */}
         <div>
-          <div className="text-[10px] text-text-dim mb-1">Prompt</div>
+          <div className={`text-[10px] mb-1 ${LOOK.label}`}>Prompt</div>
           <textarea
-            className="w-full h-[100px] bg-app-base border border-border rounded-lg px-2.5 py-2 text-[12px] text-text-primary outline-none focus:border-accent resize-none placeholder:text-text-dim"
+            className={`w-full h-[100px] px-2.5 py-2 text-[12px] resize-none ${LOOK.textarea}`}
             placeholder={
               mode === 'frames'
                 ? 'Describe the motion between your frames...'
@@ -189,9 +188,9 @@ export function VideoControlPanel({
         {/* Provider */}
         {providers.length > 1 && (
           <div>
-            <div className="text-[10px] text-text-dim mb-1">Provider</div>
+            <div className={`text-[10px] mb-1 ${LOOK.label}`}>Provider</div>
             <select
-              className="w-full bg-app-base border border-border rounded px-2 py-1.5 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+              className={`w-full px-2 py-1.5 text-[12px] cursor-pointer ${LOOK.field}`}
               value={selectedProvider ?? ''}
               onChange={(e) => onProviderChange(e.target.value)}
               disabled={isSubmitting}
@@ -207,9 +206,9 @@ export function VideoControlPanel({
 
         {/* Model */}
         <div>
-          <div className="text-[10px] text-text-dim mb-1">Model</div>
+          <div className={`text-[10px] mb-1 ${LOOK.label}`}>Model</div>
           <select
-            className="w-full bg-app-base border border-border rounded px-2 py-1.5 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+            className={`w-full px-2 py-1.5 text-[12px] cursor-pointer ${LOOK.field}`}
             value={modelId}
             onChange={(e) => setModelId(e.target.value)}
             disabled={modelsLoading || models.length === 0}
@@ -296,15 +295,15 @@ export function VideoControlPanel({
             disabled={isSubmitting}
           />
         )}
+      </div>
 
+      <div className={`p-3 ${LOOK.panelFoot}`}>
+        {/* Error: beside the button it answers, so it stays in view now the button is pinned */}
         {error && (
-          <div className="text-[11px] text-accent-red bg-accent-red/10 rounded px-2 py-1.5">
+          <div className={`text-[11px] px-2 py-1.5 mb-2 max-h-[96px] overflow-auto ${LOOK.noteError}`}>
             {error}
           </div>
         )}
-      </div>
-
-      <div className="p-3 border-t border-border">
         <Button
           variant="hero"
           onClick={handleGenerate}
@@ -313,7 +312,7 @@ export function VideoControlPanel({
         >
           {isSubmitting ? 'Submitting…' : 'Generate Video'}
         </Button>
-        <div className="text-[9px] text-text-dim mt-1.5 text-center">
+        <div className={`text-[9px] mt-1.5 ${LOOK.footHint}`}>
           {cost !== null
             ? `Ctrl+Enter · ~$${cost.toFixed(2)} estimated${costApprox ? ' at list rate' : ''}`
             : 'Ctrl+Enter to generate'}

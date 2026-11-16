@@ -12,7 +12,7 @@ interface Props {
 export function NumberField({ label, value, onChange, min, max, step }: Props) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] uppercase tracking-wider text-text-muted">{label}</span>
+      <span className="text-[10px] text-text-muted">{label}</span>
       <TextInput
         type="number"
         value={Number.isFinite(value) ? String(value) : ''}

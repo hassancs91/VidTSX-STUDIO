@@ -6,17 +6,18 @@ import { VideoLightbox } from './VideoLightbox';
 import { FolderCard } from './FolderCard';
 import { DeleteVideoDialog } from './DeleteVideoDialog';
 import { BulkDeleteDialog } from './BulkDeleteDialog';
+import { LOOK } from './prism-look';
 
 const BATCH_SIZE = 30;
 
 function SectionHeader({ label, count }: { label: string; count: number }) {
   return (
     <div className="flex items-center gap-2 mb-2 px-0.5">
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-text-dim">
+      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-text-muted">
         {label}
       </span>
       <span className="text-[10px] text-text-dim/70">·</span>
-      <span className="text-[10px] text-text-dim">{count}</span>
+      <span className="font-mono text-[10px] text-text-dim">{count}</span>
     </div>
   );
 }
@@ -176,7 +177,7 @@ export function VideoGallery({
         {onRetry && (
           <button
             type="button"
-            className="px-3 py-1 rounded text-[11px] bg-app-base border border-border text-text-secondary hover:border-accent transition-colors"
+            className={`px-3 py-1 text-[11px] ${LOOK.btnGhost}`}
             onClick={onRetry}
           >
             Retry
@@ -193,15 +194,15 @@ export function VideoGallery({
   const allVisibleSelected = videos.length > 0 && selectionCount === videos.length;
 
   return (
-    <div className={isEmpty ? 'flex-1 min-h-0 flex flex-col p-4' : 'flex-1 min-h-0 overflow-auto p-4 relative'}>
+    <div className={isEmpty ? 'flex-1 min-h-0 flex flex-col p-3' : 'flex-1 min-h-0 overflow-auto p-3 relative'}>
       {selectionMode && (
         <div
-          className="sticky top-0 z-10 -mx-4 -mt-4 mb-3 px-4 py-2 bg-app-surface flex items-center gap-2"
+          className="sticky top-0 z-10 -mx-3 -mt-3 mb-3 px-3 py-2 bg-app-surface flex items-center gap-2"
           style={{ borderBottom: '0.5px solid var(--color-border)' }}
         >
           <button
             type="button"
-            className="h-[26px] w-[26px] rounded flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-app-base transition-colors"
+            className={`h-[26px] w-[26px] flex items-center justify-center ${LOOK.toolbarIconButton}`}
             onClick={onClearSelection}
             title="Clear selection (Esc)"
           >
@@ -215,7 +216,7 @@ export function VideoGallery({
           </span>
           <button
             type="button"
-            className="text-[11px] text-text-dim hover:text-accent-light transition-colors"
+            className="text-[11px] text-text-muted hover:text-text-primary transition-colors"
             onClick={allVisibleSelected ? onClearSelection : onSelectAll}
           >
             {allVisibleSelected ? 'Deselect all' : `Select all (${videos.length})`}
@@ -223,7 +224,7 @@ export function VideoGallery({
           <div className="flex-1" />
           <button
             type="button"
-            className="h-[26px] px-2.5 rounded flex items-center gap-1.5 text-[11px] bg-red-600 text-white hover:bg-red-700 transition-colors"
+            className={`h-[26px] px-2.5 flex items-center gap-1.5 text-[11px] ${LOOK.btnDanger}`}
             onClick={() => setShowBulkDelete(true)}
             title="Delete selected videos"
           >

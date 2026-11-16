@@ -48,12 +48,12 @@ export function ImageUploadField({ label, value, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[10px] uppercase tracking-wider text-text-muted">{label}</span>
+      <span className="text-[10px] text-text-muted">{label}</span>
 
       {value.base64 ? (
         <div
-          className="relative rounded-md overflow-hidden bg-app-deep flex items-center justify-center"
-          style={{ height: 140, border: '0.5px solid var(--color-border)' }}
+          className="relative rounded-[8px] overflow-hidden bg-app-deep flex items-center justify-center"
+          style={{ height: 140, border: '0.5px solid var(--color-border-input)' }}
         >
           <img
             src={`data:${value.contentType};base64,${value.base64}`}
@@ -63,7 +63,7 @@ export function ImageUploadField({ label, value, onChange }: Props) {
           <button
             type="button"
             onClick={clear}
-            className="absolute top-1 right-1 p-1 rounded bg-app-deep/80 text-text-muted hover:text-accent-red"
+            className="absolute top-1 right-1 p-1 rounded bg-app-deep/80 text-text-muted hover:text-accent-red focus-visible:-outline-offset-2"
             title="Remove image"
           >
             <X size={12} strokeWidth={1.5} />
@@ -79,8 +79,8 @@ export function ImageUploadField({ label, value, onChange }: Props) {
           type="button"
           onClick={pickFile}
           disabled={busy}
-          className="flex flex-col items-center justify-center gap-1.5 rounded-md bg-app-deep hover:bg-app-hover transition-colors disabled:opacity-50"
-          style={{ height: 100, border: '0.5px dashed var(--color-border)' }}
+          className="flex flex-col items-center justify-center gap-1.5 rounded-[8px] bg-app-deep hover:bg-app-hover transition-colors disabled:opacity-50"
+          style={{ height: 100, border: '0.5px dashed var(--color-border-hover)' }}
         >
           <Upload size={18} strokeWidth={1.4} className="text-text-muted" />
           <span className="text-[11px] text-text-muted">

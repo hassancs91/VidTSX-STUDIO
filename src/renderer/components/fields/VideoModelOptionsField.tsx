@@ -126,7 +126,7 @@ export function VideoModelOptionsField({ providerId, model, config, onPatch }: P
 
       {info.supports.seed && (
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted">
+          <span className="text-[10px] text-text-muted">
             Seed (optional)
           </span>
           <TextInput

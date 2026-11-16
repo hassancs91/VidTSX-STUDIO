@@ -1,4 +1,5 @@
 import type { GalleryImage } from '../types';
+import { LOOK } from './prism-look';
 
 const DownloadIcon = () => (
   <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -121,7 +122,7 @@ export function ImageCard({
 
   return (
     <div
-      className={`relative rounded-lg overflow-hidden cursor-pointer group ${
+      className={`relative overflow-hidden cursor-pointer group ${LOOK.tile} ${
         selected ? 'ring-2 ring-accent ring-offset-0' : ''
       }`}
       draggable

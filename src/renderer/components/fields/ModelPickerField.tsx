@@ -56,7 +56,7 @@ export function ModelPickerField({ label, providerId, model, onChange }: Props) 
   if (providers === null) {
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">{label}</span>
+        <span className="text-[10px] text-text-muted">{label}</span>
         <div className="text-[11px] text-text-dim">Loading providers…</div>
       </div>
     );
@@ -65,7 +65,7 @@ export function ModelPickerField({ label, providerId, model, onChange }: Props) 
   if (providers.length === 0) {
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">{label}</span>
+        <span className="text-[10px] text-text-muted">{label}</span>
         <div className="text-[11px] text-text-dim">
           No image providers configured. Add one in Settings → Image Providers.
         </div>
@@ -78,7 +78,7 @@ export function ModelPickerField({ label, providerId, model, onChange }: Props) 
   return (
     <div className="flex flex-col gap-2">
       <label className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">{label} — Provider</span>
+        <span className="text-[10px] text-text-muted">{label} — Provider</span>
         <Select
           value={providerId}
           placeholder="Select a provider"
@@ -91,7 +91,7 @@ export function ModelPickerField({ label, providerId, model, onChange }: Props) 
       </label>
       {providerId && (
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted">{label} — Model</span>
+          <span className="text-[10px] text-text-muted">{label} — Model</span>
           <Select
             value={model}
             placeholder={loadingModels ? 'Loading…' : 'Select a model'}
