@@ -53,7 +53,7 @@ export function PresetLearnSection({ presetId, presetName, agentBusy, onLearn }:
               ? 'Measure this edit (cuts, shots, sound, captions, intro/outro) against the preset and propose the changes as a card'
               : 'Pick a preset in the media pool (beside the brand) first'
           }
-          className="flex items-center gap-1 px-1.5 h-[20px] rounded-[5px] text-[10px] text-text-muted hover:bg-app-hover hover:text-text-secondary transition-colors disabled:opacity-40"
+          className="flex items-center gap-1 px-1.5 h-[20px] rounded-[6px] text-[10px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors disabled:opacity-40"
         >
           <BookOpenCheck size={11} strokeWidth={1.5} />
           {busy ? 'Measuring…' : 'Learn from this video'}

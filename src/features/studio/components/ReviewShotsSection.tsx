@@ -7,6 +7,7 @@
 import { Button } from '@shared/components/Button';
 import type { StudioProposal, StudioProposalItem, StudioShot } from '../types';
 import type { TimelineAction } from '../hooks/useTimeline';
+import { LOOK } from './prism-look';
 
 interface Props {
   proposal: StudioProposal;
@@ -29,9 +30,9 @@ function formatTc(seconds: number): string {
 }
 
 const KIND_STYLE: Record<string, string> = {
-  cutaway: 'bg-accent/20 text-accent-light',
-  overlay: 'bg-accent-blue/15 text-accent-blue',
-  title: 'bg-amber-500/15 text-amber-500',
+  cutaway: LOOK.chipLilac,
+  overlay: LOOK.chipBlue,
+  title: LOOK.chipAmber,
 };
 
 export function ReviewShotsSection({
@@ -51,7 +52,7 @@ export function ReviewShotsSection({
   const noteLines = (proposal.agentNote ?? '').split('\n').filter(Boolean);
 
   return (
-    <div className="flex flex-col gap-2" data-review-shots>
+    <div className={`flex flex-col gap-2 ${LOOK.reviewCard}`} data-review-shots>
       {noteLines.length > 0 && (
         <div className="text-[11px] text-text-secondary leading-snug">{noteLines[0]}</div>
       )}
@@ -60,13 +61,12 @@ export function ReviewShotsSection({
       </div>
 
       <label className="flex items-center gap-2 text-[11px] text-text-secondary cursor-pointer select-none">
-        <input type="checkbox" checked={previewResult} onChange={onTogglePreviewResult} />
+        <input type="checkbox" className="accent-accent" checked={previewResult} onChange={onTogglePreviewResult} />
         Preview result (play as if the accepted shots were placed)
       </label>
 
       <div
-        className="flex flex-col rounded-[6px] overflow-hidden"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className={LOOK.paneList}
       >
         {proposal.items.map((item) => (
           <ShotItemRow
@@ -155,7 +155,7 @@ function ShotItemRow({
     >
       <input
         type="checkbox"
-        className="mt-[2px] shrink-0"
+        className="mt-[2px] shrink-0 accent-accent"
         checked={!rejected}
         onClick={(e) => e.stopPropagation()}
         onChange={onToggle}
@@ -167,7 +167,7 @@ function ShotItemRow({
             {shot?.name ?? item.shotId ?? '—'}
           </span>
           <span
-            className={`text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full ${KIND_STYLE[kind] ?? 'bg-app-active text-text-secondary'}`}
+            className={`text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full ${KIND_STYLE[kind] ?? LOOK.chipNeutral}`}
           >
             {kind}
           </span>
@@ -190,7 +190,7 @@ function ShotItemRow({
         )}
         <div className="flex gap-3">
           <button
-            className="text-[10px] text-accent-blue hover:underline"
+            className={`text-[10px] ${LOOK.link}`}
             onClick={(e) => {
               e.stopPropagation();
               onPlay();

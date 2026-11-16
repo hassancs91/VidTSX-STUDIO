@@ -18,6 +18,7 @@ import {
   formatCutTc,
   type QaSpot,
 } from '../services/cut-proposal';
+import { LOOK } from './prism-look';
 
 const HARD_TOOLTIP =
   'the cut-in starts on sound more than 15 dB over the room tone — listen for a hard entry';
@@ -86,7 +87,7 @@ export function CutQaReadout({
         <button
           type="button"
           data-cut-qa-toggle
-          className="self-start text-[10px] text-accent-blue hover:underline"
+          className={`self-start text-[10px] ${LOOK.link}`}
           onClick={() => setExpanded((v) => !v)}
         >
           {expanded ? 'Hide the spots' : `List the spots (${spots.length})`}
@@ -94,8 +95,7 @@ export function CutQaReadout({
       )}
       {expanded && (
         <div
-          className="flex flex-col rounded-[6px] overflow-hidden"
-          style={{ border: '0.5px solid var(--color-border)' }}
+          className={LOOK.paneList}
         >
           {visible.map((spot, i) => (
             <CutQaSpotRow key={i} spot={spot} onAudition={onAudition} />
@@ -104,7 +104,7 @@ export function CutQaReadout({
             <button
               type="button"
               data-cut-qa-show-all
-              className="px-2 py-[4px] text-left text-[10px] text-accent-blue hover:underline"
+              className={`px-2 py-[4px] text-left text-[10px] ${LOOK.link} ${LOOK.focusInset}`}
               onClick={() => setShowAll(true)}
             >
               Show all {spots.length}
@@ -135,7 +135,7 @@ export function CutQaSpotRow({
       type="button"
       data-cut-qa-spot={item.kind}
       disabled={time === null}
-      className="flex items-center gap-2 px-2 py-[4px] text-left hover:bg-app-hover disabled:opacity-50 disabled:cursor-default"
+      className={`flex items-center gap-2 px-2 py-[4px] text-left hover:bg-app-hover disabled:opacity-50 disabled:cursor-default ${LOOK.focusInset}`}
       style={{ borderBottom: '0.5px solid var(--color-border)' }}
       title={
         time === null
@@ -146,10 +146,10 @@ export function CutQaSpotRow({
         if (time !== null) onAudition(time);
       }}
     >
-      <span className="text-[10px] text-accent-blue">▶</span>
+      <span className="text-[10px] text-accent">▶</span>
       <span
         className={`text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full ${
-          hard ? 'bg-accent-red/15 text-accent-red' : 'bg-app-active text-text-secondary'
+          hard ? LOOK.chipRed : LOOK.chipNeutral
         }`}
       >
         {hard ? 'hard entry' : 'tail'}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Brain } from 'lucide-react';
 import type { StudioMemory, StudioMemoryProposal } from '@shared/types/studio-memory';
 import { MEMORY_TEXT_LIMITS } from '@shared/types/studio-memory';
+import { LOOK } from './prism-look';
 
 const KIND_LABELS: Record<StudioMemoryProposal['kind'], string> = {
   rule: 'Rule',
@@ -50,8 +51,7 @@ export function MemoryProposalCard({
 
   return (
     <div
-      className="rounded-[8px] bg-app-base p-2.5 space-y-1.5"
-      style={{ border: '0.5px solid var(--color-accent-blue, #3b82f6)' }}
+      className="rounded-[10px] border border-accent-blue/30 bg-accent-blue/[0.05] p-2.5 space-y-1.5"
       data-memory-proposal={proposal.id}
     >
       <div className="flex items-center gap-1.5 text-[10px] text-accent-blue">
@@ -73,16 +73,14 @@ export function MemoryProposalCard({
             maxLength={MEMORY_TEXT_LIMITS[proposal.kind]}
             rows={2}
             autoFocus
-            className="w-full resize-none bg-app-surface text-[11px] text-text-primary rounded-[6px] px-2 py-1.5 outline-none leading-snug"
-            style={{ border: '0.5px solid var(--color-border-input)' }}
+            className={`w-full resize-none text-[11px] px-2 py-1.5 leading-snug ${LOOK.field}`}
           />
           {proposal.kind === 'vocabulary' && (
             <input
               value={aliases}
               onChange={(e) => setAliases(e.target.value)}
               placeholder="Misspellings it corrects, comma-separated"
-              className="w-full bg-app-surface text-[11px] text-text-primary placeholder:text-text-ghost rounded-[6px] px-2 py-1 outline-none"
-              style={{ border: '0.5px solid var(--color-border-input)' }}
+              className={`w-full text-[11px] px-2 py-1 ${LOOK.field}`}
             />
           )}
         </div>
@@ -170,11 +168,7 @@ function CardAction({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`px-2 py-1 rounded-[5px] text-[10px] transition-colors disabled:opacity-40 ${
-        primary
-          ? 'bg-accent-blue/15 text-accent-blue font-medium hover:bg-accent-blue/25'
-          : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
-      }`}
+      className={`px-2 py-1 text-[10px] disabled:opacity-40 ${primary ? LOOK.btnQuiet : LOOK.btnText}`}
       {...rest}
     >
       {children}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Modal } from '@shared/components/Modal';
 import type { StudioProjectSnapshotInfo } from '@shared/ipc/types';
+import { LOOK } from './prism-look';
 
 interface Props {
   projectId: string;
@@ -68,19 +69,18 @@ export function RestoreVersionDialog({ projectId, isOpen, onClose, onRestore }: 
         {snapshots.map((snap) => (
           <div
             key={snap.file}
-            className="flex items-center gap-2 p-2 rounded-[6px] bg-app-base"
-            style={{ border: '0.5px solid var(--color-border)' }}
+            className="flex items-center gap-2 p-2 rounded-[8px] border border-border-input bg-app-base"
             data-snapshot-row={snap.file}
           >
             <div className="flex-1 min-w-0">
               <div className="text-[11px] text-text-primary">{formatSavedAt(snap.savedAt)}</div>
-              <div className="text-[9px] text-text-ghost">{formatSize(snap.sizeBytes)}</div>
+              <div className="font-mono text-[9px] text-text-dim">{formatSize(snap.sizeBytes)}</div>
             </div>
             {armedFile === snap.file ? (
               <>
                 <button
                   type="button"
-                  className="px-2 py-0.5 rounded text-[10px] text-text-muted hover:bg-app-hover"
+                  className={`px-2 py-0.5 text-[10px] ${LOOK.btnText}`}
                   onClick={() => setArmedFile(null)}
                   disabled={restoring}
                 >
@@ -89,7 +89,7 @@ export function RestoreVersionDialog({ projectId, isOpen, onClose, onRestore }: 
                 <button
                   type="button"
                   data-restore-confirm
-                  className="px-2 py-0.5 rounded text-[10px] text-accent-red hover:bg-app-hover"
+                  className={`px-2 py-0.5 text-[10px] ${LOOK.btnDanger}`}
                   onClick={() => void handleRestore(snap.file, snap.savedAt)}
                   disabled={restoring}
                 >
@@ -99,7 +99,7 @@ export function RestoreVersionDialog({ projectId, isOpen, onClose, onRestore }: 
             ) : (
               <button
                 type="button"
-                className="px-2 py-0.5 rounded text-[10px] text-accent-blue hover:bg-app-hover"
+                className={`px-2 py-0.5 text-[10px] ${LOOK.btnGhost}`}
                 onClick={() => setArmedFile(snap.file)}
                 disabled={restoring}
               >

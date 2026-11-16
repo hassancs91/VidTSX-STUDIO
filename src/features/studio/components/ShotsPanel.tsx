@@ -31,7 +31,7 @@ interface Props {
 }
 
 const HEADER_BUTTON =
-  'flex items-center gap-1 px-1.5 h-[22px] rounded-[5px] text-[10px] text-text-muted hover:bg-app-hover hover:text-text-secondary transition-colors';
+  'flex items-center gap-1 px-1.5 h-[22px] rounded-[6px] text-[10px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors';
 
 /**
  * The Shots tab of the left pane (video-10 feedback item 5; D10 shots): the

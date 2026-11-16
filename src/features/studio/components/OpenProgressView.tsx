@@ -16,13 +16,12 @@ export function OpenProgressView({ progress, onSkip }: Props) {
       <div
         role="status"
         aria-live="polite"
-        className="w-[260px] flex flex-col gap-3 p-4 rounded-[8px] bg-app-surface"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="w-[260px] flex flex-col gap-3 p-4 rounded-[12px] border border-border bg-app-surface"
       >
-        <div className="text-[12px] font-medium text-text-secondary">Loading project…</div>
+        <div className="font-display text-[12px] font-semibold tracking-[-0.01em] text-text-primary">Loading project…</div>
         <div className="h-[3px] rounded-full bg-app-active overflow-hidden">
           <div
-            className="h-full bg-accent transition-[width] duration-200"
+            className="h-full bg-spectrum transition-[width] duration-200"
             style={{ width: `${Math.round(progress.fraction * 100)}%` }}
           />
         </div>
@@ -38,7 +37,7 @@ export function OpenProgressView({ progress, onSkip }: Props) {
             >
               <span className="w-[12px] flex justify-center">
                 {stage.state === 'done' ? (
-                  <Check size={11} strokeWidth={2} className="text-accent" />
+                  <Check size={11} strokeWidth={2} className="text-accent-green" />
                 ) : stage.state === 'active' ? (
                   <Loader2 size={11} strokeWidth={2} className="animate-spin" />
                 ) : (
@@ -46,7 +45,7 @@ export function OpenProgressView({ progress, onSkip }: Props) {
                 )}
               </span>
               <span className="flex-1">{stage.label}</span>
-              {stage.detail && <span className="tabular-nums text-text-dim">{stage.detail}</span>}
+              {stage.detail && <span className="font-mono tabular-nums text-text-dim">{stage.detail}</span>}
             </li>
           ))}
         </ul>

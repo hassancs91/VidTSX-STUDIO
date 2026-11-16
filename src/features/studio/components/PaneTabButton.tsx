@@ -25,7 +25,7 @@ export function PaneTabButton({ label, count, isActive, onClick, tabId, icon: Ic
       data-pane-tab={tabId}
       aria-pressed={isActive}
       title={label}
-      className={`${Icon && isActive ? 'flex-none px-2' : 'flex-1 min-w-0 px-1'} overflow-hidden flex items-center justify-center gap-1 text-[11px] transition-colors ${
+      className={`${Icon && isActive ? 'flex-none px-2' : 'flex-1 min-w-0 px-1'} overflow-hidden flex items-center justify-center gap-1 text-[11px] transition-colors focus-visible:-outline-offset-2 ${
         isActive
           ? 'text-text-primary bg-app-surface'
           : 'text-text-muted hover:text-text-secondary hover:bg-app-hover'

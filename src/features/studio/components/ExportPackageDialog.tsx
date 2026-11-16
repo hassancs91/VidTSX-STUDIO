@@ -22,6 +22,7 @@ import {
   type PackageMediaStrategy,
 } from '@shared/studio/project-package';
 import { usePackageProgress } from '../hooks/usePackageProgress';
+import { LOOK } from './prism-look';
 
 const STRATEGY_COPY: Record<PackageMediaStrategy, { label: string; description: string }> = {
   full: { label: 'Full media', description: 'Self-contained. Everything opens on the other machine.' },
@@ -140,8 +141,7 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
           <div className="flex flex-col gap-3">
             <div className="text-[13px] text-text-primary">Package written.</div>
             <div
-              className="text-[11px] text-text-muted break-all rounded-[6px] px-2.5 py-2 bg-app-deep"
-              style={{ border: '0.5px solid var(--color-border)' }}
+              className="font-mono text-[11px] text-text-muted break-all rounded-[8px] border border-border-input px-2.5 py-2 bg-app-base"
               data-export-package-path
             >
               {done.filePath}
@@ -164,7 +164,7 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
             </div>
 
             <div className="flex flex-col gap-2">
-              <span className="text-[10px] uppercase tracking-wider text-text-muted">Media</span>
+              <span className={`text-[10px] ${LOOK.fieldLabel}`}>Media</span>
               <div className="grid grid-cols-3 gap-2">
                 {PACKAGE_MEDIA_STRATEGIES.map((candidate) => (
                   <StrategyTile
@@ -186,7 +186,7 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
                 checked={includeChat}
                 onChange={(e) => setIncludeChat(e.target.checked)}
                 data-export-include-chat
-                className="mt-[3px]"
+                className="mt-[3px] accent-accent"
               />
               <span className="text-[11px] text-text-secondary">
                 Include the assistant conversation
@@ -250,14 +250,13 @@ function StrategyTile({
       onClick={onSelect}
       data-export-strategy={strategy}
       className={[
-        'flex flex-col gap-1 p-2.5 rounded-md text-left transition-colors',
-        isSelected ? 'bg-accent/10 ring-1 ring-accent' : 'bg-app-deep hover:bg-app-hover',
+        'flex flex-col gap-1 p-2.5 rounded-[10px] border bg-app-base text-left transition-colors',
+        isSelected ? LOOK.cardChosen : LOOK.cardIdle,
       ].join(' ')}
-      style={{ border: isSelected ? '0.5px solid transparent' : '0.5px solid var(--color-border)' }}
     >
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-[12px] font-medium text-text-primary">{copy.label}</span>
-        <span className="text-[10px] text-text-muted tabular-nums">
+        <span className="text-[12px] font-semibold text-text-primary">{copy.label}</span>
+        <span className="font-mono text-[10px] text-text-muted tabular-nums">
           {plan ? formatPackageBytes(plan.totalBytes) : '…'}
         </span>
       </div>
@@ -273,7 +272,7 @@ function AssetTable({ plan, planning }: { plan?: StudioPackagePlanSummary; plann
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-baseline justify-between">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">
+        <span className={`text-[10px] ${LOOK.fieldLabel}`}>
           {plan.counts.assets} asset{plan.counts.assets === 1 ? '' : 's'} · {plan.counts.shots} shot
           {plan.counts.shots === 1 ? '' : 's'} · {plan.counts.transcripts} transcript
           {plan.counts.transcripts === 1 ? '' : 's'}
@@ -284,8 +283,8 @@ function AssetTable({ plan, planning }: { plan?: StudioPackagePlanSummary; plann
         </span>
       </div>
       <div
-        className="max-h-[168px] overflow-y-auto rounded-[6px] bg-app-deep"
-        style={{ border: '0.5px solid var(--color-border)', opacity: planning ? 0.6 : 1 }}
+        className="max-h-[168px] overflow-y-auto rounded-[8px] border border-border-input bg-app-base"
+        style={{ opacity: planning ? 0.6 : 1 }}
       >
         {plan.assets.length === 0 ? (
           <div className="px-2.5 py-2 text-[11px] text-text-dim">No media in this project.</div>
@@ -301,7 +300,7 @@ function AssetTable({ plan, planning }: { plan?: StudioPackagePlanSummary; plann
                 {asset.name}
               </span>
               {asset.proxyOnly && <span className="text-[10px] text-accent-amber">proxy</span>}
-              <span className="tabular-nums text-text-muted w-[72px] text-right">
+              <span className="font-mono tabular-nums text-text-muted w-[80px] text-right">
                 {asset.skip ? skipLabel(asset.skip) : formatPackageBytes(asset.bytes)}
               </span>
             </div>

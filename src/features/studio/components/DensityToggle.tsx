@@ -17,15 +17,15 @@ export function DensityToggle({ value, onChange }: Props) {
       data-density={density}
       aria-pressed={value === density}
       title={title}
-      className={`flex items-center justify-center w-[22px] h-[20px] rounded-[4px] transition-colors ${
-        value === density ? 'bg-app-active text-text-primary' : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
+      className={`flex items-center justify-center w-[22px] h-[20px] transition-colors focus-visible:-outline-offset-2 ${
+        value === density ? 'bg-app-active text-text-primary' : 'text-text-dim hover:bg-app-hover hover:text-text-secondary'
       }`}
     >
       <Icon size={12} strokeWidth={1.5} />
     </button>
   );
   return (
-    <div className="flex items-center gap-px" data-density-toggle>
+    <div className="flex items-center rounded-[7px] border border-border-input overflow-hidden" data-density-toggle>
       {button('grid', 'Grid: small tiles', LayoutGrid)}
       {button('list', 'List: large cards with full details', List)}
     </div>

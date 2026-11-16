@@ -152,7 +152,7 @@ export function TranscriptPanel({ edit, playback, onPlaySpan }: Props) {
       ) : (
         <div className="flex-1 min-h-0 flex flex-col items-center justify-center gap-[6px] px-[20px] text-center">
           <FileText size={40} strokeWidth={1.25} className="text-text-ghost" />
-          <div className="text-[13px] text-text-muted">No transcript yet</div>
+          <div className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-secondary">No transcript yet</div>
           <div className="text-[11px] leading-snug text-text-dim">
             Transcribe a clip on the master track and its words appear here — then edit the video by editing the
             text.

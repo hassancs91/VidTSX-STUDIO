@@ -21,6 +21,7 @@ import type { AnalysisKind, AnalysisState } from '../services/analysis-status';
 import { isEffectClipKind } from '../services/effect-ops';
 import { ShotClipSection } from './ShotClipSection';
 import { PresetLearnSection } from './PresetLearnSection';
+import { LOOK } from './prism-look';
 
 type ReviewProps = Omit<React.ComponentProps<typeof ReviewCutsSection>, never>;
 type ReviewShotsProps = Omit<React.ComponentProps<typeof ReviewShotsSection>, never>;
@@ -257,14 +258,14 @@ export function InspectorPanel({
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-[10px] uppercase tracking-wider text-text-muted">{children}</span>
+    <span className={`text-[10px] min-w-0 [overflow-wrap:anywhere] ${LOOK.sectionLabel}`}>{children}</span>
   );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] text-text-dim">{label}</span>
+      <span className="text-[10px] text-text-muted">{label}</span>
       {children}
     </label>
   );
@@ -273,8 +274,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function ReadOnlyValue({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="h-[26px] flex items-center px-2 rounded-[6px] bg-app-base text-[11px] text-text-secondary"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="h-[26px] flex items-center px-2 rounded-[8px] border border-border-input bg-app-base font-mono text-[11px] text-text-secondary"
     >
       {children}
     </div>

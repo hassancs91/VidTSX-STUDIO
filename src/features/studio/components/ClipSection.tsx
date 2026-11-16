@@ -14,6 +14,7 @@ import {
   SliderField,
   VolumeControl,
 } from './inspector-controls';
+import { LOOK } from './prism-look';
 
 interface Props {
   timeline: StudioTimeline;
@@ -31,6 +32,12 @@ const hasPicture = (kind: StudioClip['kind']) =>
   kind === 'video' || kind === 'image' || kind === 'tsx';
 
 /** "m:ss.cc" — clip read-outs need sub-second precision, unlike formatDuration. */
+// The mockup draws a clip's Start and Length in mono. Mono is too wide for
+// three fields in a row at the pane's narrowest (220 px), so Track takes a
+// row of its own and Start / Length share the next one. `false` puts the
+// three back in one row, in the text font, as before.
+const TIMECODE_MONO = true;
+
 function fmtSeconds(t: number): string {
   const m = Math.floor(t / 60);
   return `${m}:${(t - m * 60).toFixed(2).padStart(5, '0')}`;
@@ -110,15 +117,21 @@ export function ClipSection({ timeline, assets, shots, selectedClipIds, dispatch
           <CopyButton value={name} title="Copy name" />
         </div>
       </Field>
-      <div className="grid grid-cols-3 gap-2">
-        <Field label="Track">
-          <ReadOnlyValue>{track.name}</ReadOnlyValue>
-        </Field>
+      <div className={TIMECODE_MONO ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2'}>
+        <div className={TIMECODE_MONO ? 'col-span-2 min-w-0' : 'min-w-0'}>
+          <Field label="Track">
+            <ReadOnlyValue>{track.name}</ReadOnlyValue>
+          </Field>
+        </div>
         <Field label="Start">
-          <ReadOnlyValue>{fmtSeconds(clip.timelineStart)}</ReadOnlyValue>
+          <ReadOnlyValue>
+            <span className={TIMECODE_MONO ? 'font-mono' : ''}>{fmtSeconds(clip.timelineStart)}</span>
+          </ReadOnlyValue>
         </Field>
         <Field label="Length">
-          <ReadOnlyValue>{fmtSeconds(clip.duration)}</ReadOnlyValue>
+          <ReadOnlyValue>
+            <span className={TIMECODE_MONO ? 'font-mono' : ''}>{fmtSeconds(clip.duration)}</span>
+          </ReadOnlyValue>
         </Field>
       </div>
 
@@ -147,12 +160,11 @@ export function ClipSection({ timeline, assets, shots, selectedClipIds, dispatch
               <button
                 key={preset}
                 onClick={() => dispatch({ type: 'clip-speed', clipId: clip.id, speed: preset })}
-                className={`flex-1 h-[22px] rounded-[5px] text-[10px] transition-colors ${
+                className={`flex-1 h-[22px] rounded-[7px] border text-[10px] transition-colors ${
                   Math.abs(speed - preset) < 0.001
-                    ? 'bg-app-active text-text-primary'
-                    : 'bg-app-base text-text-muted hover:bg-app-hover hover:text-text-secondary'
+                    ? `border-border-hover ${LOOK.chosen}`
+                    : 'border-border-input text-text-muted hover:border-border-hover hover:text-text-secondary'
                 }`}
-                style={{ border: '0.5px solid var(--color-border)' }}
               >
                 {preset}×
               </button>
@@ -165,7 +177,7 @@ export function ClipSection({ timeline, assets, shots, selectedClipIds, dispatch
             suffix="×"
             onCommit={(value) => dispatch({ type: 'clip-speed', clipId: clip.id, speed: value })}
           />
-          <p className="text-[9px] text-text-ghost leading-snug">
+          <p className="text-[9px] text-text-dim leading-snug">
             Shortens/lengthens the clip in place — later clips don't move.
           </p>
         </Field>

@@ -9,6 +9,7 @@ import { ModelSelect } from '@renderer/components/ModelSelect';
 import { useModelPicker } from '@renderer/hooks/useModelPicker';
 import type { StudioAgentSettings } from '../types';
 import { buildAgentProviderOptions } from '../services/provider-options';
+import { LOOK } from './prism-look';
 
 interface Props {
   settings: StudioAgentSettings;
@@ -36,7 +37,7 @@ export function AgentSettingsSection({ settings, onChange }: Props) {
 
   return (
     <section className="flex flex-col gap-2" data-agent-settings>
-      <span className="text-[10px] uppercase tracking-wider text-text-muted">AI Assistant</span>
+      <span className={`text-[10px] ${LOOK.sectionLabel}`}>AI Assistant</span>
       <Field label="Provider">
         <Select
           value={settings.providerId ?? ''}
@@ -86,7 +87,7 @@ export function AgentSettingsSection({ settings, onChange }: Props) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] text-text-dim">{label}</span>
+      <span className="text-[10px] text-text-muted">{label}</span>
       {children}
     </label>
   );

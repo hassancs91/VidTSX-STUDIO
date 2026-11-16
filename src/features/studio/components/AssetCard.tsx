@@ -15,14 +15,9 @@ export function AssetCard(props: AssetViewProps) {
   return (
     <div
       data-media-card={asset.id}
-      className="group relative rounded-[6px] overflow-hidden bg-app-surface"
-      style={{
-        border: missing
-          ? '0.5px solid var(--color-accent-red, #e5484d)'
-          : selected
-            ? '0.5px solid var(--color-accent)'
-            : '0.5px solid var(--color-border)',
-      }}
+      className={`group relative rounded-[8px] overflow-hidden bg-app-surface border ${
+        missing ? 'border-accent-red' : selected ? 'border-accent' : 'border-border'
+      } ${selected ? 'shadow-fringe' : ''}`}
       title={assetTitle(asset, missing)}
       onClick={props.onSelect}
       onDoubleClick={props.onAdd}
@@ -44,7 +39,7 @@ export function AssetCard(props: AssetViewProps) {
             <span
               data-usage-badge={asset.id}
               title={describeAssetUsage(usage)}
-              className="shrink-0 px-1 py-px rounded-[3px] bg-accent/15 text-[8px] font-medium text-accent-light"
+              className="shrink-0 px-1 py-px rounded-[4px] bg-app-active text-[8px] font-medium text-text-secondary"
             >
               {usage.clips > 0
                 ? `${usage.clips} clip${usage.clips === 1 ? '' : 's'}`

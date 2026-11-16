@@ -29,7 +29,7 @@ export function MediaThumbnail({ asset, thumbnail, transcribeProgress, proxyPerc
   const transcribing = asset.transcript?.status === 'generating';
   const proxyGenerating = asset.proxy?.status === 'generating';
   const hasDuration = asset.kind !== 'image' && asset.probe.duration > 0;
-  const pill = `absolute rounded-[3px] bg-black/70 py-px ${compact ? 'px-[3px] text-[8px]' : 'px-1 text-[9px]'}`;
+  const pill = `absolute rounded-[4px] bg-black/70 py-px font-mono ${compact ? 'px-[3px] text-[8px]' : 'px-1 text-[9px]'}`;
   const edge = compact ? '3px' : '4px';
 
   return (
@@ -42,7 +42,7 @@ export function MediaThumbnail({ asset, thumbnail, transcribeProgress, proxyPerc
       {(hasDuration || compact) && (
         <span
           data-kind-badge={asset.kind}
-          className={`${pill} flex items-center gap-[2px] text-text-secondary`}
+          className={`${pill} flex items-center gap-[2px] text-white/90`}
           style={{ bottom: edge, right: edge }}
         >
           {compact && <KindIcon size={8} strokeWidth={2} />}
@@ -76,7 +76,7 @@ export function MediaThumbnail({ asset, thumbnail, transcribeProgress, proxyPerc
       {proxyGenerating && (
         <div
           data-proxy-progress={asset.id}
-          className="absolute bottom-0 left-0 h-[2px] bg-accent transition-[width] duration-300"
+          className="absolute bottom-0 left-0 h-[2px] bg-spectrum transition-[width] duration-300"
           style={{ width: `${Math.max(2, Math.round(proxyPercent ?? 0))}%` }}
         />
       )}
@@ -96,10 +96,9 @@ export function MediaThumbnail({ asset, thumbnail, transcribeProgress, proxyPerc
               onLocate();
             }}
             title="Find the moved/renamed source file (verified by content hash)"
-            className={`flex items-center gap-1 rounded-[5px] bg-app-surface text-text-secondary hover:text-text-primary hover:bg-app-hover transition-colors ${
+            className={`flex items-center gap-1 rounded-[6px] border border-border-hover bg-app-surface text-text-secondary hover:text-text-primary hover:bg-app-hover transition-colors ${
               compact ? 'px-1 h-[16px] text-[9px]' : 'px-1.5 h-[20px] text-[10px]'
             }`}
-            style={{ border: '0.5px solid var(--color-border-hover)' }}
           >
             <FileSearch size={compact ? 9 : 11} strokeWidth={1.75} />
             Locate…

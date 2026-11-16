@@ -77,7 +77,7 @@ function CacheRow({ projectId }: { projectId: string }) {
             data-cache-open={projectId}
             onClick={() => void window.api.studioCacheOpen({ projectId })}
             title="Open the cache folder (proxies, waveforms, transcripts, thumbnails) in Explorer"
-            className="flex items-center gap-0.5 text-text-muted hover:text-text-secondary opacity-0 group-hover:opacity-100 transition-opacity"
+            className="flex items-center gap-0.5 text-text-secondary hover:text-text-primary opacity-0 group-hover:opacity-100 transition-opacity"
           >
             <FolderOpen size={10} strokeWidth={1.5} />
             Open
@@ -86,7 +86,7 @@ function CacheRow({ projectId }: { projectId: string }) {
             data-cache-clear={projectId}
             onClick={() => setConfirming(true)}
             title="Delete all derived files — everything regenerates (transcripts need a re-run)"
-            className="text-text-muted hover:text-accent-red opacity-0 group-hover:opacity-100 transition-opacity"
+            className="text-text-secondary hover:text-accent-red opacity-0 group-hover:opacity-100 transition-opacity"
           >
             Clear
           </button>
@@ -114,12 +114,11 @@ export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onE
 
   return (
     <div
-      className="group relative flex flex-col rounded-[8px] bg-app-deep hover:bg-app-hover transition-colors cursor-pointer overflow-hidden"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="group relative flex flex-col rounded-[12px] border border-border bg-app-surface hover:border-border-hover hover:bg-app-raise transition-colors cursor-pointer overflow-hidden"
       onClick={onOpen}
       data-project-card={project.id}
     >
-      <div className="h-[110px] flex items-center justify-center bg-app-surface px-2">
+      <div className="h-[110px] flex items-center justify-center bg-app-deep px-2">
         <ProjectPoster
           src={posterSrc}
           width={project.width}
@@ -129,7 +128,7 @@ export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onE
         />
       </div>
       <div className="px-2.5 py-2">
-        <div className="text-[12px] font-medium text-text-primary truncate">{project.name}</div>
+        <div className="text-[12px] font-semibold text-text-primary truncate">{project.name}</div>
         <div className="text-[10px] text-text-muted mt-0.5">
           {project.width}×{project.height} · {project.fps} fps · {project.assetCount} asset
           {project.assetCount === 1 ? '' : 's'} · {formatDate(project.updatedAt)}
@@ -142,7 +141,7 @@ export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onE
         onClick={(e) => e.stopPropagation()}
       >
         {confirming ? (
-          <div className="flex items-center gap-1 bg-app-base rounded-[6px] px-1.5 py-1" style={{ border: '0.5px solid var(--color-border)' }}>
+          <div className="flex items-center gap-1.5 bg-app-surface border border-border-hover rounded-[7px] px-2 py-1 shadow-float">
             <button
               onClick={onDelete}
               className="text-[10px] text-accent-red hover:underline"
@@ -162,16 +161,14 @@ export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onE
               onClick={onExport}
               data-export-package={project.id}
               title="Export as a .vidtsx package — one file carrying the timeline, shots, transcripts and media"
-              className="flex items-center justify-center w-[22px] h-[22px] rounded-[5px] bg-app-base text-text-muted hover:text-text-secondary transition-colors"
-              style={{ border: '0.5px solid var(--color-border)' }}
+              className="flex items-center justify-center w-[22px] h-[22px] rounded-[7px] bg-app-deep/75 text-text-secondary hover:text-text-primary transition-colors"
             >
               <Package size={12} strokeWidth={1.5} />
             </button>
             <button
               onClick={() => setConfirming(true)}
               title="Delete project"
-              className="flex items-center justify-center w-[22px] h-[22px] rounded-[5px] bg-app-base text-text-muted hover:text-accent-red transition-colors"
-              style={{ border: '0.5px solid var(--color-border)' }}
+              className="flex items-center justify-center w-[22px] h-[22px] rounded-[7px] bg-app-deep/75 text-text-secondary hover:text-accent-red transition-colors"
             >
               <Trash2 size={12} strokeWidth={1.5} />
             </button>

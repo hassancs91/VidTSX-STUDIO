@@ -3,6 +3,7 @@ import { TextInput } from '@shared/components/TextInput';
 import { Select } from '@shared/components/Select';
 import { coerceSttEntry, sttEntriesWithTimestamps } from '@shared/presets/stt-models';
 import type { StudioProject } from '../types';
+import { LOOK } from './prism-look';
 import { FORMAT_PRESETS, MAX_DIMENSION, MIN_DIMENSION, fpsOptions, parseDimension } from '../services/project-format';
 
 interface Props {
@@ -13,7 +14,7 @@ interface Props {
 }
 
 function Label({ children }: { children: string }) {
-  return <span className="text-[10px] text-text-dim">{children}</span>;
+  return <span className={`text-[10px] ${LOOK.fieldLabel}`}>{children}</span>;
 }
 
 /**
@@ -114,10 +115,11 @@ export function ProjectFormatFields({ project, onUpdate, onSetFrameSize }: Props
                   data-format-preset={preset.id}
                   onClick={() => setSize(preset.width, preset.height)}
                   title={`${preset.width}×${preset.height}`}
-                  className={`px-1.5 h-[22px] rounded-[5px] text-[10px] transition-colors ${
-                    active ? 'bg-app-active text-text-primary' : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
+                  className={`px-1.5 h-[22px] rounded-[7px] border text-[10px] transition-colors ${LOOK.focusInset} ${
+                    active
+                      ? `border-border-hover ${LOOK.chosen}`
+                      : 'border-border-input text-text-muted hover:border-border-hover hover:text-text-secondary'
                   }`}
-                  style={{ border: '0.5px solid var(--color-border)' }}
                 >
                   {preset.label}
                 </button>

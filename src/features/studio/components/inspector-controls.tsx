@@ -31,14 +31,14 @@ export function VolumeControl({
   return (
     <div className="flex flex-col gap-1">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] text-text-dim">
+        <span className="text-[10px] text-text-muted">
           Volume · {mixed && dragValue === null ? 'mixed' : `${percent}%`}
         </span>
         <button
           onClick={onToggleMute}
           title={muted ? 'Unmute' : 'Mute'}
-          className={`flex items-center justify-center w-[22px] h-[22px] rounded-[5px] transition-colors ${
-            muted ? 'bg-app-active text-text-primary' : 'text-text-muted hover:bg-app-hover'
+          className={`flex items-center justify-center w-[22px] h-[22px] rounded-[6px] transition-colors ${
+            muted ? 'bg-app-active text-text-primary' : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
           }`}
         >
           {muted ? (
@@ -89,7 +89,7 @@ export function SliderField({
   };
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[10px] text-text-dim">
+      <span className="text-[10px] text-text-muted">
         {label} · {shown}
         {unit}
       </span>
@@ -156,10 +156,10 @@ export function NumberField({
             e.currentTarget.blur();
           }
         }}
-        className="w-full pr-5"
+        className="w-full pr-5 font-mono"
       />
       {suffix && (
-        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-text-ghost pointer-events-none">
+        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-text-dim pointer-events-none">
           {suffix}
         </span>
       )}
@@ -181,7 +181,7 @@ export function Field({
   const Tag = asDiv ? 'div' : 'label';
   return (
     <Tag className="flex flex-col gap-1">
-      <span className="text-[10px] text-text-dim">{label}</span>
+      <span className="text-[10px] text-text-muted">{label}</span>
       {children}
     </Tag>
   );
@@ -190,8 +190,7 @@ export function Field({
 export function ReadOnlyValue({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="h-[26px] flex items-center px-2 rounded-[6px] bg-app-base text-[11px] text-text-secondary truncate"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="h-[26px] flex items-center px-2 rounded-[8px] border border-border-input bg-app-base text-[11px] text-text-secondary truncate"
     >
       {children}
     </div>

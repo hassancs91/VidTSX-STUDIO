@@ -6,6 +6,7 @@
 // prime the engine) and the vocabulary proposals the agent makes from it.
 
 import { STUDIO_SCRIPT_MAX_CHARS } from '@shared/types/studio';
+import { LOOK } from './prism-look';
 
 interface Props {
   script: string | undefined;
@@ -21,10 +22,10 @@ export function ScriptPanel({ script, onChange }: Props) {
         className="flex items-center gap-2 px-3 h-[32px] shrink-0"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">Script</span>
+        <span className={`text-[10px] ${LOOK.sectionLabel}`}>Script</span>
         <div className="flex-1" />
         <span
-          className={`text-[10px] ${length > STUDIO_SCRIPT_MAX_CHARS ? 'text-accent-red' : 'text-text-ghost'}`}
+          className={`font-mono text-[10px] ${length > STUDIO_SCRIPT_MAX_CHARS ? 'text-accent-red' : 'text-text-dim'}`}
         >
           {length.toLocaleString()} / {STUDIO_SCRIPT_MAX_CHARS.toLocaleString()}
         </span>
@@ -39,7 +40,7 @@ export function ScriptPanel({ script, onChange }: Props) {
         }
         spellCheck={false}
         data-script-editor
-        className="flex-1 min-h-0 w-full resize-none bg-app-deep text-text-primary text-[12px] leading-relaxed px-3 py-2.5 focus:outline-none placeholder:text-text-ghost"
+        className="flex-1 min-h-0 w-full resize-none bg-app-deep text-text-primary text-[12px] leading-relaxed px-3 py-2.5 focus:outline-none placeholder:text-text-dim"
       />
       <div
         className="px-3 py-2 text-[10px] text-text-dim leading-snug shrink-0"

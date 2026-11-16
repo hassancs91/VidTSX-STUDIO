@@ -89,7 +89,7 @@ export function RangeControl({
   };
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-[10px] text-text-dim">
+      <span className="text-[10px] text-text-muted">
         {label} · {shown.toFixed(decimalsOf(step))}
         {unit ?? ''}
       </span>
@@ -131,14 +131,13 @@ function ColorControl({
 }) {
   return (
     <label className="flex items-center justify-between gap-2">
-      <span className="text-[10px] text-text-dim">{label}</span>
+      <span className="text-[10px] text-text-muted">{label}</span>
       <input
         type="color"
         value={value}
         onInput={(e) => onLive((e.target as HTMLInputElement).value)}
         onChange={(e) => onCommit(e.target.value)}
-        className="w-[36px] h-[20px] rounded-[4px] bg-app-base cursor-pointer"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="w-[36px] h-[20px] rounded-[5px] border border-border-input bg-app-base cursor-pointer"
         {...(testId ? { 'data-effect-param': testId } : {})}
       />
     </label>

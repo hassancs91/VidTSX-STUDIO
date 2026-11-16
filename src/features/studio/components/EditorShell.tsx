@@ -99,6 +99,7 @@ import { NotesPanel } from './NotesPanel';
 import { useBrandFonts } from '../hooks/useBrandFonts';
 import { useGpuProxyOffer } from '../hooks/useGpuProxyOffer';
 import { GpuProxyOfferCard } from './GpuProxyOfferCard';
+import { LOOK } from './prism-look';
 
 interface Props {
   projectId: string;
@@ -1202,7 +1203,7 @@ export function EditorShell({ projectId, onBack }: Props) {
         <button
           onClick={onBack}
           title="Back to projects"
-          className="flex items-center justify-center w-[26px] h-[26px] rounded-[6px] text-text-muted hover:bg-app-hover hover:text-text-secondary transition-colors"
+          className="flex items-center justify-center w-[26px] h-[26px] rounded-[8px] text-text-muted hover:bg-app-hover hover:text-text-primary transition-colors"
         >
           <ChevronLeft size={16} strokeWidth={1.5} />
         </button>
@@ -1214,15 +1215,14 @@ export function EditorShell({ projectId, onBack }: Props) {
             const rect = e.currentTarget.getBoundingClientRect();
             setProjectMenu({ x: rect.left, y: rect.bottom + 4 });
           }}
-          className="text-[13px] font-medium text-text-secondary truncate max-w-[280px] hover:text-text-primary transition-colors"
+          className={`text-[13px] truncate max-w-[280px] hover:text-text-secondary transition-colors ${LOOK.screenTitle}`}
         >
           {project.name}
         </button>
         <button
           onClick={() => setSettingsOpen(true)}
           title="Project settings"
-          className="text-[9px] px-[5px] py-[1px] rounded-[4px] bg-app-active text-text-muted hover:text-text-secondary transition-colors"
-          style={{ border: '0.5px solid var(--color-border)' }}
+          className={`text-[9px] px-[6px] py-[2px] rounded-[6px] whitespace-nowrap hover:text-text-secondary hover:border-border-hover transition-colors ${LOOK.metaChip}`}
         >
           {project.settings.width}×{project.settings.height} · {project.settings.fps} fps
         </button>
@@ -1238,7 +1238,7 @@ export function EditorShell({ projectId, onBack }: Props) {
             Save failed — retrying
           </span>
         ) : (
-          <span data-save-state={saveState} className="text-[10px] text-text-ghost">
+          <span data-save-state={saveState} className="text-[10px] text-text-dim">
             {saveState === 'pending' ? 'Saving…' : 'Saved'}
           </span>
         )}
@@ -1249,7 +1249,7 @@ export function EditorShell({ projectId, onBack }: Props) {
           title="Project settings: name, frame size, fps, speech-to-text model, brand and preset"
           aria-label="Project settings"
           data-project-settings-toggle
-          className="flex items-center gap-1 h-[24px] px-1.5 rounded-[6px] text-[11px] text-text-muted hover:bg-app-hover hover:text-text-secondary transition-colors"
+          className={`flex items-center gap-1 h-[24px] px-1.5 text-[11px] ${LOOK.toolbarLink}`}
         >
           <Settings2 size={13} strokeWidth={1.5} />
           Settings
@@ -1600,10 +1600,9 @@ export function EditorShell({ projectId, onBack }: Props) {
         <div
           data-relink-confirm
           role="alertdialog"
-          className="fixed z-50 bottom-4 right-4 w-[300px] p-3 rounded-[8px] bg-app-surface shadow-lg flex flex-col gap-2"
-          style={{ border: '0.5px solid var(--color-accent-red, #e5484d)' }}
+          className="fixed z-50 bottom-4 right-4 w-[300px] p-3 rounded-[10px] border border-accent-red/45 bg-app-surface shadow-float flex flex-col gap-2"
         >
-          <div className="text-[11px] font-medium text-text-primary">
+          <div className="text-[11px] font-semibold text-text-primary">
             This file doesn't match the original
           </div>
           <div className="text-[10px] text-text-muted break-all">

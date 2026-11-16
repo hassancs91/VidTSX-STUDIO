@@ -1,4 +1,5 @@
 import type { StudioPackagePresetChoice } from '@shared/ipc/types';
+import { LOOK } from './prism-look';
 
 /**
  * The import dialog's preset offer (W5, the Q7f brand-offer shape): the
@@ -36,7 +37,7 @@ export function ImportPresetOffer({
 
   return (
     <div className="flex flex-col gap-1.5" data-import-preset-offer>
-      <span className="text-[10px] uppercase tracking-wider text-text-muted">
+      <span className={`text-[10px] ${LOOK.fieldLabel}`}>
         Editing preset — the package carries “{presetName}”
       </span>
       <div className="flex flex-col gap-1">
@@ -52,7 +53,7 @@ export function ImportPresetOffer({
               checked={mode === option.mode}
               onChange={() => onMode(option.mode)}
               disabled={option.mode === 'match' && presets.length === 0}
-              className="mt-[3px]"
+              className="mt-[3px] accent-accent"
             />
             <span className="text-[11px] text-text-secondary">
               {option.label}
@@ -65,8 +66,7 @@ export function ImportPresetOffer({
             value={matchPresetId}
             onChange={(e) => onMatch(e.target.value)}
             data-import-preset-match
-            className="ml-5 h-[26px] px-2 rounded bg-app-base text-text-primary text-[11px] focus:outline-none"
-            style={{ border: '0.5px solid var(--color-border-input)' }}
+            className="ml-5 h-[26px] px-2 rounded-[8px] border border-border-input bg-app-deep text-text-primary text-[11px] focus:outline-none focus:border-accent"
           >
             <option value="">Choose a preset…</option>
             {presets.map((preset) => (
