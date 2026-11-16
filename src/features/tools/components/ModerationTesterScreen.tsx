@@ -40,8 +40,8 @@ function StatBadge({ label, value }: { label: string; value: string }) {
 
 function MatchRow({ match }: { match: { term: string; category: string; language: string; severity: string } }) {
   const severityColor =
-    match.severity === 'high' ? 'text-red-400' :
-    match.severity === 'medium' ? 'text-yellow-400' :
+    match.severity === 'high' ? 'text-accent-red' :
+    match.severity === 'medium' ? 'text-accent-amber' :
     'text-text-dim';
 
   return (
@@ -60,19 +60,19 @@ function HistoryItem({ entry }: { entry: ModerationHistoryEntry }) {
 
   return (
     <div
-      className="bg-app-surface rounded-[6px] border border-border overflow-hidden"
+      className="bg-app-surface rounded-[10px] border border-border overflow-hidden"
     >
       <button
         onClick={() => setExpanded(!expanded)}
-        className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-app-hover transition-colors"
+        className="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-app-hover transition-colors focus-visible:-outline-offset-2"
       >
-        <div className={`shrink-0 ${entry.result.flagged ? 'text-red-400' : 'text-accent-green'}`}>
+        <div className={`shrink-0 ${entry.result.flagged ? 'text-accent-red' : 'text-accent-green'}`}>
           {entry.result.flagged ? <XIcon /> : <CheckIcon />}
         </div>
         <span className="text-[11px] text-text-primary truncate flex-1">{entry.text}</span>
         <span className="text-[9px] text-text-dim shrink-0">{time}</span>
         {entry.result.flagged && (
-          <span className="text-[9px] text-red-400 shrink-0">
+          <span className="text-[9px] text-accent-red shrink-0">
             {entry.result.matches.length} match{entry.result.matches.length !== 1 ? 'es' : ''}
           </span>
         )}
@@ -139,7 +139,7 @@ export function ModerationTesterScreen({ onBack }: ModerationTesterScreenProps) 
         </button>
         <div className="flex items-center gap-1.5 text-text-secondary">
           <ShieldIcon />
-          <span className="text-[13px] font-medium">Moderation Tester</span>
+          <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">Moderation Tester</span>
         </div>
         {lastResult && (
           <div className="flex items-center gap-2 ml-auto">
@@ -159,13 +159,13 @@ export function ModerationTesterScreen({ onBack }: ModerationTesterScreenProps) 
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Enter a prompt to test moderation... (Enter to check, Shift+Enter for newline)"
-              className="w-full h-[80px] px-3 py-2 rounded-[6px] bg-app-base border border-border text-[12px] text-text-primary placeholder-text-dim resize-none focus:outline-none focus:border-accent transition-colors"
+              className="w-full h-[80px] px-3 py-2 rounded-[8px] bg-app-deep border border-border-input text-[12px] text-text-primary placeholder:text-text-dim resize-none focus:outline-none focus:border-accent transition-colors"
             />
             <div className="flex items-center gap-2">
               <button
                 onClick={handleSubmit}
                 disabled={!input.trim() || checking}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover text-[11px] font-medium hover:bg-app-active transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-spectrum text-on-accent text-[11px] font-bold hover:brightness-110 transition-[filter] disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <ShieldIcon />
                 {checking ? 'Checking...' : 'Check'}
@@ -173,7 +173,7 @@ export function ModerationTesterScreen({ onBack }: ModerationTesterScreenProps) 
               {history.length > 0 && (
                 <button
                   onClick={clearHistory}
-                  className="px-3 py-1.5 rounded-[6px] bg-app-surface border border-border text-[11px] text-text-muted hover:text-text-primary transition-colors"
+                  className="px-3 py-1.5 rounded-[8px] border border-border-hover text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors"
                 >
                   Clear History
                 </button>
@@ -183,10 +183,10 @@ export function ModerationTesterScreen({ onBack }: ModerationTesterScreenProps) 
 
           {/* Error */}
           {error && (
-            <div className="mt-3 px-3 py-2 rounded-[6px] bg-red-500/10 border border-red-500/20">
+            <div className="mt-3 px-3 py-2 rounded-[8px] bg-accent-red/[0.07] border border-accent-red/25">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] text-red-400">{error}</span>
-                <button onClick={clearError} className="text-red-400 hover:text-red-300">
+                <span className="text-[11px] text-accent-red">{error}</span>
+                <button onClick={clearError} className="text-accent-red hover:text-text-primary">
                   <XIcon />
                 </button>
               </div>
@@ -196,17 +196,17 @@ export function ModerationTesterScreen({ onBack }: ModerationTesterScreenProps) 
           {/* Last result banner */}
           {lastResult && !error && (
             <div
-              className={`mt-3 px-3 py-2 rounded-[6px] border ${
+              className={`mt-3 px-3 py-2 rounded-[8px] border ${
                 lastResult.flagged
-                  ? 'bg-red-500/10 border-red-500/20'
-                  : 'bg-emerald-500/10 border-emerald-500/20'
+                  ? 'bg-accent-red/[0.07] border-accent-red/25'
+                  : 'bg-accent-green/[0.07] border-accent-green/25'
               }`}
             >
               <div className="flex items-center gap-2">
-                <div className={lastResult.flagged ? 'text-red-400' : 'text-emerald-400'}>
+                <div className={lastResult.flagged ? 'text-accent-red' : 'text-accent-green'}>
                   {lastResult.flagged ? <XIcon /> : <CheckIcon />}
                 </div>
-                <span className={`text-[12px] font-medium ${lastResult.flagged ? 'text-red-400' : 'text-emerald-400'}`}>
+                <span className={`text-[12px] font-medium ${lastResult.flagged ? 'text-accent-red' : 'text-accent-green'}`}>
                   {lastResult.flagged
                     ? `Flagged — ${lastResult.matches.length} match${lastResult.matches.length !== 1 ? 'es' : ''} in ${lastResult.categories.join(', ')}`
                     : 'Clean — no prohibited content detected'}

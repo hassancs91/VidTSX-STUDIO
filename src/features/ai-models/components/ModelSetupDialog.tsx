@@ -38,12 +38,12 @@ export function ModelSetupDialog({
   const [mode, setMode] = useState<'move' | 'copy'>('move');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onCancel}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim backdrop-blur-[3px]" onClick={onCancel}>
       <div
-        className="w-[420px] max-w-[90vw] bg-app-surface rounded-lg border border-border p-4 shadow-xl"
+        className="w-[420px] max-w-[90vw] bg-app-surface rounded-[14px] border border-border-hover p-4 shadow-dialog"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-[13px] font-medium text-text-primary mb-1">Set up model</h3>
+        <h3 className="font-display text-[13px] font-semibold tracking-[-0.01em] text-text-primary mb-1">Set up model</h3>
         <p className="text-[11px] text-text-dim font-mono truncate mb-3" title={fileName}>{fileName}</p>
 
         {showImportMode && (
@@ -54,10 +54,10 @@ export function ModelSetupDialog({
                 <button
                   key={m}
                   onClick={() => setMode(m)}
-                  className={`flex-1 px-2 h-[30px] rounded text-[11px] font-medium border transition-colors ${
+                  className={`flex-1 px-2 h-[30px] rounded-[8px] text-[11px] border transition-colors ${
                     mode === m
-                      ? 'border-accent bg-accent/10 text-accent-light'
-                      : 'border-border text-text-muted hover:bg-app-hover'
+                      ? 'border-border-hover bg-app-active font-semibold text-text-primary'
+                      : 'border-border-input font-medium text-text-muted hover:bg-app-hover'
                   }`}
                 >
                   {m === 'move' ? 'Move (recommended)' : 'Copy'}
@@ -74,10 +74,10 @@ export function ModelSetupDialog({
               <button
                 key={f.id}
                 onClick={() => setFamily(f.id)}
-                className={`flex items-center justify-between px-2.5 h-[32px] rounded text-[11px] border transition-colors ${
+                className={`flex items-center justify-between px-2.5 h-[32px] rounded-[8px] text-[11px] border transition-colors ${
                   family === f.id
-                    ? 'border-accent bg-accent/10 text-accent-light'
-                    : 'border-border text-text-secondary hover:bg-app-hover'
+                    ? 'border-border-hover bg-app-active text-text-primary shadow-fringe'
+                    : 'border-border-input text-text-secondary hover:bg-app-hover'
                 }`}
               >
                 <span className="font-medium">{f.label}</span>
@@ -93,7 +93,7 @@ export function ModelSetupDialog({
               type="checkbox"
               checked={allInOne}
               onChange={(e) => setAllInOne(e.target.checked)}
-              className="mt-0.5"
+              className="mt-0.5 accent-accent"
             />
             <span className="text-[11px] text-text-secondary">
               All-in-one checkpoint (includes text encoders &amp; VAE)

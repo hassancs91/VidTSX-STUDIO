@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { FamilyBadge } from '../FamilyBadge';
+import { ROW_BUTTON } from '../row-button';
 
 interface InstalledSimpleRowProps {
   id: string;
@@ -34,7 +35,7 @@ export function InstalledSimpleRow({ id, name, family, sizeLabel, badges, onDele
         <button
           type="button"
           onClick={() => onDelete(id)}
-          className="h-[22px] rounded px-1.5 text-[9px] font-medium text-accent-red hover:bg-accent-red/10"
+          className={`h-[22px] px-1.5 text-[9px] ${ROW_BUTTON.confirmRemove}`}
           title="Deletes the file from disk"
         >
           Confirm delete
@@ -44,7 +45,7 @@ export function InstalledSimpleRow({ id, name, family, sizeLabel, badges, onDele
           type="button"
           onClick={() => setConfirming(true)}
           onBlur={() => setConfirming(false)}
-          className="h-[22px] rounded px-1.5 text-[9px] text-text-dim hover:bg-app-hover hover:text-accent-red"
+          className={`h-[22px] px-1.5 text-[9px] ${ROW_BUTTON.remove}`}
           title="Delete file from disk"
         >
           Delete

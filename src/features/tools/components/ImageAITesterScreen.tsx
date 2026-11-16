@@ -111,7 +111,7 @@ export function ImageAITesterScreen({ onBack }: { onBack: () => void }) {
           Tools
         </button>
         <div className="w-px h-4 bg-border" />
-        <span className="text-[13px] font-medium text-text-secondary">Image AI Tester</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">Image AI Tester</span>
 
         {/* Engine status */}
         <div className="ml-auto flex items-center gap-1.5">

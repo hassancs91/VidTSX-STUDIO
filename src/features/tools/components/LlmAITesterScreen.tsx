@@ -430,7 +430,7 @@ export function LlmAITesterScreen({ onBack }: { onBack: () => void }) {
           Tools
         </button>
         <div className="w-px h-4 bg-border" />
-        <span className="text-[13px] font-medium text-text-secondary">LLM Tester</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">LLM Tester</span>
 
         {/* Tabs */}
         <div className="flex items-center gap-1 ml-4">
@@ -441,10 +441,10 @@ export function LlmAITesterScreen({ onBack }: { onBack: () => void }) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3 h-[26px] rounded-md text-[11px] font-medium transition-colors ${
+              className={`px-3 h-[26px] rounded-[8px] text-[11px] transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-app-active text-accent-light'
-                  : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
+                  ? 'bg-app-active font-semibold text-text-primary'
+                  : 'font-medium text-text-muted hover:bg-app-hover hover:text-text-secondary'
               }`}
             >
               {tab.label}

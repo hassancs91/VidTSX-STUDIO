@@ -24,7 +24,7 @@ const GRID_COLS = '120px 80px 1fr 70px 70px 80px 120px';
 
 export function AiUsageLogTable({ entries, total, hasMore, onLoadMore }: AiUsageLogTableProps) {
   return (
-    <div className="bg-app-surface rounded-lg border border-border overflow-hidden">
+    <div className="bg-app-surface rounded-[12px] border border-border overflow-hidden">
       {/* Header */}
       <div
         className="grid items-center px-3 h-[32px] text-[10px] font-medium text-text-dim uppercase tracking-wider gap-x-2"
@@ -59,7 +59,7 @@ export function AiUsageLogTable({ entries, total, hasMore, onLoadMore }: AiUsage
             <span className="text-text-muted text-right">{entry.outputTokens.toLocaleString()}</span>
             <span className="text-text-dim text-right">{formatDuration(entry.durationMs)}</span>
             <span>
-              <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-medium bg-accent/10 text-accent-light truncate">
+              <span className="inline-block max-w-full px-[5px] py-[1px] rounded-[5px] border border-border-hover text-[9px] font-medium text-text-secondary truncate align-middle">
                 {entry.featureSource}
               </span>
             </span>

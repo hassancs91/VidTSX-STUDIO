@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ProgressBar } from '@shared/components';
+import { ROW_BUTTON } from './row-button';
 import { useAudioModels } from '../hooks/use-audio-models';
 
 // ─── Icons ────────────────────────────────────────────────────────
@@ -106,7 +107,7 @@ export function AudioModelsContent() {
   return (
     <>
       {/* Status banner */}
-      <div className="bg-app-surface rounded-lg p-3 border border-border mb-4">
+      <div className="bg-app-surface rounded-[12px] p-3 border border-border mb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
@@ -134,10 +135,10 @@ export function AudioModelsContent() {
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
-                  className={`px-2 h-[22px] rounded text-[11px] font-medium transition-colors ${
+                  className={`px-2 h-[22px] rounded-[7px] text-[11px] transition-colors ${
                     filter === f
-                      ? 'bg-app-active text-accent-light'
-                      : 'text-text-dim hover:bg-app-hover hover:text-text-secondary'
+                      ? 'bg-app-active font-semibold text-text-primary'
+                      : 'font-medium text-text-dim hover:bg-app-hover hover:text-text-secondary'
                   }`}
                 >
                   {f === 'all' ? 'All' : f.toUpperCase()}
@@ -151,14 +152,14 @@ export function AudioModelsContent() {
               placeholder="Search models..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="bg-app-base border border-border rounded px-2 py-1 text-[11px] text-text-secondary placeholder:text-text-dim outline-none focus:border-accent w-[180px]"
+              className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[11px] text-text-primary placeholder:text-text-dim outline-none focus:border-accent w-[180px]"
             />
           </div>
         </div>
       </div>
 
       {/* Models table */}
-      <div className="bg-app-surface rounded-lg border border-border overflow-hidden">
+      <div className="bg-app-surface rounded-[12px] border border-border overflow-hidden">
         {/* Header row */}
         <div
           className="grid items-center px-3 h-[32px] text-[10px] font-medium text-text-dim uppercase tracking-wider"
@@ -198,10 +199,10 @@ export function AudioModelsContent() {
               {/* Type badge */}
               <span>
                 <span
-                  className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-medium ${
+                  className={`inline-block px-[5px] py-[1px] rounded-[5px] border font-mono text-[9px] font-medium ${
                     model.type === 'stt'
-                      ? 'bg-blue-500/15 text-blue-400'
-                      : 'bg-purple-500/15 text-purple-400'
+                      ? 'border-accent-lilac/35 text-accent-lilac'
+                      : 'border-border-hover text-text-secondary'
                   }`}
                 >
                   {model.type.toUpperCase()}
@@ -290,10 +291,10 @@ export function AudioModelsContent() {
                   <button
                     onClick={() => downloadModel(model.id)}
                     disabled={activeCount >= MAX_CONCURRENT}
-                    className={`flex items-center gap-1 px-2 h-[24px] rounded text-[10px] font-medium transition-colors ${
+                    className={`flex items-center gap-1 px-2 h-[24px] text-[10px] ${
                       activeCount >= MAX_CONCURRENT
-                        ? 'text-text-dim cursor-not-allowed'
-                        : 'text-accent-light hover:bg-app-hover'
+                        ? ROW_BUTTON.disabled
+                        : ROW_BUTTON.main
                     }`}
                     title={activeCount >= MAX_CONCURRENT ? `Max ${MAX_CONCURRENT} downloads at once` : 'Download model'}
                   >

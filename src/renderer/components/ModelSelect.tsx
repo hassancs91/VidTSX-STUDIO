@@ -18,7 +18,7 @@ interface ModelSelectProps {
 }
 
 const SELECT_CLASS =
-  'bg-app-base border border-border rounded-[6px] px-2 py-1.5 text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer w-full';
+  'bg-app-deep border border-border-input rounded-[8px] px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent cursor-pointer w-full';
 
 /**
  * The app-wide model dropdown, beside ProviderSelect: provider default, the
@@ -62,7 +62,7 @@ export function ModelSelect({ models, defaultModel, value, onChange, disabled }:
           disabled={disabled}
           placeholder="Model id, exactly as the provider names it"
           onChange={(e) => onChange(e.target.value.trim())}
-          className="bg-app-base border border-border rounded-[6px] px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent w-full font-mono"
+          className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent w-full font-mono"
           data-testid="model-select-custom"
         />
       )}

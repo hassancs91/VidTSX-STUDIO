@@ -175,7 +175,8 @@ function buildInjectionScript(userCard: UserCardData, cardIndex: number): string
 
     // ── Mark injected card ──
     card.setAttribute('data-vidtsx-injected', 'true');
-    card.style.outline = '2px solid #7F77DD';
+    // #7df0ff = the app's --color-accent; app tokens do not exist inside the YouTube page.
+    card.style.outline = '2px solid #7df0ff';
     card.style.outlineOffset = '4px';
     card.style.borderRadius = '12px';
 
@@ -268,19 +269,18 @@ export function YouTubeLivePreview({ userCard }: YouTubeLivePreviewProps) {
     <div className="flex flex-col h-full" style={{ backgroundColor: '#0f0f0f' }}>
       {/* Control bar */}
       <div
-        className="flex items-center gap-3 px-4 h-[44px] shrink-0"
-        style={{ backgroundColor: '#1a1a1e', borderBottom: '1px solid #272727' }}
+        className="flex items-center gap-3 px-4 h-[44px] shrink-0 bg-app-surface"
+        style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
         {/* Inject button */}
         <button
           onClick={inject}
           disabled={!canInject}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-[6px] text-[12px] font-medium transition-colors"
-          style={{
-            backgroundColor: canInject ? '#7F77DD' : '#333',
-            color: canInject ? '#fff' : '#666',
-            cursor: canInject ? 'pointer' : 'not-allowed',
-          }}
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-[8px] text-[12px] transition-[filter] ${
+            canInject
+              ? 'bg-spectrum font-bold text-on-accent hover:brightness-110 cursor-pointer'
+              : 'bg-app-hover font-medium text-text-dim cursor-not-allowed'
+          }`}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 5v14M5 12h14" />
@@ -292,12 +292,11 @@ export function YouTubeLivePreview({ userCard }: YouTubeLivePreviewProps) {
         <button
           onClick={randomizeAndInject}
           disabled={!canInject}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-[6px] text-[12px] font-medium transition-colors"
-          style={{
-            backgroundColor: canInject ? '#333' : '#222',
-            color: canInject ? '#f1f1f1' : '#666',
-            cursor: canInject ? 'pointer' : 'not-allowed',
-          }}
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-[8px] text-[12px] font-medium ring-1 ring-inset ring-border-hover transition-colors ${
+            canInject
+              ? 'bg-app-hover text-text-primary hover:bg-app-active cursor-pointer'
+              : 'bg-app-surface text-text-dim cursor-not-allowed'
+          }`}
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="16 3 21 3 21 8" />
@@ -312,8 +311,7 @@ export function YouTubeLivePreview({ userCard }: YouTubeLivePreviewProps) {
         {/* Reload */}
         <button
           onClick={reload}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-[6px] text-[12px] font-medium transition-colors"
-          style={{ backgroundColor: '#333', color: '#f1f1f1' }}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-[8px] text-[12px] font-medium ring-1 ring-inset ring-border-hover bg-app-hover text-text-primary hover:bg-app-active transition-colors"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="23 4 23 10 17 10" />
@@ -324,43 +322,42 @@ export function YouTubeLivePreview({ userCard }: YouTubeLivePreviewProps) {
 
         {/* Position */}
         <div className="flex items-center gap-2 ml-2">
-          <span className="text-[11px]" style={{ color: '#aaa' }}>Card #</span>
+          <span className="text-[11px] text-text-muted">Card #</span>
           <input
             type="number"
             min={0}
             max={20}
             value={cardIndex}
             onChange={(e) => setCardIndex(Number(e.target.value))}
-            className="w-[48px] px-2 py-1 rounded-[4px] text-[12px] text-center"
-            style={{ backgroundColor: '#272727', color: '#f1f1f1', border: '1px solid #3a3a3a' }}
+            className="w-[48px] px-2 py-1 rounded-[6px] border border-border-input bg-app-deep text-[12px] text-center text-text-primary outline-none focus:border-accent"
           />
         </div>
 
         {/* Status */}
         <div className="ml-auto flex items-center gap-2">
           {isLoading && (
-            <span className="text-[11px]" style={{ color: '#aaa' }}>Loading YouTube...</span>
+            <span className="text-[11px] text-text-muted">Loading YouTube...</span>
           )}
           {!isLoading && !isReady && (
-            <span className="text-[11px]" style={{ color: '#aaa' }}>Waiting for page...</span>
+            <span className="text-[11px] text-text-muted">Waiting for page...</span>
           )}
           {isReady && !injectionStatus && (
-            <span className="text-[11px]" style={{ color: '#5DCAA5' }}>Ready to inject</span>
+            <span className="text-[11px] text-accent-green">Ready to inject</span>
           )}
           {injectionStatus === 'injecting' && (
-            <span className="text-[11px]" style={{ color: '#EF9F27' }}>Injecting...</span>
+            <span className="text-[11px] text-accent-amber">Injecting...</span>
           )}
           {injectionStatus === 'success' && (
-            <span className="text-[11px]" style={{ color: '#5DCAA5' }}>Injected! Scroll to highlighted card.</span>
+            <span className="text-[11px] text-accent-green">Injected! Scroll to highlighted card.</span>
           )}
           {injectionStatus === 'no_cards' && (
-            <span className="text-[11px]" style={{ color: '#F09595' }}>No video cards found. Try scrolling down first.</span>
+            <span className="text-[11px] text-accent-red">No video cards found. Try scrolling down first.</span>
           )}
           {injectionStatus === 'error' && (
-            <span className="text-[11px]" style={{ color: '#F09595' }}>Injection failed. Try reloading.</span>
+            <span className="text-[11px] text-accent-red">Injection failed. Try reloading.</span>
           )}
           {!userCard.thumbnailDataUrl && isReady && (
-            <span className="text-[11px]" style={{ color: '#EF9F27' }}>Upload a thumbnail first</span>
+            <span className="text-[11px] text-accent-amber">Upload a thumbnail first</span>
           )}
         </div>
       </div>

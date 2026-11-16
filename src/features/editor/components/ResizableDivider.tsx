@@ -48,7 +48,7 @@ export function ResizableDivider({
       className="h-[6px] flex items-center justify-center cursor-row-resize shrink-0 group"
       onMouseDown={handleMouseDown}
     >
-      <div className="w-8 h-1 rounded-full bg-app-hover group-hover:bg-border-hover transition-colors" />
+      <div className="w-8 h-1 rounded-full bg-border-input group-hover:bg-border-hover transition-colors" />
     </div>
   );
 }

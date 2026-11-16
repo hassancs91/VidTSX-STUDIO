@@ -12,7 +12,7 @@ export function AiModelsScreen() {
         className="flex h-[40px] shrink-0 items-center bg-app-surface px-3"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <span className="text-[13px] font-medium text-text-secondary">AI Models</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">AI Models</span>
       </div>
 
       <div className="min-h-0 flex-1 bg-app-base">

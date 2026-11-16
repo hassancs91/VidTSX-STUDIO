@@ -4,7 +4,7 @@ import type { DecisionProviderChoice, DecisionTaskFamily } from '@shared/types/d
 import { useDecisionsTester } from '../../../hooks/useDecisionsTester';
 
 const field =
-  'w-full bg-app-base border border-border rounded px-2 py-1 text-[11px] text-text-secondary outline-none focus:border-accent';
+  'w-full bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[11px] text-text-primary text-ellipsis outline-none focus:border-accent';
 
 /**
  * The developer tester (DECISION_MODELS_DESIGN.md §8 / §12) — behind the `decisions-tester` dev-preview flag. One typed question →
@@ -56,7 +56,7 @@ export function DecisionsTester() {
         </div>
       )}
       {view?.ok && (
-        <div className="flex flex-col gap-1 rounded-[6px] bg-app-base p-2 text-[10px] text-text-secondary" data-decisions-tester-result>
+        <div className="flex flex-col gap-1 rounded-[8px] bg-app-surface p-2 text-[10px] text-text-secondary" data-decisions-tester-result>
           <div>
             Answer <span className="text-text-primary">{view.answer || '(none)'}</span> · band {view.band}
             {view.refused ? ` · refused: ${view.refused}` : ''}

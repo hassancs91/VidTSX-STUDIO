@@ -35,7 +35,7 @@ export function AssetSearchBar({ query, onQuery, category, onCategory, chip, onC
           if (e.key === 'Enter') onSubmit?.();
         }}
         placeholder="Search name, description or tag…"
-        className="h-[28px] w-[240px] px-2 rounded bg-app-surface text-text-primary text-[12px] focus:outline-none"
+        className="h-[28px] w-[240px] px-2 rounded-[8px] bg-app-deep text-text-primary placeholder:text-text-dim text-[12px] focus:outline-none focus:!border-accent"
         style={{ border: '0.5px solid var(--color-border-input)' }}
       />
       {adornment}
@@ -45,10 +45,10 @@ export function AssetSearchBar({ query, onQuery, category, onCategory, chip, onC
             key={option.value}
             type="button"
             onClick={() => onCategory(option.value)}
-            className={`px-2 py-1 rounded text-[11px] transition-colors ${
+            className={`px-2 py-1 rounded-[7px] border text-[11px] transition-colors ${
               category === option.value
-                ? 'bg-app-active text-text-primary font-semibold'
-                : 'bg-app-surface text-text-secondary hover:bg-app-hover'
+                ? 'border-border-hover bg-app-active text-text-primary font-semibold'
+                : 'border-border-input text-text-muted hover:bg-app-hover hover:text-text-secondary'
             }`}
           >
             {option.label}
@@ -61,7 +61,7 @@ export function AssetSearchBar({ query, onQuery, category, onCategory, chip, onC
           onClick={onClearChip}
           title="Clear this filter"
           data-chip-filter
-          className="flex items-center gap-1 px-2 py-1 rounded text-[11px] bg-app-active text-text-primary font-semibold hover:bg-app-hover"
+          className="flex items-center gap-1 px-2 py-1 rounded-[7px] border border-border-hover text-[11px] bg-app-active text-text-primary font-semibold hover:bg-app-hover"
         >
           {chipLabel(chip)}
           <span aria-hidden>×</span>

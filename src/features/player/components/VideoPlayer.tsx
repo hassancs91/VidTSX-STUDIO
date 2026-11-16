@@ -105,7 +105,7 @@ export function VideoPlayer(props: VideoPlayerProps | BundlePlayerProps) {
     // For backwards compatibility, show the composition info
     // In the new flow, WorkspaceScreen should use useComponentLoader instead
     return (
-      <div className={`flex flex-col bg-app-player rounded-lg overflow-hidden ${props.className ?? ''}`}>
+      <div className={`flex flex-col bg-app-player rounded-[12px] overflow-hidden ${props.className ?? ''}`}>
         <div className="flex-1 flex items-center justify-center p-4">
           <div className="text-center">
             <div className="text-text-secondary text-[12px] mb-2">Bundle Preview Mode</div>
@@ -166,7 +166,7 @@ export function VideoPlayer(props: VideoPlayerProps | BundlePlayerProps) {
 
   if (!componentProp && !lazyComponentProp) {
     return (
-      <div className={`flex flex-col bg-app-player rounded-lg overflow-hidden ${className}`}>
+      <div className={`flex flex-col bg-app-player rounded-[12px] overflow-hidden ${className}`}>
         <ErrorDisplay message="No component provided. Pass either 'component' or 'lazyComponent' prop." />
       </div>
     );
@@ -175,7 +175,7 @@ export function VideoPlayer(props: VideoPlayerProps | BundlePlayerProps) {
   return (
     <div
       ref={containerRef}
-      className={`flex flex-col bg-app-player rounded-lg overflow-hidden ${className}`}
+      className={`flex flex-col bg-app-player rounded-[12px] overflow-hidden ${className}`}
     >
       <div ref={playerAreaRef} className="flex-1 relative min-h-0">
         {error ? (

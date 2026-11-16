@@ -44,7 +44,7 @@ export function UpdateSection() {
 
   if (!state) {
     return (
-      <div className="bg-app-surface rounded-lg p-3 border border-border">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border">
         <div className="text-[12px] text-text-secondary">Loading update status…</div>
       </div>
     );
@@ -66,7 +66,7 @@ export function UpdateSection() {
   // path cannot work, so point at the manual one instead of failing quietly.
   if (state.status === 'unsupported') {
     return (
-      <div className="bg-app-surface rounded-lg p-3 border border-border flex flex-col gap-2">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border flex flex-col gap-2">
         <div className="text-[12px] text-text-secondary">
           VidTSX Studio v{state.currentVersion}
         </div>
@@ -84,7 +84,7 @@ export function UpdateSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="bg-app-surface rounded-lg p-3 border border-border flex flex-col gap-2">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[12px] text-text-secondary">
@@ -198,7 +198,7 @@ export function UpdateSection() {
           )}
       </div>
 
-      <div className="bg-app-surface rounded-lg p-3 border border-border">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[11px] text-text-muted mb-1">Download updates automatically</div>
@@ -215,7 +215,7 @@ export function UpdateSection() {
         </div>
       </div>
 
-      <div className="bg-app-surface rounded-lg p-3 border border-border">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[11px] text-text-muted mb-1">Receive beta releases</div>

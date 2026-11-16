@@ -1,7 +1,7 @@
 import type { StudioPresetStyle } from '@shared/types/studio-preset';
 
 const inputClass =
-  'h-[26px] px-2 rounded bg-app-base text-text-primary text-[11px] focus:outline-none w-full';
+  'h-[26px] px-2 rounded-[8px] bg-app-deep text-text-primary text-[11px] focus:outline-none focus:!border-accent w-full';
 const selectClass = `${inputClass} appearance-none`;
 const inputStyle = { border: '0.5px solid var(--color-border-input)' } as const;
 

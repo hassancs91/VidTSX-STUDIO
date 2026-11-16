@@ -20,7 +20,7 @@ interface SummaryCardProps {
 
 function SummaryCard({ label, value }: SummaryCardProps) {
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border flex-1 min-w-0">
+    <div className="bg-app-surface rounded-[12px] p-3 border border-border flex-1 min-w-0">
       <div className="text-[10px] text-text-dim uppercase tracking-wider mb-1">{label}</div>
       <div className="text-[18px] font-semibold text-text-primary truncate">{value}</div>
     </div>
@@ -36,7 +36,7 @@ export function AiUsageSummaryCards({ summary }: AiUsageSummaryCardsProps) {
     return (
       <div className="flex gap-3">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="bg-app-surface rounded-lg p-3 border border-border flex-1 min-w-0 animate-pulse">
+          <div key={i} className="bg-app-surface rounded-[12px] p-3 border border-border flex-1 min-w-0 animate-pulse">
             <div className="h-[10px] bg-app-hover rounded w-16 mb-2" />
             <div className="h-[18px] bg-app-hover rounded w-12" />
           </div>

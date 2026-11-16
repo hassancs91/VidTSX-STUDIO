@@ -32,7 +32,7 @@ const EMPTY: StudioBrandInput = {
 };
 
 const inputClass =
-  'h-[26px] px-2 rounded bg-app-base text-text-primary text-[11px] focus:outline-none w-full';
+  'h-[26px] px-2 rounded-[8px] bg-app-deep text-text-primary text-[11px] focus:outline-none focus:!border-accent w-full';
 const inputStyle = { border: '0.5px solid var(--color-border-input)' } as const;
 
 /** Create/edit form for one brand (L3) — validation mirrors the store's. */
@@ -204,7 +204,7 @@ export function BrandForm({
           onChange={(e) => setInput({ ...input, styleNotes: e.target.value })}
           rows={3}
           placeholder="Minimal, generous whitespace, logo bottom-right…"
-          className="px-2 py-1.5 rounded bg-app-base text-text-primary text-[11px] focus:outline-none resize-none"
+          className="px-2 py-1.5 rounded-[8px] bg-app-deep text-text-primary text-[11px] focus:outline-none focus:!border-accent resize-none"
           style={inputStyle}
         />
       </label>
@@ -226,7 +226,7 @@ export function BrandForm({
         <button
           type="button"
           onClick={onCancel}
-          className="px-3 py-1.5 rounded text-[11px] text-text-secondary hover:bg-app-hover"
+          className="px-3 py-1.5 rounded-[8px] border border-border-hover text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary"
         >
           Cancel
         </button>
@@ -235,7 +235,7 @@ export function BrandForm({
           onClick={() => void submit()}
           disabled={saving}
           data-brand-save
-          className="px-3 py-1.5 rounded bg-spectrum text-on-accent text-[11px] font-medium hover:brightness-110 disabled:opacity-50"
+          className="px-3 py-1.5 rounded-[8px] bg-spectrum text-on-accent text-[11px] font-bold hover:brightness-110 disabled:opacity-50"
         >
           {saving ? 'Saving…' : brand ? 'Save changes' : 'Create brand'}
         </button>

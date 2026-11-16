@@ -12,7 +12,7 @@ export function HardwareAccelerationDefaultRow({
 }) {
   const hint = HARDWARE_ACCELERATION_OPTIONS.find((o) => o.value === renderDefaultHardwareAcceleration)?.hint ?? '';
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border">
+    <div className="bg-app-base rounded-[10px] p-3 border border-border">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] text-text-muted mb-1">
@@ -26,7 +26,7 @@ export function HardwareAccelerationDefaultRow({
           <div className="text-[10px] text-text-dim mt-1 italic">{hint}</div>
         </div>
         <select
-          className="bg-app-base border border-border rounded px-2 py-1 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer shrink-0"
+          className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer shrink-0"
           value={renderDefaultHardwareAcceleration}
           onChange={(e) => void setRenderDefaultHardwareAcceleration(e.target.value as RenderHardwareAcceleration)}
           disabled={settingsLoading}

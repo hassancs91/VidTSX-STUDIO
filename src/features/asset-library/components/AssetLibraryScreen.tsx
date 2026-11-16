@@ -33,6 +33,11 @@ import { useLibrarySearch } from '../hooks/useLibrarySearch';
 import { mergeSmartResults } from '../services/smart-search-merge';
 import { SmartSearchMarker } from './SmartSearchMarker';
 
+// The screen title. The batch-5 mockup draws it as large display type (18 px,
+// the one size exception the restyle allows for a screen's main title); it was
+// `text-[14px] font-medium` in the body font. One constant, cheap to flip.
+const ASSETS_TITLE_CLASS = 'font-display text-[18px] font-semibold tracking-[-0.02em] text-text-primary';
+
 export function AssetLibraryScreen() {
   const { rootPath, currentPath, entries, nodes, loading, error, navigate, refresh } =
     useAssetLibrary();
@@ -256,7 +261,7 @@ export function AssetLibraryScreen() {
         className="flex flex-col gap-3 px-4 py-3"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <h1 className="text-[14px] font-medium text-text-primary">Assets</h1>
+        <h1 className={ASSETS_TITLE_CLASS}>Assets</h1>
         <AssetToolbar
           onImport={() => void handleImport()}
           onCreateFolder={createFolder}
@@ -286,7 +291,7 @@ export function AssetLibraryScreen() {
           />
         )}
         {organize.error && !organize.plan && (
-          <div className="text-[11px] text-red-400" data-organize-error>
+          <div className="text-[11px] text-accent-red" data-organize-error>
             {organize.error}
           </div>
         )}
@@ -431,13 +436,13 @@ function RenameDialog({
 }) {
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-scrim backdrop-blur-[3px]"
       onClick={onCancel}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-[320px] p-4 rounded-md bg-app-surface flex flex-col gap-3"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="w-[320px] p-4 rounded-[14px] bg-app-surface shadow-dialog flex flex-col gap-3"
+        style={{ border: '1px solid var(--color-border-hover)' }}
       >
         <div className="text-[12px] text-text-secondary">New name</div>
         <input
@@ -449,21 +454,21 @@ function RenameDialog({
             if (e.key === 'Enter') onSubmit();
             if (e.key === 'Escape') onCancel();
           }}
-          className="h-[30px] px-2 rounded bg-app-base text-text-primary text-[12px] focus:outline-none"
+          className="h-[30px] px-2 rounded-[8px] bg-app-deep text-text-primary text-[12px] focus:outline-none focus:!border-accent"
           style={{ border: '0.5px solid var(--color-border-input)' }}
         />
         <div className="flex justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1.5 rounded text-[12px] text-text-secondary hover:bg-app-hover"
+            className="px-3 py-1.5 rounded-[8px] border border-border-hover text-[12px] text-text-secondary hover:bg-app-hover hover:text-text-primary"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onSubmit}
-            className="px-3 py-1.5 rounded bg-spectrum text-on-accent text-[12px] font-medium hover:brightness-110"
+            className="px-3 py-1.5 rounded-[8px] bg-spectrum text-on-accent text-[12px] font-bold hover:brightness-110"
           >
             Rename
           </button>

@@ -55,7 +55,7 @@ export function BundlePreview({ serveUrl, composition, className = '' }: BundleP
   };
 
   return (
-    <div className={`relative bg-app-player rounded-lg overflow-hidden ${className}`}>
+    <div className={`relative bg-app-player rounded-[12px] overflow-hidden ${className}`}>
       {isLoading && (
         <div className="absolute inset-0 flex items-center justify-center bg-app-player z-10">
           <LoadingSpinner />

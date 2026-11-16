@@ -11,7 +11,7 @@ export function MessageBubble({ message, selected, onSelect }: { message: AIChat
       <div className="flex justify-end mb-3">
         <div
           onClick={onSelect}
-          className={`max-w-[85%] px-3 py-2 rounded-[12px] rounded-br-[4px] text-[13px] leading-relaxed cursor-pointer transition-all ${selected ? 'ring-2 ring-white/30' : ''}`}
+          className={`max-w-[85%] px-3 py-2 rounded-[12px] rounded-br-[4px] text-[13px] leading-relaxed cursor-pointer transition-all ${selected ? 'ring-2 ring-accent/50' : ''}`}
           style={{ backgroundColor: 'var(--color-app-active)', color: 'var(--color-text-primary)' }}
         >
           {message.images && message.images.length > 0 && (
@@ -22,7 +22,7 @@ export function MessageBubble({ message, selected, onSelect }: { message: AIChat
                   src={`data:${img.mediaType};base64,${img.data}`}
                   alt={img.name}
                   className="rounded-[6px] max-h-[80px] max-w-[120px] object-cover"
-                  style={{ border: '1px solid rgba(255,255,255,0.2)' }}
+                  style={{ border: '1px solid var(--color-border-hover)' }}
                 />
               ))}
             </div>
@@ -44,7 +44,7 @@ export function MessageBubble({ message, selected, onSelect }: { message: AIChat
         <div
           onClick={onSelect}
           className={`px-3 py-2 rounded-[12px] rounded-bl-[4px] text-[13px] leading-relaxed text-text-primary overflow-hidden cursor-pointer transition-all ${selected ? 'ring-2 ring-accent/50' : ''}`}
-          style={{ backgroundColor: 'var(--color-app-elevated)' }}
+          style={{ backgroundColor: 'var(--color-app-hover)' }}
         >
           <Markdown
             remarkPlugins={[remarkGfm]}

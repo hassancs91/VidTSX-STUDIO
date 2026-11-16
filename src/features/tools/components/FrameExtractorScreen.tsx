@@ -50,7 +50,7 @@ export function FrameExtractorScreen({ onBack }: FrameExtractorScreenProps) {
           Tools
         </button>
         <div className="w-px h-4 bg-border" />
-        <span className="text-[13px] font-medium text-text-secondary">
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">
           Frame Extractor
         </span>
       </div>

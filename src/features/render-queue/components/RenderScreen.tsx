@@ -125,7 +125,7 @@ export function RenderScreen() {
           className="flex items-center justify-between h-[40px] px-3 bg-app-surface shrink-0"
           style={{ borderBottom: '0.5px solid var(--color-border)' }}
         >
-          <span className="text-[13px] font-medium text-text-secondary">
+          <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">
             Render queue
           </span>
         </div>
@@ -149,7 +149,7 @@ export function RenderScreen() {
         className="flex items-center justify-between h-[40px] px-3 bg-app-surface shrink-0"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <span className="text-[13px] font-medium text-text-secondary">
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">
           Render queue
         </span>
         {hasClearableJobs && (
@@ -160,7 +160,7 @@ export function RenderScreen() {
       </div>
 
       {/* Job list */}
-      <div className="flex-1 overflow-auto bg-app-base">
+      <div className="flex-1 overflow-auto bg-app-base flex flex-col gap-2 px-4 py-3">
         {displayJobs.map((job) => (
           <RenderItem
             key={job.id}

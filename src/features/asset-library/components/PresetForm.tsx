@@ -20,11 +20,11 @@ const EMPTY: StudioPresetInput = {
 const DEFAULT_WORKFLOW = 'transcribe\nauto_cut:normal\neditorial\nshots:2\ncaptions';
 
 const inputClass =
-  'h-[26px] px-2 rounded bg-app-base text-text-primary text-[11px] focus:outline-none w-full';
+  'h-[26px] px-2 rounded-[8px] bg-app-deep text-text-primary text-[11px] focus:outline-none focus:!border-accent w-full';
 const selectClass = `${inputClass} appearance-none`;
 const inputStyle = { border: '0.5px solid var(--color-border-input)' } as const;
 const areaClass =
-  'px-2 py-1.5 rounded bg-app-base text-text-primary text-[11px] focus:outline-none resize-y font-mono leading-snug w-full';
+  'px-2 py-1.5 rounded-[8px] bg-app-deep text-text-primary text-[11px] focus:outline-none focus:!border-accent resize-y font-mono leading-snug w-full';
 
 /** Create/edit form for one preset (V1 completion plan §2.5) — validation
  *  mirrors the store's. The workflow is typed one step per line
@@ -227,7 +227,7 @@ export function PresetForm({
         <button
           type="button"
           onClick={onCancel}
-          className="px-3 py-1.5 rounded text-[11px] text-text-secondary hover:bg-app-hover"
+          className="px-3 py-1.5 rounded-[8px] border border-border-hover text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary"
         >
           Cancel
         </button>
@@ -236,7 +236,7 @@ export function PresetForm({
           onClick={() => void submit()}
           disabled={saving}
           data-preset-save
-          className="px-3 py-1.5 rounded bg-spectrum text-on-accent text-[11px] font-medium hover:brightness-110 disabled:opacity-50"
+          className="px-3 py-1.5 rounded-[8px] bg-spectrum text-on-accent text-[11px] font-bold hover:brightness-110 disabled:opacity-50"
         >
           {saving ? 'Saving…' : preset ? 'Save' : 'Create'}
         </button>

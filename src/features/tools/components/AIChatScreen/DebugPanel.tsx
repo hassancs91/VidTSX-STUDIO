@@ -18,8 +18,8 @@ export function DebugPanel({ message }: { message: AIChatMessage | null }) {
           <span
             className="text-[9px] font-medium px-1.5 py-0.5 rounded"
             style={{
-              backgroundColor: message.role === 'user' ? 'var(--color-accent)' : 'rgba(34,197,94,0.15)',
-              color: message.role === 'user' ? 'var(--color-on-accent)' : 'rgb(34,197,94)',
+              backgroundColor: message.role === 'user' ? 'var(--color-accent)' : 'color-mix(in srgb, var(--color-accent-green) 15%, transparent)',
+              color: message.role === 'user' ? 'var(--color-on-accent)' : 'var(--color-accent-green)',
             }}
           >
             {message.role}
@@ -118,7 +118,7 @@ export function DebugPanel({ message }: { message: AIChatMessage | null }) {
             {message.usage.costUsd != null && (
               <div className="flex justify-between">
                 <span className="text-text-dim">Cost</span>
-                <span className="text-green-400">${message.usage.costUsd.toFixed(4)}</span>
+                <span className="text-accent-green">${message.usage.costUsd.toFixed(4)}</span>
               </div>
             )}
             {message.usage.numTurns != null && message.usage.numTurns > 1 && (
@@ -156,7 +156,7 @@ export function DebugPanel({ message }: { message: AIChatMessage | null }) {
                         }
                       </span>
                       {t.hasThinking && (
-                        <span className="text-[8px] px-1 py-0 rounded" style={{ backgroundColor: 'rgba(99,102,241,0.15)', color: 'var(--color-accent)' }}>
+                        <span className="text-[8px] px-1 py-0 rounded-[4px] border border-accent/35 text-accent">
                           thinking{t.thinkingChars ? ` (${t.thinkingChars} chars)` : ''}
                         </span>
                       )}
@@ -182,7 +182,7 @@ export function DebugPanel({ message }: { message: AIChatMessage | null }) {
                     <span className="text-text-dim">in: {mu.inputTokens.toLocaleString()}</span>
                     <span className="text-text-dim">out: {mu.outputTokens.toLocaleString()}</span>
                     {mu.cacheReadInputTokens != null && <span className="text-text-dim">cache: {mu.cacheReadInputTokens.toLocaleString()}</span>}
-                    {mu.costUsd != null && <span className="text-green-400">${mu.costUsd.toFixed(4)}</span>}
+                    {mu.costUsd != null && <span className="text-accent-green">${mu.costUsd.toFixed(4)}</span>}
                   </div>
                 </div>
               ))}
@@ -197,7 +197,7 @@ export function DebugPanel({ message }: { message: AIChatMessage | null }) {
           <span className="text-[10px] text-text-dim font-medium">Thinking Output</span>
           <pre
             className="text-[10px] text-text-secondary leading-relaxed whitespace-pre-wrap break-words rounded-[6px] p-2 overflow-auto max-h-[300px]"
-            style={{ backgroundColor: 'rgba(99,102,241,0.08)', border: '0.5px solid rgba(99,102,241,0.2)' }}
+            style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-lilac) 8%, transparent)', border: '0.5px solid color-mix(in srgb, var(--color-accent-lilac) 20%, transparent)' }}
           >
             {message.thinking}
           </pre>
@@ -226,7 +226,7 @@ export function DebugPanel({ message }: { message: AIChatMessage | null }) {
             {message.debugLog.map((log, i) => (
               <div
                 key={i}
-                className={`text-[10px] leading-relaxed ${log.startsWith('[engine]') ? 'text-yellow-500' : 'text-text-dim'}`}
+                className={`text-[10px] leading-relaxed ${log.startsWith('[engine]') ? 'text-accent-amber' : 'text-text-dim'}`}
                 style={{ fontFamily: 'monospace' }}
               >
                 {log}

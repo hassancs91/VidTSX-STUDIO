@@ -47,13 +47,13 @@ export function ModelParamsDialog({
   const dirty = JSON.stringify(values) !== JSON.stringify(initial ?? {});
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={onCancel}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-scrim backdrop-blur-[3px]" onClick={onCancel}>
       <div
-        className="w-[460px] max-w-[92vw] bg-app-surface rounded-lg border border-border p-4 shadow-xl"
+        className="w-[460px] max-w-[92vw] bg-app-surface rounded-[14px] border border-border-hover p-4 shadow-dialog"
         onClick={(e) => e.stopPropagation()}
         data-testid="model-params-dialog"
       >
-        <h3 className="text-[13px] font-medium text-text-primary mb-0.5">Parameters · {title}</h3>
+        <h3 className="font-display text-[13px] font-semibold tracking-[-0.01em] text-text-primary mb-0.5">Parameters · {title}</h3>
         {subtitle && (
           <p className="text-[11px] text-text-dim font-mono truncate mb-3" title={subtitle}>{subtitle}</p>
         )}

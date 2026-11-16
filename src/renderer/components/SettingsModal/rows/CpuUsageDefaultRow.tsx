@@ -17,7 +17,7 @@ export function CpuUsageDefaultRow({
   settingsLoading: boolean;
 }) {
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border">
+    <div className="bg-app-base rounded-[10px] p-3 border border-border">
       <div className="flex items-center justify-between">
         <div>
           <div className="text-[11px] text-text-muted mb-1">
@@ -28,7 +28,7 @@ export function CpuUsageDefaultRow({
           </div>
         </div>
         <select
-          className="bg-app-base border border-border rounded px-2 py-1 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+          className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer"
           value={renderDefaultCpuUsage}
           onChange={(e) => void setRenderDefaultCpuUsage(e.target.value as RenderCpuUsage)}
           disabled={settingsLoading}

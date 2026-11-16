@@ -115,14 +115,14 @@ export function FrameExtractorResults({
         <div className="flex items-center gap-2">
           <button
             onClick={onNewExtraction}
-            className="px-3 py-1.5 rounded-[5px] text-[11px] text-text-muted hover:text-text-primary bg-app-base hover:bg-app-hover transition-colors"
-            style={{ border: '0.5px solid var(--color-border)' }}
+            className="px-3 py-1.5 rounded-[8px] text-[11px] text-text-secondary hover:text-text-primary hover:bg-app-hover transition-colors"
+            style={{ border: '0.5px solid var(--color-border-hover)' }}
           >
             New Extraction
           </button>
           <button
             onClick={onSaveAll}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] text-[11px] text-text-primary ring-1 ring-inset ring-border-hover bg-app-hover hover:bg-app-active transition-all"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-[11px] font-bold text-on-accent bg-spectrum hover:brightness-110 transition-[filter]"
           >
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 2V8.5" />

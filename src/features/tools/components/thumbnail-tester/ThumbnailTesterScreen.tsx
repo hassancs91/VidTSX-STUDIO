@@ -40,7 +40,7 @@ export function ThumbnailTesterScreen({ onBack }: ThumbnailTesterScreenProps) {
           <span className="text-[12px]">Tools</span>
         </button>
         <div className="w-px h-4 bg-border" />
-        <span className="text-[13px] font-medium text-text-secondary">
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">
           YouTube Thumbnail Tester
         </span>
 
@@ -52,7 +52,7 @@ export function ThumbnailTesterScreen({ onBack }: ThumbnailTesterScreenProps) {
           >
             <button
               onClick={() => setActiveTab('simulated')}
-              className={`px-3 py-1 text-[11px] font-medium transition-colors ${
+              className={`px-3 py-1 text-[11px] font-medium transition-colors focus-visible:-outline-offset-2 ${
                 activeTab === 'simulated'
                   ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-surface text-text-muted hover:text-text-primary'
@@ -62,15 +62,15 @@ export function ThumbnailTesterScreen({ onBack }: ThumbnailTesterScreenProps) {
             </button>
             <button
               onClick={() => setActiveTab('live')}
-              className={`flex items-center gap-1.5 px-3 py-1 text-[11px] font-medium transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1 text-[11px] font-medium transition-colors focus-visible:-outline-offset-2 ${
                 activeTab === 'live'
                   ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-surface text-text-muted hover:text-text-primary'
               }`}
             >
               <svg width="12" height="9" viewBox="0 0 90 65" fill="none">
-                <rect width="90" height="65" rx="16" fill={activeTab === 'live' ? '#fff' : '#FF0000'} />
-                <path d="M36 18V47L62 32.5L36 18Z" fill={activeTab === 'live' ? '#7F77DD' : 'white'} />
+                <rect width="90" height="65" rx="16" fill={activeTab === 'live' ? 'currentColor' : '#FF0000'} />
+                <path d="M36 18V47L62 32.5L36 18Z" fill={activeTab === 'live' ? 'var(--color-app-active)' : 'white'} />
               </svg>
               Live YouTube
             </button>
@@ -147,7 +147,7 @@ export function ThumbnailTesterScreen({ onBack }: ThumbnailTesterScreenProps) {
                     <button
                       key={opt.value}
                       onClick={() => tester.setLayoutMode(opt.value)}
-                      className={`flex-1 py-1.5 text-[11px] font-medium transition-colors ${
+                      className={`flex-1 py-1.5 text-[11px] font-medium transition-colors focus-visible:-outline-offset-2 ${
                         tester.layoutMode === opt.value
                           ? 'bg-app-active text-text-primary font-semibold'
                           : 'bg-app-surface text-text-muted hover:text-text-primary'
@@ -191,7 +191,7 @@ export function ThumbnailTesterScreen({ onBack }: ThumbnailTesterScreenProps) {
           {activeTab === 'live' && (
             <div
               className="flex flex-col gap-2 p-3 rounded-[6px]"
-              style={{ backgroundColor: 'rgba(127,119,221,0.08)', border: '0.5px solid rgba(127,119,221,0.2)' }}
+              style={{ backgroundColor: 'var(--color-app-surface)', border: '0.5px solid var(--color-border)' }}
             >
               <span className="text-[11px] font-medium text-accent">How it works</span>
               <ul className="text-[10px] text-text-muted flex flex-col gap-1.5 pl-3" style={{ listStyleType: 'disc' }}>

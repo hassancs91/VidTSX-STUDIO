@@ -412,7 +412,7 @@ export function WorkspaceScreen() {
         style={{ borderBottom: "0.5px solid var(--color-border)" }}
       >
         <div className="flex items-center gap-3">
-          <span className="text-[13px] font-medium text-text-secondary">Files</span>
+          <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">Files</span>
           {/* Show file info when a file is selected */}
           {selectedFile && (
             <>
@@ -436,10 +436,10 @@ export function WorkspaceScreen() {
         <div className="flex items-center gap-2">
           {/* View mode toggle - only show when file is selected */}
           {selectedFile && (
-            <div className="flex rounded overflow-hidden" style={{ border: '0.5px solid var(--color-border)' }}>
+            <div className="flex rounded-[8px] overflow-hidden bg-app-base" style={{ border: '0.5px solid var(--color-border-input)' }}>
               <button
                 onClick={() => setViewMode('visual')}
-                className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                className={`px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:-outline-offset-2 ${
                   viewMode === 'visual'
                     ? 'bg-app-active text-text-primary font-semibold'
                     : 'bg-transparent text-text-secondary hover:text-text-primary'
@@ -449,7 +449,7 @@ export function WorkspaceScreen() {
               </button>
               <button
                 onClick={() => setViewMode('code')}
-                className={`px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                className={`px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:-outline-offset-2 ${
                   viewMode === 'code'
                     ? 'bg-app-active text-text-primary font-semibold'
                     : 'bg-transparent text-text-secondary hover:text-text-primary'
@@ -520,7 +520,7 @@ export function WorkspaceScreen() {
           {selectedFile ? (
             viewMode === 'visual' ? (
               /* Visual mode: Full height video preview */
-              <div className="flex-1 min-h-0 bg-app-player rounded-lg overflow-hidden">
+              <div className="flex-1 min-h-0 bg-app-player rounded-[12px] overflow-hidden">
                 {renderPreview()}
               </div>
             ) : (
@@ -528,7 +528,7 @@ export function WorkspaceScreen() {
               <>
                 {/* Code editor area */}
                 <div
-                  className="shrink-0 rounded-lg overflow-hidden"
+                  className="shrink-0 rounded-[12px] overflow-hidden"
                   style={{
                     height: actualCodeHeight,
                     border: '0.5px solid var(--color-border)',
@@ -550,13 +550,13 @@ export function WorkspaceScreen() {
                 />
 
                 {/* Video preview area */}
-                <div className="flex-1 min-h-0 bg-app-player rounded-lg overflow-hidden">
+                <div className="flex-1 min-h-0 bg-app-player rounded-[12px] overflow-hidden">
                   {renderPreview()}
                 </div>
               </>
             )
           ) : (
-            <div className="flex-1 flex items-center justify-center bg-app-player rounded-lg">
+            <div className="flex-1 flex items-center justify-center bg-app-player rounded-[12px]">
               <p className="text-text-dim" style={{ fontSize: 12 }}>
                 Select a file to preview
               </p>

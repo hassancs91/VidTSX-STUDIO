@@ -39,7 +39,7 @@ export function BrandVocabularyField({ value, onChange }: Props) {
         rows={4}
         placeholder={'VidTSX = Vid TSX, vid tsx\nLearnWithHasan = learn with hassan'}
         data-brand-vocabulary
-        className="px-2 py-1.5 rounded bg-app-base text-text-primary text-[11px] font-mono focus:outline-none resize-none"
+        className="px-2 py-1.5 rounded-[8px] bg-app-deep text-text-primary text-[11px] font-mono focus:outline-none focus:!border-accent resize-none"
         style={textareaStyle}
       />
       <span className="text-text-dim leading-snug">
