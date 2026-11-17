@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { companionLicences, licenceDataProblems, licenceProblems } from '@shared/model-library/licence';
 import { SD_MODEL_CATALOG } from './model-registry';
+import type { CompanionRequirement } from './types';
 
 const byId = (id: string) => {
   const profile = SD_MODEL_CATALOG.find((p) => p.id === id);
@@ -11,6 +12,11 @@ const idsAt = (level: string) =>
   SD_MODEL_CATALOG.filter((p) => p.licence.level === level)
     .map((p) => p.id)
     .sort();
+
+const companionsOf = (meta: unknown): CompanionRequirement[] => {
+  const companions = (meta as { companions?: CompanionRequirement[] } | null)?.companions;
+  return Array.isArray(companions) ? companions : [];
+};
 
 describe('image catalogue: licence coverage (L1)', () => {
   it('every entry has a complete licence, and no non-commercial entry is recommended', () => {
@@ -24,10 +30,35 @@ describe('image catalogue: licence coverage (L1)', () => {
     expect(problems).toEqual([]);
   });
 
-  // The licence of the FLUX.2 VAE file was not established: its source page
-  // (black-forest-labs/FLUX.2-dev) is tagged non-commercial, while FLUX.2 klein 4B
-  // is Apache-2.0. Until it is read, that companion carries no licence.
-  it.todo('the FLUX.2 VAE companion has a licence');
+  it('every companion file has a licence', () => {
+    const missing = SD_MODEL_CATALOG.flatMap((p) =>
+      companionsOf(p.meta)
+        .filter((c) => !c.licence)
+        .map((c) => `${p.id} / ${c.fileNames[0]}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  // X70: the link, the licence, the size and the hash are those of the Comfy-Org
+  // copy (Apache-2.0 tag), not of black-forest-labs/FLUX.2-dev (non-commercial tag).
+  it('the FLUX.2 VAE companion carries the licence of the repo it links', () => {
+    const vaes = SD_MODEL_CATALOG.flatMap((p) => companionsOf(p.meta)).filter((c) =>
+      c.fileNames.includes('flux2-vae.safetensors'),
+    );
+    expect(vaes.length).toBeGreaterThan(0);
+    for (const vae of vaes) {
+      expect(vae.licence).toEqual({
+        id: 'apache-2.0',
+        name: 'Apache-2.0',
+        level: 'permissive',
+        url: 'https://www.apache.org/licenses/LICENSE-2.0',
+      });
+      expect(vae.sourceUrl).toBe('https://huggingface.co/Comfy-Org/Flux-2-Klein-4B');
+      expect(vae.sizeBytes).toBe(336_211_292);
+      expect(vae.sha256).toBe('868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3');
+      expect(vae.downloadUrl).toBeUndefined();
+    }
+  });
 });
 
 describe('image catalogue: decision 2', () => {

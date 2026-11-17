@@ -70,11 +70,19 @@ export const FLUX1_COMPANIONS: CompanionRequirement[] = [
 // black-forest-labs/FLUX.2-dev (ungated) — rename it to flux2_ae.safetensors
 // so it can't collide with the FLUX.1 ae.safetensors; Comfy-Org/flux2-klein
 // ships the same file as flux2-vae.safetensors.
+// The link, the licence, the size and the hash below are those of the
+// Comfy-Org copy (Comfy-Org/flux2-klein, now Comfy-Org/Flux-2-Klein-4B, tagged
+// Apache-2.0; split_files/vae/flux2-vae.safetensors, Hugging Face API,
+// 2026-11-17). FLUX.2-dev's ae.safetensors has the same size; its hash is not
+// readable without a login, and that repo is tagged non-commercial.
 const FLUX2_VAE: CompanionRequirement = {
   kind: 'vae',
   fileNames: ['flux2_ae.safetensors', 'flux2-vae.safetensors'],
-  sourceUrl: 'https://huggingface.co/black-forest-labs/FLUX.2-dev',
+  sourceUrl: 'https://huggingface.co/Comfy-Org/Flux-2-Klein-4B',
+  licence: LICENCES.apache2,
   sizeLabel: '336 MB',
+  sha256: '868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3',
+  sizeBytes: 336_211_292,
 };
 
 /** FLUX.2 Klein 4B variants: Qwen3-4B encoder (GGUF or Comfy-Org safetensors). */
