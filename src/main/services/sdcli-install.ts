@@ -22,12 +22,18 @@ import { getSdCliUserDir, isSdCliInstalled, readSdCliMarker } from './sdimage-mo
 import { SDCLI_BUILDS, SDCLI_MARKER_FILE, chooseSdCliBuild, serializeSdCliMarker } from './sdcli-builds';
 import type { SdCliBuildId } from './sdcli-builds';
 import { hasCudaDevice, listSdCliDevices } from './sdcli-devices';
+import { isRunning as isImageGenerationRunning } from '../../local-image-engine/sd-cli-runner';
+import { isVideoRunning as isVideoGenerationRunning } from '../../local-video-engine/video-cli-runner';
 import { logEngine } from '../../logging/log-engine';
 
 const log = logEngine.createLogger('SdCliInstall');
 
 /** `metadata.type` of every engine download: the renderer filters DOWNLOAD_PROGRESS events on it. */
 export const SDCLI_DOWNLOAD_TYPE = 'sdcli-binary';
+
+/** What an install answers while a local generation has the engine's files open. */
+export const SDCLI_BUSY_MESSAGE =
+  'A local image or video generation is running. Wait for it to finish, or stop it, then install the engine.';
 
 /** Shipped in the engine zips, never run by the app. */
 const UNUSED_FILES = ['sd-server.exe', 'start-server.bat', 'start-server.sh'];
@@ -66,6 +72,12 @@ export function installSdCli(override?: SdCliBuildId | null): Promise<void> {
 async function doInstall(override: SdCliBuildId | null): Promise<void> {
   if (process.platform !== 'win32') {
     throw new Error('In-app sd-cli install currently supports Windows only. On macOS/Linux, build stable-diffusion.cpp from source.');
+  }
+  // A running generation holds the exe and its DLLs open: an install would remove the unlocked
+  // files, stop at the locked ones and leave half an engine (X23). So it refuses here, before
+  // the folder is touched. A call that joins an install already under way never gets here.
+  if (isImageGenerationRunning() || isVideoGenerationRunning()) {
+    throw new Error(SDCLI_BUSY_MESSAGE);
   }
 
   const dir = getSdCliUserDir();
