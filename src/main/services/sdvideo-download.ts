@@ -16,6 +16,7 @@ import { ModelLibraryError } from '@shared/model-library/types';
 import type { VideoDownloadProgress } from '../../local-video-engine/types';
 import { enqueueDownload } from './download-manager';
 import { getVideoModelsDir, missingCompanionsFor, videoProfileById } from './sdvideo-library';
+import { loraDirFor } from './lora-companions';
 
 type ProgressCallback = (progress: VideoDownloadProgress) => void;
 
@@ -25,6 +26,10 @@ interface DownloadFile {
   label: string;
   /** Stable engine task id — companions share one id across profiles. */
   taskId: string;
+  /** Destination folder when it is not the models folder (a LoRA goes to its family's LoRA folder). */
+  dir?: string;
+  /** Catalogue sha256 (hex); the engine refuses to reveal a file that does not match. */
+  sha256?: string;
 }
 
 const COMPANION_LABELS: Record<string, string> = {
@@ -34,6 +39,7 @@ const COMPANION_LABELS: Record<string, string> = {
   llm: 'LLM encoder',
   audio_vae: 'Audio VAE',
   embeddings: 'Embeddings connectors',
+  lora: 'LoRA',
 };
 
 function companionLabel(kind: string): string {
@@ -74,6 +80,8 @@ export async function downloadVideoProfileModel(
       fileName: companion.fileNames[0],
       label: companionLabel(companion.kind),
       taskId: `sdvideo-companion-${companion.fileNames[0].toLowerCase()}`,
+      ...(companion.kind === 'lora' ? { dir: loraDirFor(modelsDir, profile.meta.family) } : {}),
+      ...(companion.sha256 ? { sha256: companion.sha256 } : {}),
     });
   }
 
@@ -81,7 +89,8 @@ export async function downloadVideoProfileModel(
 
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
-    const finalPath = path.join(modelsDir, file.fileName);
+    const finalPath = path.join(file.dir ?? modelsDir, file.fileName);
+    if (file.dir) await fs.mkdir(file.dir, { recursive: true });
 
     await enqueueDownload(
       {
@@ -89,6 +98,7 @@ export async function downloadVideoProfileModel(
         url: file.url,
         destPath: `${finalPath}.part`,
         finalizePath: finalPath,
+        ...(file.sha256 ? { sha256: file.sha256 } : {}),
         metadata: {
           modelId: profileId,
           type: 'sdvideo-model',

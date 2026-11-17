@@ -38,6 +38,7 @@ import { SD_MODEL_CATALOG, type SdModelProfile } from '../../local-image-engine/
 import { FAMILY_PRESETS, SD_FAMILIES } from '../../local-image-engine/family-presets';
 import { getImageModelsFolder } from './settings';
 import { buildCompanionFileKinds, resolveCompanions } from './sdimage-companions';
+import { companionPlaceHint } from './lora-companions';
 import { isSdCliInstalled } from './sdimage-models';
 
 const IMAGE_EXTENSIONS = ['.safetensors', '.gguf', '.ckpt'];
@@ -211,14 +212,15 @@ export function resolveInstalledModel(
   }
 
   const meta = installed.meta;
-  const { companionPaths, issues } = resolveCompanions(meta, path.dirname(installed.filePath), modelsRoot);
+  const { companionPaths, loras, issues } = resolveCompanions(meta, path.dirname(installed.filePath), modelsRoot);
 
   if (issues.length > 0) {
     const issue = issues[0];
     throw new ModelLibraryError(
       'missing-companion',
       `${installed.name} needs "${issue.expectedNames[0]}" (${issue.kind}). ` +
-        `Place it next to the model file or in the models folder. Get it: ${issue.sourceUrl}`,
+        `${companionPlaceHint(issue, 'Place it next to the model file or in the models folder.')} ` +
+        `Get it: ${issue.sourceUrl}`,
     );
   }
 
@@ -231,6 +233,7 @@ export function resolveInstalledModel(
     useDiffusionModelFlag: meta.useDiffusionModelFlag,
     allInOne: meta.allInOne,
     companionPaths,
+    ...(loras ? { loras } : {}),
   };
 }
 

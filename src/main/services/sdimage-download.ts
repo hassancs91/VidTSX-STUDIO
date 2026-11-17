@@ -29,6 +29,7 @@ import { SD_MODEL_CATALOG } from '../../local-image-engine/model-registry';
 import { enqueueDownload } from './download-manager';
 import { getImageModelsDir, getLastScan, scanImageLibrary } from './sdimage-library';
 import { missingCompanionsFor } from './sdimage-companions';
+import { loraDirFor } from './lora-companions';
 
 type ProgressCallback = (progress: SdDownloadProgress) => void;
 
@@ -40,6 +41,8 @@ interface DownloadFile {
   taskId: string;
   /** When true a download failure throws; companions are best-effort (false). */
   required: boolean;
+  /** Destination folder when it is not the models folder (a LoRA goes to its family's LoRA folder). */
+  dir?: string;
   /** Catalogue sha256 (hex); the engine refuses to reveal a file that does not match. */
   sha256?: string;
 }
@@ -49,6 +52,7 @@ const COMPANION_LABELS: Record<CompanionRequirement['kind'], string> = {
   t5xxl: 'Text encoder',
   vae: 'VAE',
   llm: 'LLM encoder',
+  lora: 'LoRA',
 };
 
 /** Download tasks for a model's missing, directly-downloadable companions. */
@@ -63,6 +67,7 @@ function companionFiles(meta: SdModelMeta, modelsDir: string): DownloadFile[] {
       taskId: `sdimage-companion-${companion.fileNames[0].toLowerCase()}`,
       required: false,
       ...(companion.sha256 ? { sha256: companion.sha256 } : {}),
+      ...(companion.kind === 'lora' ? { dir: loraDirFor(modelsDir, meta.family) } : {}),
     });
   }
   return files;
@@ -85,8 +90,9 @@ async function runDownloadSet(
   const multiFile = files.length > 1;
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
-    const finalPath = path.join(modelsDir, file.fileName);
+    const finalPath = path.join(file.dir ?? modelsDir, file.fileName);
     try {
+      if (file.dir) await fs.mkdir(file.dir, { recursive: true });
       await enqueueDownload(
         {
           id: file.taskId,

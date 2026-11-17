@@ -37,7 +37,11 @@ export interface VideoModelCapabilities {
  * LTX-2.3: gemma LLM encoder (`llm`) + `vae` + `audio_vae` + `embeddings` connectors.
  */
 export interface VideoCompanionRequirement {
-  kind: 'vae' | 't5xxl' | 'clip_vision' | 'llm' | 'audio_vae' | 'embeddings';
+  kind: 'vae' | 't5xxl' | 'clip_vision' | 'llm' | 'audio_vae' | 'embeddings' | 'lora';
+  /** `lora` only: the strength written into the prompt tag (default 1.0). */
+  strength?: number;
+  /** sha256 (hex) of the `downloadUrl` file; the download engine refuses a file that does not match. */
+  sha256?: string;
   /** Accepted canonical filenames. First is the preferred name. */
   fileNames: string[];
   /** Where to obtain this file (HF page). */

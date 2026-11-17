@@ -24,7 +24,9 @@ export interface SdModelCapabilities {
 
 /** A companion file a model needs at generation time (Flux text encoders / VAE). */
 export interface CompanionRequirement {
-  kind: 'vae' | 'llm' | 'clip_l' | 't5xxl';
+  kind: 'vae' | 'llm' | 'clip_l' | 't5xxl' | 'lora';
+  /** `lora` only: the strength written into the prompt tag (default 1.0). */
+  strength?: number;
   /** Accepted canonical filenames, e.g. ['ae.safetensors']. First is the preferred name. */
   fileNames: string[];
   /** Where to obtain this file (HF page) — used for the manual "Get ↗" fallback. */

@@ -19,6 +19,7 @@ import { ModelLibraryError } from '@shared/model-library/types';
 import type { ResolvedSdModel, SdGenerationRequest, SdModelFamily, SdModelMeta } from '../../local-image-engine/types';
 import { imageLocalEngine } from '../../local-image-engine';
 import { applySdOffloadPlan, type OffloadedRequest } from '../../local-image-engine/offload-request';
+import { planLoras, withLoraTags } from '../../local-image-engine/lora-args';
 import { getLastScan, scanImageLibrary } from './sdimage-library';
 import { FAMILY_REQUIREMENTS } from '../../local-image-engine/family-presets';
 import { SD_MODEL_CATALOG, type SdModelProfile } from '../../local-image-engine/model-registry';
@@ -104,6 +105,18 @@ export async function planSdRequestOffload(
 }
 
 /**
+ * A LoRA the engine cannot load (a second LoRA folder, a file name the prompt tag
+ * cannot carry) is refused here, BEFORE the job is queued, so the caller gets the
+ * reason as an error instead of a failed generation (E4).
+ */
+function assertLoraPlan(modelId: string, request: SdGenerationRequest): void {
+  const resolved = imageLocalEngine.tryResolve(modelId);
+  if (!resolved) return;
+  const plan = planLoras(resolved.loras, request);
+  if (plan) withLoraTags('', plan.uses);
+}
+
+/**
  * Generation-path preflight (backlog A5): block models too big for VRAM *and*
  * RAM with a friendly typed error; switch on the CPU-offload flags the VRAM plan
  * needs (I1) instead of letting sd-cli OOM; otherwise auto-enable offload for
@@ -115,6 +128,7 @@ export async function applySdGenerationPreflight(
 ): Promise<{ request: SdGenerationRequest; autoOffloadEnabled: boolean }> {
   const modelId = request.modelId ?? imageLocalEngine.getActiveModelId();
   if (!modelId) return { request, autoOffloadEnabled: false };
+  assertLoraPlan(modelId, request);
 
   const installed =
     getLastScan()?.installed.find((m) => m.id === modelId) ??
