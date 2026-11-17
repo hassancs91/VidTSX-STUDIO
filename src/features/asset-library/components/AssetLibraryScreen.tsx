@@ -312,6 +312,7 @@ export function AssetLibraryScreen() {
         <div className="flex-1 min-w-0 overflow-auto">
           <AssetGrid
             entries={displayedEntries}
+            filtered={searching}
             loading={loading}
             error={error}
             selectedPath={selectedPath}
