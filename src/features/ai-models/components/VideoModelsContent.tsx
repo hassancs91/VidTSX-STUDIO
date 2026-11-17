@@ -1,10 +1,14 @@
 import { useMemo } from 'react';
 import { StatusBadge } from '@shared/components';
+import { useLicenceGate } from '../hooks/useLicenceGate';
 import { useVideoLibrary } from '../hooks/useVideoLibrary';
 import { profileToCatalogRow, splitCatalogSections } from '../services/catalog-sections';
+import { profileLicences } from '../services/licence-gate';
+import { licencesByModelId } from '../services/licence-line';
 import { localVideoExperimentalLabel } from '../services/local-video-label';
 import { recommendedCaption } from '../services/recommended-caption';
 import { InstalledModelsList } from './InstalledModelsList';
+import { LicencePrompt } from './LicencePrompt';
 import { AllModelsList } from './local/AllModelsList';
 import { LocalModelPage } from './local/LocalModelPage';
 import { LocalModelStatusStrip } from './local/LocalModelStatusStrip';
@@ -21,16 +25,21 @@ import { SdCliRuntimeChip } from './local/SdCliRuntimeChip';
  */
 export function VideoModelsContent() {
   const lib = useVideoLibrary();
+  const gate = useLicenceGate();
 
   const sections = useMemo(() => {
     const split = splitCatalogSections(lib.scan.profiles);
     return { recommended: split.recommended.map(profileToCatalogRow), all: split.all.map(profileToCatalogRow) };
   }, [lib.scan.profiles]);
 
+  // Licence first (plan L2): the confirm or the dialog runs before either download starts.
+  const licencesOf = (id: string) => profileLicences(lib.scan.profiles, id);
+  const installedLicences = useMemo(() => licencesByModelId(lib.scan.profiles), [lib.scan.profiles]);
+
   const readyCount = lib.scan.installed.filter((m) => m.ready).length;
   const experimental = localVideoExperimentalLabel();
   const catalogActions = {
-    onDownload: lib.downloadProfile,
+    onDownload: gate.guard(licencesOf, lib.downloadProfile),
     onPause: lib.pauseDownload,
     onResume: lib.resumeDownload,
     onCancel: lib.cancelDownload,
@@ -75,7 +84,8 @@ export function VideoModelsContent() {
           onOpenExternal={lib.openExternal}
           downloads={lib.downloads}
           rowErrors={lib.rowErrors}
-          onDownloadCompanions={lib.downloadCompanions}
+          licences={installedLicences}
+          onDownloadCompanions={gate.guard(licencesOf, lib.downloadCompanions)}
           onPauseDownload={lib.pauseDownload}
           onResumeDownload={lib.resumeDownload}
           onCancelDownload={lib.cancelDownload}
@@ -90,6 +100,8 @@ export function VideoModelsContent() {
         />
       }
       all={<AllModelsList rows={sections.all} downloads={lib.downloads} {...catalogActions} />}
-    />
+    >
+      <LicencePrompt step={gate.step} onAccept={gate.accept} onCancel={gate.cancel} onOpenExternal={lib.openExternal} />
+    </LocalModelPage>
   );
 }
