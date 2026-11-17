@@ -41,5 +41,6 @@ export function whisperToCatalogRow(model: WhisperModel): CatalogRowData {
     sizeLabel: model.size,
     hasDownload: true,
     ...(WHISPER_SIZE_HINTS[model.id] ? { hint: WHISPER_SIZE_HINTS[model.id] } : {}),
+    ...(model.licence ? { licence: model.licence } : {}),
   };
 }

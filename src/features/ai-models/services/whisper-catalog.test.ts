@@ -24,6 +24,13 @@ describe('splitWhisperCatalog', () => {
 });
 
 describe('whisperToCatalogRow', () => {
+  it('carries the licence of the size into the row, and adds no licence key when the list gives none', () => {
+    const licence = { id: 'mit', name: 'MIT', level: 'permissive' as const, url: 'https://example.com/mit' };
+    const { licence: _listed, ...bare } = MODELS[2];
+    expect(whisperToCatalogRow({ ...bare, licence }).licence).toEqual(licence);
+    expect('licence' in whisperToCatalogRow(bare)).toBe(false);
+  });
+
   it('renders a size as a Whisper-family row with its hint and no link-only entry', () => {
     const row = whisperToCatalogRow(MODELS[2]);
     expect(row).toEqual({
