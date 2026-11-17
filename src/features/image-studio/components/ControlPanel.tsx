@@ -34,6 +34,8 @@ interface ControlPanelProps {
   modelsLoading: boolean;
   isGenerating: boolean;
   error: string | null;
+  /** Says main changed the last run to fit the graphics card; null when it did not. */
+  notice?: string | null;
   inputImages: string[];
   onGenerate: (settings: GenerationSettings) => void;
   onInputImagesChange: (images: string[]) => void;
@@ -53,6 +55,7 @@ export function ControlPanel({
   modelsLoading,
   isGenerating,
   error,
+  notice,
   inputImages,
   onGenerate,
   onInputImagesChange,
@@ -437,6 +440,15 @@ export function ControlPanel({
           {error && (
             <div className={`text-[11px] px-2 py-1.5 mb-2 max-h-[96px] overflow-auto ${LOOK.noteError}`}>
               {error}
+            </div>
+          )}
+          {/* Main changed the run to fit the graphics card: a quiet line, not an error */}
+          {notice && (
+            <div
+              className="text-[11px] px-2 py-1.5 mb-2 rounded-[6px] border border-border-input bg-app-deep text-text-muted"
+              data-auto-memory-notice
+            >
+              {notice}
             </div>
           )}
           <Button

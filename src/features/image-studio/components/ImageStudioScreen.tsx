@@ -121,7 +121,7 @@ export function ImageStudioScreen() {
     addEntry(entry);
   }, [addEntry]);
 
-  const { pending, isGenerating, error, generate } = useImageGeneration({
+  const { pending, isGenerating, error, notice, generate } = useImageGeneration({
     onImageSaved,
     activeFolderId,
   });
@@ -476,6 +476,7 @@ export function ImageStudioScreen() {
             modelsLoading={modelsLoading}
             isGenerating={isGenerating}
             error={error}
+            notice={notice}
             inputImages={inputImages}
             onGenerate={generate}
             onInputImagesChange={setInputImages}

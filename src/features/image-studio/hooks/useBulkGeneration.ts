@@ -2,6 +2,7 @@ import { useState, useCallback, useRef } from 'react';
 import type { ImageStudioEntry } from '../../../shared/ipc/types';
 import type { AspectRatioPreset, BulkJobError } from '../types';
 import { ASPECT_RATIOS } from '../services/aspect-ratios';
+import { autoMemoryNotice } from '../services/auto-memory-notice';
 import { STYLE_PRESETS, CONTENT_PRESETS } from '../services/style-presets';
 import { formatBulkError } from '../services/bulk-error';
 
@@ -57,6 +58,8 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
   );
   const [isRunning, setIsRunning] = useState(false);
   const abortRef = useRef(false);
+  // One notice per run of prompts: main changed a run to fit the graphics card.
+  const [notice, setNotice] = useState<string | null>(null);
   const runningCountRef = useRef(0);
   const pendingQueueRef = useRef<number[]>([]);
 
@@ -75,6 +78,7 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
       images: [],
     })));
     setIsRunning(true);
+    setNotice(null);
 
     const { width, height } = ASPECT_RATIOS[settings.aspectRatio];
     const hasReferences = settings.referenceImages && settings.referenceImages.length > 0;
@@ -111,6 +115,10 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
           );
           return;
         }
+
+        // The first answer of the run that carries moves gives the run's one notice.
+        const runNotice = autoMemoryNotice(result);
+        if (runNotice) setNotice((prev) => prev ?? runNotice);
 
         const savedImages: ImageStudioEntry[] = [];
         for (const img of result.images) {
@@ -181,6 +189,7 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
       status: 'pending' as BulkJobStatus,
       images: [],
     })));
+    setNotice(null);
   }, [prompts]);
 
   const totalImages = jobs.reduce((acc, j) => acc + j.images.length, 0);
@@ -199,6 +208,7 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
     jobs,
     isRunning,
     totalProgress,
+    notice,
     start,
     cancel,
     resetJobs,

@@ -478,6 +478,12 @@ export function BulkControlPanel({
             </div>
             {/* Job log — a failed prompt shows its reason (B1) */}
             <BulkJobLog jobs={bulk.jobs} />
+            {/* One line per run of prompts: main changed a run to fit the graphics card */}
+            {bulk.notice && (
+              <div className="mt-1 text-[10px] leading-tight text-text-muted" data-auto-memory-notice>
+                {bulk.notice}
+              </div>
+            )}
           </div>
         ) : null}
       </div>
