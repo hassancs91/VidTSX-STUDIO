@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import type { PythonModelStatusIpc } from '@shared/ipc/types';
 import type { ModelLicence } from '@shared/model-library/licence';
 import { splitCatalogSections } from './catalog-sections';
 import {
@@ -143,6 +144,15 @@ describe('profileLicences', () => {
   it('gives nothing for a card without licence data or an unknown id', () => {
     expect(profileLicences(profiles, 'c')).toEqual([]);
     expect(profileLicences(profiles, 'nope')).toEqual([]);
+  });
+
+  it('takes the rows of the Python / 3D catalogue: a required licence, no companions', () => {
+    const rows: Array<Pick<PythonModelStatusIpc, 'id' | 'licence'>> = [
+      { id: 'triposr', licence: MIT },
+      { id: 'tool-nc', licence: NC },
+    ];
+    expect(profileLicences(rows, 'triposr')).toEqual([MIT]);
+    expect(profileLicences(rows, 'tool-nc')).toEqual([NC]);
   });
 });
 
