@@ -1,3 +1,5 @@
+import type { ModelLicence } from './licence';
+
 /**
  * Category-agnostic model-library core types.
  *
@@ -85,6 +87,11 @@ export interface ModelProfileEnvelope<TMeta> {
    * hardware tier; every other entry sits under "All models".
    */
   recommended?: boolean;
+  /**
+   * Licence of the model (plan track L). A catalogue declares its entries as
+   * `LicensedProfile`, which makes it required; a custom (imported) model has none.
+   */
+  licence?: ModelLicence;
   /**
    * ISO date of the release pass in which a real output was generated from
    * this entry on a supported machine (docs/ai-models-redesign.md §3.5:
@@ -235,3 +242,6 @@ export interface ModelCategoryDescriptor<TMeta, TResolved = unknown> {
   /** Turns an installed model into engine-consumable invocation data. */
   resolve(installed: InstalledModel<TMeta>): TResolved;
 }
+
+/** A catalogue entry: a profile that must carry its licence (L1). */
+export type LicensedProfile<TMeta> = ModelProfileEnvelope<TMeta> & { licence: ModelLicence };

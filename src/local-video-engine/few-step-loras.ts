@@ -1,3 +1,6 @@
+// Licences (X54): a LoRA takes the licence of its ORIGIN, not of the re-pack repo (which states none).
+// rCM (NVlabs/rcm), FastWan (FastVideo) and LightX2V (ModelTC / lightx2v) all state Apache-2.0.
+import { LICENCES } from '@shared/model-library/licences';
 import type { VideoCompanionRequirement, VideoModelMeta } from './types';
 
 /**
@@ -35,6 +38,7 @@ const WAN21_T2V_1_3B_LORA: VideoCompanionRequirement = {
   kind: 'lora',
   fileNames: ['Wan_2_1_T2V_1_3B_480p_rCM_lora_average_rank_64_bf16.safetensors'],
   sourceUrl: SOURCE_URL,
+  licence: LICENCES.apache2,
   sizeLabel: '187 MB',
   downloadUrl:
     'https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/LoRAs/rCM/Wan_2_1_T2V_1_3B_480p_rCM_lora_average_rank_64_bf16.safetensors',
@@ -47,6 +51,7 @@ const WAN22_TI2V_5B_LORA: VideoCompanionRequirement = {
   kind: 'lora',
   fileNames: ['Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors'],
   sourceUrl: SOURCE_URL,
+  licence: LICENCES.apache2,
   sizeLabel: '661 MB',
   downloadUrl:
     'https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/FastWan/Wan2_2_5B_FastWanFullAttn_lora_rank_128_bf16.safetensors',
@@ -59,6 +64,7 @@ const WAN21_T2V_14B_LORA: VideoCompanionRequirement = {
   kind: 'lora',
   fileNames: ['lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors'],
   sourceUrl: SOURCE_URL,
+  licence: LICENCES.apache2,
   sizeLabel: '631 MB',
   downloadUrl:
     'https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Lightx2v/lightx2v_T2V_14B_cfg_step_distill_v2_lora_rank64_bf16.safetensors',
@@ -71,6 +77,7 @@ const WAN21_I2V_14B_480P_LORA: VideoCompanionRequirement = {
   kind: 'lora',
   fileNames: ['lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors'],
   sourceUrl: SOURCE_URL,
+  licence: LICENCES.apache2,
   sizeLabel: '738 MB',
   downloadUrl:
     'https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/Lightx2v/lightx2v_I2V_14B_480p_cfg_step_distill_rank64_bf16.safetensors',

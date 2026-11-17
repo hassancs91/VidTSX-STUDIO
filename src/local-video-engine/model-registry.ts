@@ -1,3 +1,5 @@
+import type { LicensedProfile } from '@shared/model-library/types';
+import { LICENCES } from '@shared/model-library/licences';
 import type { ModelProfileEnvelope } from '@shared/model-library/types';
 import type { VideoCompanionRequirement, VideoModelMeta } from './types';
 import { fewStepDefaults, withFewStepLora } from './few-step-loras';
@@ -36,6 +38,7 @@ const WAN21_T5XXL: VideoCompanionRequirement = {
     'umt5_xxl_fp8_e4m3fn_scaled.safetensors',
   ],
   sourceUrl: 'https://huggingface.co/city96/umt5-xxl-encoder-gguf',
+  licence: LICENCES.apache2,
   sizeLabel: '2.9 GB (Q3_K_S)',
   downloadUrl: 'https://huggingface.co/city96/umt5-xxl-encoder-gguf/resolve/main/umt5-xxl-encoder-Q3_K_S.gguf',
   sizeBytes: 2_858_489_696,
@@ -45,6 +48,7 @@ const WAN21_VAE: VideoCompanionRequirement = {
   kind: 'vae',
   fileNames: ['wan_2.1_vae.safetensors'],
   sourceUrl: 'https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged',
+  licence: LICENCES.apache2,
   sizeLabel: '254 MB',
   downloadUrl:
     'https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/vae/wan_2.1_vae.safetensors',
@@ -58,6 +62,7 @@ const WAN21_CLIP_VISION: VideoCompanionRequirement = {
   kind: 'clip_vision',
   fileNames: ['clip_vision_h.safetensors'],
   sourceUrl: 'https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged',
+  licence: LICENCES.apache2,
   sizeLabel: '1.3 GB',
   downloadUrl:
     'https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/resolve/main/split_files/clip_vision/clip_vision_h.safetensors',
@@ -75,6 +80,7 @@ const WAN22_VAE: VideoCompanionRequirement = {
   kind: 'vae',
   fileNames: ['wan2.2_vae.safetensors'],
   sourceUrl: 'https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged',
+  licence: LICENCES.apache2,
   sizeLabel: '1.4 GB',
   downloadUrl:
     'https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/vae/wan2.2_vae.safetensors',
@@ -92,6 +98,7 @@ const LTX23_GEMMA: VideoCompanionRequirement = {
   kind: 'llm',
   fileNames: ['gemma-3-12b-it-qat-UD-Q4_K_XL.gguf', 'gemma-3-12b-it-UD-Q4_K_XL.gguf'],
   sourceUrl: 'https://huggingface.co/unsloth/gemma-3-12b-it-qat-GGUF',
+  licence: LICENCES.gemma,
   sizeLabel: '7.4 GB (Q4_K_XL)',
   downloadUrl:
     'https://huggingface.co/unsloth/gemma-3-12b-it-qat-GGUF/resolve/main/gemma-3-12b-it-qat-UD-Q4_K_XL.gguf',
@@ -104,6 +111,7 @@ export const LTX23_DEV_COMPANIONS: VideoCompanionRequirement[] = [
     kind: 'embeddings',
     fileNames: ['ltx-2.3-22b-dev_embeddings_connectors.safetensors'],
     sourceUrl: 'https://huggingface.co/unsloth/LTX-2.3-GGUF',
+    licence: LICENCES.ltx2Community,
     sizeLabel: '2.3 GB',
     downloadUrl:
       'https://huggingface.co/unsloth/LTX-2.3-GGUF/resolve/main/text_encoders/ltx-2.3-22b-dev_embeddings_connectors.safetensors',
@@ -113,6 +121,7 @@ export const LTX23_DEV_COMPANIONS: VideoCompanionRequirement[] = [
     kind: 'vae',
     fileNames: ['ltx-2.3-22b-dev_video_vae.safetensors'],
     sourceUrl: 'https://huggingface.co/unsloth/LTX-2.3-GGUF',
+    licence: LICENCES.ltx2Community,
     sizeLabel: '1.5 GB',
     downloadUrl:
       'https://huggingface.co/unsloth/LTX-2.3-GGUF/resolve/main/vae/ltx-2.3-22b-dev_video_vae.safetensors',
@@ -122,6 +131,7 @@ export const LTX23_DEV_COMPANIONS: VideoCompanionRequirement[] = [
     kind: 'audio_vae',
     fileNames: ['ltx-2.3-22b-dev_audio_vae.safetensors'],
     sourceUrl: 'https://huggingface.co/unsloth/LTX-2.3-GGUF',
+    licence: LICENCES.ltx2Community,
     sizeLabel: '365 MB',
     downloadUrl:
       'https://huggingface.co/unsloth/LTX-2.3-GGUF/resolve/main/vae/ltx-2.3-22b-dev_audio_vae.safetensors',
@@ -136,6 +146,7 @@ export const LTX23_DISTILLED_COMPANIONS: VideoCompanionRequirement[] = [
     kind: 'embeddings',
     fileNames: ['ltx-2.3-22b-distilled_embeddings_connectors.safetensors'],
     sourceUrl: 'https://huggingface.co/unsloth/LTX-2.3-GGUF',
+    licence: LICENCES.ltx2Community,
     sizeLabel: '2.3 GB',
     downloadUrl:
       'https://huggingface.co/unsloth/LTX-2.3-GGUF/resolve/main/text_encoders/ltx-2.3-22b-distilled_embeddings_connectors.safetensors',
@@ -145,6 +156,7 @@ export const LTX23_DISTILLED_COMPANIONS: VideoCompanionRequirement[] = [
     kind: 'vae',
     fileNames: ['ltx-2.3-22b-distilled_video_vae.safetensors'],
     sourceUrl: 'https://huggingface.co/unsloth/LTX-2.3-GGUF',
+    licence: LICENCES.ltx2Community,
     sizeLabel: '1.5 GB',
     downloadUrl:
       'https://huggingface.co/unsloth/LTX-2.3-GGUF/resolve/main/vae/ltx-2.3-22b-distilled_video_vae.safetensors',
@@ -154,6 +166,7 @@ export const LTX23_DISTILLED_COMPANIONS: VideoCompanionRequirement[] = [
     kind: 'audio_vae',
     fileNames: ['ltx-2.3-22b-distilled_audio_vae.safetensors'],
     sourceUrl: 'https://huggingface.co/unsloth/LTX-2.3-GGUF',
+    licence: LICENCES.ltx2Community,
     sizeLabel: '365 MB',
     downloadUrl:
       'https://huggingface.co/unsloth/LTX-2.3-GGUF/resolve/main/vae/ltx-2.3-22b-distilled_audio_vae.safetensors',
@@ -170,6 +183,7 @@ export const LINGBOT_COMPANIONS: VideoCompanionRequirement[] = [
     kind: 'llm',
     fileNames: ['Qwen3VL-4B-Instruct-Q4_K_M.gguf', 'Qwen3-VL-4B-Instruct-Q4_K_M.gguf'],
     sourceUrl: 'https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF',
+    licence: LICENCES.apache2,
     sizeLabel: '2.5 GB (Q4_K_M)',
     downloadUrl:
       'https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/Qwen3VL-4B-Instruct-Q4_K_M.gguf',
@@ -204,9 +218,10 @@ const WAN21_1_3B_DEFAULTS = {
 // The few-step LoRAs with their steps and guidance are in few-step-loras.ts;
 // an entry takes those defaults only together with its LoRA companion.
 // Pinned by model-registry-c2.test.ts.
-export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
+export const VIDEO_MODEL_CATALOG: LicensedProfile<VideoModelMeta>[] = [
   {
     id: 'wan21-t2v-1.3b-q4',
+    licence: LICENCES.apache2,
     recommended: true,
     // Earned 2026-09-17: a 2 s 480×480 clip generated and filed through the
     // app on an RTX A3000 6 GB (Status.md, AI MODELS REDESIGN P6).
@@ -231,6 +246,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
 
   {
     id: 'wan21-t2v-1.3b-q8',
+    licence: LICENCES.apache2,
     category: 'video',
     name: 'Wan 2.1 T2V 1.3B Q8 (better quality)',
     sizeBytes: 1_535_768_800,
@@ -255,6 +271,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
 
   {
     id: 'wan22-ti2v-5b-q4',
+    licence: LICENCES.apache2,
     category: 'video',
     name: 'Wan 2.2 TI2V 5B Q4 (text + image to video)',
     sizeBytes: 3_029_086_560,
@@ -277,6 +294,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
 
   {
     id: 'wan21-t2v-14b-q4',
+    licence: LICENCES.apache2,
     category: 'video',
     name: 'Wan 2.1 T2V 14B Q4 (high quality)',
     sizeBytes: 9_030_949_504,
@@ -297,6 +315,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
 
   {
     id: 'wan21-i2v-14b-480p-q4',
+    licence: LICENCES.apache2,
     category: 'video',
     name: 'Wan 2.1 I2V 14B 480p Q4 (image to video)',
     sizeBytes: 10_247_552_384,
@@ -321,6 +340,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
 
   {
     id: 'ltx23-distilled-22b-q3ks',
+    licence: LICENCES.ltx2Community,
     category: 'video',
     name: 'LTX-2.3 Distilled 22B Q3 (smallest LTX, faster)',
     sizeBytes: 9_946_936_352,
@@ -351,6 +371,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
 
   {
     id: 'lingbot-dense-1.3b',
+    licence: LICENCES.apache2,
     category: 'video',
     name: 'LingBot-Video Dense 1.3B (small, t2v+i2v)',
     sizeBytes: 2_791_967_328,
@@ -374,6 +395,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
 
   {
     id: 'ltx23-dev-22b-q4',
+    licence: LICENCES.ltx2Community,
     category: 'video',
     name: 'LTX-2.3 Dev 22B Q4 (advanced, slow: 720p, audio+video)',
     sizeBytes: 12_716_211_232,

@@ -52,6 +52,8 @@ describe('C2: few-step LoRA data (Hugging Face API, 2026-11-17)', () => {
         kind: 'lora',
         fileNames: [fileName],
         sourceUrl: SOURCE_URL,
+        // A5 / X54: the licence of the LoRA's origin (rCM, FastWan, LightX2V), not of the re-pack repo.
+        licence: { id: 'apache-2.0', name: 'Apache-2.0', level: 'permissive', url: 'https://www.apache.org/licenses/LICENSE-2.0' },
         sizeLabel,
         downloadUrl: `${SOURCE_URL}/resolve/main/${folder}/${fileName}`,
         sizeBytes,

@@ -1,3 +1,5 @@
+import type { ModelLicence } from '@shared/model-library/licence';
+
 /**
  * Local video engine types (Wan / LTX via stable-diffusion.cpp).
  *
@@ -54,6 +56,8 @@ export interface VideoCompanionRequirement {
   downloadUrl?: string;
   /** Exact size of the `downloadUrl` file, for display/progress. */
   sizeBytes?: number;
+  /** Licence of this file when the catalogue states one (plan track L). */
+  licence?: ModelLicence;
 }
 
 /**

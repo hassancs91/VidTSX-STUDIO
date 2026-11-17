@@ -39,6 +39,7 @@ import {
 } from '../services/sdimage-preflight';
 import { getPreflightHardware, type PreflightHardware } from '../services/system-info';
 import { estimateNeededVramGB, hardwareTierFor, type FitResult } from '../../shared/model-library/fit';
+import { licenceFieldsFor } from '../../shared/model-library/licence';
 import { usageStore } from '../services/model-usage';
 import { setImageModelsFolder } from '../services/settings';
 import type { VideoModelMeta } from '../../local-video-engine/types';
@@ -186,6 +187,7 @@ async function scanVideoCategory(): Promise<ModelsScanResponse> {
       installed: installedIds.has(p.id),
       fit: fitFor(requirement, hardware),
       recommended: Boolean(p.recommended),
+      ...licenceFieldsFor(p),
       tier: hardwareTierFor(estimateNeededVramGB(requirement)),
       ...(p.verifiedOn ? { verifiedOn: p.verifiedOn } : {}),
     };
@@ -257,6 +259,7 @@ export async function handleModelsScan(
         installed: installedIds.has(p.id),
         fit: profileImageFit(p, hardware),
         recommended: Boolean(p.recommended),
+        ...licenceFieldsFor(p),
         tier: hardwareTierFor(estimateNeededVramGB(requirement)),
         ...(p.verifiedOn ? { verifiedOn: p.verifiedOn } : {}),
       };

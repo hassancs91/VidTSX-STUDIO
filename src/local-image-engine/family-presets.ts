@@ -1,3 +1,4 @@
+import { LICENCES } from '@shared/model-library/licences';
 import type { ImageParamField, ImageParamSchema } from '@shared/presets/image-model-params';
 import type {
   CompanionRequirement,
@@ -25,6 +26,7 @@ const FLUX1_CLIP_L: CompanionRequirement = {
   kind: 'clip_l',
   fileNames: ['clip_l.safetensors'],
   sourceUrl: 'https://huggingface.co/comfyanonymous/flux_text_encoders',
+  licence: LICENCES.apache2,
   sizeLabel: '246 MB',
   downloadUrl: 'https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/clip_l.safetensors',
   sha256: '660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd',
@@ -37,6 +39,7 @@ const FLUX1_T5XXL: CompanionRequirement = {
   kind: 't5xxl',
   fileNames: ['t5xxl_fp8_e4m3fn.safetensors', 't5xxl_fp16.safetensors'],
   sourceUrl: 'https://huggingface.co/comfyanonymous/flux_text_encoders',
+  licence: LICENCES.apache2,
   sizeLabel: '4.9 GB (fp8)',
   downloadUrl:
     'https://huggingface.co/comfyanonymous/flux_text_encoders/resolve/main/t5xxl_fp8_e4m3fn.safetensors',
@@ -48,6 +51,7 @@ const FLUX1_VAE: CompanionRequirement = {
   kind: 'vae',
   fileNames: ['ae.safetensors'],
   sourceUrl: 'https://huggingface.co/black-forest-labs/FLUX.1-schnell',
+  licence: LICENCES.apache2,
   sizeLabel: '335 MB',
   downloadUrl:
     'https://huggingface.co/Comfy-Org/Omnigen2_ComfyUI_repackaged/resolve/main/split_files/vae/ae.safetensors',
@@ -79,6 +83,7 @@ export const FLUX2_4B_COMPANIONS: CompanionRequirement[] = [
     kind: 'llm',
     fileNames: ['Qwen3-4B-Q4_0.gguf', 'qwen_3_4b.safetensors'],
     sourceUrl: 'https://huggingface.co/unsloth/Qwen3-4B-GGUF',
+    licence: LICENCES.apache2,
     sizeLabel: '2.4 GB',
   },
   FLUX2_VAE,
@@ -90,6 +95,7 @@ export const FLUX2_9B_COMPANIONS: CompanionRequirement[] = [
     kind: 'llm',
     fileNames: ['Qwen3-8B-Q4_K_M.gguf', 'qwen_3_8b.safetensors'],
     sourceUrl: 'https://huggingface.co/unsloth/Qwen3-8B-GGUF',
+    licence: LICENCES.apache2,
     sizeLabel: '5.0 GB',
   },
   FLUX2_VAE,
@@ -106,6 +112,7 @@ export const FLUX2_COMPANIONS: CompanionRequirement[] = [
       'qwen_3_8b.safetensors',
     ],
     sourceUrl: 'https://huggingface.co/unsloth/Qwen3-4B-GGUF',
+    licence: LICENCES.apache2,
     sizeLabel: '2.4–5.0 GB',
   },
   FLUX2_VAE,

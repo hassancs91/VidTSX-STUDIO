@@ -1,3 +1,5 @@
+import type { ModelLicence } from '@shared/model-library/licence';
+
 /**
  * `flux` split into `flux1` / `flux2` (D5): the two generations need different
  * sd-cli invocations (FLUX.1 → clip_l + t5xxl + vae; FLUX.2 → llm + vae), which
@@ -42,6 +44,8 @@ export interface CompanionRequirement {
   sizeBytes?: number;
   /** sha256 (hex) of the `downloadUrl` file — verified by the download engine before reveal. */
   sha256?: string;
+  /** Licence of this file when the catalogue states one (plan track L). */
+  licence?: ModelLicence;
 }
 
 /**
