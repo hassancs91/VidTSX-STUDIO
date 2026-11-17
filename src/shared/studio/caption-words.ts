@@ -12,6 +12,7 @@
 
 import type { CaptionGroup, CaptionWord } from '../types/studio-captions';
 import type { StudioClip, StudioTimeline, StudioTrack } from '../types/studio';
+import { withSpokenSpans } from './spoken-spans';
 
 /** Structural transcript word (source-media seconds) — matches SttWord
  *  without importing the transcription-engine types into shared. */
@@ -86,10 +87,15 @@ export function deriveCaptionSegments(
   const lane = masterLane(timeline);
   if (!lane) return [];
   const segments: CaptionSegment[] = [];
+  // A word the engine stamped with no duration takes the gap before it (spoken-spans.ts);
+  // `clipWords` would drop it. Once per asset: a cut-up master has many clips of one file.
+  const spoken = new Map<string, SourceWord[]>();
   for (const clip of [...lane.clips].sort((a, b) => a.timelineStart - b.timelineStart)) {
     if (!clip.assetId || !SPOKEN_KINDS.has(clip.kind)) continue;
-    const words = source.get(clip.assetId);
-    if (!words || words.length === 0) continue;
+    const raw = source.get(clip.assetId);
+    if (!raw || raw.length === 0) continue;
+    const words = spoken.get(clip.assetId) ?? withSpokenSpans(raw);
+    spoken.set(clip.assetId, words);
     const mapped = clipWords(clip, words);
     if (mapped.length > 0) segments.push({ clipId: clip.id, words: mapped });
   }
