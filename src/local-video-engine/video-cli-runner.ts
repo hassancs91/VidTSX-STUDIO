@@ -75,7 +75,9 @@ export function buildVideoArgs(
     args.push('--clip-on-cpu');
   }
   if (request.vaeTiling) {
-    args.push('--vae-tiling');
+    // Spatial tiles AND groups of frames (E2): the second is what keeps a Wan
+    // decode off a 20 GB spike. master-1106: "for supported video VAE decode".
+    args.push('--vae-tiling', '--temporal-tiling');
   }
   if (request.vaeOnCpu) {
     args.push('--vae-on-cpu');

@@ -37,6 +37,28 @@ export interface FitHardware {
   ramGB?: number | null;
 }
 
+/**
+ * What the generation path will do for this model on this machine, from the
+ * planner it uses itself (`planOffload`). Set by `gradeFitWithOffloadPlan`
+ * (fit-offload.ts); absent when VRAM is unknown or only the main file was graded.
+ */
+export interface FitRunPlan {
+  /** Estimated VRAM peak of the whole run with every stage on the GPU, GB (1 dp). */
+  fullVramGB: number;
+  /** Estimated VRAM peak with the planned moves, GB (1 dp). */
+  plannedVramGB: number;
+  /** False when even the last step of the plan is over the usable VRAM. */
+  fits: boolean;
+  /** The text encoder runs on the CPU. */
+  textEncoderOnCpu: boolean;
+  /** The image decode (VAE) runs on the CPU. */
+  vaeOnCpu: boolean;
+  /** The weights stay in system memory and visit the GPU stage by stage. */
+  weightsInRam: boolean;
+  /** The decode runs in tiles on the GPU. */
+  tiledDecode: boolean;
+}
+
 export interface FitResult {
   level: FitLevel;
   /** True when the model can run at all (in VRAM or via CPU/RAM offload). False only for `wont-fit`. */
@@ -45,6 +67,8 @@ export interface FitResult {
   reason: string;
   /** Estimated VRAM the model needs, GB (rounded to 1dp) — for badges/tooltips. */
   neededVramGB: number;
+  /** The plan of the whole run (image models; X-I1a). Additive: older readers ignore it. */
+  run?: FitRunPlan;
 }
 
 /** sd.cpp keeps weights resident in VRAM; add runtime/activation overhead on top of the file size. */
