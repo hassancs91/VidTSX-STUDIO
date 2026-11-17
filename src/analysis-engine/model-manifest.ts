@@ -14,6 +14,8 @@
 import { createHash } from 'crypto';
 import { createReadStream } from 'fs';
 import fs from 'fs/promises';
+import { LICENCES } from '../shared/model-library/licences';
+import type { ModelLicence } from '../shared/model-library/licence';
 
 export type AnalysisModelId = 'yunet' | 'face-mesh' | 'modnet';
 
@@ -27,6 +29,8 @@ export interface AnalysisModelSpec {
   sha256: string;
   bytes: number;
   license: string;
+  /** The same licence as shared catalogue data (L1): id, name, level, link. */
+  licence: ModelLicence;
   origin: string;
 }
 
@@ -39,6 +43,10 @@ export const ANALYSIS_MODELS: readonly AnalysisModelSpec[] = [
     sha256: '8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4',
     bytes: 232589,
     license: 'MIT (opencv_zoo models/face_detection_yunet/LICENSE, © 2020 Shiqi Yu)',
+    licence: {
+      ...LICENCES.mit,
+      url: 'https://github.com/opencv/opencv_zoo/blob/main/models/face_detection_yunet/LICENSE',
+    },
     origin: 'opencv/opencv_zoo face_detection_yunet_2023mar — fixed [1,3,640,640] BGR 0..255, 5 keypoints',
   },
   {
@@ -50,6 +58,7 @@ export const ANALYSIS_MODELS: readonly AnalysisModelSpec[] = [
     // 4 920 995 measured (sha256 verified) — the spike harness's source.json recorded 4 924 169 by mistake.
     bytes: 4920995,
     license: 'Apache-2.0',
+    licence: LICENCES.apache2,
     origin:
       'Google MediaPipe Face Landmarker face_landmarks_detector.tflite (478 points) converted with tf2onnx 1.17.0 by senty-au; ' +
       'provenance verified by hash against the add-ons’ pinned face_landmarker.task (see the design doc)',
@@ -62,6 +71,7 @@ export const ANALYSIS_MODELS: readonly AnalysisModelSpec[] = [
     sha256: '07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9',
     bytes: 25888640,
     license: 'Apache-2.0 (ZHKKKe/MODNet)',
+    licence: LICENCES.apache2,
     origin: 'Xenova/modnet onnx/model.onnx — the official MODNet checkpoint converted to ONNX; dynamic NCHW in, matte out',
   },
 ];

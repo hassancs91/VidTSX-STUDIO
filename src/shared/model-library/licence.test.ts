@@ -125,11 +125,13 @@ describe('the licence data', () => {
   });
 });
 
-// Coverage per catalogue. Filled and tested next to its catalogue: image
-// (`src/local-image-engine/model-licences.test.ts`) and video
-// (`src/local-video-engine/model-licences.test.ts`). Still to do (A5, next agent):
+// Coverage per catalogue. Filled and tested next to its catalogue: image and
+// video (`model-licences.test.ts` in `src/local-image-engine` and
+// `src/local-video-engine`), whisper (`src/main/services/whisper-models.test.ts`),
+// embeddings, Python models and analysis models (`model-licences.test.ts` in
+// `src/embedding-engine`, `src/main/services/python-models`, `src/analysis-engine`).
+// Still to do (A5, next agent):
 describe('licence coverage still to do', () => {
   it.todo('local LLM: 32 entries (src/llm-engine/model-registry.ts)');
   it.todo('audio: 28 entries (src/audio-engine/model-registry.ts; eight voices bring espeak-ng data)');
-  it.todo('analysis models: 3 entries (src/analysis-engine/model-manifest.ts, has a licence string today)');
 });
