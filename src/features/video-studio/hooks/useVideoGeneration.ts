@@ -1,22 +1,12 @@
 import { useState, useCallback } from 'react';
 import { contentSafetyBlockMessage } from '@shared/content-safety';
-import type { VideoGenerateRequest, VideoMediaInputIpc } from '@shared/ipc/types';
+import { toVideoGenerateRequest } from '../services/video-generate-request';
 import type { VideoGenerationSettings, VideoJobSeed } from '../types';
 
 interface UseVideoGenerationOptions {
   activeFolderId?: string | null;
   /** Register the returned job so a card appears for it. */
   onJobSubmitted: (jobId: string, seed: VideoJobSeed) => void;
-}
-
-function pathInputs(paths: string[] | undefined): VideoMediaInputIpc[] | undefined {
-  if (!paths?.length) return undefined;
-  return paths.map((value) => ({ kind: 'path', value }));
-}
-
-function base64Inputs(images: string[] | undefined): VideoMediaInputIpc[] | undefined {
-  if (!images?.length) return undefined;
-  return images.map((value) => ({ kind: 'base64', value }));
 }
 
 /**
@@ -30,42 +20,7 @@ export function useVideoGeneration({ activeFolderId, onJobSubmitted }: UseVideoG
 
   const generate = useCallback(
     async (settings: VideoGenerationSettings) => {
-      const usingReferences = settings.mode === 'reference';
-      const request: VideoGenerateRequest = {
-        prompt: settings.prompt,
-        model: settings.model,
-        providerId: settings.providerId,
-        durationSeconds: settings.durationSeconds,
-        aspectRatio: settings.aspectRatio,
-        generateAudio: settings.generateAudio,
-        folderId: activeFolderId ?? null,
-        featureSource: 'video-studio',
-        ...(settings.resolution ? { resolution: settings.resolution } : {}),
-        // Frames and references are mutually exclusive on both providers, so
-        // only the active mode's media is sent — the engine would drop the
-        // other set anyway, and sending it would misreport what was used.
-        ...(settings.mode === 'frames' && settings.firstFrame
-          ? { firstFrame: settings.firstFrame }
-          : {}),
-        ...(settings.mode === 'frames' && settings.lastFrame
-          ? { lastFrame: settings.lastFrame }
-          : {}),
-        ...(usingReferences
-          ? {
-              references: {
-                ...(base64Inputs(settings.referenceImages)
-                  ? { images: base64Inputs(settings.referenceImages) }
-                  : {}),
-                ...(pathInputs(settings.referenceVideoPaths)
-                  ? { videos: pathInputs(settings.referenceVideoPaths) }
-                  : {}),
-                ...(pathInputs(settings.referenceAudioPaths)
-                  ? { audios: pathInputs(settings.referenceAudioPaths) }
-                  : {}),
-              },
-            }
-          : {}),
-      };
+      const request = toVideoGenerateRequest(settings, activeFolderId ?? null);
 
       setIsSubmitting(true);
       setError(null);
