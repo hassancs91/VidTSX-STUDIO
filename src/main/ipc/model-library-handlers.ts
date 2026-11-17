@@ -33,11 +33,12 @@ import {
 } from '../services/sdimage-library';
 import {
   fitFor,
-  requirementForInstalled,
+  installedImageFit,
+  profileImageFit,
   requirementForProfile,
 } from '../services/sdimage-preflight';
 import { getPreflightHardware, type PreflightHardware } from '../services/system-info';
-import { estimateNeededVramGB, hardwareTierFor } from '../../shared/model-library/fit';
+import { estimateNeededVramGB, hardwareTierFor, type FitResult } from '../../shared/model-library/fit';
 import { usageStore } from '../services/model-usage';
 import { setImageModelsFolder } from '../services/settings';
 import type { VideoModelMeta } from '../../local-video-engine/types';
@@ -115,7 +116,7 @@ function toSetupConfig(setup: ModelSetupConfig): SetupConfig {
 function toInstalledIpc(
   model: InstalledModel<SdModelMeta>,
   usage: Record<string, { lastUsedAt: string; useCount: number }>,
-  hardware: PreflightHardware,
+  fit: FitResult,
 ): InstalledModelIpc {
   const record = usage[model.id];
   return {
@@ -130,7 +131,7 @@ function toInstalledIpc(
     capabilities: model.meta.capabilities,
     lastUsedAt: record?.lastUsedAt ?? null,
     useCount: record?.useCount ?? 0,
-    fit: fitFor(requirementForInstalled(model), hardware),
+    fit,
     paramSchema: FAMILY_PARAM_SCHEMAS[model.meta.family],
     paramDefaults: { ...model.meta.defaults },
   };
@@ -239,6 +240,11 @@ export async function handleModelsScan(
     const hardware = await getPreflightHardware();
     const installedIds = new Set(scan.installed.map((m) => m.id));
 
+    // The badge of an installed model is graded on the whole run (X-I1a): it reads file sizes.
+    const installed = await Promise.all(
+      scan.installed.map(async (m) => toInstalledIpc(m, usage, await installedImageFit(m, hardware))),
+    );
+
     const profiles: ProfileModelIpc[] = SD_MODEL_CATALOG.map((p) => {
       const requirement = requirementForProfile(p);
       return {
@@ -249,7 +255,7 @@ export async function handleModelsScan(
         sourceUrl: p.sourceUrl,
         hasDownload: Boolean(p.downloadUrl),
         installed: installedIds.has(p.id),
-        fit: fitFor(requirement, hardware),
+        fit: profileImageFit(p, hardware),
         recommended: Boolean(p.recommended),
         tier: hardwareTierFor(estimateNeededVramGB(requirement)),
         ...(p.verifiedOn ? { verifiedOn: p.verifiedOn } : {}),
@@ -259,7 +265,7 @@ export async function handleModelsScan(
     return {
       category: 'image',
       folder: scan.root,
-      installed: scan.installed.map((m) => toInstalledIpc(m, usage, hardware)),
+      installed,
       profiles,
       unrecognized: scan.unrecognized,
       companions: scan.companionsFound.map((c) => ({ fileName: c.fileName, kind: c.kind })),

@@ -14,11 +14,18 @@
  */
 import { stat } from 'fs/promises';
 import { evaluateFit, type FitRequirement, type FitResult } from '@shared/model-library/fit';
+import { gradeFitWithOffloadPlan } from '@shared/model-library/fit-offload';
 import type { InstalledModel } from '@shared/model-library/types';
 import { ModelLibraryError } from '@shared/model-library/types';
 import type { ResolvedSdModel, SdGenerationRequest, SdModelFamily, SdModelMeta } from '../../local-image-engine/types';
 import { imageLocalEngine } from '../../local-image-engine';
-import { applySdOffloadPlan, type OffloadedRequest } from '../../local-image-engine/offload-request';
+import {
+  applySdOffloadPlan,
+  sdMemoryInputFor,
+  type OffloadedRequest,
+} from '../../local-image-engine/offload-request';
+import { estimateSdMemory } from '../../local-image-engine/memory-estimate';
+import { sdMemoryInputForProfile } from '../../local-image-engine/profile-memory-input';
 import { planLoras, withLoraTags } from '../../local-image-engine/lora-args';
 import { getLastScan, scanImageLibrary } from './sdimage-library';
 import { FAMILY_REQUIREMENTS } from '../../local-image-engine/family-presets';
@@ -62,6 +69,45 @@ export function fitFor(requirement: FitRequirement, hardware: PreflightHardware)
 export async function evaluateInstalledFit(installed: InstalledModel<SdModelMeta>): Promise<FitResult> {
   const hardware = await getPreflightHardware();
   return fitFor(requirementForInstalled(installed), hardware);
+}
+
+/** The request a badge is graded on: the model's own default size, no user choice. */
+const BADGE_REQUEST: SdGenerationRequest = { operation: 'txt2img', prompt: '' };
+
+/**
+ * The fit BADGE of an installed image model, graded on the whole run (X-I1a):
+ * main file + text encoders + VAE on disk, at the model's default size, through
+ * the planner the generation path uses, so badge and run agree. Display only:
+ * the generation guard keeps {@link evaluateInstalledFit}, because a guard that
+ * saw this verdict would switch an offload flag on itself and skip the planner.
+ * What cannot be measured leaves the main-file verdict as it is.
+ */
+export async function installedImageFit(
+  installed: InstalledModel<SdModelMeta>,
+  hardware: PreflightHardware,
+): Promise<FitResult> {
+  const base = fitFor(requirementForInstalled(installed), hardware);
+  try {
+    const resolved = imageLocalEngine.tryResolve(installed.id);
+    if (!resolved) return base;
+    const sizes = await fileSizesFor(resolved, BADGE_REQUEST);
+    if (!sizes.get(resolved.modelFilePath)) return base;
+    const input = sdMemoryInputFor(resolved, BADGE_REQUEST, (p) => sizes.get(p) ?? 0);
+    return gradeFitWithOffloadPlan(base, estimateSdMemory(input), hardware.vramGB);
+  } catch {
+    return base;
+  }
+}
+
+/**
+ * The fit badge of a catalogue card (not installed): the same grading, from the
+ * sizes the profile declares. A card with an undeclared size keeps the
+ * main-file verdict.
+ */
+export function profileImageFit(profile: SdModelProfile, hardware: PreflightHardware): FitResult {
+  const base = fitFor(requirementForProfile(profile), hardware);
+  const input = sdMemoryInputForProfile(profile);
+  return input ? gradeFitWithOffloadPlan(base, estimateSdMemory(input), hardware.vramGB) : base;
 }
 
 /** True when the request already opts into any CPU-offload flag. */

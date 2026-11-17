@@ -69,7 +69,8 @@ export function buildVideoArgs(
   }
 
   if (request.offloadToCpu) {
-    args.push('--offload-to-cpu');
+    // E2: the pair the plan states. A negative --max-vram keeps that many GiB of VRAM free.
+    args.push('--offload-to-cpu', '--max-vram', '-1');
   }
   if (request.clipOnCpu) {
     args.push('--clip-on-cpu');
