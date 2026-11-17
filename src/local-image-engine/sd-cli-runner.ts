@@ -5,6 +5,7 @@ import type {
   ResolvedSdModel,
 } from './types';
 import { classifySdCliFailure, SdCliError } from './sd-cli-failure';
+import { parseSdCliStep } from './sd-cli-progress';
 
 export interface SdCliRunOptions {
   sdCliBinaryPath: string;
@@ -125,39 +126,15 @@ export function buildArgs(
 }
 
 /**
- * Parse progress from sd-cli stdout/stderr output.
- * Looks for patterns like "step 5/20", "[5/20]", "5/20", or "25%"
+ * Step progress from one chunk of sd-cli output. Only sampling bars count (see
+ * `sd-cli-progress.ts`): the tensor-loading bar, a bare "5/20" and a bare "25%" are not progress.
  */
 function parseProgress(
   line: string,
   requestId: string,
 ): SdGenerationProgress | null {
-  // Match step patterns: "step 5/20", "[5/20]", "5/20"
-  const stepMatch = line.match(/(?:step\s+)?(\d+)\s*[/]\s*(\d+)/i);
-  if (stepMatch) {
-    const step = parseInt(stepMatch[1], 10);
-    const totalSteps = parseInt(stepMatch[2], 10);
-    return {
-      requestId,
-      step,
-      totalSteps,
-      percent: Math.round((step / totalSteps) * 100),
-    };
-  }
-
-  // Match percentage pattern: "25%" or "25.0%"
-  const percentMatch = line.match(/(\d+(?:\.\d+)?)\s*%/);
-  if (percentMatch) {
-    const percent = Math.round(parseFloat(percentMatch[1]));
-    return {
-      requestId,
-      step: 0,
-      totalSteps: 0,
-      percent,
-    };
-  }
-
-  return null;
+  const step = parseSdCliStep(line);
+  return step ? { requestId, ...step } : null;
 }
 
 /**
