@@ -91,13 +91,25 @@ export function cutItemDragBounds(
   };
 }
 
-/** Total seconds removed by the accepted items of a proposal. */
-export function acceptedRemovedSeconds(proposal: StudioProposal): number {
-  return proposal.items.reduce((sum, item) => {
-    if (item.status !== 'accepted') return sum;
-    if (item.sourceStart === undefined || item.sourceEnd === undefined) return sum;
-    return sum + (item.sourceEnd - item.sourceStart);
-  }, 0);
+/**
+ * Total TIMELINE seconds the accepted items of a proposal remove — the same unit as the
+ * "before → after" readout. Each item's source span goes through the clips that play it (a 2×
+ * clip plays 4 source seconds in 2); a stretch that several tracks play counts once; a span no
+ * clip plays removes nothing.
+ */
+export function acceptedRemovedSeconds(timeline: StudioTimeline, proposal: StudioProposal): number {
+  const regions = proposal.items
+    .filter((item) => item.status === 'accepted')
+    .flatMap((item) => mapCutItemToTimeline(timeline, item))
+    .sort((a, b) => a.start - b.start);
+  let total = 0;
+  let coveredTo = Number.NEGATIVE_INFINITY;
+  for (const region of regions) {
+    const from = Math.max(region.start, coveredTo);
+    if (region.end > from) total += region.end - from;
+    coveredTo = Math.max(coveredTo, region.end);
+  }
+  return total;
 }
 
 /** Timeline end time — used for the "0:39.4 → 0:31.9" readout. */

@@ -59,7 +59,7 @@ export function ReviewCutsSection({
 }: Props) {
   const acceptedCount = proposal.items.filter((i) => i.status === 'accepted').length;
   const rejectedCount = proposal.items.filter((i) => i.status === 'rejected').length;
-  const removed = acceptedRemovedSeconds(proposal);
+  const removed = useMemo(() => acceptedRemovedSeconds(timeline, proposal), [timeline, proposal]);
   const { rippleAllTracks } = useRippleMode();
 
   // Honest before → after readout: run the real apply on a scratch copy (the
