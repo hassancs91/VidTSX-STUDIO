@@ -17,21 +17,26 @@ interface LicenceNameProps {
   onOpenExternal?: (url: string) => void;
 }
 
-/** One licence of the line: its name (a link when it can open) and its level mark. */
+/**
+ * One licence of the line: its name (a link when it can open) and its level
+ * mark. In a narrow row the name is cut with an ellipsis (whole in its
+ * tooltip); the mark always stays whole.
+ */
 function LicenceName({ view, onOpenExternal }: LicenceNameProps) {
+  const title = `${view.name}\n${view.url}`;
   return (
     <>
       {onOpenExternal ? (
         <button
           type="button"
           onClick={() => onOpenExternal(view.url)}
-          className="shrink-0 text-accent-light hover:underline"
-          title={view.url}
+          className="min-w-0 truncate text-accent-light hover:underline"
+          title={title}
         >
           {view.name}
         </button>
       ) : (
-        <span className="shrink-0 text-text-muted" title={view.url}>
+        <span className="min-w-0 truncate text-text-muted" title={title}>
           {view.name}
         </span>
       )}
@@ -48,7 +53,8 @@ function LicenceName({ view, onOpenExternal }: LicenceNameProps) {
  * The licence line of a model card or an installed row (plan L2): the name as
  * a link to the licence page, a level mark for conditional and non-commercial
  * licences, a second licence the entry brings ("+ <name>"), and the note of
- * the entry's own licence.
+ * the entry's own licence. When the row is too narrow the note gives way
+ * first, then the names; nothing runs past the row's edge.
  */
 export function LicenceLine({ licence, companions, onOpenExternal }: LicenceLineProps) {
   const view = licenceLineView(licence);
@@ -60,17 +66,15 @@ export function LicenceLine({ licence, companions, onOpenExternal }: LicenceLine
       <span className="shrink-0">Licence</span>
       <LicenceName view={view} onOpenExternal={onOpenExternal} />
       {seconds.map((second) => (
-        <span
-          key={second.id}
-          className="flex shrink-0 items-center gap-1.5"
-          data-model-second-licence={second.id}
-        >
-          <span>+</span>
+        // `contents`: the "+", the name and the mark sit in the line's own flex row, so a
+        // narrow row cuts the names of every licence alike and never squeezes a mark.
+        <span key={second.id} className="contents" data-model-second-licence={second.id}>
+          <span className="shrink-0">+</span>
           <LicenceName view={second} onOpenExternal={onOpenExternal} />
         </span>
       ))}
       {view.note && (
-        <span className="truncate" title={view.note}>
+        <span className="min-w-0 shrink-[999999] truncate" title={view.note}>
           {view.note}
         </span>
       )}

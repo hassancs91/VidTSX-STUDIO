@@ -206,7 +206,7 @@ export function AudioModelsContent({ licenceGuard, onOpenExternal }: AudioModels
               style={{ gridTemplateColumns: GRID_COLUMNS }}
             >
               {/* Name */}
-              <div className="min-w-0 overflow-hidden">
+              <div className="min-w-0 overflow-hidden pr-2">
                 <div className="text-[12px] text-text-secondary truncate">{model.name}</div>
                 <LicenceLine
                   licence={model.licence}
