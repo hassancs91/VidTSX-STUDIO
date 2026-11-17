@@ -6,27 +6,71 @@
 // before its stamp. A caption word needs a span to be shown and lit, so the
 // word takes that gap. No other word's timing changes.
 //
-// The Transcript panel applies the same rule with the same two numbers
-// (`withSpokenSpans` in the studio feature's transcript-doc.ts), so a word sits
-// at the same place in the panel and in the captions.
+// A RUN of such words stamped at one instant ("is 7.82–7.82 | so 7.82–7.82")
+// shares that gap evenly, in order (X135). With too little silence for 50 ms
+// each, or none, every word of the run gets 50 ms from where the silence began
+// and the next timed word starts that much later (it keeps at least 50 ms).
+//
+// The Transcript panel has its own copy of the single-word rule, with the same
+// two numbers (`withSpokenSpans` in the studio feature's transcript-doc.ts). It
+// does not know the run rule (X134): for a run, the panel and the captions differ.
 
 import type { SourceWord } from './caption-words';
 
-/** How far back a durationless word may claim the silence before it, seconds. */
+/** How far back a durationless word, or a run of them, may claim the silence before it, seconds. */
 const MAX_BACKFILL_SECONDS = 1;
 /** Nobody says a word in less than this: a shorter stamp is the engine giving up, not speech. */
 const MIN_SPOKEN_SECONDS = 0.05;
+/** Float noise: 2.05 − 2 is a hair under 0.05. */
+const EPSILON = 1e-9;
+
+const durationless = (word: SourceWord): boolean => word.end - word.start < MIN_SPOKEN_SECONDS - EPSILON;
+const toMs = (seconds: number): number => Math.round(seconds * 1000) / 1000;
 
 /**
  * Each durationless word starts where the word before it ended (at most one
- * second earlier than its stamp). A word with nothing silent before it is
- * returned as it is. Running the result through again changes nothing.
+ * second earlier than its stamp); a run of them stamped at one instant shares
+ * that time. A single word with nothing silent before it is returned as it is.
+ * Running the result through again changes nothing.
  */
 export function withSpokenSpans(words: readonly SourceWord[]): SourceWord[] {
-  return words.map((word, i) => {
-    if (word.end - word.start >= MIN_SPOKEN_SECONDS) return word;
-    const previousEnd = i > 0 ? words[i - 1].end : 0;
-    const start = Math.max(Math.min(previousEnd, word.start), word.start - MAX_BACKFILL_SECONDS, 0);
-    return start < word.start ? { ...word, start } : word;
-  });
+  const out = [...words];
+  let i = 0;
+  while (i < out.length) {
+    if (!durationless(out[i])) {
+      i++;
+      continue;
+    }
+    // The run: the durationless words that follow with no silence of their own to claim.
+    let count = 1;
+    while (i + count < out.length && durationless(out[i + count]) && out[i + count].start - out[i + count - 1].end < MIN_SPOKEN_SECONDS - EPSILON) count++;
+    const first = out[i];
+    const previousEnd = i > 0 ? out[i - 1].end : 0;
+    const from = Math.max(Math.min(previousEnd, first.start), first.start - MAX_BACKFILL_SECONDS, 0);
+    if (count > 1) shareRun(out, i, count, from);
+    else if (from < first.start) out[i] = { ...first, start: from };
+    i += count;
+  }
+  return out;
+}
+
+/** Lays the run of `count` durationless words that starts at index `at` over the time from `from`. */
+function shareRun(out: SourceWord[], at: number, count: number, from: number): void {
+  const stampEnd = out[at + count - 1].end;
+  const next: SourceWord | undefined = out[at + count];
+  const needed = count * MIN_SPOKEN_SECONDS;
+  let end = stampEnd;
+  if (stampEnd - from < needed - EPSILON) {
+    // Too little silence, or none: 50 ms each, the rest borrowed from the next timed word, which
+    // keeps at least 50 ms. A durationless word after the run lends nothing.
+    const limit = !next ? Infinity : durationless(next) ? next.start : next.end - MIN_SPOKEN_SECONDS;
+    end = Math.max(stampEnd, toMs(Math.min(from + needed, limit)));
+  }
+  const share = (end - from) / count;
+  if (share <= EPSILON) return; // nothing to share and nothing to borrow: the words stay as stamped
+  for (let k = 0; k < count; k++) {
+    const start = k === 0 ? from : toMs(from + k * share);
+    out[at + k] = { ...out[at + k], start, end: k === count - 1 ? end : toMs(from + (k + 1) * share) };
+  }
+  if (next && !durationless(next) && next.start < end) out[at + count] = { ...next, start: end };
 }

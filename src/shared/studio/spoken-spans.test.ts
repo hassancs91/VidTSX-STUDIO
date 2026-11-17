@@ -44,6 +44,67 @@ describe('withSpokenSpans', () => {
   });
 });
 
+describe('withSpokenSpans: several words stamped at one instant (X135)', () => {
+  const TWO = words(['idea', 6.34, 7.02], ['is', 7.82, 7.82], ['so', 7.82, 7.82], ['simple.', 7.98, 9.31]);
+  const THREE = words(['hear', 17, 17.47], ['the', 18.05, 18.07], ['a', 18.07, 18.07], ['big', 18.07, 18.07], ['speech', 18.07, 19.02]);
+  const AT_START = words(['So', 0.5, 0.5], ['the', 0.5, 0.5], ['idea', 0.5, 1.2]);
+  const NO_GAP = words(['a', 1, 2], ['b', 2, 2], ['c', 2, 2], ['d', 2, 3]);
+  const SMALL_GAP = words(['a', 1, 2], ['b', 2.06, 2.06], ['c', 2.06, 2.06], ['d', 2.06, 3]);
+  const SHORT_LENDER = words(['a', 1, 2], ['b', 2, 2], ['c', 2, 2], ['d', 2, 2.09]);
+  const AT_END = words(['a', 1, 2], ['b', 2, 2], ['c', 2, 2]);
+
+  it('two such words share the gap before them evenly, in order; the timed words on both sides are untouched', () => {
+    const out = withSpokenSpans(TWO);
+    expect(out).toEqual(words(['idea', 6.34, 7.02], ['is', 7.02, 7.42], ['so', 7.42, 7.82], ['simple.', 7.98, 9.31]));
+    expect(out[0]).toBe(TWO[0]);
+    expect(out[3]).toBe(TWO[3]);
+  });
+
+  it('three such words split it in three; a 20 ms stamp belongs to the same run', () => {
+    const out = withSpokenSpans(THREE);
+    expect(out.slice(1, 4)).toEqual(words(['the', 17.47, 17.67], ['a', 17.67, 17.87], ['big', 17.87, 18.07]));
+    expect(out[4]).toBe(THREE[4]);
+  });
+
+  it('claims at most one second for the whole run', () => {
+    const out = withSpokenSpans(words(['hear', 15, 15.4], ['the', 18, 18], ['speech', 18, 18], ['now', 18.1, 19]));
+    expect(out.slice(1, 3)).toEqual(words(['the', 17, 17.5], ['speech', 17.5, 18]));
+  });
+
+  it('a run at the very start shares the time from zero', () => {
+    expect(withSpokenSpans(AT_START)).toEqual(words(['So', 0, 0.25], ['the', 0.25, 0.5], ['idea', 0.5, 1.2]));
+  });
+
+  it('with no gap at all each word gets 50 ms, borrowed from the start of the next timed word', () => {
+    expect(withSpokenSpans(NO_GAP)).toEqual(words(['a', 1, 2], ['b', 2, 2.05], ['c', 2.05, 2.1], ['d', 2.1, 3]));
+  });
+
+  it('a gap too small for every word is used first, and only the rest is borrowed', () => {
+    expect(withSpokenSpans(SMALL_GAP)).toEqual(words(['a', 1, 2], ['b', 2, 2.05], ['c', 2.05, 2.1], ['d', 2.1, 3]));
+  });
+
+  it('never leaves the lending word shorter than 50 ms: the run shares what it can lend', () => {
+    expect(withSpokenSpans(SHORT_LENDER)).toEqual(words(['a', 1, 2], ['b', 2, 2.02], ['c', 2.02, 2.04], ['d', 2.04, 2.09]));
+  });
+
+  it('a run after the last timed word, with no gap, takes 50 ms each past its stamp', () => {
+    expect(withSpokenSpans(AT_END)).toEqual(words(['a', 1, 2], ['b', 2, 2.05], ['c', 2.05, 2.1]));
+  });
+
+  it('changes nothing when run a second time, in each of these shapes', () => {
+    for (const shape of [TWO, THREE, AT_START, NO_GAP, SMALL_GAP, SHORT_LENDER, AT_END]) {
+      const once = withSpokenSpans(shape);
+      expect(withSpokenSpans(once)).toEqual(once);
+    }
+  });
+
+  it('keeps every word of the run in the captions, with a gap and without one', () => {
+    const texts = (list: SourceWord[]) => deriveCaptionSegments(master(clip()), source(list))[0].words.map((w) => w.text);
+    expect(texts(TWO)).toEqual(['idea', 'is', 'so', 'simple.']);
+    expect(texts(NO_GAP)).toEqual(['a', 'b', 'c', 'd']);
+  });
+});
+
 describe('captions and a word stamped with no duration', () => {
   it('keeps a 0 ms word between two timed words, on the gap before it; its neighbours keep their timings', () => {
     expect(deriveCaptionSegments(master(clip()), source(TALK))).toEqual([
