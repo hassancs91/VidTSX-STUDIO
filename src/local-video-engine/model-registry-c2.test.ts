@@ -131,16 +131,20 @@ describe('C2: minimums', () => {
   const CARDS_GB = [4, 6, 8, 10, 12, 16, 20, 24] as const;
   const PANEL_DEFAULT_CLIP = {
     wan21: { width: 832, height: 480, frames: 81 },
-    wan22: { width: 1280, height: 704, frames: 121 },
+    wan22: { width: 832, height: 480, frames: 121 },
   } as const;
 
-  function fitTable(): Record<string, { runsFrom: number | null; noWeightOffloadFrom: number | null }> {
+  type Clip = { width: number; height: number; frames: number };
+
+  function fitTable(
+    clips: Record<'wan21' | 'wan22', Clip> = PANEL_DEFAULT_CLIP,
+  ): Record<string, { runsFrom: number | null; noWeightOffloadFrom: number | null }> {
     const table: Record<string, { runsFrom: number | null; noWeightOffloadFrom: number | null }> = {};
     for (const p of VIDEO_MODEL_CATALOG) {
       const family = p.meta.family;
       if (family !== 'wan21' && family !== 'wan22') continue;
       const at = (vramGB: number) =>
-        planVideoOffload({ family, modelSizeBytes: p.sizeBytes, ...PANEL_DEFAULT_CLIP[family] }, vramGB);
+        planVideoOffload({ family, modelSizeBytes: p.sizeBytes, ...clips[family] }, vramGB);
       table[p.id] = {
         runsFrom: CARDS_GB.find((gb) => at(gb)?.level !== 'over') ?? null,
         noWeightOffloadFrom:
@@ -162,6 +166,30 @@ describe('C2: minimums', () => {
       'wan21-t2v-14b-q4': { runsFrom: 16, noWeightOffloadFrom: 16 },
       'wan21-i2v-14b-480p-q4': { runsFrom: 20, noWeightOffloadFrom: 20 },
     });
+  });
+
+  // X52 (2026-11-17): the 5B's catalogue default went from 1280×704 to 832×480
+  // (33 frames kept). The plan's answers did not move with the size. At the
+  // catalogue clip an 8 GB card `fits` at both sizes (peak 6.1 of 7.3 GiB). At
+  // the panel's 5 s clip the peak is the tiled decode, which follows the frame
+  // count and not the size: 8.2 GiB with the weights in system memory, so the
+  // estimate is `over` on 8 GB (7.3 usable) at 832×480 as at 1280×704. The
+  // estimate knows nothing of the temporal tiling the runner sends since A3:
+  // the GPU re-test measures the real peak.
+  it('the 5B defaults to 832×480, and its fit row is the same at 1280×704 (X52)', () => {
+    const p = VIDEO_MODEL_CATALOG.find((m) => m.id === 'wan22-ti2v-5b-q4');
+    expect(p?.meta.defaults).toMatchObject({ width: 832, height: 480, frames: 33, fps: 24 });
+
+    const atNativeSize = fitTable({ ...PANEL_DEFAULT_CLIP, wan22: { width: 1280, height: 704, frames: 121 } });
+    expect(atNativeSize['wan22-ti2v-5b-q4']).toEqual({ runsFrom: 10, noWeightOffloadFrom: 12 });
+    expect(fitTable()['wan22-ti2v-5b-q4']).toEqual(atNativeSize['wan22-ti2v-5b-q4']);
+
+    const fiveSecondsOn8GB = planVideoOffload(
+      { family: 'wan22', modelSizeBytes: p?.sizeBytes ?? 0, ...PANEL_DEFAULT_CLIP.wan22 },
+      8,
+    );
+    expect(fiveSecondsOn8GB?.level).toBe('over');
+    expect(fiveSecondsOn8GB?.flags.offloadToCpu).toBe(true);
   });
 
   it.each(Object.keys(MINIMUMS).filter((id) => id.startsWith('wan')))(

@@ -266,8 +266,9 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     requirements: { minVramGB: 12, minRamGB: 24 },
     meta: {
       family: 'wan22',
-      // Wan 2.2 TI2V 5B is a native 720p/24fps model
-      defaults: fewStepDefaults('wan22-ti2v-5b-q4', { width: 1280, height: 704, frames: 33, fps: 24, steps: 20, cfgScale: 5.0, sampler: 'euler' }),
+      // Wan 2.2 TI2V 5B is a 24 fps model that goes up to 1280×704. The default
+      // is 832×480 (X52: the 480p clip is the 2.0 target; 1280×704 stays possible).
+      defaults: fewStepDefaults('wan22-ti2v-5b-q4', { width: 832, height: 480, frames: 33, fps: 24, steps: 20, cfgScale: 5.0, sampler: 'euler' }),
       capabilities: { t2v: true, i2v: true },
       useDiffusionModelFlag: true,
       companions: withFewStepLora('wan22-ti2v-5b-q4', WAN22_5B_COMPANIONS),

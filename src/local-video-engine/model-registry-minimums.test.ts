@@ -11,7 +11,7 @@ const GIB = 1024 ** 3;
 /** Videos panel default clip per family: 5 s at the family's fps (4n+1 frames). */
 const PANEL_DEFAULT_CLIP = {
   wan21: { width: 832, height: 480, frames: 81 },
-  wan22: { width: 1280, height: 704, frames: 121 },
+  wan22: { width: 832, height: 480, frames: 121 },
 } as const;
 /** OS + the Electron app + sd-cli's own host buffers, GiB (14B measured: no thrash at 32 GB). */
 const HOST_HEADROOM_GIB = 8;
