@@ -62,6 +62,8 @@ export function ImageModelsContent() {
     onResume: lib.resumeDownload,
     onCancel: lib.cancelDownload,
     onOpenExternal: lib.openExternal,
+    // X94: a link-only entry asks for its licence before "Get ↗" opens the source page.
+    onOpenSource: gate.guard(licencesOf, (_id: string, url: string) => lib.openExternal(url), 'open-page'),
   };
 
   const handleImport = async () => {

@@ -6,6 +6,7 @@ import {
   licenceSteps,
   profileLicences,
   runLicenceGate,
+  sourcePageAsksFirst,
   type LicenceGateDeps,
   type LicenceStep,
 } from './licence-gate';
@@ -89,6 +90,41 @@ describe('licenceSteps', () => {
     ]);
     expect(licenceSteps([RAIL, NC], ['openrail-m']).map((s) => s.licence.id)).toEqual(['flux-dev-nc']);
     expect(licenceSteps([RAIL, NC], ['openrail-m', 'flux-dev-nc'])).toEqual([]);
+  });
+});
+
+describe('a link-only entry: "Get ↗" asks before its source page opens (X94)', () => {
+  it('the accepting button reads "Open the page" in the confirm and in the dialog; every other text stays', () => {
+    const [ack] = licenceSteps([RAIL], [], 'open-page');
+    const [dialog] = licenceSteps([NC], [], 'open-page');
+    expect(ack?.acceptLabel).toBe('Open the page');
+    expect(dialog?.acceptLabel).toBe('Open the page');
+    expect({ ...ack, acceptLabel: 'I understand' }).toEqual(licenceSteps([RAIL], [])[0]);
+    expect({ ...dialog, acceptLabel: 'Download' }).toEqual(licenceSteps([NC], [])[0]);
+    expect(dialog?.checkboxLabel).toBe(LICENCE_TEXT.nonCommercialCheckbox);
+  });
+
+  it('a permissive licence, or one already accepted, opens the page at once', () => {
+    expect(licenceSteps([MIT], [], 'open-page')).toEqual([]);
+    expect(licenceSteps([NC], [NC.id], 'open-page')).toEqual([]);
+  });
+
+  it('the gate asks with that button, stores the acceptance, then lets the page open', async () => {
+    const { gate, asked, stored } = deps([], [true]);
+    expect(await runLicenceGate([NC], gate, 'open-page')).toBe(true);
+    expect(asked.map((step) => step.acceptLabel)).toEqual(['Open the page']);
+    expect(stored).toEqual([NC.id]);
+  });
+
+  it('Cancel keeps the page closed and stores nothing', async () => {
+    const { gate, stored } = deps([], [false]);
+    expect(await runLicenceGate([NC], gate, 'open-page')).toBe(false);
+    expect(stored).toEqual([]);
+  });
+
+  it('asks on a link-only row only: beside a Download button "Get ↗" just shows the page', () => {
+    expect(sourcePageAsksFirst({ hasDownload: false })).toBe(true);
+    expect(sourcePageAsksFirst({ hasDownload: true })).toBe(false);
   });
 });
 

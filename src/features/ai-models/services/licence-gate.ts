@@ -15,6 +15,9 @@ import {
  */
 export type LicenceStepKind = 'acknowledge' | 'non-commercial-dialog';
 
+/** What an accepted step leads to: a download, or (X94) the source page of a link-only entry. */
+export type LicenceAction = 'download' | 'open-page';
+
 export interface LicenceStep {
   kind: LicenceStepKind;
   licence: ModelLicence;
@@ -44,13 +47,16 @@ export const LICENCE_TEXT = {
     `This download is covered by the licence "${name}". Under this licence the model may not be used commercially.`,
   nonCommercialCheckbox: 'I will not use this model for commercial work',
   nonCommercialAccept: 'Download',
+  /** A link-only entry ("Get ↗", then Import): the accepting button of the confirm and of the dialog. */
+  openPageAccept: 'Open the page',
   storeFailed: 'Your choice could not be saved. Try again.',
 } as const;
 
 type Licences = ReadonlyArray<ModelLicence | undefined>;
 
-function stepFor(licence: ModelLicence): LicenceStep | null {
+function stepFor(licence: ModelLicence, action: LicenceAction): LicenceStep | null {
   const note = licence.note?.trim();
+  const openPage = action === 'open-page';
   const shared = {
     licence,
     ...(note ? { note } : {}),
@@ -64,7 +70,7 @@ function stepFor(licence: ModelLicence): LicenceStep | null {
       title: LICENCE_TEXT.nonCommercialTitle,
       lead: LICENCE_TEXT.nonCommercialLead(licence.name),
       checkboxLabel: LICENCE_TEXT.nonCommercialCheckbox,
-      acceptLabel: LICENCE_TEXT.nonCommercialAccept,
+      acceptLabel: openPage ? LICENCE_TEXT.openPageAccept : LICENCE_TEXT.nonCommercialAccept,
     };
   }
   if (needsAcknowledgement(licence)) {
@@ -73,18 +79,34 @@ function stepFor(licence: ModelLicence): LicenceStep | null {
       ...shared,
       title: LICENCE_TEXT.acknowledgeTitle,
       lead: LICENCE_TEXT.acknowledgeLead(licence.name),
-      acceptLabel: LICENCE_TEXT.acknowledgeAccept,
+      acceptLabel: openPage ? LICENCE_TEXT.openPageAccept : LICENCE_TEXT.acknowledgeAccept,
     };
   }
   return null;
 }
 
-/** What the UI must show before a download, in order; empty = start the download. */
-export function licenceSteps(licences: Licences, acceptedIds: ReadonlyArray<string>): LicenceStep[] {
+/**
+ * What the UI must show before a download (or, with 'open-page', before the
+ * source page of a link-only entry opens), in order; empty = go ahead.
+ */
+export function licenceSteps(
+  licences: Licences,
+  acceptedIds: ReadonlyArray<string>,
+  action: LicenceAction = 'download',
+): LicenceStep[] {
   return licencesToAccept(licences, acceptedIds).flatMap((licence) => {
-    const step = stepFor(licence);
+    const step = stepFor(licence, action);
     return step ? [step] : [];
   });
+}
+
+/**
+ * X94: "Get ↗" asks first only on a link-only entry (no Download button: the
+ * user fetches the file on that page, then imports it). Beside a Download
+ * button the link only shows the page, and Download itself is the gated step.
+ */
+export function sourcePageAsksFirst(row: { hasDownload: boolean }): boolean {
+  return !row.hasDownload;
 }
 
 /** The licences one catalogue card's download is covered by: its own, then its companions'. */
@@ -119,10 +141,14 @@ async function settled(call: () => Promise<LicenceAcksGetResponse>): Promise<Lic
  * (main may refuse a download whose acceptance is not stored), false = the
  * user cancelled. A list that cannot be read counts as nothing accepted.
  */
-export async function runLicenceGate(licences: Licences, deps: LicenceGateDeps): Promise<boolean> {
+export async function runLicenceGate(
+  licences: Licences,
+  deps: LicenceGateDeps,
+  action: LicenceAction = 'download',
+): Promise<boolean> {
   if (!licences.some((licence) => licence !== undefined && needsAcceptance(licence))) return true;
   const loaded = await settled(deps.loadAccepted);
-  for (const step of licenceSteps(licences, loaded.success ? loaded.acceptedIds : [])) {
+  for (const step of licenceSteps(licences, loaded.success ? loaded.acceptedIds : [], action)) {
     let error: string | undefined;
     for (;;) {
       const accepted = await deps.ask(error ? { ...step, error } : step);

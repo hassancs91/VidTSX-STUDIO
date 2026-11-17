@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ModelLicence } from '@shared/model-library/licence';
-import { runLicenceGate, type LicenceStep } from '../services/licence-gate';
+import { runLicenceGate, type LicenceAction, type LicenceStep } from '../services/licence-gate';
 
 type Licences = ReadonlyArray<ModelLicence | undefined>;
 
@@ -9,7 +9,8 @@ type Licences = ReadonlyArray<ModelLicence | undefined>;
  * reads the accepted ids, shows each open step through `step` (render
  * `<LicencePrompt>` with `accept` / `cancel`), stores each acceptance, and
  * resolves false when the user cancels. `guard` wraps a download action so it
- * runs only after the gate passed.
+ * runs only after the gate passed; its third argument names what the accepted
+ * step leads to ('open-page' for the "Get ↗" of a link-only entry, X94).
  */
 export function useLicenceGate() {
   const [step, setStep] = useState<LicenceStep | null>(null);
@@ -42,15 +43,19 @@ export function useLicenceGate() {
   );
 
   const ensureAccepted = useCallback(
-    async (licences: Licences): Promise<boolean> => {
+    async (licences: Licences, action?: LicenceAction): Promise<boolean> => {
       if (running.current) return false;
       running.current = true;
       try {
-        return await runLicenceGate(licences, {
-          loadAccepted: () => window.api.licenceAcksGet(),
-          storeAccepted: (licenceId) => window.api.licenceAcksAdd({ licenceId }),
-          ask,
-        });
+        return await runLicenceGate(
+          licences,
+          {
+            loadAccepted: () => window.api.licenceAcksGet(),
+            storeAccepted: (licenceId) => window.api.licenceAcksAdd({ licenceId }),
+            ask,
+          },
+          action,
+        );
       } finally {
         running.current = false;
       }
@@ -59,9 +64,13 @@ export function useLicenceGate() {
   );
 
   const guard = useCallback(
-    (licencesOf: (id: string) => Licences, run: (id: string) => unknown) =>
-      async (id: string): Promise<void> => {
-        if (await ensureAccepted(licencesOf(id))) await run(id);
+    <Rest extends unknown[]>(
+      licencesOf: (id: string) => Licences,
+      run: (id: string, ...rest: Rest) => unknown,
+      action?: LicenceAction,
+    ) =>
+      async (id: string, ...rest: Rest): Promise<void> => {
+        if (await ensureAccepted(licencesOf(id), action)) await run(id, ...rest);
       },
     [ensureAccepted],
   );

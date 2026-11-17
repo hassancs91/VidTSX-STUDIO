@@ -6,6 +6,7 @@ import { FamilyBadge } from '../FamilyBadge';
 import { ROW_BUTTON } from '../row-button';
 import { FitBadge } from '../FitBadge';
 import { LicenceLine } from '../LicenceLine';
+import { sourcePageAsksFirst } from '../../services/licence-gate';
 import { TierChip } from './TierChip';
 
 /** The download actions every catalog list threads through to its rows. */
@@ -15,6 +16,8 @@ export interface CatalogRowActions {
   onResume: (id: string) => void;
   onCancel: (id: string) => void;
   onOpenExternal?: (url: string) => void;
+  /** "Get ↗" on a link-only entry (X94): the licence gate runs before the source page opens. */
+  onOpenSource?: (id: string, url: string) => void;
 }
 
 interface CatalogModelRowProps extends CatalogRowActions {
@@ -28,8 +31,11 @@ interface CatalogModelRowProps extends CatalogRowActions {
  * Download (or Get ↗ for link-only entries) on the right — a download in
  * flight replaces the actions with the shared progress cell.
  */
-export function CatalogModelRow({ row, download, onDownload, onPause, onResume, onCancel, onOpenExternal }: CatalogModelRowProps) {
+export function CatalogModelRow({ row, download, onDownload, onPause, onResume, onCancel, onOpenExternal, onOpenSource }: CatalogModelRowProps) {
   const sourceUrl = row.sourceUrl;
+  // A link-only entry gets its file from that page, so its licence is asked first (X94).
+  const openSource = (url: string) =>
+    onOpenSource && sourcePageAsksFirst(row) ? onOpenSource(row.id, url) : onOpenExternal?.(url);
   return (
     <div className="flex items-center gap-2 border-b border-border px-3 py-2 last:border-b-0" data-catalog-row={row.id}>
       <div className="min-w-0 flex-1">
@@ -63,7 +69,8 @@ export function CatalogModelRow({ row, download, onDownload, onPause, onResume, 
           {sourceUrl && onOpenExternal && (
             <button
               type="button"
-              onClick={() => onOpenExternal(sourceUrl)}
+              onClick={() => openSource(sourceUrl)}
+              data-catalog-get={row.hasDownload ? 'page' : 'link-only'}
               className={`h-[24px] px-2 text-[10px] ${row.hasDownload ? ROW_BUTTON.outline : ROW_BUTTON.main}`}
               title={row.hasDownload ? sourceUrl : 'Opens the model page — download the file there, then Import it'}
             >
