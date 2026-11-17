@@ -13,6 +13,7 @@ import { extensionsOfKind, isPlayableMediaKind, mediaKindOf } from '../../../sha
 import { getProjectCacheDir, getProjectDir } from './studio-paths';
 import { parseSvgDimensions } from './svg-dimensions';
 import { gaplessDuration, readMp3Gapless } from './mp3-gapless';
+import { streamHasAlpha } from './probe-alpha';
 
 const log = logEngine.createLogger('StudioMediaImport');
 
@@ -60,6 +61,8 @@ interface FfprobeStream {
   height?: number;
   r_frame_rate?: string;
   avg_frame_rate?: string;
+  pix_fmt?: string;
+  tags?: Record<string, string | undefined>;
   disposition?: { attached_pic?: number };
 }
 
@@ -135,6 +138,9 @@ export async function probeMedia(filePath: string, kind: StudioAssetKind): Promi
     fps: kind === 'video' ? parseFps(videoStream) : undefined,
     hasAudio: audioStream !== undefined,
     codec: videoStream?.codec_name ?? audioStream?.codec_name,
+    // A video records true OR false, so only an asset from before 2.0 (no flag
+    // at all) makes the export probe it again (X126, export-alpha.ts).
+    ...(kind === 'video' ? { hasAlpha: streamHasAlpha(videoStream) } : {}),
   };
 }
 

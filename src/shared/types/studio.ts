@@ -35,6 +35,13 @@ export interface StudioAssetProbe {
   fps?: number;
   hasAudio: boolean;
   codec?: string;
+  /**
+   * Video only: the picture carries transparency (a VP8 / VP9 WebM tagged
+   * `alpha_mode=1`, or a pixel format with an alpha plane), so an export
+   * extracts its frames with alpha (X126). Absent on assets probed before
+   * 2.0: the export probes those itself, there is no migration.
+   */
+  hasAlpha?: boolean;
 }
 
 export type StudioCacheStatus = 'pending' | 'generating' | 'ready' | 'error';

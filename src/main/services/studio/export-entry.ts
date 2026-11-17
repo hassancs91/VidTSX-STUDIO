@@ -37,6 +37,7 @@ import { getProjectCacheDir, getShotVersionPath } from './studio-paths';
 import { shotVersionFiles } from './shot-version-files';
 import { writeExportContext } from './export-engines/export-context';
 import type { ExportSource } from '../../../shared/studio/export-source';
+import { resolveAlphaFlags } from './export-alpha';
 
 const log = logEngine.createLogger('StudioExport');
 
@@ -229,8 +230,13 @@ export async function createExportEntry(
       }
     }
   }
+  // X126: a clip whose file carries transparency (a template overlay's WebM)
+  // is extracted with alpha, or it paints black over the tracks below. Assets
+  // imported before 2.0 have no flag and are probed here; a proxy is H.264 and
+  // never has alpha.
+  const alphaProject = await resolveAlphaFlags(project, new Set(Object.keys(sourcePaths)));
   const serialized = serializeTimeline(
-    project,
+    alphaProject,
     (assetId) => {
       const asset = byId.get(assetId);
       if (!asset) return null;
