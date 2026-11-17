@@ -65,8 +65,9 @@ interface Props {
   memoryProposal?: ReactNode;
   /**
    * W7 (embedded form): a pending `ask_user` card rendered under the
-   * conversation, for hosts with no stage to put it on — the TSX Creator's
-   * Agent mode. The Agents workspace leaves this unset and uses the stage.
+   * conversation, for a host with no stage to put it on. No screen passes it
+   * today: the TSX Creator, which did, now works through its builder panel.
+   * The Agents workspace leaves this unset and uses the stage.
    */
   interactionCard?: ReactNode;
   /** W7: the host owns the provider / model / brand pickers (the Creator

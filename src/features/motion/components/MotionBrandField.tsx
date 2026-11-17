@@ -1,5 +1,5 @@
-// The Creator's brand picker with its swatch strip (decision 7: one picker
-// feeds both the prompt pipeline and, in Agent mode, the session).
+// The Creator's brand picker with its swatch strip (decision 7: one picker —
+// the brand chosen here goes into the build request the builder works from).
 
 import type { StudioBrand } from '@shared/types/asset-library';
 
