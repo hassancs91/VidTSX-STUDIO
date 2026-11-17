@@ -1,5 +1,6 @@
 import type { ProfileModelIpc } from '@shared/ipc/types';
 import type { HardwareTier } from '@shared/model-library/fit';
+import { mayBeRecommended } from '@shared/model-library/licence';
 import type { CatalogRowData } from '../types';
 
 /** Laptop first — the order the Recommended list reads in (redesign §3.4 / §3.5). */
@@ -31,12 +32,13 @@ export interface CatalogSections<T> {
  * a disclosure with search. Installed entries belong to neither — they are on
  * the Installed panel above.
  */
-export function splitCatalogSections<T extends Pick<ProfileModelIpc, 'installed' | 'recommended' | 'tier'>>(
+export function splitCatalogSections<T extends Pick<ProfileModelIpc, 'installed' | 'recommended' | 'tier' | 'licence'>>(
   profiles: readonly T[],
 ): CatalogSections<T> {
   const uninstalled = profiles.filter((p) => !p.installed);
   return {
-    recommended: sortByTier(uninstalled.filter((p) => p.recommended)),
+    // A non-commercial model is never recommended (decision 2), whatever its flag says.
+    recommended: sortByTier(uninstalled.filter((p) => p.recommended && (!p.licence || mayBeRecommended(p.licence)))),
     all: uninstalled,
   };
 }
@@ -65,5 +67,6 @@ export function profileToCatalogRow(profile: ProfileModelIpc): CatalogRowData {
     ...(profile.tier ? { tier: profile.tier } : {}),
     ...(profile.fit ? { fit: profile.fit } : {}),
     ...(profile.verifiedOn ? { verifiedOn: profile.verifiedOn } : {}),
+    ...(profile.licence ? { licence: profile.licence } : {}),
   };
 }

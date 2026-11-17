@@ -205,6 +205,10 @@ export interface ElectronAPI {
   videoStudioFolderDelete: (data: import('../../shared/ipc/types').VideoStudioFolderDeleteRequest) => Promise<import('../../shared/ipc/types').VideoStudioFolderDeleteResponse>;
   videoStudioMoveToFolder: (data: import('../../shared/ipc/types').VideoStudioMoveToFolderRequest) => Promise<import('../../shared/ipc/types').VideoStudioMoveToFolderResponse>;
 
+  // Model licence acknowledgements (L2)
+  licenceAcksGet: () => Promise<import('../../shared/ipc/types').LicenceAcksGetResponse>;
+  licenceAcksAdd: (data: import('../../shared/ipc/types').LicenceAcksAddRequest) => Promise<import('../../shared/ipc/types').LicenceAcksAddResponse>;
+
   // Settings operations
   settingsGet: () => Promise<SettingsGetResponse>;
   settingsSetOutputFolder: (data: SettingsSetOutputFolderRequest) => Promise<SettingsSetOutputFolderResponse>;

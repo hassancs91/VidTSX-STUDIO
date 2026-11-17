@@ -5,6 +5,7 @@ import { DownloadCell } from '../DownloadCell';
 import { FamilyBadge } from '../FamilyBadge';
 import { ROW_BUTTON } from '../row-button';
 import { FitBadge } from '../FitBadge';
+import { LicenceLine } from '../LicenceLine';
 import { TierChip } from './TierChip';
 
 /** The download actions every catalog list threads through to its rows. */
@@ -47,6 +48,7 @@ export function CatalogModelRow({ row, download, onDownload, onPause, onResume, 
           {row.sizeLabel}
           {row.hint ? ` · ${row.hint}` : ''}
         </div>
+        <LicenceLine licence={row.licence} onOpenExternal={onOpenExternal} />
       </div>
 
       {download ? (

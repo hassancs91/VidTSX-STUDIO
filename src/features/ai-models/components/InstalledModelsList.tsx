@@ -1,3 +1,4 @@
+import type { ModelLicence } from '@shared/model-library/licence';
 import { useState } from 'react';
 import { Settings2 } from 'lucide-react';
 import { Panel, StatusBadge } from '@shared/components';
@@ -7,6 +8,7 @@ import type { ModelDownloadStatus } from '../hooks/useImageLibrary';
 import { missingCompanionRow } from '../services/model-row-labels';
 import { DownloadCell } from './DownloadCell';
 import { FamilyBadge } from './FamilyBadge';
+import { LicenceLine } from './LicenceLine';
 import { FitBadge } from './FitBadge';
 import { ROW_BUTTON } from './row-button';
 
@@ -48,6 +50,8 @@ interface InstalledModelsListProps {
   onDownloadCompanions?: (modelId: string) => void;
   /** The message of a failed companion download, keyed by model id; shown under that row. */
   rowErrors?: Record<string, string>;
+  /** Licence by catalogue model id (`licencesByModelId(scan.profiles)`); a custom model has none. */
+  licences?: Record<string, ModelLicence>;
   onPauseDownload?: (modelId: string) => void;
   onResumeDownload?: (modelId: string) => void;
   onCancelDownload?: (modelId: string) => void;
@@ -58,6 +62,7 @@ function InstalledRow({
   active,
   download,
   error,
+  licence,
   onUse,
   onDelete,
   onReveal,
@@ -73,6 +78,7 @@ function InstalledRow({
   active: boolean;
   download?: ModelDownloadStatus;
   error?: string;
+  licence?: ModelLicence;
   onUse?: (id: string) => void;
   onDelete: (id: string) => void;
   onReveal: () => void;
@@ -101,6 +107,7 @@ function InstalledRow({
           <div className="text-[9px] text-text-dim font-mono truncate">
             {formatBytes(model.sizeBytes)} · {usageLabel(model.lastUsedAt, model.useCount)}
           </div>
+          <LicenceLine licence={licence} onOpenExternal={onOpenExternal} />
         </div>
 
         {downloading ? (
@@ -191,6 +198,7 @@ export function InstalledModelsList({
   onOpenExternal,
   downloads,
   rowErrors,
+  licences,
   onDownloadCompanions,
   onPauseDownload,
   onResumeDownload,
@@ -221,6 +229,7 @@ export function InstalledModelsList({
               active={activeModelId === m.id}
               download={downloads?.[m.id]}
               error={rowErrors?.[m.id]}
+              licence={licences?.[m.id]}
               onUse={onUse}
               onDelete={onDelete}
               onReveal={onReveal}

@@ -4,8 +4,12 @@ import type { InstalledModelIpc, ModelSetupConfig } from '@shared/ipc/types';
 import { useImageModelParams } from '@renderer/hooks/useImageModelParams';
 import { hasAnyImageParams } from '@shared/presets/image-model-params';
 import { useImageLibrary } from '../hooks/useImageLibrary';
+import { useLicenceGate } from '../hooks/useLicenceGate';
 import { profileToCatalogRow, splitCatalogSections } from '../services/catalog-sections';
+import { profileLicences } from '../services/licence-gate';
+import { licencesByModelId } from '../services/licence-line';
 import { InstalledModelsList } from './InstalledModelsList';
+import { LicencePrompt } from './LicencePrompt';
 import { ModelSetupDialog, type ModelSetupResult } from './ModelSetupDialog';
 import { ModelParamsDialog } from './ModelParamsDialog';
 import { ImageToolsSection } from './ImageToolsSection';
@@ -39,6 +43,7 @@ type SetupTarget =
 export function ImageModelsContent() {
   const lib = useImageLibrary();
   const params = useImageModelParams();
+  const gate = useLicenceGate();
   const [setupTarget, setSetupTarget] = useState<SetupTarget | null>(null);
   const [paramsTarget, setParamsTarget] = useState<InstalledModelIpc | null>(null);
 
@@ -47,8 +52,12 @@ export function ImageModelsContent() {
     return { recommended: split.recommended.map(profileToCatalogRow), all: split.all.map(profileToCatalogRow) };
   }, [lib.scan.profiles]);
 
+  // Licence first (plan L2): the confirm or the dialog runs before either download starts.
+  const licencesOf = (id: string) => profileLicences(lib.scan.profiles, id);
+  const installedLicences = useMemo(() => licencesByModelId(lib.scan.profiles), [lib.scan.profiles]);
+
   const catalogActions = {
-    onDownload: lib.downloadProfile,
+    onDownload: gate.guard(licencesOf, lib.downloadProfile),
     onPause: lib.pauseDownload,
     onResume: lib.resumeDownload,
     onCancel: lib.cancelDownload,
@@ -101,7 +110,8 @@ export function ImageModelsContent() {
           hasParams={(id) => hasAnyImageParams(params.get(LOCAL_PROVIDER_ID, id))}
           onOpenExternal={lib.openExternal}
           downloads={lib.downloads}
-          onDownloadCompanions={lib.downloadCompanions}
+          licences={installedLicences}
+          onDownloadCompanions={gate.guard(licencesOf, lib.downloadCompanions)}
           onPauseDownload={lib.pauseDownload}
           onResumeDownload={lib.resumeDownload}
           onCancelDownload={lib.cancelDownload}
@@ -134,6 +144,8 @@ export function ImageModelsContent() {
           onCancel={() => setParamsTarget(null)}
         />
       )}
+
+      <LicencePrompt step={gate.step} onAccept={gate.accept} onCancel={gate.cancel} onOpenExternal={lib.openExternal} />
 
       {setupTarget && (
         <ModelSetupDialog
