@@ -8,7 +8,7 @@ interface ErrorBannerProps {
 
 export function ErrorBanner({ message, details, onDismiss }: ErrorBannerProps) {
   return (
-    <div className="text-[11px] text-accent-red bg-accent-red/10 rounded-[6px] px-3 py-2">
+    <div className="text-[11px] text-accent-red bg-accent-red/[0.07] border border-accent-red/25 rounded-[8px] px-[11px] py-[7px]">
       <div className="flex items-start justify-between gap-2">
         <span>{message}</span>
         {onDismiss && (

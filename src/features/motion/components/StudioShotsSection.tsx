@@ -12,6 +12,9 @@ import { useEffect, useState } from 'react';
 import type { StudioShotLibraryProjectIpc } from '../../../shared/ipc/types';
 import { ChevronIcon, TsxIcon, ProjectIcon } from '@shared/components/library-icons';
 
+// Same flat rows as the library above it (MotionLibraryPanel).
+const ROW = 'flex items-center gap-1 px-2 transition-colors rounded-[8px] hover:bg-app-hover';
+
 interface StudioShotsSectionProps {
   onLoadVersion: (filePath: string, folderPath: string) => void;
   /** The folder open in the editor — highlights the matching shot row. */
@@ -68,8 +71,7 @@ export function StudioShotsSection({ onLoadVersion, activeFolderPath, refreshKey
   return (
     <>
       <div className="flex items-center gap-2 px-1 pt-2 pb-0.5">
-        <span className="text-[10px] text-text-dim uppercase tracking-wider">Studio</span>
-        <div className="flex-1 h-px bg-border" />
+        <span className="font-mono text-[10px] text-text-dim uppercase tracking-[0.14em]">Studio</span>
       </div>
 
       {projects.map((project) => {
@@ -77,10 +79,9 @@ export function StudioShotsSection({ onLoadVersion, activeFolderPath, refreshKey
         return (
           <div
             key={project.projectId}
-            className="rounded-[6px] overflow-hidden bg-app-base"
-            style={{ border: '0.5px solid var(--color-border)' }}
+            className="rounded-[8px]"
           >
-            <div className="flex items-center gap-1 px-2 py-1.5 transition-colors hover:bg-app-hover text-text-secondary">
+            <div className={`${ROW} py-1.5 text-text-secondary`}>
               <button
                 onClick={() => {
                   if (!isExpanded) refresh();
@@ -102,11 +103,11 @@ export function StudioShotsSection({ onLoadVersion, activeFolderPath, refreshKey
               >
                 {project.projectName}
               </span>
-              <span className="text-[10px] text-text-dim shrink-0">{project.shots.length}</span>
+              <span className="font-mono text-[10px] text-text-dim shrink-0">{project.shots.length}</span>
             </div>
 
             {isExpanded && (
-              <div className="flex flex-col" style={{ borderTop: '0.5px solid var(--color-border)' }}>
+              <div className="flex flex-col gap-0.5 pl-3 pr-1 pb-1">
                 {project.shots.map((shot) => {
                   const newest = shot.versions[shot.versions.length - 1];
                   const shotKey = shot.folderPath;
@@ -115,8 +116,8 @@ export function StudioShotsSection({ onLoadVersion, activeFolderPath, refreshKey
                   return (
                     <div key={shotKey}>
                       <div
-                        className={`flex items-center gap-1 pl-4 pr-2 py-1 transition-colors cursor-pointer hover:bg-app-hover ${
-                          isActive ? 'text-accent-light' : 'text-text-muted'
+                        className={`${ROW} py-1 cursor-pointer ${
+                          isActive ? 'bg-app-hover text-text-primary font-semibold shadow-fringe' : 'text-text-muted'
                         }`}
                         onClick={() => {
                           openShotFresh(shot.folderPath);
@@ -136,7 +137,7 @@ export function StudioShotsSection({ onLoadVersion, activeFolderPath, refreshKey
                           <TsxIcon />
                         </span>
                         <span className="text-[12px] truncate flex-1">{shot.name}</span>
-                        <span className="text-[9px] text-text-dim shrink-0">
+                        <span className="font-mono text-[9px] font-normal text-text-dim shrink-0">
                           {newest ? (/v(\d+)\.tsx$/.exec(newest)?.[0]?.replace('.tsx', '') ?? '') : ''}
                         </span>
                       </div>
@@ -146,7 +147,7 @@ export function StudioShotsSection({ onLoadVersion, activeFolderPath, refreshKey
                           return (
                             <div
                               key={versionPath}
-                              className="flex items-center gap-1 pl-9 pr-2 py-1 text-[11px] text-text-muted transition-colors cursor-pointer hover:bg-app-hover"
+                              className="flex items-center gap-1 pl-7 pr-2 py-1 rounded-[8px] text-[11px] text-text-muted transition-colors cursor-pointer hover:bg-app-hover"
                               onClick={() => onLoadVersion(versionPath, shot.folderPath)}
                             >
                               <span className="shrink-0 text-text-dim">

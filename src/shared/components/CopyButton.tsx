@@ -29,7 +29,7 @@ export function CopyButton({ value, title = 'Copy', size = 26, className = '' }:
         e.stopPropagation();
         void copy(value);
       }}
-      className={`shrink-0 flex items-center justify-center rounded-[6px] transition-colors ${
+      className={`shrink-0 flex items-center justify-center rounded-[8px] transition-colors ${
         copied ? 'text-accent-green' : 'text-text-muted hover:text-text-primary hover:bg-app-hover'
       } ${className}`}
       style={{ width: size, height: size }}

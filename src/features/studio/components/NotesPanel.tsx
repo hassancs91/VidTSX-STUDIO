@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { FilePlus, RefreshCw, Trash2 } from 'lucide-react';
 import { useProjectNotes } from '../hooks/useProjectNotes';
+import { LOOK } from './prism-look';
 
 interface Props {
   projectId: string;
@@ -31,7 +32,7 @@ export function NotesPanel({ projectId }: Props) {
         className="flex items-center gap-2 px-3 h-[32px] shrink-0"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">Notes</span>
+        <span className={`text-[10px] ${LOOK.sectionLabel}`}>Notes</span>
         <div className="flex-1" />
         <span className="text-[10px] text-text-ghost">
           {notes.status === 'saving' ? 'Saving…' : notes.status === 'saved' ? 'Saved' : notes.status === 'error' ? 'Error' : ''}
@@ -69,11 +70,10 @@ export function NotesPanel({ projectId }: Props) {
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="Note name"
-            className="flex-1 min-w-0 bg-app-deep text-text-primary text-[11px] px-2 py-1 rounded-[6px] focus:outline-none"
-            style={{ border: '0.5px solid var(--color-border)' }}
+            className={`flex-1 min-w-0 text-[11px] px-2 py-1 ${LOOK.field}`}
             data-notes-name
           />
-          <button type="submit" className="text-[11px] px-2 py-1 rounded-[6px] bg-accent text-white">
+          <button type="submit" className={`text-[11px] px-2 py-1 ${LOOK.btnQuiet}`}>
             Create
           </button>
           <button type="button" onClick={() => setNaming(false)} className="text-[11px] text-text-muted hover:text-text-primary">
@@ -99,7 +99,7 @@ export function NotesPanel({ projectId }: Props) {
               data-note-row={note.name}
             >
               <span className="flex-1 min-w-0 truncate text-[11px] text-text-primary">{note.name}</span>
-              <span className="text-[10px] text-text-ghost">{(note.size / 1024).toFixed(1)} KB</span>
+              <span className="text-[10px] text-text-dim">{(note.size / 1024).toFixed(1)} KB</span>
               <button
                 type="button"
                 title="Delete note"
@@ -123,7 +123,7 @@ export function NotesPanel({ projectId }: Props) {
           spellCheck={false}
           placeholder="Write in Markdown."
           data-notes-editor
-          className="flex-1 min-h-0 w-full resize-none bg-app-deep text-text-primary text-[12px] leading-relaxed px-3 py-2.5 focus:outline-none placeholder:text-text-ghost"
+          className="flex-1 min-h-0 w-full resize-none bg-app-deep text-text-primary text-[12px] leading-relaxed px-3 py-2.5 focus:outline-none placeholder:text-text-dim"
         />
       ) : (
         <div className="flex-1 min-h-0 flex items-center justify-center text-[11px] text-text-ghost px-4 text-center">

@@ -154,7 +154,7 @@ export function PreviewPanel({
               : 'Preview speed — monitoring only, the export is unaffected (Shift+click for slower)'
           }
           aria-label="Cycle preview playback speed"
-          className="h-[22px] px-1.5 rounded-[5px] text-[10px] font-mono tabular-nums text-text-muted hover:bg-app-hover hover:text-text-secondary transition-colors disabled:opacity-40 disabled:cursor-default"
+          className="h-[22px] px-1.5 rounded-[6px] text-[10px] font-mono tabular-nums text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors disabled:opacity-40 disabled:cursor-default"
         >
           {playbackRate}×
         </button>
@@ -169,8 +169,8 @@ export function PreviewPanel({
             }
             aria-label="Toggle filters in preview"
             data-filters-preview={filtersInPreview ? 'on' : 'off'}
-            className={`flex items-center justify-center w-[26px] h-[22px] rounded-[5px] transition-colors ${
-              filtersInPreview ? 'text-text-secondary bg-app-active' : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
+            className={`flex items-center justify-center w-[26px] h-[22px] rounded-[6px] transition-colors ${
+              filtersInPreview ? 'text-accent bg-app-active' : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
             }`}
           >
             <Palette size={13} strokeWidth={1.5} />
@@ -178,7 +178,7 @@ export function PreviewPanel({
         )}
         <div className="flex-1" />
         {proxiesPending > 0 && (
-          <span className="text-[10px] text-text-ghost">
+          <span className="text-[10px] text-text-dim">
             Building {proxiesPending} preview prox{proxiesPending === 1 ? 'y' : 'ies'}…
           </span>
         )}
@@ -201,7 +201,7 @@ function TransportButton({
       onClick={onClick}
       title={label}
       aria-label={label}
-      className="flex items-center justify-center w-[26px] h-[22px] rounded-[5px] text-text-muted hover:bg-app-hover hover:text-text-secondary transition-colors"
+      className="flex items-center justify-center w-[26px] h-[22px] rounded-[6px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors"
     >
       {children}
     </button>

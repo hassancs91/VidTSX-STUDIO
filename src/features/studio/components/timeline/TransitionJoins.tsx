@@ -62,12 +62,12 @@ export function TransitionJoins({
         const fill = warning === 'not-installed'
           ? 'var(--color-accent-amber)'
           : transition && !warning
-            ? 'var(--color-accent-light)'
-            : 'rgba(0,0,0,0.55)';
+            ? 'var(--color-accent-lilac)'
+            : 'var(--color-app-deep)';
         const edge = warning
           ? 'var(--color-accent-amber)'
           : transition
-            ? 'var(--color-accent-light)'
+            ? 'var(--color-accent-lilac)'
             : 'var(--color-border-hover)';
         return (
           <button

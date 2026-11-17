@@ -20,6 +20,7 @@ import {
 } from '@shared/render-presets';
 import { estimateExport, formatEstimate, heavyFootageOf, measuredExportRate } from '../services/export-estimate';
 import { ExportOutputSection } from './ExportOutputSection';
+import { LOOK } from './prism-look';
 
 /** localStorage key that reveals the dev verification controls (D5). */
 export const EXPORT_VERIFY_FLAG = 'vidtsx:export-verify';
@@ -218,22 +219,21 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, jobs
           return (
             <label
               key={status.id}
-              className={`flex items-start gap-2 p-2 rounded-[6px] cursor-pointer ${
-                status.available ? 'bg-app-base hover:bg-app-hover' : 'bg-app-base opacity-60 cursor-not-allowed'
-              }`}
-              style={{ border: `0.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}` }}
+              className={`flex items-start gap-2 p-2 rounded-[10px] border bg-app-base transition-colors ${
+                status.available ? 'cursor-pointer' : 'opacity-60 cursor-not-allowed'
+              } ${active ? LOOK.cardChosen : status.available ? LOOK.cardIdle : 'border-border-input'}`}
               data-export-engine={status.id}
             >
               <input
                 type="radio"
                 name="export-engine"
-                className="mt-0.5"
+                className="mt-0.5 accent-accent"
                 checked={active}
                 disabled={!status.available || busy}
                 onChange={() => setSelected(status.id)}
               />
               <div className="flex-1 min-w-0">
-                <div className="text-[11px] text-text-primary">{def.label}</div>
+                <div className="text-[11px] font-semibold text-text-primary">{def.label}</div>
                 <div className="text-[10px] text-text-dim">{def.description}</div>
                 {def.reportsCopiedShare && !def.compositesShots && copied !== null && (
                   <div className="text-[10px] text-text-muted mt-0.5" data-export-copied={copied}>
@@ -275,14 +275,14 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, jobs
         )}
 
         {verifyAvailable && (
-          <div className="flex flex-col gap-1 p-2 rounded-[6px] bg-app-base" style={{ border: '0.5px dashed var(--color-border)' }} data-export-verify>
+          <div className="flex flex-col gap-1 p-2 rounded-[8px] border border-dashed border-border-input bg-app-base" data-export-verify>
             <label className="flex items-center gap-2 text-[11px] text-text-muted cursor-pointer">
-              <input type="checkbox" checked={verify} disabled={busy} onChange={(e) => setVerify(e.target.checked)} />
+              <input type="checkbox" className="accent-accent" checked={verify} disabled={busy} onChange={(e) => setVerify(e.target.checked)} />
               Verify (dev): export again through another engine and report the pixel diff + audio offset
             </label>
             {verify && (
               <select
-                className="bg-app-base border border-border rounded px-2 py-1 text-[11px] text-text-secondary outline-none"
+                className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[11px] text-text-primary outline-none focus:border-accent"
                 value={verifyAgainst}
                 disabled={busy}
                 onChange={(e) => setVerifyAgainst(e.target.value as ExportEngineId)}
@@ -301,7 +301,7 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, jobs
           <Button variant="secondary" size="sm" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
-          <Button variant="primary" size="sm" onClick={() => void handleExport()} disabled={busy || loading} data-export-confirm>
+          <Button variant="hero" size="sm" onClick={() => void handleExport()} disabled={busy || loading} data-export-confirm>
             {busy ? 'Preparing…' : rangeLabel ? 'Export range' : 'Export'}
           </Button>
         </div>

@@ -45,8 +45,7 @@ export function SyncCheckPanel({ state, onCancel, onDismiss, onOpenReport }: Syn
       {state.status === 'error' && (
         <div className="flex items-start gap-2">
           <div
-            className="flex-1 text-[11px] text-accent-red p-2 rounded"
-            style={{ backgroundColor: 'rgba(240, 149, 149, 0.1)' }}
+            className="flex-1 text-[11px] text-accent-red p-2 rounded-[8px] border border-accent-red/25 bg-accent-red/[0.07]"
             data-sync-check-error
           >
             {state.message}
@@ -67,7 +66,7 @@ export function SyncCheckPanel({ state, onCancel, onDismiss, onOpenReport }: Syn
           <div className="flex flex-col gap-1" data-sync-check-verdict={summary.tone}>
             <div className="flex items-center gap-2">
               <span
-                className="px-1.5 rounded text-[9px] font-semibold uppercase shrink-0"
+                className="px-1.5 rounded-[5px] font-mono text-[9px] font-semibold uppercase shrink-0"
                 style={{ color, border: `0.5px solid ${color}` }}
               >
                 {summary.label}

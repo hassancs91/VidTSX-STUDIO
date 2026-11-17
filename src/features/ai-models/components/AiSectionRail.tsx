@@ -27,7 +27,7 @@ export function AiSectionRail({ sections, active, onSelect }: AiSectionRailProps
         return (
           <div key={group} className="mb-3 last:mb-0">
             {caption && (
-              <div className="px-2 pb-1 pt-2 text-[9px] font-medium uppercase tracking-[0.06em] text-text-dim">
+              <div className="px-2 pb-1 pt-2 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-text-dim">
                 {caption}
               </div>
             )}
@@ -40,10 +40,10 @@ export function AiSectionRail({ sections, active, onSelect }: AiSectionRailProps
                   onClick={() => onSelect(section.id)}
                   aria-current={isActive ? 'page' : undefined}
                   data-ai-section={section.id}
-                  className={`mb-0.5 h-[26px] w-full rounded-[6px] px-2 text-left text-[11px] font-medium transition-colors duration-150 ${
+                  className={`mb-0.5 h-[26px] w-full rounded-[7px] px-2 text-left text-[11px] transition-colors duration-150 ${
                     isActive
-                      ? 'bg-app-active text-accent-light'
-                      : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
+                      ? 'bg-app-active font-semibold text-text-primary shadow-fringe'
+                      : 'font-medium text-text-muted hover:bg-app-hover hover:text-text-secondary'
                   }`}
                 >
                   {section.label}

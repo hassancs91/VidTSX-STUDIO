@@ -25,16 +25,16 @@ export function DescribeConsentDialog({
 }: DescribeConsentDialogProps) {
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-scrim backdrop-blur-[3px]"
       onClick={onCancel}
       data-consent-dialog
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-[400px] p-4 rounded-md bg-app-surface flex flex-col gap-3"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="w-[400px] p-4 rounded-[14px] bg-app-surface shadow-dialog flex flex-col gap-3"
+        style={{ border: '1px solid var(--color-border-hover)' }}
       >
-        <div className="text-[13px] font-medium text-text-primary">
+        <div className="font-display text-[13px] font-semibold tracking-[-0.01em] text-text-primary">
           Describe with AI sends images to the cloud
         </div>
         <div className="text-[11px] leading-[1.6] text-text-secondary">
@@ -48,7 +48,7 @@ export function DescribeConsentDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="px-3 py-1.5 rounded text-[12px] text-text-secondary hover:bg-app-hover"
+            className="px-3 py-1.5 rounded-[8px] border border-border-hover text-[12px] text-text-secondary hover:bg-app-hover hover:text-text-primary"
           >
             Cancel
           </button>
@@ -56,7 +56,7 @@ export function DescribeConsentDialog({
             type="button"
             onClick={onAllow}
             data-consent-allow
-            className="px-3 py-1.5 rounded bg-accent text-white text-[12px] font-medium hover:opacity-90"
+            className="px-3 py-1.5 rounded-[8px] bg-spectrum text-on-accent text-[12px] font-bold hover:brightness-110"
           >
             Allow and describe
           </button>

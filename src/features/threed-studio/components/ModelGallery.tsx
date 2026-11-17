@@ -3,6 +3,7 @@ import type { GalleryModel } from '../types';
 import { ModelCard } from './ModelCard';
 import { ModelLightbox } from './ModelLightbox';
 import { DeleteModelDialog } from './DeleteModelDialog';
+import { LOOK } from './prism-look';
 
 interface ModelGalleryProps {
   models: GalleryModel[];
@@ -49,13 +50,13 @@ export function ModelGallery({ models, loading, error, onRetry, onSaveAs, onSave
     return (
       <div className="flex flex-col items-center justify-center h-full text-text-dim gap-2">
         <span className="text-[13px]">{error}</span>
-        {onRetry && <button type="button" className="px-3 py-1 rounded text-[11px] bg-app-base border border-border text-text-secondary hover:border-accent" onClick={onRetry}>Retry</button>}
+        {onRetry && <button type="button" className={`px-3 py-1 text-[11px] ${LOOK.btnGhost}`} onClick={onRetry}>Retry</button>}
       </div>
     );
   }
 
   return (
-    <div className={models.length === 0 ? 'flex-1 min-h-0 flex flex-col p-4' : 'flex-1 min-h-0 overflow-auto p-4'}>
+    <div className={models.length === 0 ? 'flex-1 min-h-0 flex flex-col p-3' : 'flex-1 min-h-0 overflow-auto p-3'}>
       {models.length === 0 ? (
         <div className="flex flex-col items-center justify-center flex-1 text-text-dim">
           <svg width={48} height={48} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1} strokeLinecap="round" strokeLinejoin="round" className="mb-3 opacity-40">

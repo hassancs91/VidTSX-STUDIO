@@ -104,7 +104,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
 
   return (
     <div
-      className="flex flex-col border-b"
+      className="flex flex-col shrink-0 rounded-[12px] border bg-app-surface"
       style={{ borderColor: 'var(--color-border)' }}
     >
       <div className="flex items-center gap-3 px-3 py-2.5">
@@ -120,20 +120,20 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
 
         {/* Status icon */}
         <div
-          className="w-8 h-8 rounded flex items-center justify-center shrink-0"
+          className="w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0"
           style={{ backgroundColor: statusColors[job.status] }}
         >
-          <span className="text-white">
+          <span className={job.status === 'queued' || job.status === 'cancelled' ? 'text-text-primary' : 'text-on-accent'}>
             <PlayIcon />
           </span>
         </div>
 
         {/* Info */}
         <div className="flex-1 min-w-0">
-          <div className="text-[12px] text-text-primary truncate">
+          <div className="text-[12px] font-semibold text-text-primary truncate">
             {job.fileName}
           </div>
-          <div className="flex items-center gap-2 text-[10px] text-text-dim">
+          <div className="flex items-center gap-2 font-mono text-[10px] text-text-dim">
             <span>{formatLabel}</span>
             <span className="text-text-ghost">/</span>
             <span>{resolutionLabel}</span>
@@ -202,7 +202,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
             <>
               <button
                 onClick={() => setShowError(!showError)}
-                className="text-[11px] text-text-muted hover:text-text-secondary transition-colors"
+                className="rounded-[8px] border-[0.5px] border-border-hover px-[10px] py-[4px] text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors"
               >
                 {showError ? 'Hide' : 'Details'}
               </button>
@@ -218,8 +218,8 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
           style={{ marginLeft: 76 }}
         >
           <div
-            className="text-[10px] text-accent-red font-mono p-2 rounded"
-            style={{ backgroundColor: 'rgba(240, 149, 149, 0.1)' }}
+            className="text-[10px] text-accent-red font-mono p-2 rounded-[8px] border border-accent-red/25"
+            style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-red) 7%, transparent)' }}
           >
             {job.error}
           </div>

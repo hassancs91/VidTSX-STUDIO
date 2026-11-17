@@ -27,6 +27,7 @@ import {
   type CaptionComponent,
 } from '../hooks/useCaptionTemplates';
 import { Field, SliderField } from './inspector-controls';
+import { LOOK } from './prism-look';
 
 /** Preview loop length for a gallery card, in seconds. */
 const CARD_SECONDS = 3;
@@ -77,7 +78,7 @@ function CardComposition({
   palette: ReturnType<typeof resolveCaptionPalette>;
 }) {
   return (
-    <AbsoluteFill style={{ backgroundColor: '#101014' }}>
+    <AbsoluteFill style={{ backgroundColor: 'var(--color-app-player)' }}>
       <Template groups={groups} style={style} palette={palette} />
     </AbsoluteFill>
   );
@@ -220,12 +221,11 @@ export function CaptionsPanel({
                 <button
                   key={position}
                   onClick={() => onStyle({ position })}
-                  className={`flex-1 h-[24px] rounded-[5px] text-[10px] capitalize transition-colors ${
+                  className={`flex-1 h-[24px] rounded-[7px] border text-[10px] capitalize transition-colors ${
                     style.position === position
-                      ? 'bg-app-active text-text-primary'
-                      : 'text-text-muted hover:bg-app-hover'
+                      ? `border-border-hover ${LOOK.chosen}`
+                      : 'border-border-input text-text-muted hover:border-border-hover hover:text-text-secondary'
                   }`}
-                  style={{ border: '0.5px solid var(--color-border)' }}
                 >
                   {position}
                 </button>
@@ -406,14 +406,9 @@ function GalleryCard({
       onClick={onPick}
       title={template.description ?? template.name}
       data-caption-template={template.templateId}
-      className={`flex flex-col rounded-[6px] overflow-hidden text-left transition-colors ${
-        active ? 'bg-app-active' : 'bg-app-surface hover:bg-app-hover'
+      className={`flex flex-col rounded-[8px] overflow-hidden border text-left transition-colors ${
+        active ? `bg-app-hover ${LOOK.cardChosen}` : 'bg-app-surface border-border hover:border-border-hover hover:bg-app-raise'
       }`}
-      style={{
-        border: active
-          ? '0.5px solid var(--color-accent, #7F77DD)'
-          : '0.5px solid var(--color-border)',
-      }}
     >
       <div className="relative w-full bg-black" style={{ aspectRatio: '16 / 9' }}>
         {inputProps ? (
@@ -437,7 +432,7 @@ function GalleryCard({
       </div>
       <div className="px-1.5 py-1 flex items-center gap-1">
         {active && <Captions size={10} strokeWidth={2} className="text-accent shrink-0" />}
-        <span className="text-[10px] text-text-secondary truncate">{template.name}</span>
+        <span className={`text-[10px] truncate ${active ? 'text-text-primary' : 'text-text-secondary'}`}>{template.name}</span>
       </div>
     </button>
   );
@@ -449,7 +444,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       className="flex flex-col gap-2 p-2.5"
       style={{ borderBottom: '0.5px solid var(--color-border)' }}
     >
-      <span className="text-[11px] font-medium text-text-muted">{title}</span>
+      <span className={`text-[11px] ${LOOK.sectionLabel}`}>{title}</span>
       {children}
     </div>
   );

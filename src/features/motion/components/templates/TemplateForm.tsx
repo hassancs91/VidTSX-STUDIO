@@ -28,7 +28,7 @@ function groupControls(controls: TemplateControl[]): ControlGroup[] {
 
 function Heading({ children }: { children: string }) {
   return (
-    <div className="text-[9px] font-medium uppercase tracking-[0.08em] text-text-dim">{children}</div>
+    <div className="font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-text-dim">{children}</div>
   );
 }
 
@@ -57,7 +57,7 @@ export function TemplateForm({ session }: TemplateFormProps) {
           </svg>
           Templates
         </button>
-        <div className="text-[13px] font-medium text-text-primary">{manifest.name}</div>
+        <div className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">{manifest.name}</div>
         {manifest.description && (
           <div className="text-[10px] text-text-dim leading-snug line-clamp-3" title={manifest.description}>
             {manifest.description}
@@ -96,10 +96,10 @@ export function TemplateForm({ session }: TemplateFormProps) {
                     disabled={busy}
                     aria-pressed={active}
                     data-preset={preset.id}
-                    className={`px-2 py-[4px] rounded-[6px] text-[10px] transition-colors duration-150 cursor-pointer disabled:opacity-50 ${
-                      active ? 'bg-app-active text-accent-light' : 'text-text-muted hover:bg-app-hover'
+                    className={`px-2 py-[3px] rounded-full text-[10px] transition-colors duration-150 cursor-pointer disabled:opacity-50 ${
+                      active ? 'bg-app-active text-text-primary font-semibold' : 'text-text-muted hover:bg-app-hover'
                     }`}
-                    style={{ border: `0.5px solid ${active ? 'var(--color-accent)' : 'var(--color-border)'}` }}
+                    style={{ border: `0.5px solid ${active ? 'var(--color-border-hover)' : 'var(--color-border-input)'}` }}
                   >
                     {preset.name}
                   </button>

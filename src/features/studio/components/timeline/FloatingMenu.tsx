@@ -66,8 +66,8 @@ export function FloatingMenu({ x, y, items, onPick, onClose }: Props) {
   return createPortal(
     <div
       ref={ref}
-      className="fixed z-50 min-w-[132px] py-1 rounded-[6px] bg-app-surface shadow-lg"
-      style={{ left: x, top: Math.max(4, Math.min(y, maxY)), border: '0.5px solid var(--color-border)' }}
+      className="fixed z-50 min-w-[132px] py-1 rounded-[8px] overflow-hidden border border-border-hover bg-app-surface shadow-float"
+      style={{ left: x, top: Math.max(4, Math.min(y, maxY)) }}
       role="menu"
       onClick={stop}
       onDoubleClick={stop}
@@ -86,7 +86,7 @@ export function FloatingMenu({ x, y, items, onPick, onClose }: Props) {
             onPick(item.id);
             onClose();
           }}
-          className={`w-full text-left px-2.5 h-[26px] text-[11px] transition-colors disabled:opacity-30 disabled:cursor-default ${
+          className={`w-full text-left px-2.5 h-[26px] text-[11px] transition-colors focus-visible:-outline-offset-2 disabled:opacity-30 disabled:cursor-default ${
             item.danger
               ? 'text-accent-red hover:bg-app-hover'
               : 'text-text-secondary hover:bg-app-hover hover:text-text-primary'

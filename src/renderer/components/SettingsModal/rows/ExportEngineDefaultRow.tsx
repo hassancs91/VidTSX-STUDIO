@@ -17,7 +17,7 @@ export function ExportEngineDefaultRow({
 }) {
   const current = EXPORT_ENGINES.find((e) => e.id === renderDefaultExportEngine) ?? EXPORT_ENGINES[0];
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border" data-export-engine-default-row>
+    <div className="bg-app-base rounded-[10px] p-3 border border-border" data-export-engine-default-row>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] text-text-muted mb-1">
@@ -30,7 +30,7 @@ export function ExportEngineDefaultRow({
           <div className="text-[10px] text-text-dim mt-1 italic">{current.description}</div>
         </div>
         <select
-          className="bg-app-base border border-border rounded px-2 py-1 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer shrink-0"
+          className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer shrink-0"
           value={renderDefaultExportEngine}
           onChange={(e) => void setRenderDefaultExportEngine(e.target.value as ExportEngineId)}
           disabled={settingsLoading}

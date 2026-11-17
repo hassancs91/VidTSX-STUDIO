@@ -55,7 +55,7 @@ export function TrackHeader({
 
   return (
     <div
-      className={`group flex items-center gap-1 px-1.5 cursor-default ${
+      className={`group flex items-center gap-1 pl-1 pr-1.5 cursor-default ${
         selected ? 'bg-app-active' : 'hover:bg-app-hover'
       }`}
       style={{ height: TRACK_HEIGHT, borderBottom: '0.5px solid var(--color-border)' }}
@@ -77,8 +77,8 @@ export function TrackHeader({
         />
       ) : (
         <span
-          className={`text-[10px] font-medium flex-1 truncate ${
-            selected ? 'text-accent-light' : 'text-text-muted'
+          className={`text-[10px] font-medium flex-1 truncate -mr-[3px] ${
+            selected ? 'text-text-primary' : 'text-text-muted'
           }`}
           onDoubleClick={() => setEditing(true)}
         >
@@ -124,7 +124,7 @@ export function TrackHeader({
         className={`flex items-center justify-center w-[16px] h-[16px] rounded-[4px] transition-colors ${
           menuAt
             ? 'text-text-secondary'
-            : 'text-text-ghost opacity-0 group-hover:opacity-100 hover:text-text-secondary'
+            : 'text-text-dim opacity-0 group-hover:opacity-100 hover:text-text-secondary'
         }`}
       >
         <MoreVertical size={11} strokeWidth={1.5} />
@@ -168,7 +168,7 @@ function HeaderToggle({
         onClick();
       }}
       className={`flex items-center justify-center w-[16px] h-[16px] rounded-[4px] transition-colors ${
-        active ? 'text-accent-light' : 'text-text-ghost hover:text-text-secondary'
+        active ? 'text-accent' : 'text-text-dim hover:text-text-secondary'
       }`}
     >
       {children}

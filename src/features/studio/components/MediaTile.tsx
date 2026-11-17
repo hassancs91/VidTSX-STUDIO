@@ -41,11 +41,9 @@ export function MediaTile(props: AssetViewProps) {
   return (
     <div
       data-media-tile={asset.id}
-      className="group relative min-w-0 rounded-[5px] overflow-hidden bg-app-surface"
-      style={{
-        border: missing ? '0.5px solid var(--color-accent-red, #e5484d)' : '0.5px solid var(--color-border)',
-        boxShadow: selected ? '0 0 0 1.5px var(--color-accent)' : undefined,
-      }}
+      className={`group relative min-w-0 rounded-[8px] overflow-hidden bg-app-surface border ${
+        missing ? 'border-accent-red' : selected ? 'border-accent' : 'border-border'
+      } ${selected ? 'shadow-fringe' : ''}`}
       title={assetTitle(asset, missing)}
       onClick={props.onSelect}
       onDoubleClick={props.onAdd}
@@ -64,7 +62,7 @@ export function MediaTile(props: AssetViewProps) {
         <span
           data-usage-badge={asset.id}
           title={describeAssetUsage(usage)}
-          className="absolute top-[3px] left-[3px] flex items-center gap-[2px] px-[3px] py-px rounded-[3px] bg-black/70 text-[8px] font-medium text-accent-light"
+          className="absolute top-[3px] left-[3px] flex items-center gap-[2px] px-[3px] py-px rounded-[4px] bg-black/70 text-[8px] font-medium text-white/90"
         >
           {usage.clips > 0 ? <Film size={8} strokeWidth={2} /> : <Clapperboard size={8} strokeWidth={2} />}
           {usage.clips > 0 ? usage.clips : usage.shots}
@@ -78,7 +76,7 @@ export function MediaTile(props: AssetViewProps) {
         onRemove={props.onRemove}
         className="absolute top-[3px] right-[3px]"
       />
-      <div className="px-1 py-[3px] text-[9px] leading-tight text-text-primary truncate">{fileName}</div>
+      <div className="px-1 py-[3px] text-[9px] leading-tight text-text-secondary truncate">{fileName}</div>
     </div>
   );
 }

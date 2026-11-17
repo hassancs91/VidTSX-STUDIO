@@ -175,17 +175,17 @@ export function AiRuntimeRow() {
           )}
 
           {confirmRemove && !busy && (
-            <div className="mt-2 rounded border border-border bg-app-base p-2 space-y-1.5" data-testid="ai-runtime-remove-confirm">
+            <div className="mt-2 rounded-[8px] border border-border bg-app-base p-2 space-y-1.5" data-testid="ai-runtime-remove-confirm">
               <div className="text-[11px] text-text-secondary">
                 Remove the AI runtime? Background removal and Image → 3D will need it downloaded again; a job in progress is cancelled.
                 {modelBytes !== null && modelBytes > 0 ? ` Downloaded models (${formatBytes(modelBytes)}) can stay for a later reinstall or go with it.` : ''}
               </div>
               <div className="flex items-center gap-2 flex-wrap">
-                <Button variant="secondary" size="sm" onClick={() => void doRemove(false)}>
+                <Button variant="danger" size="sm" onClick={() => void doRemove(false)}>
                   {modelBytes ? 'Remove runtime, keep models' : 'Remove runtime'}
                 </Button>
                 {modelBytes !== null && modelBytes > 0 && (
-                  <Button variant="secondary" size="sm" onClick={() => void doRemove(true)}>
+                  <Button variant="danger" size="sm" onClick={() => void doRemove(true)}>
                     {`Remove runtime + models (${formatBytes(modelBytes)})`}
                   </Button>
                 )}

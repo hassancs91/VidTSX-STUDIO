@@ -48,7 +48,7 @@ function cosineSimilarity(a: number[], b: number[]): number {
 
 function similarityColor(score: number): string {
   if (score >= 0.8) return 'text-accent-green';
-  if (score >= 0.5) return 'text-yellow-400';
+  if (score >= 0.5) return 'text-accent-amber';
   return 'text-text-dim';
 }
 
@@ -179,7 +179,7 @@ export function EmbeddingTesterScreen({ onBack }: { onBack: () => void }) {
           Tools
         </button>
         <div className="w-px h-4 bg-border" />
-        <span className="text-[13px] font-medium text-text-secondary">Embedding Tester</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">Embedding Tester</span>
 
         {/* Model loaded indicator */}
         <div className="ml-auto flex items-center gap-1.5">
@@ -275,7 +275,7 @@ export function EmbeddingTesterScreen({ onBack }: { onBack: () => void }) {
               {/* Embed button */}
               <div className="flex items-center gap-3">
                 <Button
-                  variant="primary"
+                  variant="hero"
                   onClick={handleEmbed}
                   disabled={nonEmptyCount === 0 || !hook.selectedModelId || hook.embedding || hook.modelLoading}
                 >

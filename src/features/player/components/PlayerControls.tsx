@@ -397,9 +397,9 @@ export function PlayerControls({
 
   // Button style helper
   const btnClass =
-    'w-7 h-7 rounded flex items-center justify-center text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors';
+    'w-7 h-7 rounded-[8px] flex items-center justify-center text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors';
   const btnActiveClass =
-    'w-7 h-7 rounded flex items-center justify-center bg-app-hover text-accent transition-colors';
+    'w-7 h-7 rounded-[8px] flex items-center justify-center bg-app-hover text-accent transition-colors';
 
   return (
     <div
@@ -442,19 +442,19 @@ export function PlayerControls({
       {/* Scrub Bar */}
       <div
         ref={trackRef}
-        className="flex-1 h-1.5 bg-app-hover rounded-full relative cursor-pointer group"
+        className="flex-1 h-1.5 bg-border-input rounded-full relative cursor-pointer group"
         onClick={handleTrackClick}
         onMouseDown={handleMouseDown}
       >
         {/* Buffer/loaded indicator could go here */}
         {/* Filled portion */}
         <div
-          className="absolute top-0 left-0 h-full bg-accent rounded-full transition-all"
+          className="absolute top-0 left-0 h-full bg-spectrum rounded-full transition-all"
           style={{ width: `${progress * 100}%` }}
         />
         {/* Handle */}
         <div
-          className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+          className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
           style={{
             left: `calc(${progress * 100}% - 6px)`,
             cursor: isDragging ? 'grabbing' : 'grab',
@@ -487,15 +487,15 @@ export function PlayerControls({
           </button>
           {showSpeedMenu && (
             <div
-              className="absolute bottom-full right-0 mb-1 bg-app-surface border border-app-border rounded shadow-lg py-1 min-w-[60px]"
+              className="absolute bottom-full right-0 mb-1 bg-app-raise border border-border-hover rounded-[10px] shadow-float p-1 min-w-[60px]"
               style={{ fontSize: 11 }}
             >
               {SPEED_OPTIONS.map((s) => (
                 <button
                   key={s}
                   onClick={() => changeSpeed(s)}
-                  className={`w-full px-3 py-1 text-left hover:bg-app-hover ${
-                    s === playbackRate ? 'text-accent' : 'text-text-secondary'
+                  className={`w-full px-3 py-1 rounded-[6px] text-left hover:bg-app-hover ${
+                    s === playbackRate ? 'bg-app-active text-text-primary' : 'text-text-secondary'
                   }`}
                 >
                   {s}x
@@ -518,7 +518,7 @@ export function PlayerControls({
           </button>
           {showQualityMenu && (
             <div
-              className="absolute bottom-full right-0 mb-1 bg-app-surface border border-app-border rounded shadow-lg py-1 min-w-[140px]"
+              className="absolute bottom-full right-0 mb-1 bg-app-raise border border-border-hover rounded-[10px] shadow-float p-1 min-w-[140px]"
               style={{ fontSize: 11 }}
             >
               <div className="px-3 py-1 text-text-dim" style={{ fontSize: 10 }}>
@@ -531,8 +531,8 @@ export function PlayerControls({
                     onPreviewQualityChange(opt.value);
                     setShowQualityMenu(false);
                   }}
-                  className={`w-full px-3 py-1 text-left hover:bg-app-hover ${
-                    opt.value === previewQuality ? 'text-accent' : 'text-text-secondary'
+                  className={`w-full px-3 py-1 rounded-[6px] text-left hover:bg-app-hover ${
+                    opt.value === previewQuality ? 'bg-app-active text-text-primary' : 'text-text-secondary'
                   }`}
                 >
                   {opt.label} &mdash; {Math.round(PREVIEW_QUALITY_SCALE[opt.value] * 100)}%
@@ -560,18 +560,18 @@ export function PlayerControls({
           </button>
           {showScreenshotMenu && (
             <div
-              className="absolute bottom-full right-0 mb-1 bg-app-surface border border-app-border rounded shadow-lg py-1 min-w-[140px]"
+              className="absolute bottom-full right-0 mb-1 bg-app-raise border border-border-hover rounded-[10px] shadow-float p-1 min-w-[140px]"
               style={{ fontSize: 11 }}
             >
               <button
                 onClick={handleCopyToClipboard}
-                className="w-full px-3 py-1.5 text-left text-text-secondary hover:bg-app-hover"
+                className="w-full px-3 py-1.5 rounded-[6px] text-left text-text-secondary hover:bg-app-hover hover:text-text-primary"
               >
                 Copy to Clipboard
               </button>
               <button
                 onClick={handleSaveToFile}
-                className="w-full px-3 py-1.5 text-left text-text-secondary hover:bg-app-hover"
+                className="w-full px-3 py-1.5 rounded-[6px] text-left text-text-secondary hover:bg-app-hover hover:text-text-primary"
               >
                 Save to File...
               </button>

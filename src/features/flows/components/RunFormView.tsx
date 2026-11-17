@@ -36,7 +36,17 @@ function unmetNeeds(doc: FlowDoc, specs: Record<string, NodeSpec>): string[] {
   return [...needs];
 }
 
-const SECONDARY = 'flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] text-[11px] text-text-secondary hover:bg-app-hover disabled:opacity-40';
+// The run footer as the mockup draws it: the main button fills the column
+// (30 px high) and the status line sits centered under it. `false` gives back
+// the old row (26 px buttons on the left, the line beside them).
+const RUN_FOOTER_STACKED = true;
+const FOOTER_BTN = RUN_FOOTER_STACKED ? 'h-[30px] justify-center' : 'h-[26px]';
+const SECONDARY = `flex items-center gap-1.5 ${FOOTER_BTN} px-3 rounded-[8px] text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary disabled:opacity-40`;
+// Cancel stops a run: the app's one outlined-red style (mockup batch 3, decision D11).
+const DANGER = `flex items-center gap-1.5 ${FOOTER_BTN} px-3 rounded-[8px] text-[11px] font-semibold text-accent-red hover:bg-accent-red/10 ${RUN_FOOTER_STACKED ? 'flex-1' : ''}`;
+const DANGER_BORDER = { border: '0.5px solid color-mix(in srgb, var(--color-accent-red) 45%, transparent)' } as const;
+// Run: the one hero of the run view.
+const HERO = `flex items-center gap-1.5 ${FOOTER_BTN} px-3 rounded-[8px] bg-spectrum text-on-accent hover:brightness-110 text-[11px] font-bold disabled:opacity-40 disabled:hover:brightness-100 ${RUN_FOOTER_STACKED ? 'flex-1' : ''}`;
 
 /**
  * The run form (flows plan §1.4): `params` in order with the shared field
@@ -74,7 +84,7 @@ export function RunFormView({ doc, specs, runState, prefill, onRun, onCancel, on
     <div className="flex h-full min-h-0" data-run-form data-run-form-status={runState.status}>
       <aside className="w-[340px] shrink-0 flex flex-col bg-app-surface" style={{ borderRight: '0.5px solid var(--color-border)' }}>
         <div className="flex-1 min-h-0 overflow-y-auto p-3 flex flex-col gap-3">
-          {doc.description ? <p className="shrink-0 text-[11px] text-text-muted leading-snug">{doc.description}</p> : null}
+          {doc.description ? <p className="shrink-0 text-[11px] text-text-secondary leading-snug">{doc.description}</p> : null}
           {pending ? (
             <PauseCard
               pending={pending}
@@ -130,9 +140,9 @@ export function RunFormView({ doc, specs, runState, prefill, onRun, onCancel, on
               {runState.error}
             </div>
           ) : null}
-          <div className="flex items-center gap-2">
+          <div className={RUN_FOOTER_STACKED ? 'flex flex-wrap items-center gap-x-2 gap-y-1.5' : 'flex items-center gap-2'}>
             {active ? (
-              <button onClick={onCancel} className={SECONDARY} style={{ border: '0.5px solid var(--color-border-hover)' }} data-run-cancel>
+              <button onClick={onCancel} className={DANGER} style={DANGER_BORDER} data-run-cancel>
                 <Square size={11} strokeWidth={2} />
                 Cancel
               </button>
@@ -142,7 +152,7 @@ export function RunFormView({ doc, specs, runState, prefill, onRun, onCancel, on
                   onClick={() => onRun({ mode, params: values, ...(brandId !== undefined ? { brandId } : {}) })}
                   disabled={blocked !== null}
                   title={blocked ?? (mode === 'attended' ? 'Run with checkpoints' : 'Run unattended')}
-                  className="flex items-center gap-1.5 h-[26px] px-3 rounded-[6px] bg-accent text-white hover:opacity-90 text-[11px] font-medium disabled:opacity-40"
+                  className={HERO}
                   data-run-start
                 >
                   <Play size={11} strokeWidth={2} fill="currentColor" />
@@ -156,7 +166,7 @@ export function RunFormView({ doc, specs, runState, prefill, onRun, onCancel, on
                 )}
               </>
             )}
-            <span className="text-[10px] text-text-dim truncate min-w-0">{active ? (runState.status === 'paused' ? 'Waiting for you' : 'Running…') : (blocked ?? '')}</span>
+            <span className={`text-[10px] text-text-dim truncate min-w-0 ${RUN_FOOTER_STACKED ? 'basis-full text-center empty:hidden' : ''}`}>{active ? (runState.status === 'paused' ? 'Waiting for you' : 'Running…') : (blocked ?? '')}</span>
           </div>
         </div>
       </aside>

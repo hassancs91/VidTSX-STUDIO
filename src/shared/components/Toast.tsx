@@ -37,19 +37,18 @@ export function Toast({ message, type, action, secondaryAction, onClose, duratio
 
   return (
     <div
-      className={`flex items-center gap-3 px-3 py-2.5 rounded-lg bg-app-surface transition-opacity duration-150 ${
+      className={`flex items-center gap-3 px-3 py-2.5 rounded-[10px] bg-app-surface/90 backdrop-blur-[6px] shadow-float transition-opacity duration-150 ${
         isVisible ? 'opacity-100' : 'opacity-0'
       }`}
       style={{
-        border: '0.5px solid var(--color-border)',
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
+        border: '0.5px solid var(--color-border-hover)',
         minWidth: '240px',
         maxWidth: '400px',
       }}
     >
       {/* Left accent bar */}
       <div
-        className="w-1 h-8 rounded-full shrink-0"
+        className="w-[2px] h-8 rounded-full shrink-0"
         style={{ backgroundColor: accentColors[type] }}
       />
 
@@ -76,7 +75,7 @@ export function Toast({ message, type, action, secondaryAction, onClose, duratio
             action.onClick();
             onClose();
           }}
-          className="text-[11px] text-accent hover:text-accent-light transition-colors whitespace-nowrap"
+          className="text-[11px] font-semibold text-text-primary hover:text-accent transition-colors whitespace-nowrap"
         >
           {action.label}
         </button>

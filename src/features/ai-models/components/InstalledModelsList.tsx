@@ -7,6 +7,7 @@ import type { ModelDownloadStatus } from '../hooks/useImageLibrary';
 import { DownloadCell } from './DownloadCell';
 import { FamilyBadge } from './FamilyBadge';
 import { FitBadge } from './FitBadge';
+import { ROW_BUTTON } from './row-button';
 
 function formatBytes(bytes: number): string {
   if (bytes >= 1_000_000_000) return `${(bytes / 1_000_000_000).toFixed(1)} GB`;
@@ -114,10 +115,10 @@ function InstalledRow({
             {/* Actions */}
             <div className="flex items-center gap-1.5">
               {companions.length > 0 && onDownloadCompanions && (
-                <button onClick={() => onDownloadCompanions(model.id)} className="px-1.5 h-[22px] rounded text-[9px] font-medium text-accent-light hover:bg-app-hover" title="Download the missing files so this model is ready to use">Download files</button>
+                <button onClick={() => onDownloadCompanions(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.main}`} title="Download the missing files so this model is ready to use">Download files</button>
               )}
               {model.ready && !active && onUse && (
-                <button onClick={() => onUse(model.id)} className="px-1.5 h-[22px] rounded text-[9px] font-medium text-accent-light hover:bg-app-hover" title="Set as active model">Use</button>
+                <button onClick={() => onUse(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.main}`} title="Set as active model">Use</button>
               )}
               {onParams && model.paramSchema && (
                 <button
@@ -131,11 +132,11 @@ function InstalledRow({
                   {tuned && <span className="absolute top-[3px] right-[3px] w-[5px] h-[5px] rounded-full bg-accent" />}
                 </button>
               )}
-              <button onClick={onReveal} className="px-1.5 h-[22px] rounded text-[9px] text-text-dim hover:text-text-secondary hover:bg-app-hover" title="Open models folder">Reveal</button>
+              <button onClick={onReveal} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.outline}`} title="Open models folder">Reveal</button>
               {confirming ? (
-                <button onClick={() => onDelete(model.id)} className="px-1.5 h-[22px] rounded text-[9px] font-medium text-accent-red hover:bg-accent-red/10" title="Deletes the file from disk">Confirm delete</button>
+                <button onClick={() => onDelete(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.confirmRemove}`} title="Deletes the file from disk">Confirm delete</button>
               ) : (
-                <button onClick={() => setConfirming(true)} onBlur={() => setConfirming(false)} className="px-1.5 h-[22px] rounded text-[9px] text-text-dim hover:text-accent-red hover:bg-app-hover" title="Delete file from disk">Delete</button>
+                <button onClick={() => setConfirming(true)} onBlur={() => setConfirming(false)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.remove}`} title="Delete file from disk">Delete</button>
               )}
             </div>
           </>
@@ -223,7 +224,7 @@ export function InstalledModelsList({
               {onSetup && (
                 <button
                   onClick={() => onSetup(u.filePath, u.fileName)}
-                  className="px-2 h-[24px] rounded text-[10px] font-medium text-accent-light hover:bg-app-hover"
+                  className={`px-2 h-[24px] text-[10px] ${ROW_BUTTON.main}`}
                 >
                   Set up
                 </button>

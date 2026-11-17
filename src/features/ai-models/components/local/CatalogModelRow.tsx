@@ -3,6 +3,7 @@ import type { ModelDownloadStatus } from '../../hooks/useImageLibrary';
 import type { CatalogRowData } from '../../types';
 import { DownloadCell } from '../DownloadCell';
 import { FamilyBadge } from '../FamilyBadge';
+import { ROW_BUTTON } from '../row-button';
 import { FitBadge } from '../FitBadge';
 import { TierChip } from './TierChip';
 
@@ -37,7 +38,7 @@ export function CatalogModelRow({ row, download, onDownload, onPause, onResume, 
           <TierChip tier={row.tier} />
           <FitBadge fit={row.fit} />
           {row.verifiedOn && (
-            <StatusBadge tone="success" title={`Generated real output during the release pass of ${row.verifiedOn}`}>
+            <StatusBadge tone="neutral" title={`Generated real output during the release pass of ${row.verifiedOn}`}>
               Tested
             </StatusBadge>
           )}
@@ -61,9 +62,7 @@ export function CatalogModelRow({ row, download, onDownload, onPause, onResume, 
             <button
               type="button"
               onClick={() => onOpenExternal(sourceUrl)}
-              className={`h-[24px] rounded px-2 text-[10px] font-medium hover:bg-app-hover ${
-                row.hasDownload ? 'text-text-muted hover:text-accent-light' : 'text-accent-light'
-              }`}
+              className={`h-[24px] px-2 text-[10px] ${row.hasDownload ? ROW_BUTTON.outline : ROW_BUTTON.main}`}
               title={row.hasDownload ? sourceUrl : 'Opens the model page — download the file there, then Import it'}
             >
               Get ↗
@@ -73,7 +72,7 @@ export function CatalogModelRow({ row, download, onDownload, onPause, onResume, 
             <button
               type="button"
               onClick={() => onDownload(row.id)}
-              className="h-[24px] rounded px-2 text-[10px] font-medium text-accent-light hover:bg-app-hover"
+              className={`h-[24px] px-2 text-[10px] ${ROW_BUTTON.main}`}
             >
               Download
             </button>

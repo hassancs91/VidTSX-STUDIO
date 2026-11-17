@@ -1,0 +1,112 @@
+/*
+ * The Flows canvas in the calm Prism look: React Flow's own chrome (wires, zoom
+ * buttons, minimap, selection box) restyled onto the app tokens. Everything is
+ * scoped under `.flow-canvas` (the wrapper FlowCanvas.tsx renders), so no rule
+ * here reaches another screen. Spec: docs/ui-v2/PRISM_RESTYLE_PLAN.md and
+ * docs/ui-v2/mockups/batch-3-flows-agents.html.
+ */
+
+/* The dot grid. `color` on <Background> sets the same value as an attribute;
+   this rule is what wins. */
+.flow-canvas .react-flow__background circle {
+  fill: var(--color-border);
+}
+
+/* Wires take the color of what flows through them. FlowCanvas sets
+   `--flow-wire` per edge from the source port's data type; a wire with no
+   known type falls back to a quiet grey. An inline `stroke` (a Flow Builder
+   proposal's added / removed wire) still wins over this rule. */
+.flow-canvas .react-flow__edge-path {
+  stroke: var(--flow-wire, var(--color-text-dim));
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.flow-canvas .react-flow__edge.selected .react-flow__edge-path,
+.flow-canvas .react-flow__edge:focus .react-flow__edge-path,
+.flow-canvas .react-flow__edge:focus-visible .react-flow__edge-path {
+  stroke: var(--color-text-primary);
+  stroke-width: 2.5;
+}
+
+/* The wire being dragged. */
+.flow-canvas .react-flow__connection-path {
+  stroke: var(--color-text-primary);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* Zoom buttons: one outlined block of three. */
+.flow-canvas .react-flow__controls {
+  border: 1px solid var(--color-border-hover);
+  border-radius: 9px;
+  overflow: hidden;
+  box-shadow: none;
+  background: var(--color-app-raise);
+}
+
+.flow-canvas .react-flow__controls-button {
+  background: var(--color-app-raise);
+  border-bottom: 1px solid var(--color-border-input);
+  color: var(--color-text-secondary);
+}
+
+.flow-canvas .react-flow__controls-button:last-child {
+  border-bottom: 0;
+}
+
+.flow-canvas .react-flow__controls-button:hover {
+  background: var(--color-app-hover);
+  color: var(--color-text-primary);
+}
+
+.flow-canvas .react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+/* Keyboard focus: the app's ring (global.css) sits 2 px OUTSIDE a control, and
+   this block clips at its rounded edge, so the ring is drawn inside the button. */
+.flow-canvas .react-flow__controls-button:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Minimap: a flat panel, nodes as quiet blocks, the view as a cyan outline. */
+.flow-canvas .react-flow__minimap {
+  background-color: var(--color-app-surface);
+  border: 1px solid var(--color-border-hover);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.flow-canvas .react-flow__minimap-node {
+  fill: var(--color-border-hover);
+  stroke: none;
+}
+
+.flow-canvas .react-flow__minimap-mask {
+  fill: color-mix(in srgb, var(--color-app-deep) 55%, transparent);
+  stroke: color-mix(in srgb, var(--color-accent) 50%, transparent);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+/* The library's credit line: same words, off the light chip. */
+.flow-canvas .react-flow__attribution {
+  background: transparent;
+}
+
+.flow-canvas .react-flow__attribution a {
+  color: var(--color-text-ghost);
+}
+
+/* The credit link sits in the canvas's corner, which clips: ring inside. */
+.flow-canvas .react-flow__attribution a:focus-visible {
+  outline-offset: -2px;
+}
+
+/* Shift-drag selection box and the box around a multi-selection. */
+.flow-canvas .react-flow__selection,
+.flow-canvas .react-flow__nodesselection-rect {
+  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  border: 1px dotted color-mix(in srgb, var(--color-accent) 55%, transparent);
+}

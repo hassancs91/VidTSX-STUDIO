@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FilterDefinition } from '@shared/types/studio';
 import { createFilterRenderer, type FilterRenderer } from '@shared/studio/filter-runtime';
 import demoUrl from '../assets/filter-demo.jpg';
+import { LOOK } from './prism-look';
 
 interface Props {
   kind: string;
@@ -145,12 +146,9 @@ export function FilterCard({
       aria-disabled={blockedReason !== null}
       aria-pressed={active}
       data-filter-card={kind}
-      className={`flex flex-col rounded-[6px] overflow-hidden text-left transition-colors ${
-        active ? 'bg-app-active' : 'bg-app-surface hover:bg-app-hover'
+      className={`flex flex-col rounded-[8px] overflow-hidden border text-left transition-colors ${
+        active ? `bg-app-hover ${LOOK.cardChosen}` : 'bg-app-surface border-border hover:border-border-hover hover:bg-app-raise'
       } ${blockedReason ? 'cursor-default' : ''}`}
-      style={{
-        border: active ? '0.5px solid var(--color-accent)' : '0.5px solid var(--color-border)',
-      }}
     >
       <div className="relative w-full bg-black" style={{ aspectRatio: '16 / 9' }}>
         <canvas
@@ -165,8 +163,7 @@ export function FilterCard({
         )}
         {heavy && (
           <span
-            className="absolute top-1 right-1 text-[9px] leading-none px-[5px] py-[2px] rounded-[4px]"
-            style={{ background: 'rgba(0,0,0,0.6)', color: 'var(--color-accent-amber)' }}
+            className="absolute top-1 right-1 text-[9px] leading-none px-[5px] py-[2px] rounded-[4px] bg-black/60 text-accent-amber"
             data-heavy-badge
           >
             heavy

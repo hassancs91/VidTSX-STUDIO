@@ -14,13 +14,14 @@ import type { InspectedPackage, InspectedPackageItem } from '@shared/ipc/types';
 import type { PackItemType } from '@shared/studio/pack-package';
 import { packPackageFormat } from '@shared/studio/pack-package';
 import { announcePacksChanged } from '../hooks/usePackImport';
+import { LOOK } from './prism-look';
 
 interface Props {
   filePath: string;
   onClose: () => void;
 }
 
-const AMBER_BOX = { backgroundColor: 'rgba(239,159,39,0.12)' };
+const AMBER_BOX = 'bg-accent-amber/[0.12]';
 const TYPES: readonly PackItemType[] = ['transition', 'filter'];
 const NOUN: Record<PackItemType, [string, string]> = { transition: ['transition', 'transitions'], filter: ['filter', 'filters'] };
 
@@ -102,16 +103,15 @@ export function ImportPackDialog({ filePath, onClose }: Props) {
   const sections = pkg ? TYPES.map((type) => ({ type, items: pkg.items.filter((i) => i.type === type) })).filter((s) => s.items.length > 0) : [];
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-6" onClick={onClose}>
+    <div className={`fixed inset-0 z-[100] flex items-center justify-center p-6 ${LOOK.scrim}`} onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[440px] rounded-[8px] bg-app-surface"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className={`w-full max-w-[440px] ${LOOK.dialog}`}
         data-import-pack-dialog
       >
         <div className="flex items-center justify-between px-3 h-[40px]" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
-          <span className="text-[13px] font-medium text-text-secondary">{title(filePath)}</span>
-          <button onClick={onClose} title="Close" className="text-text-muted hover:text-text-primary">
+          <span className={`text-[13px] ${LOOK.dialogTitle}`}>{title(filePath)}</span>
+          <button onClick={onClose} title="Close" className="text-text-muted hover:text-text-primary transition-colors p-1 -m-1 rounded hover:bg-app-hover">
             <X size={14} strokeWidth={1.75} />
           </button>
         </div>
@@ -128,8 +128,8 @@ export function ImportPackDialog({ filePath, onClose }: Props) {
             <>
               <div>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-[13px] font-medium text-text-primary">{pkg.name}</span>
-                  <span className="text-[10px] text-text-dim">{pkg.version}</span>
+                  <span className="text-[13px] font-semibold text-text-primary">{pkg.name}</span>
+                  <span className="font-mono text-[10px] text-text-dim">{pkg.version}</span>
                 </div>
                 <div className="text-[10px] text-text-dim">
                   {[pkg.author ? `by ${pkg.author}` : null, pkg.license].filter(Boolean).join(' · ') || 'No author given'}
@@ -137,7 +137,7 @@ export function ImportPackDialog({ filePath, onClose }: Props) {
               </div>
               {pkg.description ? <div className="text-[11px] text-text-secondary leading-snug">{pkg.description}</div> : null}
 
-              <div className="rounded-[6px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber" style={AMBER_BOX}>
+              <div className={`rounded-[8px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber ${AMBER_BOX}`}>
                 Transitions and filters are code that runs inside the editor. Install only files from people you trust.
               </div>
 
@@ -169,7 +169,7 @@ export function ImportPackDialog({ filePath, onClose }: Props) {
 
               {line ? <div className="text-[10px] text-text-dim">{line}</div> : null}
               {pkg.action === 'downgrade' ? (
-                <div className="rounded-[6px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber" style={AMBER_BOX}>
+                <div className={`rounded-[8px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber ${AMBER_BOX}`}>
                   Version {pkg.installedVersion} is installed. Installing {pkg.version} replaces it with an older one.
                 </div>
               ) : null}
@@ -180,15 +180,14 @@ export function ImportPackDialog({ filePath, onClose }: Props) {
         <div className="flex items-center justify-end gap-2 px-3 py-2" style={{ borderTop: '0.5px solid var(--color-border)' }}>
           <button
             onClick={onClose}
-            className="rounded-[6px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover"
-            style={{ border: '0.5px solid var(--color-border-hover)' }}
+            className={`px-2.5 py-1 text-[11px] ${LOOK.btnGhost}`}
           >
             Cancel
           </button>
           <button
             onClick={() => void install()}
             disabled={!pkg || installing || Boolean(error) || pkg.action === 'same' || installable === 0}
-            className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white disabled:opacity-40"
+            className={`px-2.5 py-1 text-[11px] ${LOOK.btnHero}`}
             data-import-install
           >
             {installing

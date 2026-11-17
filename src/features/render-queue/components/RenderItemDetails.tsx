@@ -19,7 +19,7 @@ function DetailRow({ label, value }: { label: string; value: React.ReactNode }) 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      <div className="text-[10px] uppercase tracking-wide text-text-dim mb-0.5">{title}</div>
+      <div className="font-mono text-[10px] uppercase tracking-wide text-text-dim mb-0.5">{title}</div>
       <div className="flex flex-col gap-0.5">{children}</div>
     </div>
   );
@@ -96,8 +96,8 @@ export function RenderItemDetails({ job }: RenderItemDetailsProps) {
                   className="ml-1.5 px-1 rounded text-[9px] font-semibold uppercase"
                   style={{
                     backgroundColor: job.encoderHardwareAccelerated
-                      ? 'rgba(120, 200, 140, 0.18)'
-                      : 'rgba(200, 200, 200, 0.15)',
+                      ? 'color-mix(in srgb, var(--color-accent-green) 18%, transparent)'
+                      : 'color-mix(in srgb, var(--color-text-muted) 15%, transparent)',
                     color: job.encoderHardwareAccelerated
                       ? 'var(--color-accent-green)'
                       : 'var(--color-text-muted)',

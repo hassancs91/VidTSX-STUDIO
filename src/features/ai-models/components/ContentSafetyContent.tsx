@@ -13,7 +13,7 @@ const ShieldIcon = () => (
 
 function StatCard({ label, value, testId }: { label: string; value: string; testId: string }) {
   return (
-    <div className="bg-app-card border border-app-border rounded-md px-4 py-3 min-w-[130px]" data-testid={testId}>
+    <div className="bg-app-card border border-app-border rounded-[12px] px-4 py-3 min-w-[130px]" data-testid={testId}>
       <div className="text-[18px] font-semibold text-text-primary tabular-nums">{value}</div>
       <div className="text-[11px] text-text-muted mt-0.5">{label}</div>
     </div>

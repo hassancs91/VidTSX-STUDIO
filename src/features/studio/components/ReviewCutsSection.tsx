@@ -16,6 +16,7 @@ import {
 import { applyCutProposal } from '../services/apply-cut-proposal';
 import { useRippleMode } from '../hooks/useRippleMode';
 import { CutQaReadout } from './CutQaReadout';
+import { LOOK } from './prism-look';
 
 interface Props {
   proposal: StudioProposal;
@@ -34,13 +35,13 @@ interface Props {
 }
 
 const CATEGORY_STYLE: Record<string, { label: string; className: string }> = {
-  long_pause: { label: 'pause', className: 'bg-amber-500/15 text-amber-500' },
-  dead_air: { label: 'dead air', className: 'bg-accent-red/15 text-accent-red' },
-  retake: { label: 'retake', className: 'bg-accent/20 text-accent-light' },
-  false_start: { label: 'false start', className: 'bg-accent/20 text-accent-light' },
-  filler: { label: 'filler', className: 'bg-accent/20 text-accent-light' },
-  fluff: { label: 'fluff', className: 'bg-accent/20 text-accent-light' },
-  user_cut: { label: 'user cut', className: 'bg-app-active text-text-secondary' },
+  long_pause: { label: 'pause', className: LOOK.chipAmber },
+  dead_air: { label: 'dead air', className: LOOK.chipRed },
+  retake: { label: 'retake', className: LOOK.chipLilac },
+  false_start: { label: 'false start', className: LOOK.chipLilac },
+  filler: { label: 'filler', className: LOOK.chipLilac },
+  fluff: { label: 'fluff', className: LOOK.chipLilac },
+  user_cut: { label: 'user cut', className: LOOK.chipNeutral },
 };
 
 export function ReviewCutsSection({
@@ -73,7 +74,7 @@ export function ReviewCutsSection({
   const noteLines = (proposal.agentNote ?? '').split('\n').filter(Boolean);
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={`flex flex-col gap-2 ${LOOK.reviewCard}`}>
       {noteLines.length > 0 && (
         <div className="text-[11px] text-text-secondary leading-snug">{noteLines[0]}</div>
       )}
@@ -90,19 +91,18 @@ export function ReviewCutsSection({
         />
       )}
       {noteLines.slice(1).map((line, i) => (
-        <div key={i} className="text-[10px] text-amber-500/90 leading-snug">
+        <div key={i} className="text-[10px] text-accent-amber/90 leading-snug">
           ⚠ {line}
         </div>
       ))}
 
       <label className="flex items-center gap-2 text-[11px] text-text-secondary cursor-pointer select-none">
-        <input type="checkbox" checked={previewResult} onChange={onTogglePreviewResult} />
+        <input type="checkbox" className="accent-accent" checked={previewResult} onChange={onTogglePreviewResult} />
         Preview result (play as if the accepted cuts were applied)
       </label>
 
       <div
-        className="flex flex-col rounded-[6px] overflow-hidden"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className={LOOK.paneList}
       >
         {proposal.items.map((item) => (
           <CutItemRow
@@ -191,7 +191,7 @@ function CutItemRow({
     >
       <input
         type="checkbox"
-        className="mt-[2px] shrink-0"
+        className="mt-[2px] shrink-0 accent-accent"
         checked={!rejected}
         onClick={(e) => e.stopPropagation()}
         onChange={onToggle}
@@ -212,7 +212,7 @@ function CutItemRow({
             </span>
           )}
           {item.adjusted && (
-            <span className="text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full bg-accent/20 text-accent-light">
+            <span className={`text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full ${LOOK.chipBlue}`}>
               adjusted
             </span>
           )}
@@ -233,7 +233,7 @@ function CutItemRow({
         )}
         <div className="flex gap-3">
           <button
-            className="text-[10px] text-accent-blue hover:underline"
+            className={`text-[10px] ${LOOK.link}`}
             onClick={(e) => {
               e.stopPropagation();
               onPlayRemoved();
@@ -243,7 +243,7 @@ function CutItemRow({
             ▶ Play removed
           </button>
           <button
-            className="text-[10px] text-accent-blue hover:underline"
+            className={`text-[10px] ${LOOK.link}`}
             onClick={(e) => {
               e.stopPropagation();
               onPlayJoin();

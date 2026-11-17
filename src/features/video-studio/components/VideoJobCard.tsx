@@ -1,6 +1,7 @@
 import { ProgressBar } from '@shared/components';
 import { contentSafetyBlockMessage } from '@shared/content-safety';
 import type { VideoJobView } from '../types';
+import { LOOK } from './prism-look';
 
 interface VideoJobCardProps {
   job: VideoJobView;
@@ -49,7 +50,7 @@ export function VideoJobCard({ job, now, onCancel, onDismiss }: VideoJobCardProp
     : job.error;
 
   return (
-    <div className="flex flex-col rounded-lg border border-border bg-app-base overflow-hidden">
+    <div className="flex flex-col rounded-[10px] border border-border-input bg-app-surface overflow-hidden">
       <div className="aspect-video flex flex-col items-center justify-center gap-2 bg-app-deep">
         {active ? (
           <>
@@ -106,7 +107,7 @@ export function VideoJobCard({ job, now, onCancel, onDismiss }: VideoJobCardProp
         </span>
 
         {message && (
-          <span className="text-[10px] text-accent-red bg-accent-red/10 rounded px-1.5 py-1">
+          <span className={`text-[10px] px-1.5 py-1 ${LOOK.noteError}`}>
             {message}
           </span>
         )}
@@ -114,7 +115,7 @@ export function VideoJobCard({ job, now, onCancel, onDismiss }: VideoJobCardProp
         {active ? (
           <button
             type="button"
-            className="mt-0.5 h-[22px] rounded text-[10px] text-text-secondary border border-border hover:border-accent-red hover:text-accent-red transition-colors disabled:opacity-40"
+            className="mt-0.5 h-[22px] rounded-[8px] text-[10px] text-text-secondary border border-border-hover hover:border-accent-red hover:text-accent-red transition-colors disabled:opacity-40"
             onClick={() => onCancel(job.jobId)}
             disabled={job.cancelling}
           >
@@ -123,7 +124,7 @@ export function VideoJobCard({ job, now, onCancel, onDismiss }: VideoJobCardProp
         ) : (
           <button
             type="button"
-            className="mt-0.5 h-[22px] rounded text-[10px] text-text-secondary border border-border hover:border-text-dim transition-colors"
+            className="mt-0.5 h-[22px] rounded-[8px] text-[10px] text-text-secondary border border-border-hover hover:bg-app-hover hover:text-text-primary transition-colors"
             onClick={() => onDismiss(job.jobId)}
           >
             Dismiss

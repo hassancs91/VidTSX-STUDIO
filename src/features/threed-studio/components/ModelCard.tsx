@@ -1,4 +1,5 @@
 import type { GalleryModel } from '../types';
+import { LOOK } from './prism-look';
 
 const CubeIcon = () => (
   <svg width={28} height={28} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
@@ -61,7 +62,7 @@ interface ModelCardProps {
 export function ModelCard({ model, onView, onSaveAs, onSaveToLibrary, onDelete }: ModelCardProps) {
   return (
     <div
-      className="relative rounded-lg overflow-hidden cursor-pointer group bg-app-deep"
+      className={`relative overflow-hidden cursor-pointer group bg-app-deep ${LOOK.tile}`}
       style={{ aspectRatio: '1 / 1' }}
       onClick={() => onView(model)}
       data-testid="model-card"

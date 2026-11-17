@@ -19,8 +19,8 @@ const MODES: Array<{ value: MotionInputMode; label: string; title: string }> = [
 export function MotionModeToggle({ mode, onChange, disabled }: Props) {
   return (
     <div
-      className="flex rounded-[6px] overflow-hidden"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="flex rounded-[8px] overflow-hidden"
+      style={{ border: '0.5px solid var(--color-border-input)' }}
       role="tablist"
       data-motion-mode
     >
@@ -32,8 +32,8 @@ export function MotionModeToggle({ mode, onChange, disabled }: Props) {
           title={m.title}
           onClick={() => onChange(m.value)}
           disabled={disabled}
-          className={`px-2.5 py-[3px] text-[10px] font-medium transition-colors duration-150 cursor-pointer ${
-            mode === m.value ? 'bg-accent text-white' : 'bg-app-base text-text-muted hover:bg-app-hover'
+          className={`px-2.5 py-[3px] text-[10px] font-medium transition-colors duration-150 cursor-pointer focus-visible:-outline-offset-2 ${
+            mode === m.value ? 'bg-app-active text-text-primary font-semibold' : 'bg-app-base text-text-muted hover:bg-app-hover'
           }`}
           style={{ borderRight: i < MODES.length - 1 ? '0.5px solid var(--color-border)' : 'none' }}
         >

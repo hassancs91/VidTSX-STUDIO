@@ -226,7 +226,7 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
 
       <div className="p-2.5 shrink-0" style={{ borderTop: '0.5px solid var(--color-border)' }}>
         {contextUsage.ratio >= CONTEXT_WARN_RATIO && (
-          <div className="flex items-start gap-1.5 rounded-[6px] bg-amber-500/10 px-2 py-1.5 mb-1.5 text-[10px] text-amber-400 leading-snug">
+          <div className="flex items-start gap-1.5 rounded-[8px] bg-accent-amber/10 px-2 py-1.5 mb-1.5 text-[10px] text-accent-amber leading-snug">
             <AlertTriangle size={11} strokeWidth={1.75} className="shrink-0 mt-[1px]" />
             <span>
               Long session — the next turn carries roughly {Math.min(999, Math.round(contextUsage.ratio * 100))}%
@@ -236,8 +236,7 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
           </div>
         )}
         <div
-          className="rounded-[8px] bg-app-base px-2 py-1.5 focus-within:ring-1 focus-within:ring-accent-blue/40"
-          style={{ border: '0.5px solid var(--color-border)' }}
+          className="rounded-[12px] border border-border-input bg-app-surface px-2 py-1.5 focus-within:border-accent/50"
         >
           <textarea
             value={draft}
@@ -250,7 +249,7 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
             }}
             rows={2}
             placeholder="Describe an edit… e.g. “do an editorial pass — cut retakes and fillers”"
-            className="w-full resize-none bg-transparent text-[11px] text-text-primary placeholder:text-text-ghost outline-none leading-snug"
+            className="w-full resize-none bg-transparent text-[11px] text-text-primary placeholder:text-text-dim outline-none leading-snug"
           />
           <div className="flex items-center gap-1 pt-1">
             <ModelPickerChip
@@ -284,7 +283,7 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
                   }}
                 >
                   {copied ? (
-                    <Check size={12} strokeWidth={2} className="text-accent-blue" />
+                    <Check size={12} strokeWidth={2} className="text-accent-green" />
                   ) : (
                     <Download size={12} strokeWidth={1.75} />
                   )}
@@ -297,18 +296,18 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
               </IconAction>
             )}
             {busy ? (
-              <IconAction title="Stop the assistant" onClick={cancel} accent>
+              <IconAction title="Stop the assistant" onClick={cancel} tone="stop">
                 <Square size={12} strokeWidth={1.75} />
               </IconAction>
             ) : (
-              <IconAction title="Send (Enter)" onClick={submit} accent disabled={draft.trim().length === 0}>
+              <IconAction title="Send (Enter)" onClick={submit} tone="send" disabled={draft.trim().length === 0}>
                 <Send size={12} strokeWidth={1.75} />
               </IconAction>
             )}
           </div>
         </div>
         {exportError && (
-          <div className="pt-1 text-[10px] text-red-400" data-agent-export-error>
+          <div className="pt-1 text-[10px] text-accent-red" data-agent-export-error>
             {exportError}
           </div>
         )}
@@ -342,7 +341,7 @@ function EmptyState() {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-2.5 text-center px-3">
       <Sparkles size={26} strokeWidth={1.25} className="text-text-ghost" />
-      <div className="text-[12px] font-medium text-text-secondary">Editing assistant</div>
+      <div className="font-display text-[12px] font-semibold tracking-[-0.01em] text-text-primary">Editing assistant</div>
       <div className="text-[11px] text-text-dim leading-snug max-w-[220px]">
         Ask for an editorial pass over a transcribed clip — retakes, false starts, and filler words
         come back as a cut proposal you review on the timeline before anything applies.
@@ -356,8 +355,7 @@ function MessageRow({ message }: { message: AgentChatMessage }) {
     return (
       <div className="flex justify-end">
         <div
-          className="max-w-[85%] rounded-[8px] bg-app-active px-2 py-1.5 text-[11px] text-text-primary whitespace-pre-wrap leading-snug"
-          style={{ border: '0.5px solid var(--color-border)' }}
+          className="max-w-[85%] rounded-[12px] rounded-br-[3px] bg-app-active px-2.5 py-1.5 text-[11px] text-text-primary whitespace-pre-wrap leading-snug"
         >
           {message.text}
         </div>
@@ -376,7 +374,7 @@ function MessageRow({ message }: { message: AgentChatMessage }) {
         </div>
       ))}
       {message.proposalNote && (
-        <div className="flex items-center gap-1.5 rounded-[6px] bg-accent-blue/10 px-2 py-1 text-[10px] text-accent-blue">
+        <div className="flex items-center gap-1.5 rounded-[7px] bg-accent-blue/[0.08] px-2 py-1 text-[10px] text-accent-blue">
           <Scissors size={11} strokeWidth={1.75} className="shrink-0" />
           <span>{message.proposalNote}</span>
         </div>
@@ -384,7 +382,7 @@ function MessageRow({ message }: { message: AgentChatMessage }) {
       {(message.text || message.pending) && (
         <div
           className={`text-[11px] whitespace-pre-wrap leading-snug ${
-            message.error ? 'text-red-400' : 'text-text-secondary'
+            message.error ? 'text-accent-red' : 'text-text-secondary'
           }`}
         >
           {message.text || <span className="text-text-ghost">Thinking…</span>}
@@ -399,13 +397,14 @@ function IconAction({
   title,
   onClick,
   children,
-  accent,
+  tone,
   disabled,
 }: {
   title: string;
   onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
   children: React.ReactNode;
-  accent?: boolean;
+  /** Look only. `send`: the composer's one spectrum control. `stop`: outlined red, never a hero. */
+  tone?: 'send' | 'stop';
   disabled?: boolean;
 }) {
   return (
@@ -413,10 +412,12 @@ function IconAction({
       title={title}
       onClick={onClick}
       disabled={disabled}
-      className={`flex items-center justify-center w-[22px] h-[22px] rounded-[5px] transition-colors disabled:opacity-40 ${
-        accent
-          ? 'text-accent-blue hover:bg-accent-blue/15'
-          : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
+      className={`flex items-center justify-center w-[22px] h-[22px] rounded-[7px] disabled:opacity-40 ${
+        tone === 'send'
+          ? 'bg-spectrum text-on-accent hover:brightness-110 disabled:hover:brightness-100'
+          : tone === 'stop'
+            ? 'text-accent-red ring-1 ring-inset ring-accent-red/45 hover:bg-accent-red/10 transition-colors'
+            : 'text-text-muted hover:bg-app-hover hover:text-text-secondary transition-colors'
       }`}
     >
       {children}

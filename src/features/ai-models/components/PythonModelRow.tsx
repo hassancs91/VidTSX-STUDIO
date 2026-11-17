@@ -4,6 +4,7 @@ import type { PythonModelStatusIpc } from '@shared/ipc/types';
 import type { ModelDownloadStatus } from '../hooks/useImageLibrary';
 import { DownloadCell } from './DownloadCell';
 import { FitBadge } from './FitBadge';
+import { ROW_BUTTON } from './row-button';
 
 interface PythonModelRowProps {
   model: PythonModelStatusIpc;
@@ -67,9 +68,9 @@ export function PythonModelRow({ model, download, onDownload, onInstallAll, onRe
             {' · '}
             {model.cpuOk ? `~${formatSeconds(seconds.cpu)} CPU` : ''}{model.vramMb ? ` · ~${formatSeconds(seconds.gpu)} GPU (${Math.round(model.vramMb / 1024)} GB+)` : ''}
             {' · '}
-            <button onClick={() => onOpenExternal(model.licence.url)} className="hover:text-accent-light hover:underline" title={model.licence.url}>licence</button>
+            <button onClick={() => onOpenExternal(model.licence.url)} className="hover:text-accent-light hover:underline focus-visible:-outline-offset-2" title={model.licence.url}>licence</button>
             {' · '}
-            <button onClick={() => onOpenExternal(model.sourceUrl)} className="hover:text-accent-light hover:underline" title={model.sourceUrl}>source ↗</button>
+            <button onClick={() => onOpenExternal(model.sourceUrl)} className="hover:text-accent-light hover:underline focus-visible:-outline-offset-2" title={model.sourceUrl}>source ↗</button>
           </div>
         </div>
 
@@ -78,20 +79,20 @@ export function PythonModelRow({ model, download, onDownload, onInstallAll, onRe
         ) : (
           <div className="flex items-center gap-1.5">
             {!model.installed && (
-              <button onClick={() => onDownload(model.id)} disabled={busy} className="px-2 h-[24px] rounded text-[10px] font-medium text-accent-light hover:bg-app-hover disabled:opacity-50" title="Download the model files">
+              <button onClick={() => onDownload(model.id)} disabled={busy} className={`px-2 h-[24px] text-[10px] disabled:opacity-50 ${ROW_BUTTON.main}`} title="Download the model files">
                 Download
               </button>
             )}
             {issue && model.runtime.state !== 'installing' && (
-              <button onClick={() => onInstallAll(model.id)} disabled={busy} className="px-2 h-[24px] rounded text-[10px] font-medium text-accent-light hover:bg-app-hover disabled:opacity-50" title="Install the AI runtime (recommended variant) and download the model">
+              <button onClick={() => onInstallAll(model.id)} disabled={busy} className={`px-2 h-[24px] text-[10px] disabled:opacity-50 ${ROW_BUTTON.outline}`} title="Install the AI runtime (recommended variant) and download the model">
                 {model.installed ? 'Install runtime' : 'Install runtime + model'}
               </button>
             )}
             {model.installed && (
               confirming ? (
-                <button onClick={() => { setConfirming(false); onRemove(model.id); }} className="px-1.5 h-[22px] rounded text-[9px] font-medium text-accent-red hover:bg-accent-red/10" title="Deletes the model files from disk">Confirm remove</button>
+                <button onClick={() => { setConfirming(false); onRemove(model.id); }} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.confirmRemove}`} title="Deletes the model files from disk">Confirm remove</button>
               ) : (
-                <button onClick={() => setConfirming(true)} onBlur={() => setConfirming(false)} className="px-1.5 h-[22px] rounded text-[9px] text-text-dim hover:text-accent-red hover:bg-app-hover" title="Delete the model files from disk">Remove</button>
+                <button onClick={() => setConfirming(true)} onBlur={() => setConfirming(false)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.remove}`} title="Delete the model files from disk">Remove</button>
               )
             )}
           </div>

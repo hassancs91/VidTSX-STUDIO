@@ -29,7 +29,7 @@ export function ProviderCatalogRow({ group, open, onToggle, busy, onSave, onRese
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="flex h-[36px] w-full items-center gap-2 px-3 text-left transition-colors hover:bg-app-hover"
+        className="flex h-[36px] w-full items-center gap-2 px-3 text-left transition-colors hover:bg-app-hover focus-visible:-outline-offset-2"
       >
         <ChevronRight
           size={12}

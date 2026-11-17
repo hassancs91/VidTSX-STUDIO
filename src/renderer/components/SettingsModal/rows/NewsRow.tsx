@@ -27,7 +27,7 @@ export function NewsRow() {
   };
 
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border">
+    <div className="bg-app-base rounded-[10px] p-3 border border-border">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] text-text-muted mb-1">Show news and announcements</div>

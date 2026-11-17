@@ -11,6 +11,13 @@ import { ChevronIcon, TrashIcon, FolderIcon, ImportIcon, FilePlusIcon, ProjectIc
 import { StudioShotsSection } from './StudioShotsSection';
 import { PendingJobRow } from './PendingJobRow';
 
+// Prism: the library is a flat list on the panel surface. A row lifts on hover;
+// the open version is the selected thing (raised, with the pink and cyan edge).
+const ROW = 'flex items-center gap-1 px-2 py-1.5 rounded-[8px] transition-colors hover:bg-app-hover';
+const GROUP_LABEL = 'font-mono text-[10px] text-text-dim uppercase tracking-[0.14em]';
+const ACTION_BUTTON =
+  'flex items-center gap-1.5 px-2 py-1 rounded-[8px] text-[12px] text-text-secondary hover:text-text-primary border-[0.5px] border-border-hover hover:bg-app-hover transition-colors cursor-pointer';
+
 interface MotionLibraryPanelProps {
   library: LibraryState;
   project: MotionProject | null;
@@ -318,8 +325,8 @@ export function MotionLibraryPanel({
   };
 
   const renderVersions = (libProject: LibraryProject) => (
-    <div style={{ borderTop: '0.5px solid var(--color-border)' }}>
-      {libProject.versions.map((versionPath, index) => {
+    <div className="flex flex-col gap-0.5 pl-5 pr-1 pb-1">
+      {libProject.versions.map((versionPath) => {
         const fileName = versionPath.split(/[/\\]/).pop() || versionPath;
         const isActiveVersion = project?.currentVersion === versionPath;
         const normalizedPath = versionPath.replace(/\\/g, '/').toLowerCase();
@@ -330,18 +337,13 @@ export function MotionLibraryPanel({
         return (
           <div
             key={versionPath}
-            className={`group/version flex items-center justify-between pl-6 pr-2 py-1 transition-colors cursor-pointer ${
+            className={`group/version flex items-center justify-between px-2 py-1 rounded-[8px] transition-colors cursor-pointer ${
               isActiveVersion
-                ? 'bg-app-active text-accent-light'
+                ? 'bg-app-hover text-text-primary shadow-fringe'
                 : isRendered
-                  ? 'text-text-muted hover:brightness-125'
+                  ? 'bg-accent-green/10 text-text-muted hover:brightness-125'
                   : 'text-text-muted hover:bg-app-hover'
             }`}
-            style={{
-              borderBottom: index < libProject.versions.length - 1
-                ? '0.5px solid var(--color-border)' : 'none',
-              ...(!isActiveVersion && isRendered ? { backgroundColor: 'rgba(34, 197, 94, 0.1)' } : {}),
-            }}
             onClick={() => onLoadVersion(versionPath, libProject.folderPath)}
           >
             {isRenamingThis ? (
@@ -371,7 +373,7 @@ export function MotionLibraryPanel({
               </span>
             )}
             {isActiveVersion && !isRenamingThis && (
-              <span className="text-[8px] px-[3px] py-[0.5px] rounded-[3px] bg-accent text-white shrink-0 ml-1">
+              <span className="font-mono text-[8px] px-[4px] py-[0.5px] rounded-[4px] border-[0.5px] border-accent/35 text-accent shrink-0 ml-1">
                 active
               </span>
             )}
@@ -404,16 +406,16 @@ export function MotionLibraryPanel({
     return (
       <div
         key={libProject.folderPath}
-        className="bg-app-base rounded-[6px] overflow-hidden"
-        style={{ border: '0.5px solid var(--color-border)', marginLeft: indent }}
+        className="rounded-[8px]"
+        style={{ marginLeft: indent }}
         draggable
         onDragStart={(e) => handleDragStart(e, libProject.folderPath)}
         onDragEnd={handleDragEnd}
         onContextMenu={(e) => handleProjectContextMenu(e, libProject.folderPath)}
       >
         <div
-          className={`flex items-center gap-1 px-2 py-1.5 transition-colors hover:bg-app-hover ${
-            isActiveProject ? 'text-accent-light' : 'text-text-secondary'
+          className={`${ROW} ${
+            isActiveProject ? 'text-text-primary font-semibold' : 'text-text-secondary font-medium'
           }`}
         >
           <button onClick={() => toggleProject(libProject.folderPath)} className="shrink-0 cursor-pointer">
@@ -435,7 +437,7 @@ export function MotionLibraryPanel({
                 getThumbnail={getThumbnail}
               />
             ) : (
-              <span className="text-text-dim">
+              <span className={isActiveProject ? 'text-accent' : 'text-text-dim'}>
                 <ProjectIcon />
               </span>
             )}
@@ -448,7 +450,7 @@ export function MotionLibraryPanel({
             />
           ) : (
             <span
-              className="text-[12px] font-medium truncate flex-1 cursor-pointer"
+              className="text-[12px] truncate flex-1 cursor-pointer"
               onClick={() => {
                 if (libProject.versions.length > 0) {
                   onLoadVersion(libProject.versions[0], libProject.folderPath);
@@ -461,7 +463,7 @@ export function MotionLibraryPanel({
             </span>
           )}
           {isActiveProject && (
-            <span className={`shrink-0 w-[6px] h-[6px] rounded-[2px] ${hasRenderedVersion ? 'bg-accent-green' : 'bg-yellow-500'}`} />
+            <span className={`shrink-0 w-[6px] h-[6px] rounded-[2px] ${hasRenderedVersion ? 'bg-accent-green' : 'bg-accent-amber'}`} />
           )}
           <button
             onClick={(e) => { e.stopPropagation(); setDeleteTarget({ path: libProject.folderPath, name: libProject.name, type: 'project' }); }}
@@ -484,14 +486,14 @@ export function MotionLibraryPanel({
     return (
       <div
         key={folder.folderPath}
-        className={`rounded-[6px] overflow-hidden transition-colors ${isDragOver ? 'bg-accent/10' : 'bg-app-base'}`}
-        style={{ border: isDragOver ? '0.5px solid var(--color-accent)' : '0.5px solid var(--color-border)' }}
+        className={`rounded-[8px] transition-colors ${isDragOver ? 'bg-accent/10' : ''}`}
+        style={{ border: isDragOver ? '0.5px solid var(--color-accent)' : '0.5px solid transparent' }}
         onDragOver={(e) => handleDragOver(e, folder.folderPath)}
         onDragLeave={handleDragLeave}
         onDrop={(e) => handleDrop(e, folder.folderPath, false)}
       >
         {/* Folder header */}
-        <div className="flex items-center gap-1 px-2 py-1.5 transition-colors hover:bg-app-hover text-text-secondary">
+        <div className={`${ROW} text-text-secondary`}>
           <button onClick={() => toggleFolder(folder.folderPath)} className="shrink-0 cursor-pointer">
             <ChevronIcon open={isExpanded} />
           </button>
@@ -514,7 +516,7 @@ export function MotionLibraryPanel({
             </span>
           )}
           {folder.projects.length > 0 && (
-            <span className="text-[10px] text-text-dim shrink-0">{folder.projects.length}</span>
+            <span className="font-mono text-[10px] text-text-dim shrink-0">{folder.projects.length}</span>
           )}
           <button
             onClick={(e) => { e.stopPropagation(); setDeleteTarget({ path: folder.folderPath, name: folder.name, type: 'folder' }); }}
@@ -527,7 +529,7 @@ export function MotionLibraryPanel({
 
         {/* Folder contents */}
         {isExpanded && (
-          <div className="flex flex-col gap-1 px-1.5 pb-1.5" style={{ borderTop: '0.5px solid var(--color-border)' }}>
+          <div className="flex flex-col gap-0.5 pl-3 pb-1">
             {folder.projects.length === 0 ? (
               <span className="text-[11px] text-text-dim text-center py-2">Drop projects here</span>
             ) : (
@@ -550,9 +552,9 @@ export function MotionLibraryPanel({
         className="flex items-center h-[36px] px-3 shrink-0 gap-1"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <span className="text-[13px] font-medium text-text-muted flex-1">Library</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary flex-1">Library</span>
         {totalProjects > 0 && (
-          <span className="text-[11px] text-text-dim">({totalProjects})</span>
+          <span className="font-mono text-[11px] text-text-dim">({totalProjects})</span>
         )}
         <button
           onClick={() => setShowThumbnails((v) => !v)}
@@ -576,24 +578,23 @@ export function MotionLibraryPanel({
 
       {/* Action buttons */}
       <div
-        className="flex flex-wrap gap-1 px-2 py-1.5 shrink-0"
-        style={{ borderBottom: '0.5px solid var(--color-border)' }}
+        className="flex flex-wrap gap-1 px-2 pt-2 pb-1 shrink-0"
       >
         <button
           onClick={() => onCreateEmpty(selectedFolder ?? undefined)}
-          className="flex items-center gap-1.5 px-2 py-1.5 rounded-[4px] text-[12px] text-text-secondary hover:text-text-primary bg-app-base hover:bg-app-hover transition-colors cursor-pointer"
+          className={ACTION_BUTTON}
         >
           <FilePlusIcon /> New
         </button>
         <button
           onClick={() => onImportProject(selectedFolder ?? undefined)}
-          className="flex items-center gap-1.5 px-2 py-1.5 rounded-[4px] text-[12px] text-text-secondary hover:text-text-primary bg-app-base hover:bg-app-hover transition-colors cursor-pointer"
+          className={ACTION_BUTTON}
         >
           <ImportIcon /> Import
         </button>
         <button
           onClick={() => setCreatingFolder(true)}
-          className="flex items-center gap-1.5 px-2 py-1.5 rounded-[4px] text-[12px] text-text-secondary hover:text-text-primary bg-app-base hover:bg-app-hover transition-colors cursor-pointer"
+          className={ACTION_BUTTON}
         >
           <FolderIcon open={false} /> Folder
         </button>
@@ -601,15 +602,14 @@ export function MotionLibraryPanel({
 
       {/* Search */}
       <div
-        className="flex items-center gap-1 px-2 py-1.5 shrink-0"
-        style={{ borderBottom: '0.5px solid var(--color-border)' }}
+        className="flex items-center gap-1 px-2 py-1 shrink-0"
       >
         <input
           type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search..."
-          className="flex-1 min-w-0 bg-app-base text-[12px] text-text-primary placeholder:text-text-dim px-2 py-1 rounded-[4px] border-none outline-none focus:ring-1 focus:ring-accent"
+          className="flex-1 min-w-0 bg-app-deep text-[12px] text-text-primary placeholder:text-text-dim px-2 py-1 rounded-[8px] border-[0.5px] border-border-input outline-none focus:border-accent"
         />
         <button
           onClick={() => setShowRenderedOnly((v) => !v)}
@@ -661,7 +661,7 @@ export function MotionLibraryPanel({
             {/* New folder input */}
             {creatingFolder && (
               <div
-                className="bg-app-base rounded-[6px] px-2 py-1.5"
+                className="bg-app-raise rounded-[8px] px-2 py-1.5"
                 style={{ border: '0.5px solid var(--color-accent)' }}
               >
                 <InlineRenameInput
@@ -688,8 +688,7 @@ export function MotionLibraryPanel({
             {/* Folders divider — only when both sections have items */}
             {filteredRootProjects.length > 0 && filteredFolders.length > 0 && (
               <div className="flex items-center gap-2 px-1 pt-2 pb-0.5">
-                <span className="text-[10px] text-text-dim uppercase tracking-wider">Folders</span>
-                <div className="flex-1 h-px bg-border" />
+                <span className={GROUP_LABEL}>Folders</span>
               </div>
             )}
 
@@ -706,15 +705,15 @@ export function MotionLibraryPanel({
             {/* Root drop zone (visible during drag) */}
             {draggingProject && (
               <div
-                className={`rounded-[6px] py-2 text-center text-[11px] transition-colors ${
+                className={`rounded-[8px] py-2 text-center text-[11px] transition-colors ${
                   dragOverTarget === '__root__'
-                    ? 'bg-accent/10 text-accent-light border-accent'
+                    ? 'bg-accent/10 text-accent border-accent'
                     : 'text-text-dim'
                 }`}
                 style={{
                   border: dragOverTarget === '__root__'
                     ? '1px dashed var(--color-accent)'
-                    : '1px dashed var(--color-border)',
+                    : '1px dashed var(--color-border-hover)',
                 }}
                 onDragOver={(e) => handleDragOver(e, '__root__')}
                 onDragLeave={handleDragLeave}
@@ -744,7 +743,7 @@ export function MotionLibraryPanel({
         </p>
         <div className="flex items-center gap-2 justify-end">
           <Button variant="secondary" onClick={() => setDeleteTarget(null)}>Cancel</Button>
-          <Button variant="primary" onClick={handleConfirmDelete} className="!bg-accent-red hover:!opacity-90">
+          <Button variant="danger" onClick={handleConfirmDelete}>
             Delete
           </Button>
         </div>

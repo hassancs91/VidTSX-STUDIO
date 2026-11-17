@@ -104,10 +104,11 @@ export function AgentGallery({ onOpenAgent }: Props) {
         className="flex items-center justify-between px-3 h-[40px] shrink-0 bg-app-surface"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <span className="text-[13px] font-medium text-text-secondary">Agents</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">Agents</span>
         <button
           onClick={() => void pickFile()}
-          className="flex items-center gap-1 rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white"
+          className="flex items-center gap-1 rounded-[8px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary"
+          style={{ border: '0.5px solid var(--color-border-hover)' }}
         >
           <Plus size={11} strokeWidth={2} />
           Import
@@ -118,7 +119,7 @@ export function AgentGallery({ onOpenAgent }: Props) {
         className="flex-1 min-h-0 overflow-y-auto p-3"
         style={
           dragging
-            ? { outline: '1px dashed var(--color-accent)', outlineOffset: '-8px', backgroundColor: '#1e1030' }
+            ? { outline: '1px dashed var(--color-accent)', outlineOffset: '-8px', backgroundColor: 'var(--color-app-raise)' }
             : undefined
         }
       >
@@ -178,14 +179,14 @@ function EmptyGallery({ onImport }: { onImport: () => void }) {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-2.5 text-center">
       <Bot size={48} strokeWidth={1} className="text-text-ghost" />
-      <div className="text-[14px] text-text-muted">No agents installed</div>
+      <div className="font-display text-[14px] font-semibold text-text-secondary">No agents installed</div>
       <div className="text-[12px] text-text-dim max-w-[320px] leading-snug">
         An agent is a package of prompts and skills that drives the app&rsquo;s own tools. Import a{' '}
         {AGENT_PACKAGE_EXT} file, or drop one anywhere on this page.
       </div>
       <button
         onClick={onImport}
-        className="mt-1 flex items-center gap-1 rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white"
+        className="mt-1 flex items-center gap-1 rounded-[8px] bg-app-hover px-2.5 py-1 text-[11px] font-semibold text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active"
       >
         <Upload size={11} strokeWidth={2} />
         Import an agent

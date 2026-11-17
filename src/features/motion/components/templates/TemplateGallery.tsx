@@ -16,6 +16,10 @@ interface TemplateGalleryProps {
 
 const ALL = '';
 
+// The narrowest a card may get. 112 gives two cards across the panel at its
+// default width, as the Prism mockup draws; 140 (before 2.0) gives one.
+const CARD_MIN_WIDTH = 112;
+
 function matches(template: TemplateIpc, query: string): boolean {
   const { name, description, category, tags } = template.manifest;
   return [name, description, category, ...tags].some((field) => field.toLowerCase().includes(query));
@@ -48,7 +52,7 @@ export function TemplateGallery({ templates, loading, error, onOpen, onImport, i
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search templates"
             spellCheck={false}
-            className="flex-1 min-w-0 h-[26px] bg-app-base text-text-primary rounded-[6px] px-2 outline-none text-[11px]"
+            className="flex-1 min-w-0 h-[26px] bg-app-deep text-text-primary rounded-[8px] px-2 outline-none text-[11px]"
             style={{ border: '0.5px solid var(--color-border-input)' }}
             onFocus={(e) => { e.target.style.borderColor = 'var(--color-accent)'; }}
             onBlur={(e) => { e.target.style.borderColor = 'var(--color-border-input)'; }}
@@ -58,8 +62,8 @@ export function TemplateGallery({ templates, loading, error, onOpen, onImport, i
             disabled={importing}
             title="Install a .vidtsxtemplate file"
             data-template-import
-            className="shrink-0 h-[26px] px-2 rounded-[6px] text-[10px] text-text-muted hover:bg-app-hover hover:text-text-primary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default"
-            style={{ border: '0.5px solid var(--color-border)' }}
+            className="shrink-0 h-[26px] px-2 rounded-[8px] text-[10px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default"
+            style={{ border: '0.5px solid var(--color-border-input)' }}
           >
             {importing ? 'Importing…' : 'Import…'}
           </button>
@@ -71,10 +75,10 @@ export function TemplateGallery({ templates, loading, error, onOpen, onImport, i
               <button
                 key={c || 'all'}
                 onClick={() => setCategory(c)}
-                className={`px-2 py-[4px] rounded-[6px] text-[10px] transition-colors duration-150 cursor-pointer ${
-                  category === c ? 'bg-accent text-white' : 'text-text-muted hover:bg-app-hover'
+                className={`px-2 py-[3px] rounded-full text-[10px] transition-colors duration-150 cursor-pointer ${
+                  category === c ? 'bg-app-active text-text-primary font-semibold' : 'text-text-muted hover:bg-app-hover'
                 }`}
-                style={{ border: category === c ? '0.5px solid transparent' : '0.5px solid var(--color-border)' }}
+                style={{ border: category === c ? '0.5px solid var(--color-border-hover)' : '0.5px solid var(--color-border-input)' }}
               >
                 {c === ALL ? 'All' : categoryLabel(c)}
               </button>
@@ -92,7 +96,7 @@ export function TemplateGallery({ templates, loading, error, onOpen, onImport, i
             {templates.length === 0 ? 'No templates installed yet.' : 'No templates match your search.'}
           </div>
         ) : (
-          <div className="grid gap-[10px]" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))' }}>
+          <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(auto-fill, minmax(${CARD_MIN_WIDTH}px, 1fr))` }}>
             {visible.map((t) => (
               <TemplateCard key={t.manifest.id} template={t} onOpen={onOpen} onRemove={onRemove} />
             ))}

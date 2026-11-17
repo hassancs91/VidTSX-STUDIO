@@ -17,6 +17,7 @@ import { Field, NumberField } from './inspector-controls';
 import { TransitionCard } from './TransitionCard';
 import { ImportPackDialog } from './ImportPackDialog';
 import { NATIVE_CARDS, cardCompositionSize } from './transition-demo-scenes';
+import { LOOK } from './prism-look';
 
 interface Props {
   list: TransitionList;
@@ -105,8 +106,7 @@ export function TransitionsPanel({ list, target, width, height, onApply, onDurat
                   <div className="flex-1 min-w-0">
                     <Field label="Transition">
                       <div
-                        className="h-[26px] flex items-center px-2 rounded-[6px] bg-app-base text-[11px] text-text-secondary truncate"
-                        style={{ border: '0.5px solid var(--color-border)' }}
+                        className="h-[26px] flex items-center px-2 rounded-[8px] border border-border-input bg-app-base text-[11px] text-text-secondary truncate"
                         data-transition-current={status.kind}
                       >
                         {status.name}
@@ -235,7 +235,7 @@ function Note({ warning, children }: { warning: string; children: ReactNode }) {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2 p-2.5" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
-      <span className="text-[11px] font-medium text-text-muted">{title}</span>
+      <span className={`text-[11px] ${LOOK.sectionLabel}`}>{title}</span>
       {children}
     </div>
   );

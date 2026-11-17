@@ -60,7 +60,7 @@ export function InlineRenameInput({
       onChange={(e) => setValue(e.target.value)}
       onKeyDown={handleKeyDown}
       onBlur={handleBlur}
-      className="bg-app-surface border border-accent rounded px-1 py-[2px] text-[12px] text-text-primary outline-none focus:border-accent-light w-full"
+      className="bg-app-deep border border-accent rounded-[6px] px-1 py-[2px] text-[12px] text-text-primary outline-none focus:border-accent-light w-full"
       onClick={(e) => e.stopPropagation()}
     />
   );

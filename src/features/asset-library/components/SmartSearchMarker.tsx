@@ -12,8 +12,7 @@ export function SmartSearchMarker({ status, result }: { status: LibrarySearchSta
     <span
       data-library-search-marker={status.mode}
       title={searchMarkerTitle(status, result)}
-      className="shrink-0 px-[5px] py-[1px] rounded text-[9px] bg-app-active text-accent-light cursor-default select-none"
-      style={{ border: '0.5px solid var(--color-accent)' }}
+      className="shrink-0 px-[5px] py-[1px] rounded-[5px] border border-accent/35 font-mono text-[9px] text-accent cursor-default select-none"
     >
       Smart
     </span>

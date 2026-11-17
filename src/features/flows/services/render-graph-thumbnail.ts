@@ -14,16 +14,19 @@ const NODE_W = 56;
 const NODE_H = 22;
 const PADDING = 12;
 
-const FALLBACK_FILL = '#6b6b78';
+// Literals equal to the app tokens: the thumbnail is an SVG data URL (it is
+// stored and shown through <img>), so it cannot read a CSS variable.
+const FALLBACK_FILL = '#7e8499'; // --color-text-muted
 
 /** Without the registry (a template tile), an input node is one whose id
  *  starts with `input`; everything else is a generator. */
 function guessCategory(toolId: string): NodeCategory {
   return /^input[-_]/.test(toolId) ? 'input' : 'image';
 }
-const BG = '#15151a';
-const GRID = '#2a2a30';
-const EDGE = '#7a7a86';
+const BG = '#08090c'; // --color-app-deep
+const GRID = '#1b1e29'; // --color-border
+const EDGE = '#596074'; // --color-text-dim
+const LABEL = '#061018'; // --color-on-accent: the letter sits on a bright fill
 
 interface Bounds {
   minX: number;
@@ -148,7 +151,7 @@ export function renderGraphThumbnail(graph: ThumbGraph, opts: RenderOpts = {}): 
     if (toolId && scale > 0.45) {
       const text = svgEscape(toolId.replace(/^input[-_]/, '').slice(0, 1).toUpperCase());
       nodeRects.push(
-        `<text x="${(x + tw / 2).toFixed(2)}" y="${(y + th / 2 + 3).toFixed(2)}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${Math.max(7, 9 * scale).toFixed(1)}" fill="white" opacity="0.85">${text}</text>`,
+        `<text x="${(x + tw / 2).toFixed(2)}" y="${(y + th / 2 + 3).toFixed(2)}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${Math.max(7, 9 * scale).toFixed(1)}" fill="${LABEL}" opacity="0.85">${text}</text>`,
       );
     }
   }

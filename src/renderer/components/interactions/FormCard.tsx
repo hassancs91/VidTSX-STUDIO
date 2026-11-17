@@ -66,8 +66,7 @@ export function FormCard({
                 value={draft[field.id] ?? ''}
                 disabled={busy}
                 onChange={(e) => setDraft((d) => ({ ...d, [field.id]: e.target.value }))}
-                className="w-full h-[26px] rounded-[6px] bg-app-base px-2 text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
-                style={{ border: '0.5px solid var(--color-border-input)' }}
+                className="w-full h-[26px] rounded-[8px] bg-app-deep px-2 text-[11px] text-text-primary outline-none border-[0.5px] border-border-input focus:border-accent cursor-pointer"
               >
                 <option value="">Choose…</option>
                 {(field.options ?? []).map((option) => (
@@ -83,8 +82,7 @@ export function FormCard({
                 rows={3}
                 placeholder={field.placeholder ?? ''}
                 onChange={(e) => setDraft((d) => ({ ...d, [field.id]: e.target.value }))}
-                className="w-full resize-none rounded-[6px] bg-app-base px-2 py-1.5 text-[11px] text-text-secondary placeholder:text-text-ghost outline-none focus:border-accent leading-snug"
-                style={{ border: '0.5px solid var(--color-border-input)' }}
+                className="w-full resize-none rounded-[8px] bg-app-deep px-2 py-1.5 text-[11px] text-text-primary placeholder:text-text-dim outline-none border-[0.5px] border-border-input focus:border-accent leading-snug"
               />
             ) : (
               <input
@@ -93,8 +91,7 @@ export function FormCard({
                 disabled={busy}
                 placeholder={field.placeholder ?? ''}
                 onChange={(e) => setDraft((d) => ({ ...d, [field.id]: e.target.value }))}
-                className="w-full h-[26px] rounded-[6px] bg-app-base px-2 text-[11px] text-text-secondary placeholder:text-text-ghost outline-none focus:border-accent"
-                style={{ border: '0.5px solid var(--color-border-input)' }}
+                className="w-full h-[26px] rounded-[8px] bg-app-deep px-2 text-[11px] text-text-primary placeholder:text-text-dim outline-none border-[0.5px] border-border-input focus:border-accent"
               />
             )}
           </label>

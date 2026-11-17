@@ -89,30 +89,40 @@ interface Props {
 export function StatusStrip({ status }: Props) {
   const cells = status ? statusCells(status) : [];
   return (
-    <section data-home-section="status">
+    <section data-home-section="status" className="@container min-w-0">
       <SectionRow title="Status" />
       <div
-        className="flex flex-wrap rounded-[8px] bg-app-surface overflow-hidden"
+        className="rounded-[12px] bg-app-surface overflow-hidden"
         style={{ border: '0.5px solid var(--color-border)' }}
       >
-        {cells.map((cell) => (
-          <button
-            key={cell.id}
-            onClick={() => goToScreen(isFeatureEnabled(cell.screen) ? cell.screen : 'ai-models', cell.section)}
-            title={cell.title}
-            data-home-status={cell.id}
-            className="flex-1 min-w-[160px] flex items-center gap-2 px-3 h-[36px] text-left hover:bg-app-hover transition-colors"
-            style={{ borderRight: '0.5px solid var(--color-border)' }}
-          >
-            <span
-              className="shrink-0 rounded-full"
-              style={{ width: 6, height: 6, background: TONE_COLOR[cell.tone] }}
-            />
-            <span className="text-[10px] text-text-dim">{cell.label}</span>
-            <span className="text-[11px] text-text-secondary truncate">{cell.value}</span>
-          </button>
-        ))}
-        {!status && <div className="px-3 h-[36px] flex items-center text-[11px] text-text-dim">Reading…</div>}
+        {/* Two by two beside Announcements, four across when the strip has
+            the whole row. Every cell draws a right and a bottom line; the
+            1 px pull tucks the outer ones under the rounded edge. */}
+        <div className="grid grid-cols-1 @min-[440px]:grid-cols-2 @min-[1080px]:grid-cols-4 -mr-px -mb-px">
+          {cells.map((cell) => (
+            <button
+              key={cell.id}
+              onClick={() => goToScreen(isFeatureEnabled(cell.screen) ? cell.screen : 'ai-models', cell.section)}
+              title={cell.title}
+              data-home-status={cell.id}
+              className="min-w-0 flex items-center gap-2 px-3 h-[37px] text-left hover:bg-app-raise transition-colors focus-visible:-outline-offset-2"
+              style={{
+                borderRight: '0.5px solid var(--color-border)',
+                borderBottom: '0.5px solid var(--color-border)',
+              }}
+            >
+              <span
+                className="shrink-0 rounded-full"
+                style={{ width: 6, height: 6, background: TONE_COLOR[cell.tone] }}
+              />
+              <span className="shrink-0 text-[10px] text-text-muted">{cell.label}</span>
+              <span className="font-mono text-[11px] text-text-primary truncate">{cell.value}</span>
+            </button>
+          ))}
+          {!status && (
+            <div className="col-span-full px-3 h-[37px] flex items-center text-[11px] text-text-dim">Reading…</div>
+          )}
+        </div>
       </div>
     </section>
   );

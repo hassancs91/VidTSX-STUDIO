@@ -98,14 +98,14 @@ export function AssetTile({
       title={entry.node.path}
       className={`
         group relative flex flex-col items-stretch gap-1.5
-        w-[140px] p-2 rounded-md text-left
+        w-[140px] p-2 rounded-[10px] text-left
         transition-colors duration-100
-        ${selected ? 'bg-app-active' : 'hover:bg-app-hover'}
+        ${selected ? 'bg-app-active shadow-fringe' : 'hover:bg-app-hover'}
         ${isDropTarget ? 'ring-2 ring-accent' : ''}
       `}
     >
       <div className={`
-        relative w-full aspect-square rounded
+        relative w-full aspect-square rounded-[8px]
         flex items-center justify-center overflow-hidden
         ${isFolder ? 'bg-app-deep' : 'bg-app-deep'}
       `}>
@@ -118,7 +118,7 @@ export function AssetTile({
             onError={() => setPreviewFailed(true)}
           />
         ) : (
-          <span className={`scale-[2.4] ${isFolder ? 'text-accent-light' : 'text-text-muted'}`}>
+          <span className={`scale-[2.4] ${isFolder ? 'text-accent-lilac' : 'text-text-muted'}`}>
             <CategoryIcon entry={entry} />
           </span>
         )}
@@ -149,17 +149,17 @@ export function AssetTile({
           </span>
         )}
       </div>
-      <div className="text-[11px] leading-tight text-text-muted truncate" title={entry.node.name}>
+      <div className="text-[11px] leading-tight text-text-secondary truncate" title={entry.node.name}>
         {entry.node.name}
       </div>
       {subtitle ? (
-        <div className="text-[9px] leading-tight text-text-dim truncate" title={subtitle}>
+        <div className="font-mono text-[9px] leading-tight text-text-dim truncate" title={subtitle}>
           {subtitle}
         </div>
       ) : (
         !isFolder &&
         entry.ext && (
-          <div className="text-[9px] uppercase tracking-wider text-text-dim">
+          <div className="font-mono text-[9px] uppercase tracking-wider text-text-dim">
             {entry.ext.replace('.', '')}
           </div>
         )

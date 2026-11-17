@@ -9,16 +9,18 @@ const log = createRendererLogger('StatusBar');
 
 // ─── Tiny inline sparkline (no axis, no labels) ──────────────────
 
+/** One quiet line color for every metric (Prism), read from the token. */
+const SPARKLINE_TOKEN = '--color-sparkline';
+const SPARKLINE_FALLBACK = '#6c7489';
+
 function TinySparkline({
   data,
   max = 100,
-  color,
   width = 72,
   height = 24,
 }: {
   data: number[];
   max?: number;
-  color: string;
   width?: number;
   height?: number;
 }) {
@@ -37,6 +39,9 @@ function TinySparkline({
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, width, height);
 
+    // A canvas needs a real color, not a var(): read the token off the element.
+    const color = getComputedStyle(canvas).getPropertyValue(SPARKLINE_TOKEN).trim() || SPARKLINE_FALLBACK;
+
     // Fill
     const stepX = width / (data.length - 1);
     ctx.beginPath();
@@ -47,8 +52,10 @@ function TinySparkline({
     }
     ctx.lineTo((data.length - 1) * stepX, height);
     ctx.closePath();
-    ctx.fillStyle = color + '20';
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.12;
     ctx.fill();
+    ctx.globalAlpha = 1;
 
     // Line
     ctx.beginPath();
@@ -60,7 +67,7 @@ function TinySparkline({
     ctx.strokeStyle = color;
     ctx.lineWidth = 1;
     ctx.stroke();
-  }, [data, max, color, width, height]);
+  }, [data, max, width, height]);
 
   return (
     <canvas
@@ -100,18 +107,18 @@ export function StatusBar() {
       className="h-12 bg-app-deep flex items-center px-3 gap-4"
       style={{ borderTop: '0.5px solid var(--color-border)' }}
     >
-      <span className="text-text-dim" style={{ fontSize: '12px' }}>
+      <span className="text-text-dim font-mono" style={{ fontSize: '12px' }}>
         v{version}
       </span>
       <span
-        className="text-accent-light"
+        className="text-text-secondary font-mono"
         style={{
           fontSize: '11px',
           fontWeight: 600,
           letterSpacing: '0.5px',
           padding: '2px 7px',
-          borderRadius: '4px',
-          border: '0.5px solid var(--color-accent-light)',
+          borderRadius: '5px',
+          border: '0.5px solid var(--color-border-hover)',
           lineHeight: 1,
         }}
       >
@@ -122,7 +129,7 @@ export function StatusBar() {
       {current && (
         <div className="flex items-center gap-1.5">
           <span className="text-text-dim" style={{ fontSize: '11px' }}>CPU</span>
-          <TinySparkline data={cpuHistory} color="#7F77DD" />
+          <TinySparkline data={cpuHistory} />
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '34px', textAlign: 'right' }}>
             {current.cpuPercent}%
           </span>
@@ -133,7 +140,7 @@ export function StatusBar() {
       {current && (
         <div className="flex items-center gap-1.5">
           <span className="text-text-dim" style={{ fontSize: '11px' }}>RAM</span>
-          <TinySparkline data={ramHistory} color="#5DCAA5" />
+          <TinySparkline data={ramHistory} />
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '34px', textAlign: 'right' }}>
             {ramPercent}%
           </span>
@@ -144,7 +151,7 @@ export function StatusBar() {
       {current && (
         <div className="flex items-center gap-1.5">
           <span className="text-text-dim" style={{ fontSize: '11px' }}>MEM</span>
-          <TinySparkline data={appRamHistory} max={Math.max(512, ...appRamHistory)} color="#E0A458" />
+          <TinySparkline data={appRamHistory} max={Math.max(512, ...appRamHistory)} />
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '52px', textAlign: 'right' }}>
             {appRamMB} MB
           </span>
@@ -155,7 +162,7 @@ export function StatusBar() {
       {gpuAvailable && (
         <div className="flex items-center gap-1.5">
           <span className="text-text-dim" style={{ fontSize: '11px' }}>GPU</span>
-          <TinySparkline data={gpuHistory} color="#F09595" />
+          <TinySparkline data={gpuHistory} />
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '34px', textAlign: 'right' }}>
             {current!.gpu.usagePercent}%
           </span>
@@ -169,7 +176,7 @@ export function StatusBar() {
       <button
         onClick={() => setSettingsOpen(true)}
         title="Settings"
-        className="text-text-dim hover:text-text-secondary transition-colors flex items-center"
+        className="text-text-muted hover:text-text-primary transition-colors flex items-center"
       >
         <Settings size={17} strokeWidth={1.5} />
       </button>

@@ -13,6 +13,7 @@ import {
 } from '../services/project-brand-options';
 import { openLibraryForm } from '../services/open-library-form';
 import { BrandReadout } from './BrandReadout';
+import { LOOK } from './prism-look';
 
 interface Props {
   brands: BrandOption[];
@@ -75,7 +76,7 @@ export function ProjectBrandFields({
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1" data-project-brand-picker>
-        <span className="text-[10px] text-text-dim">
+        <span className={`text-[10px] ${LOOK.fieldLabel}`}>
           Brand: palette, fonts and style notes for every generated shot and brand-coloured caption
         </span>
         <div className="flex items-center gap-1.5">
@@ -92,8 +93,7 @@ export function ProjectBrandFields({
               disabled={promoting}
               data-brand-save-to-library
               title="Copy this project's brand into the library (Assets › Brands) and use the library copy"
-              className="flex items-center gap-1 px-2 h-[26px] rounded-[6px] text-[10px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors disabled:opacity-50 shrink-0"
-              style={{ border: '0.5px solid var(--color-border-hover)' }}
+              className={`flex items-center gap-1 px-2 h-[26px] text-[10px] disabled:opacity-50 shrink-0 ${LOOK.btnGhost} ${LOOK.focusInset}`}
             >
               <Library size={11} strokeWidth={1.5} />
               {promoting ? 'Saving…' : 'Save to library'}
@@ -105,7 +105,7 @@ export function ProjectBrandFields({
       <BrandReadout brand={brand} source={source} />
 
       <label className="flex flex-col gap-1" data-project-preset-picker>
-        <span className="text-[10px] text-text-dim">
+        <span className={`text-[10px] ${LOOK.fieldLabel}`}>
           Editing preset: the workflow and instructions the assistant follows for a full edit
         </span>
         <Select value={presetId ?? ''} onChange={pickPreset} options={presetOptions({ presets, presetId })} />

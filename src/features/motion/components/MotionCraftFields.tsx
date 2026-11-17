@@ -14,7 +14,7 @@ export interface MotionCraftFieldsProps {
 }
 
 const SELECT =
-  'bg-app-base border border-border rounded-[6px] px-2 py-1.5 text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer w-full';
+  'bg-app-deep border border-border-input rounded-[8px] px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent cursor-pointer w-full';
 
 export function MotionCraftFields({ packs, choice, onKindChange, onStyleChange, onCustomStyleChange }: MotionCraftFieldsProps) {
   const kinds = kindOptions(packs);
@@ -26,8 +26,8 @@ export function MotionCraftFields({ packs, choice, onKindChange, onStyleChange, 
   return (
     <>
       <div className="px-3 pb-3 flex flex-col gap-1">
-        <label className="text-[10px] text-text-dim">
-          Kind <span className="text-text-dim">(optional)</span>
+        <label className="text-[10px] text-text-muted">
+          Kind <span className="text-text-muted">(optional)</span>
         </label>
         <select className={SELECT} value={choice.kindId} onChange={(e) => onKindChange(e.target.value)} data-motion-kind>
           <option value="">None</option>
@@ -46,8 +46,8 @@ export function MotionCraftFields({ packs, choice, onKindChange, onStyleChange, 
       </div>
 
       <div className="px-3 pb-3 flex flex-col gap-1">
-        <label className="text-[10px] text-text-dim">
-          Style <span className="text-text-dim">(optional)</span>
+        <label className="text-[10px] text-text-muted">
+          Style <span className="text-text-muted">(optional)</span>
         </label>
         <select className={SELECT} value={choice.styleId} onChange={(e) => onStyleChange(e.target.value)} data-motion-style>
           <option value="">None</option>
@@ -61,7 +61,7 @@ export function MotionCraftFields({ packs, choice, onKindChange, onStyleChange, 
         {custom && (
           <>
             <textarea
-              className="bg-app-base text-text-primary rounded-[6px] px-2 py-1.5 resize-none focus:outline-none"
+              className="bg-app-deep text-text-primary rounded-[8px] px-2 py-1.5 resize-none focus:outline-none"
               style={{ fontSize: 11, border: '0.5px solid var(--color-border-input)', minHeight: 56, fontFamily: 'inherit' }}
               placeholder="Describe the look in your own words: colours, lines, type, texture…"
               value={choice.customStyle}

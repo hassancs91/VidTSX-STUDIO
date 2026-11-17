@@ -3,6 +3,7 @@ import { Workflow } from 'lucide-react';
 import { RunFlowMenu } from '@renderer/components/flows/RunFlowMenu';
 import { fileUrlToPath } from '@shared/flows/flow-handoff';
 import type { GalleryVideo } from '../types';
+import { LOOK } from './prism-look';
 
 const DownloadIcon = () => (
   <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -138,7 +139,7 @@ export function VideoCard({
 
   return (
     <div
-      className={`relative rounded-lg overflow-hidden cursor-pointer group bg-app-deep ${
+      className={`relative overflow-hidden cursor-pointer group bg-app-deep ${LOOK.tile} ${
         selected ? 'ring-2 ring-accent ring-offset-0' : ''
       }`}
       style={{ aspectRatio: '16 / 9' }}
@@ -189,7 +190,7 @@ export function VideoCard({
 
       {/* Duration badge — bottom-left */}
       {video.durationSeconds != null && (
-        <div className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-black/60 text-white pointer-events-none">
+        <div className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-medium bg-black/60 text-white pointer-events-none">
           {formatDuration(video.durationSeconds)}
         </div>
       )}
@@ -201,7 +202,7 @@ export function VideoCard({
         title={selected ? 'Deselect' : 'Select'}
         className={`absolute top-2 left-2 z-20 w-[20px] h-[20px] rounded-full flex items-center justify-center transition-all ${
           selected
-            ? 'bg-accent text-white opacity-100'
+            ? 'bg-accent text-on-accent opacity-100'
             : 'bg-black/50 border border-white/40 text-transparent hover:bg-black/70'
         } ${showCheckbox ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
       >
@@ -220,12 +221,11 @@ export function VideoCard({
           </ActionButton>
           {flowMenu && (
             <div
-              className="absolute right-0 bottom-full mb-1 min-w-[200px] py-1 rounded-md bg-app-surface shadow-lg z-30 text-left"
-              style={{ border: '0.5px solid var(--color-border)' }}
+              className={`absolute right-0 bottom-full mb-1 min-w-[200px] py-1 z-30 text-left ${LOOK.float}`}
               onClick={(e) => e.stopPropagation()}
               data-video-run-flow
             >
-              <div className="px-3 py-1 text-[10px] text-text-dim">Run a flow on this</div>
+              <div className="px-3 py-1 text-[10px] text-text-muted">Run a flow on this</div>
               <RunFlowMenu kind="video" value={fileUrlToPath(video.videoUrl)} variant="list" onDone={() => setFlowMenu(false)} />
             </div>
           )}

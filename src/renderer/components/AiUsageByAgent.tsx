@@ -30,7 +30,7 @@ export function AiUsageByAgent({ agents, selected, onSelect }: AiUsageByAgentPro
   if (agents.length === 0) return null;
 
   return (
-    <div className="bg-app-surface rounded-lg border border-border overflow-hidden">
+    <div className="bg-app-surface rounded-[12px] border border-border overflow-hidden">
       <div
         className="grid items-center px-3 h-[32px] text-[10px] font-medium text-text-dim uppercase tracking-wider gap-x-2"
         style={{ gridTemplateColumns: GRID_COLS, borderBottom: '0.5px solid var(--color-border)' }}
@@ -53,12 +53,12 @@ export function AiUsageByAgent({ agents, selected, onSelect }: AiUsageByAgentPro
             aria-pressed={active}
             onClick={() => onSelect(active ? undefined : agent.agentId)}
             title={active ? 'Show every source again' : `Show only ${agent.agentId} in the log below`}
-            className={`w-full grid items-center px-3 gap-x-2 h-[36px] text-[11px] text-left transition-colors ${
+            className={`w-full grid items-center px-3 gap-x-2 h-[36px] text-[11px] text-left transition-colors focus-visible:-outline-offset-2 ${
               active ? 'bg-app-active' : 'hover:bg-app-hover'
             } ${index !== agents.length - 1 ? 'border-b border-border' : ''}`}
             style={{ gridTemplateColumns: GRID_COLS }}
           >
-            <span className={`truncate ${active ? 'text-accent-light' : 'text-text-secondary'}`}>
+            <span className={`truncate ${active ? 'font-semibold text-text-primary' : 'text-text-secondary'}`}>
               {agent.agentId}
             </span>
             <span className="text-text-muted text-right">{agent.requests.toLocaleString()}</span>

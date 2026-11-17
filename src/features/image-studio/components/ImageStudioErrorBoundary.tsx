@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { ImageStudioScreen } from './ImageStudioScreen';
+import { LOOK } from './prism-look';
 
 interface Props {
   children?: ReactNode;
@@ -32,7 +33,7 @@ class ImageStudioErrorBoundary extends Component<Props, State> {
           <span className="text-[13px]">Something went wrong</span>
           <button
             type="button"
-            className="px-3 py-1.5 rounded text-[11px] bg-app-base border border-border text-text-secondary hover:border-accent transition-colors"
+            className={`px-3 py-1.5 text-[11px] ${LOOK.btnGhost}`}
             onClick={() => this.setState({ hasError: false })}
           >
             Reload Image Studio

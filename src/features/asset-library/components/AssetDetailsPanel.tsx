@@ -63,11 +63,11 @@ export function AssetDetailsPanel({
 
   return (
     <aside
-      className="w-[260px] shrink-0 flex flex-col gap-3 p-3 overflow-y-auto"
+      className="w-[260px] shrink-0 flex flex-col gap-3 p-3 overflow-y-auto bg-app-surface"
       style={{ borderLeft: '0.5px solid var(--color-border)' }}
     >
       <div className="flex items-center justify-between">
-        <div className="text-[12px] font-medium text-text-primary truncate" title={entry.node.name}>
+        <div className="text-[12px] font-semibold text-text-primary truncate" title={entry.node.name}>
           {entry.node.name}
         </div>
         <button
@@ -81,7 +81,7 @@ export function AssetDetailsPanel({
       </div>
 
       {previewUrl && (
-        <div className="w-full rounded bg-app-deep overflow-hidden">
+        <div className="w-full rounded-[8px] bg-app-deep overflow-hidden">
           <img src={previewUrl} alt={entry.node.name} className="w-full object-contain" draggable={false} />
         </div>
       )}
@@ -92,7 +92,7 @@ export function AssetDetailsPanel({
           url={glbUrl}
           autoRotate
           rotation={meta?.origin === 'generated' ? TRIPOSR_TO_THREE : undefined}
-          className="w-full aspect-square rounded overflow-hidden"
+          className="w-full aspect-square rounded-[8px] overflow-hidden"
         />
       )}
       {entry.category === 'audio' && <AudioPreview url={audioUrl} onPlay={(p) => onAudioPlay?.(p)} />}
@@ -124,7 +124,7 @@ export function AssetDetailsPanel({
             }}
             rows={4}
             placeholder='e.g. "primary logo, white on transparent, for dark backgrounds"'
-            className="px-2 py-1.5 rounded bg-app-surface text-text-primary text-[12px] resize-y focus:outline-none"
+            className="px-2 py-1.5 rounded-[8px] bg-app-deep text-text-primary placeholder:text-text-dim text-[12px] resize-y focus:outline-none focus:!border-accent"
             style={{ border: '0.5px solid var(--color-border-input)' }}
           />
           <div className="text-[10px] text-text-dim">

@@ -13,7 +13,7 @@ interface Props {
 }
 
 const ICON_BUTTON =
-  'flex items-center justify-center w-[18px] h-[18px] rounded-[4px] bg-black/60 transition-opacity';
+  'flex items-center justify-center w-[18px] h-[18px] rounded-[4px] bg-black/60 transition-opacity focus-visible:-outline-offset-2';
 
 /**
  * Add / transcribe / remove on a media tile or card, shown on hover (the
@@ -35,7 +35,7 @@ export function AssetHoverActions({ asset, inUse, onAdd, onTranscribe, onRemove,
         }}
         title="Add to the timeline"
         aria-label={`Add ${fileName} to the timeline`}
-        className={`${ICON_BUTTON} text-text-muted hover:text-accent-light opacity-0 group-hover:opacity-100`}
+        className={`${ICON_BUTTON} text-white/70 hover:text-white opacity-0 group-hover:opacity-100`}
       >
         <Plus size={12} strokeWidth={2} />
       </button>
@@ -58,7 +58,7 @@ export function AssetHoverActions({ asset, inUse, onAdd, onTranscribe, onRemove,
               ? 'text-accent-light opacity-100 animate-pulse'
               : ready
                 ? 'text-accent-light opacity-0 group-hover:opacity-100'
-                : 'text-text-muted hover:text-accent-light opacity-0 group-hover:opacity-100'
+                : 'text-white/70 hover:text-white opacity-0 group-hover:opacity-100'
           }`}
         >
           <Captions size={12} strokeWidth={1.75} />
@@ -74,7 +74,7 @@ export function AssetHoverActions({ asset, inUse, onAdd, onTranscribe, onRemove,
             ? 'Remove from project — asks first, the asset is on the timeline (file is not deleted)'
             : 'Remove from project (file is not deleted)'
         }
-        className={`${ICON_BUTTON} text-text-muted hover:text-accent-red opacity-0 group-hover:opacity-100`}
+        className={`${ICON_BUTTON} text-white/70 hover:text-accent-red opacity-0 group-hover:opacity-100`}
       >
         <X size={11} strokeWidth={1.75} />
       </button>

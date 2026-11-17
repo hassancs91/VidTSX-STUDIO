@@ -28,7 +28,7 @@ interface Props {
   onProposalDiscarded?: () => void;
 }
 
-const ADDED = '#34d399';
+const ADDED = 'var(--color-accent-green)';
 const REMOVED = 'var(--color-accent-red)';
 
 /**
@@ -132,8 +132,8 @@ export function FlowEditor({ graph, doc, flowId, flowName, onExpose, onUnexpose,
         {status === 'ready' && !builderOpen && (
           <button
             onClick={() => setBuilderOpen(true)}
-            className="absolute top-3 right-3 z-10 flex items-center gap-1.5 h-[26px] px-2.5 rounded-[6px] bg-app-surface text-[11px] text-text-secondary hover:text-text-primary hover:bg-app-hover"
-            style={{ border: '0.5px solid var(--color-border)' }}
+            className="absolute top-3 right-3 z-10 flex items-center gap-1.5 h-[26px] px-2.5 rounded-[9px] bg-app-raise text-[11px] text-text-primary hover:bg-app-hover"
+            style={{ border: '0.5px solid var(--color-border-hover)' }}
             data-ask-builder
           >
             <Sparkles size={12} strokeWidth={1.75} className="text-accent" />

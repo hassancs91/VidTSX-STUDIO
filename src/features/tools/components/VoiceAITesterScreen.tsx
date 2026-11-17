@@ -166,7 +166,7 @@ function TtsTab({
       {/* Model info */}
       {selectedModel && (
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-medium bg-purple-500/15 text-purple-400">
+          <span className="inline-block px-[5px] py-[1px] rounded-[5px] border font-mono text-[9px] font-medium border-accent-lilac/35 text-accent-lilac">
             {selectedModel.language.toUpperCase()}
           </span>
           {maxSpeakers > 1 && (
@@ -199,7 +199,7 @@ function TtsTab({
       {/* Generate button */}
       <div className="flex items-center gap-3">
         <Button
-          variant="primary"
+          variant="hero"
           onClick={handleGenerate}
           disabled={tts.generating || !selectedTtsModelId || !text.trim()}
         >
@@ -260,8 +260,8 @@ function SttTab({
       {/* Model info */}
       {selectedModel && (
         <div className="flex items-center gap-2">
-          <span className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-medium ${
-            isStreaming ? 'bg-green-500/15 text-green-400' : 'bg-blue-500/15 text-blue-400'
+          <span className={`inline-block px-[5px] py-[1px] rounded-[5px] border font-mono text-[9px] font-medium ${
+            isStreaming ? 'border-accent/35 text-accent' : 'border-border-hover text-text-secondary'
           }`}>
             {isStreaming ? 'STREAMING' : 'BATCH'}
           </span>
@@ -272,7 +272,7 @@ function SttTab({
       {/* Action buttons */}
       <div className="flex items-center gap-2">
         <Button
-          variant="secondary"
+          variant={isStreaming ? 'secondary' : 'hero'}
           onClick={transcribeFile}
           disabled={stt.transcribing || stt.streaming || !selectedSttModelId}
         >
@@ -284,7 +284,7 @@ function SttTab({
 
         {isStreaming && !stt.streaming && (
           <Button
-            variant="primary"
+            variant="hero"
             onClick={startStreaming}
             disabled={stt.transcribing || !selectedSttModelId}
           >
@@ -377,7 +377,7 @@ export function VoiceAITesterScreen({ onBack }: { onBack: () => void }) {
           Tools
         </button>
         <div className="w-px h-4 bg-border" />
-        <span className="text-[13px] font-medium text-text-secondary">Voice AI Tester</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">Voice AI Tester</span>
 
         {/* Tabs */}
         <div className="flex items-center gap-1 ml-4">
@@ -388,10 +388,10 @@ export function VoiceAITesterScreen({ onBack }: { onBack: () => void }) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3 h-[26px] rounded-md text-[11px] font-medium transition-colors ${
+              className={`px-3 h-[26px] rounded-[8px] text-[11px] transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-app-active text-accent-light'
-                  : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
+                  ? 'bg-app-active font-semibold text-text-primary'
+                  : 'font-medium text-text-muted hover:bg-app-hover hover:text-text-secondary'
               }`}
             >
               {tab.label}

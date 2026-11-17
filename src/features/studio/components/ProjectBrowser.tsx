@@ -9,6 +9,7 @@ import { NewProjectDialog } from './NewProjectDialog';
 import { ExportPackageDialog } from './ExportPackageDialog';
 import { ImportPackageDialog } from './ImportPackageDialog';
 import { ProjectCard } from './ProjectCard';
+import { LOOK, PATH_BESIDE_TITLE } from './prism-look';
 
 interface Props {
   onOpen: (projectId: string) => void;
@@ -57,29 +58,38 @@ export function ProjectBrowser({ onOpen, newProjectToken, onNewProjectShown }: P
     setShowImport(true);
   };
 
+  // The projects folder: a mono chip. Mono is wider than the text font, so the
+  // chip may grow to 460 px (it was 320 px) to show as many characters as before.
+  const rootButton = (
+    <button
+      onClick={() => void changeRoot()}
+      title={`Projects folder: ${root}\nClick to change`}
+      className={`flex items-center gap-1.5 px-2 h-[24px] rounded-[8px] text-[11px] hover:bg-app-hover hover:text-text-secondary hover:border-border-hover transition-colors min-w-0 max-w-[460px] ${LOOK.metaChip}`}
+    >
+      <FolderCog size={13} strokeWidth={1.5} className="shrink-0" />
+      <span className="truncate">{root || 'Projects folder'}</span>
+    </button>
+  );
+
   return (
     <div className="flex flex-col h-full">
       <div
-        className="flex items-center justify-between h-[40px] px-3 bg-app-surface shrink-0"
+        className="flex items-center justify-between gap-3 h-[40px] px-3 bg-app-surface shrink-0"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <span className="text-[13px] font-medium text-text-secondary">Studio</span>
-        <div className="flex items-center gap-2 min-w-0">
-          <button
-            onClick={() => void changeRoot()}
-            title={`Projects folder: ${root}\nClick to change`}
-            className="flex items-center gap-1.5 px-2 h-[24px] rounded-[6px] text-[11px] text-text-muted hover:bg-app-hover hover:text-text-secondary transition-colors max-w-[320px]"
-          >
-            <FolderCog size={13} strokeWidth={1.5} className="shrink-0" />
-            <span className="truncate">{root || 'Projects folder'}</span>
-          </button>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className={`text-[13px] shrink-0 ${LOOK.screenTitle}`}>Studio</span>
+          {PATH_BESIDE_TITLE && rootButton}
+        </div>
+        <div className="flex items-center gap-2 min-w-0 shrink-0">
+          {!PATH_BESIDE_TITLE && rootButton}
           <Button variant="secondary" size="sm" onClick={() => openImport(undefined)} data-import-package>
             <span className="flex items-center gap-1">
               <PackageOpen size={13} strokeWidth={1.75} />
               Import
             </span>
           </Button>
-          <Button variant="primary" size="sm" onClick={() => setShowNew(true)}>
+          <Button variant="hero" size="sm" onClick={() => setShowNew(true)}>
             <span className="flex items-center gap-1">
               <Plus size={13} strokeWidth={2} />
               New Project
@@ -98,7 +108,7 @@ export function ProjectBrowser({ onOpen, newProjectToken, onNewProjectShown }: P
             <span className="text-text-dim">
               <Clapperboard size={40} strokeWidth={1.25} />
             </span>
-            <div className="text-[15px] font-medium text-text-secondary">No projects yet</div>
+            <div className="font-display text-[15px] font-semibold tracking-[-0.01em] text-text-primary">No projects yet</div>
             <div className="text-[12px] text-text-dim max-w-[360px]">
               Create a project to start editing — landscape for longs, portrait for
               shorts. Media stays where it is; the project references it in place.

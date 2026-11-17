@@ -7,7 +7,7 @@ import { pacingToCutBase } from '@shared/studio/cut-style-resolve';
 import { cutSpecProblems, presetCutBase, withPresetCutBase, withPresetCutKnob } from '@shared/studio/preset-cut';
 
 const inputClass =
-  'h-[26px] px-2 rounded bg-app-base text-text-primary text-[11px] focus:outline-none w-full';
+  'h-[26px] px-2 rounded-[8px] bg-app-deep text-text-primary text-[11px] focus:outline-none focus:!border-accent w-full';
 const inputStyle = { border: '0.5px solid var(--color-border-input)' } as const;
 const labelClass = 'flex flex-col gap-1 text-[10px] text-text-muted';
 

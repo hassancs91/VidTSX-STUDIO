@@ -40,20 +40,20 @@ export function OrganizeDialog({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-black/50"
+      className="fixed inset-0 z-40 flex items-center justify-center bg-scrim backdrop-blur-[3px]"
       onClick={applying ? undefined : onClose}
       data-organize-dialog
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-[620px] max-h-[80vh] rounded-md bg-app-surface flex flex-col"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="w-[620px] max-h-[80vh] rounded-[14px] bg-app-surface shadow-dialog flex flex-col"
+        style={{ border: '1px solid var(--color-border-hover)' }}
       >
         <div
           className="flex items-center justify-between px-4 py-2.5"
           style={{ borderBottom: '0.5px solid var(--color-border)' }}
         >
-          <span className="text-[13px] font-medium text-text-primary">Organize library</span>
+          <span className="font-display text-[13px] font-semibold tracking-[-0.01em] text-text-primary">Organize library</span>
           <span className="text-[10px] text-text-dim">
             {plan.moves.length} proposed
             {plan.skipped.length > 0 ? ` · ${plan.skipped.length} skipped` : ''}
@@ -113,7 +113,7 @@ export function OrganizeDialog({
             </div>
           )}
 
-          {error && <div className="text-[11px] text-red-400">{error}</div>}
+          {error && <div className="text-[11px] text-accent-red">{error}</div>}
         </div>
 
         <div
@@ -124,7 +124,7 @@ export function OrganizeDialog({
             type="button"
             onClick={onClose}
             disabled={applying}
-            className="px-3 py-1.5 rounded text-[12px] text-text-secondary hover:bg-app-hover disabled:opacity-50"
+            className="px-3 py-1.5 rounded-[8px] border border-border-hover text-[12px] text-text-secondary hover:bg-app-hover hover:text-text-primary disabled:opacity-50"
           >
             {nothingToDo ? 'Close' : 'Cancel'}
           </button>
@@ -134,7 +134,7 @@ export function OrganizeDialog({
               onClick={onApply}
               disabled={applying || acceptedCount === 0}
               data-organize-apply
-              className="px-3 py-1.5 rounded bg-accent text-white text-[12px] font-medium hover:opacity-90 disabled:opacity-40"
+              className="px-3 py-1.5 rounded-[8px] bg-spectrum text-on-accent text-[12px] font-bold hover:brightness-110 disabled:opacity-40"
             >
               {applying ? 'Moving…' : `Apply ${acceptedCount} move${acceptedCount === 1 ? '' : 's'}`}
             </button>
@@ -156,7 +156,7 @@ function MoveRow({
 }) {
   return (
     <label
-      className="flex items-start gap-2.5 px-2.5 py-2 rounded bg-app-base cursor-pointer hover:bg-app-hover"
+      className="flex items-start gap-2.5 px-2.5 py-2 rounded-[8px] bg-app-base cursor-pointer hover:bg-app-hover"
       style={{ border: '0.5px solid var(--color-border)' }}
       data-organize-move={move.relPath}
     >
@@ -180,7 +180,7 @@ function MoveRow({
 function SkipRow({ skip }: { skip: LibraryOrganizeSkip }) {
   return (
     <div
-      className="flex items-start gap-2.5 px-2.5 py-2 rounded bg-app-base opacity-70"
+      className="flex items-start gap-2.5 px-2.5 py-2 rounded-[8px] bg-app-base opacity-70"
       style={{ border: '0.5px solid var(--color-border)' }}
       data-organize-skip={skip.relPath}
     >
@@ -190,7 +190,7 @@ function SkipRow({ skip }: { skip: LibraryOrganizeSkip }) {
           would move to {folderLabel(skip.toFolder)}
         </div>
       </div>
-      <span className="shrink-0 mt-0.5 px-1.5 py-0.5 rounded text-[9px] bg-app-surface text-text-muted">
+      <span className="shrink-0 mt-0.5 px-[5px] py-[1px] rounded-[5px] border border-border-hover font-mono text-[9px] text-text-secondary">
         in use, close the project to move
       </span>
     </div>

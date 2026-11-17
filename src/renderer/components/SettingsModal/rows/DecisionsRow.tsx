@@ -23,7 +23,7 @@ const MODES: { value: DecisionsMode; label: string }[] = [
 ];
 
 const iconButton =
-  'flex h-[22px] w-[22px] items-center justify-center rounded-[4px] text-text-muted transition-colors hover:bg-app-hover hover:text-text-secondary disabled:opacity-30 disabled:hover:bg-transparent';
+  'flex h-[22px] w-[22px] items-center justify-center rounded-[6px] text-text-muted transition-colors hover:bg-app-hover hover:text-text-primary disabled:opacity-30 disabled:hover:bg-transparent';
 
 /**
  * "Decisions" — Settings › General beside "Library" (DECISION_MODELS_DESIGN.md §8; the LibrarySearchRow pattern). The mode, the hosted
@@ -41,7 +41,7 @@ export function DecisionsRow() {
   const busy = !status || saving;
 
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border" data-decisions-row>
+    <div className="bg-app-base rounded-[10px] p-3 border border-border" data-decisions-row>
       <div className="flex flex-col gap-2">
         <div className="min-w-0">
           <div className="text-[11px] text-text-muted mb-1">Decisions</div>
@@ -63,7 +63,7 @@ export function DecisionsRow() {
         </div>
 
         <select
-          className="min-w-0 bg-app-base border border-border rounded px-2 py-1 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+          className="min-w-0 bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer"
           value={status?.mode ?? 'auto'}
           onChange={(e) => void apply({ mode: e.target.value as DecisionsMode })}
           disabled={busy}
@@ -79,7 +79,7 @@ export function DecisionsRow() {
 
         <div className="flex flex-col gap-1" data-decisions-order>
           {views.map((v) => (
-            <div key={v.id} className="flex items-center gap-2 rounded-[6px] bg-app-base px-2 py-1" data-decisions-rung={v.id}>
+            <div key={v.id} className="flex items-center gap-2 rounded-[8px] bg-app-surface px-2 py-1" data-decisions-rung={v.id}>
               <span className="w-[14px] text-[10px] text-text-dim">{v.position ?? '–'}</span>
               <span
                 className={`h-[6px] w-[6px] shrink-0 rounded-full ${v.hasKey ? 'bg-accent-green' : 'bg-text-dim'}`}
@@ -113,7 +113,7 @@ export function DecisionsRow() {
             </div>
           ))}
           {status && (
-            <div className="flex items-center gap-2 rounded-[6px] bg-app-base px-2 py-1" data-decisions-local>
+            <div className="flex items-center gap-2 rounded-[8px] bg-app-surface px-2 py-1" data-decisions-local>
               <span className="w-[14px] text-[10px] text-text-dim">–</span>
               <span className="h-[6px] w-[6px] shrink-0 rounded-full bg-text-dim" />
               <span className="text-[12px] text-text-dim">Local</span>

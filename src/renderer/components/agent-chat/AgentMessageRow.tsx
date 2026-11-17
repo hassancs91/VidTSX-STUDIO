@@ -36,8 +36,7 @@ export function AgentMessageRow({ message, toolLabels }: Props) {
     return (
       <div className="flex justify-end">
         <div
-          className="max-w-[85%] rounded-[8px] bg-app-active px-2 py-1.5 text-[11px] text-text-primary whitespace-pre-wrap leading-snug"
-          style={{ border: '0.5px solid var(--color-border)' }}
+          className="max-w-[85%] rounded-[12px] rounded-br-[3px] bg-app-active px-2.5 py-1.5 text-[11px] text-text-primary whitespace-pre-wrap leading-snug"
         >
           {message.text}
         </div>
@@ -57,7 +56,7 @@ export function AgentMessageRow({ message, toolLabels }: Props) {
         </div>
       ))}
       {message.note ? (
-        <div className="rounded-[6px] bg-accent-blue/10 px-2 py-1 text-[10px] text-accent-blue">
+        <div className="w-fit max-w-full rounded-[7px] bg-accent-blue/10 px-2 py-1 text-[10px] text-accent-blue">
           {message.note}
         </div>
       ) : null}

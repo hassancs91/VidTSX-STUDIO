@@ -15,7 +15,7 @@ export function PricedStepsLine({ doc, specs }: Props) {
   const line = useMemo(() => pricedStepsLine(pricedSteps(doc, specs, priceCtx)), [doc, specs, priceCtx]);
   if (!line) return null;
   return (
-    <div className="flex items-start gap-1.5 text-[11px] text-text-muted leading-snug" data-priced-steps>
+    <div className="flex items-start gap-1.5 text-[11px] text-accent-amber leading-snug" data-priced-steps>
       <DollarSign size={11} strokeWidth={1.75} className="shrink-0 mt-[2px] text-accent-amber" />
       <span>{line}</span>
     </div>

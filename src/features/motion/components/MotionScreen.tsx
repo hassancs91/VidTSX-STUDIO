@@ -21,6 +21,10 @@ import { useTemplateSession } from '../hooks/useTemplateSession';
 import { TemplatesPanel } from './templates/TemplatesPanel';
 import { TemplatePreviewPanel } from './templates/TemplatePreviewPanel';
 
+// The toolbar's right-hand path (project / version, Edit / name, Template / name): mono meta.
+// One line, cut with an ellipsis when it is long, so the title keeps its width.
+const CRUMB_CLASS = 'font-mono text-[10px] text-text-muted truncate min-w-0 ml-3';
+
 export function MotionScreen() {
   return (
     <TsxJobsProvider>
@@ -312,21 +316,21 @@ function MotionScreenContent() {
         className="flex items-center justify-between h-[40px] px-3 bg-app-surface shrink-0"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <span className="text-[13px] font-medium text-text-secondary">
+        <span className="shrink-0 whitespace-nowrap font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">
           TSX Creator
         </span>
         {templatesMode ? (
           templateSession.template && (
-            <span className="text-[10px] text-text-dim">
+            <span className={CRUMB_CLASS}>
               Template / {templateSession.template.manifest.name}
             </span>
           )
         ) : centreBuild ? (
-          <span className="text-[10px] text-text-dim truncate max-w-[50%]" title={centreBuild.prompt}>
+          <span className={`${CRUMB_CLASS} max-w-[50%]`} title={centreBuild.prompt}>
             {centreBuild.targetFolderPath ? 'Edit' : 'Build'} / {jobTitle(centreBuild)}
           </span>
         ) : projectManager.project && (
-          <span className="text-[10px] text-text-dim">
+          <span className={CRUMB_CLASS}>
             {projectManager.project.name} / {projectManager.project.currentVersion.split(/[/\\]/).pop()}
           </span>
         )}
@@ -342,7 +346,7 @@ function MotionScreenContent() {
           {inputCollapsed ? (
             <button
               onClick={() => setInputCollapsed(false)}
-              className="w-full flex items-center justify-center bg-app-surface text-text-dim hover:text-text-primary transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center bg-app-surface text-text-dim hover:text-text-primary hover:bg-app-hover transition-colors cursor-pointer focus-visible:-outline-offset-2"
               title="Show panel"
             >
               <svg width={10} height={10} viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
@@ -394,7 +398,7 @@ function MotionScreenContent() {
               </div>
               {/* Resize handle */}
               <div
-                className="w-[4px] shrink-0 cursor-col-resize hover:bg-accent/30 transition-colors"
+                className="w-[4px] shrink-0 cursor-col-resize hover:bg-border-hover transition-colors"
                 onMouseDown={handleInputResizeStart}
               />
             </>
@@ -451,14 +455,14 @@ function MotionScreenContent() {
           {/* Resize handle */}
           {!libraryCollapsed && (
             <div
-              className="w-[4px] shrink-0 cursor-col-resize hover:bg-accent/30 transition-colors"
+              className="w-[4px] shrink-0 cursor-col-resize hover:bg-border-hover transition-colors"
               onMouseDown={handleResizeStart}
             />
           )}
           {libraryCollapsed ? (
             <button
               onClick={() => setLibraryCollapsed(false)}
-              className="w-full flex items-center justify-center bg-app-surface text-text-dim hover:text-text-primary transition-colors cursor-pointer"
+              className="w-full flex items-center justify-center bg-app-surface text-text-dim hover:text-text-primary hover:bg-app-hover transition-colors cursor-pointer focus-visible:-outline-offset-2"
               title="Show library"
             >
               <svg width={10} height={10} viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">

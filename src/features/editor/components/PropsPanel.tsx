@@ -19,7 +19,7 @@ export function PropsPanel({ props, values, onChange, onReset, className = '' }:
 
   return (
     <div
-      className={`flex flex-col bg-app-surface rounded-lg overflow-hidden ${className}`}
+      className={`flex flex-col bg-app-surface rounded-[12px] overflow-hidden ${className}`}
       style={{ border: '0.5px solid var(--color-border)' }}
     >
       <div

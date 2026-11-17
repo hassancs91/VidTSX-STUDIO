@@ -100,10 +100,10 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
             <path d="M10 3L5 8L10 13" />
           </svg>
         </button>
-        <span className="text-[13px] font-medium text-text-secondary flex-1">AI Chat</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary flex-1">AI Chat</span>
 
         <select
-          className="bg-app-base border border-border rounded-[4px] px-1.5 py-0.5 text-[10px] text-text-secondary outline-none cursor-pointer"
+          className="bg-app-deep border border-border-input rounded-[6px] px-1.5 py-0.5 text-[10px] text-text-primary outline-none focus:border-accent cursor-pointer"
           value={chat.selectedProvider}
           onChange={(e) => chat.setSelectedProvider(e.target.value)}
           disabled={chat.loading}
@@ -123,9 +123,9 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
               key={level.value}
               onClick={() => chat.setThinkingLevel(level.value)}
               disabled={chat.loading}
-              className={`px-[6px] py-[2px] text-[9px] transition-colors cursor-pointer ${
+              className={`px-[6px] py-[2px] text-[9px] transition-colors cursor-pointer focus-visible:-outline-offset-2 ${
                 chat.thinkingLevel === level.value
-                  ? 'bg-accent text-white'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-base text-text-muted hover:bg-app-hover'
               }`}
               style={{ borderRight: idx < THINKING_LEVELS.length - 1 ? '0.5px solid var(--color-border)' : 'none' }}
@@ -142,9 +142,9 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
               key={n}
               onClick={() => chat.setLoopCount(n)}
               disabled={chat.loading}
-              className={`px-[5px] py-[2px] text-[9px] transition-colors cursor-pointer ${
+              className={`px-[5px] py-[2px] text-[9px] transition-colors cursor-pointer focus-visible:-outline-offset-2 ${
                 chat.loopCount === n
-                  ? 'bg-accent text-white'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-base text-text-muted hover:bg-app-hover'
               }`}
               style={{ borderRight: i !== 4 ? '0.5px solid var(--color-border)' : 'none' }}
@@ -162,9 +162,9 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
               key={t.id}
               onClick={() => chat.toggleTool(t.id)}
               disabled={chat.loading}
-              className={`px-[5px] py-[2px] text-[9px] transition-colors cursor-pointer ${
+              className={`px-[5px] py-[2px] text-[9px] transition-colors cursor-pointer focus-visible:-outline-offset-2 ${
                 chat.enabledTools.includes(t.id)
-                  ? 'bg-orange-500 text-white'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-base text-text-muted hover:bg-app-hover'
               }`}
               style={{ borderRight: i !== AGENT_TOOLS.length - 1 ? '0.5px solid var(--color-border)' : 'none' }}
@@ -183,9 +183,9 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
                 key={s.id}
                 onClick={() => chat.toggleSkill(s.id)}
                 disabled={chat.loading}
-                className={`px-[5px] py-[2px] text-[9px] transition-colors cursor-pointer ${
+                className={`px-[5px] py-[2px] text-[9px] transition-colors cursor-pointer focus-visible:-outline-offset-2 ${
                   chat.enabledSkills.includes(s.id)
-                    ? 'bg-purple-500 text-white'
+                    ? 'bg-app-active text-text-primary font-semibold'
                     : 'bg-app-base text-text-muted hover:bg-app-hover'
                 }`}
                 style={{ borderRight: i !== chat.availableSkills.length - 1 ? '0.5px solid var(--color-border)' : 'none' }}
@@ -200,7 +200,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
         <button
           onClick={() => setShowSystem(!showSystem)}
           className={`text-[9px] px-1.5 py-0.5 rounded-[4px] cursor-pointer transition-colors ${
-            showSystem ? 'bg-accent text-white' : 'text-text-dim hover:text-text-muted'
+            showSystem ? 'bg-app-active text-text-primary font-semibold' : 'text-text-dim hover:text-text-muted'
           }`}
           style={!showSystem ? { border: '0.5px solid var(--color-border)' } : {}}
           title="System prompt"
@@ -211,7 +211,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
         <button
           onClick={() => setShowDebug(!showDebug)}
           className={`text-[9px] px-1.5 py-0.5 rounded-[4px] cursor-pointer transition-colors ${
-            showDebug ? 'bg-yellow-500 text-white' : 'text-text-dim hover:text-text-muted'
+            showDebug ? 'bg-app-active text-text-primary font-semibold' : 'text-text-dim hover:text-text-muted'
           }`}
           style={!showDebug ? { border: '0.5px solid var(--color-border)' } : {}}
           title="Debug panel"
@@ -233,7 +233,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
       {showSystem && (
         <div className="px-3 py-2 bg-app-surface" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
           <textarea
-            className="w-full bg-app-base text-text-primary rounded-[6px] px-2 py-1.5 text-[11px] resize-none focus:outline-none"
+            className="w-full bg-app-deep text-text-primary rounded-[8px] px-2 py-1.5 text-[11px] resize-none focus:outline-none"
             style={{ border: '0.5px solid var(--color-border-input)', minHeight: 50, fontFamily: 'inherit' }}
             placeholder="System prompt (optional)..."
             value={chat.systemPrompt}
@@ -267,7 +267,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
               <div className="flex justify-start mb-3">
                 <div
                   className="px-3 py-2 rounded-[12px] rounded-bl-[4px] text-[12px] text-text-dim flex flex-col gap-1"
-                  style={{ backgroundColor: 'var(--color-app-elevated)' }}
+                  style={{ backgroundColor: 'var(--color-app-hover)' }}
                 >
                   <div className="flex items-center gap-2">
                     <span className="inline-block w-[6px] h-[6px] rounded-full bg-accent animate-pulse" />
@@ -277,17 +277,17 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
                   {(chat.thinkingLevel !== 'off' || chat.loopCount > 1 || chat.enabledTools.length > 0) && (
                     <div className="flex gap-1.5 mt-0.5 flex-wrap">
                       {chat.thinkingLevel !== 'off' && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded" style={{ backgroundColor: 'rgba(99,102,241,0.15)', color: 'var(--color-accent)' }}>
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-[5px] border border-accent/35 text-accent">
                           thinking: {chat.thinkingLevel}
                         </span>
                       )}
                       {chat.loopCount > 1 && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded" style={{ backgroundColor: 'rgba(34,197,94,0.15)', color: 'rgb(34,197,94)' }}>
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-[5px] border border-accent-green/35 text-accent-green">
                           reflect: {chat.loopCount - 1}x
                         </span>
                       )}
                       {chat.enabledTools.length > 0 && (
-                        <span className="text-[9px] px-1.5 py-0.5 rounded" style={{ backgroundColor: 'rgba(249,115,22,0.15)', color: 'rgb(249,115,22)' }}>
+                        <span className="text-[9px] px-1.5 py-0.5 rounded-[5px] border border-accent-amber/35 text-accent-amber">
                           tools: {chat.enabledTools.join(', ')}
                         </span>
                       )}
@@ -297,7 +297,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
               </div>
             )}
             {chat.error && (
-              <div className="text-[11px] text-red-400 px-2 py-1 mb-2">{chat.error}</div>
+              <div className="text-[11px] text-accent-red px-2 py-1 mb-2">{chat.error}</div>
             )}
             <div ref={messagesEndRef} />
           </div>
@@ -322,7 +322,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
                     />
                     <button
                       onClick={() => chat.removeImage(i)}
-                      className="absolute -top-1 -right-1 w-[14px] h-[14px] rounded-full bg-red-500 text-white text-[8px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                      className="absolute -top-1 -right-1 w-[14px] h-[14px] rounded-full bg-accent-red text-on-accent text-[8px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                     >
                       x
                     </button>
@@ -355,7 +355,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
                 </svg>
               </button>
               <textarea
-                className="flex-1 bg-app-base text-text-primary rounded-[8px] px-3 py-2 text-[12px] resize-none focus:outline-none"
+                className="flex-1 bg-app-deep text-text-primary rounded-[8px] px-3 py-2 text-[12px] resize-none focus:outline-none"
                 style={{ border: '0.5px solid var(--color-border-input)', minHeight: 38, maxHeight: 120, fontFamily: 'inherit' }}
                 placeholder={chat.pendingImages.length > 0 ? 'Describe what to do with the image(s)...' : 'Type a message... (Ctrl+Enter to send)'}
                 value={input}
@@ -369,8 +369,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
               {chat.loading ? (
                 <button
                   onClick={chat.cancel}
-                  className="shrink-0 px-3 py-2 rounded-[8px] text-[11px] font-medium text-red-400 hover:text-white hover:bg-red-500/80 transition-colors cursor-pointer"
-                  style={{ border: '1px solid rgba(239,68,68,0.4)' }}
+                  className="shrink-0 px-3 py-2 rounded-[8px] border border-accent-red/45 text-[11px] font-semibold text-accent-red hover:bg-accent-red/10 transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -378,7 +377,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
                 <button
                   onClick={handleSend}
                   disabled={!input.trim() || !chat.selectedProvider}
-                  className="shrink-0 px-3 py-2 rounded-[8px] text-[11px] font-medium bg-accent text-white hover:opacity-90 transition-colors cursor-pointer disabled:opacity-30"
+                  className="shrink-0 px-3 py-2 rounded-[8px] text-[11px] font-bold bg-spectrum text-on-accent hover:brightness-110 transition-[filter] cursor-pointer disabled:opacity-30"
                 >
                   Send
                 </button>

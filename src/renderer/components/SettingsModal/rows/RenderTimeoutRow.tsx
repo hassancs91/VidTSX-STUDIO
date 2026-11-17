@@ -34,7 +34,7 @@ export function RenderTimeoutRow({
   };
 
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border">
+    <div className="bg-app-base rounded-[10px] p-3 border border-border">
       <div className="flex items-center justify-between">
         <div>
           <div className="text-[11px] text-text-muted mb-1">

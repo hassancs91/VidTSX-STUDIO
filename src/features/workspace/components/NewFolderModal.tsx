@@ -54,7 +54,7 @@ export function NewFolderModal({ isOpen, onClose, onCreate }: NewFolderModalProp
             Cancel
           </Button>
           <Button
-            variant="primary"
+            variant="hero"
             onClick={handleCreate}
             disabled={!folderName.trim()}
           >

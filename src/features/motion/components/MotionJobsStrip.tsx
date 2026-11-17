@@ -20,10 +20,11 @@ const KIND_LABELS: Record<TsxJobIpc['kind'], string> = {
 };
 
 function statusColor(status: TsxJobStatus): string {
-  if (status === 'done') return 'var(--color-accent-green, #4ade80)';
-  if (status === 'error') return 'var(--color-accent-red, #f87171)';
+  if (status === 'done') return 'var(--color-accent-green)';
+  if (status === 'error') return 'var(--color-accent-red)';
   if (status === 'cancelled') return 'var(--color-text-dim)';
-  return 'var(--color-accent, #60a5fa)';
+  if (status === 'queued') return 'var(--color-text-muted)';
+  return 'var(--color-accent)';
 }
 
 interface MotionJobsStripProps {
@@ -49,15 +50,15 @@ export function MotionJobsStrip({ onOpenJob, onWatchJob }: MotionJobsStripProps)
 
   return (
     <div
-      className="flex items-center gap-2 px-3 py-1.5 bg-app-surface shrink-0 overflow-x-auto"
+      className="flex items-center gap-2 px-3 py-1.5 bg-app-base shrink-0 overflow-x-auto"
       style={{ borderBottom: '0.5px solid var(--color-border)' }}
     >
-      <span className="flex items-center gap-0.5 text-[10px] text-text-dim shrink-0" title="Running generations / parallel slots">
+      <span className="flex items-center gap-0.5 font-mono text-[10px] text-text-muted shrink-0" title="Running generations / parallel slots">
         {runningCount}/
         <select
           value={maxConcurrent}
           onChange={(e) => void setMaxConcurrent(Number(e.target.value))}
-          className="bg-transparent text-[10px] text-text-dim hover:text-text-primary outline-none cursor-pointer"
+          className="bg-transparent font-mono text-[10px] text-text-muted hover:text-text-primary outline-none cursor-pointer"
           title="Max parallel generations"
         >
           {[1, 2, 3, 4].map((n) => (
@@ -68,11 +69,18 @@ export function MotionJobsStrip({ onOpenJob, onWatchJob }: MotionJobsStripProps)
       {ordered.map((job) => (
         <div
           key={job.id}
-          className="flex items-center gap-2 pl-2 pr-1 py-1 rounded shrink-0 max-w-[240px]"
-          style={{ border: '0.5px solid var(--color-border)', background: 'var(--color-app-bg)' }}
+          className="relative overflow-hidden flex items-center gap-2 pl-2 pr-1 py-1 rounded-[8px] bg-app-surface shrink-0 max-w-[240px]"
+          style={{ border: '0.5px solid var(--color-border)' }}
         >
+          {/* The job's progress, as a thin line along the chip's bottom edge. */}
+          {isJobActive(job) && job.status !== 'queued' && (
+            <span
+              className="absolute left-0 bottom-0 h-[2px] bg-spectrum transition-[width] duration-500 pointer-events-none"
+              style={{ width: `${job.progress.percent}%` }}
+            />
+          )}
           <span
-            className="text-[9px] font-medium uppercase shrink-0"
+            className="font-mono text-[9px] font-medium uppercase tracking-[0.08em] shrink-0"
             style={{ color: statusColor(job.status) }}
           >
             {job.kind === 'build' && isEditJob(job) ? 'Edit' : KIND_LABELS[job.kind]}
@@ -80,17 +88,17 @@ export function MotionJobsStrip({ onOpenJob, onWatchJob }: MotionJobsStripProps)
           {onWatchJob && job.kind === 'build' && isJobActive(job) ? (
             <button
               onClick={() => onWatchJob(job)}
-              className="text-[10px] text-text-secondary truncate hover:text-text-primary hover:underline cursor-pointer"
+              className="text-[10px] text-text-primary truncate hover:underline cursor-pointer"
               title={`${job.prompt}\n\nShow this ${isEditJob(job) ? 'edit' : 'build'}`}
             >
               {jobTitle(job)}
             </button>
           ) : (
-            <span className="text-[10px] text-text-secondary truncate" title={job.prompt}>
+            <span className="text-[10px] text-text-primary truncate" title={job.prompt}>
               {jobTitle(job)}
             </span>
           )}
-          <span className="text-[9px] text-text-dim shrink-0">
+          <span className="text-[9px] text-text-muted shrink-0">
             {STATUS_LABELS[job.status]}
             {isJobActive(job) && job.status !== 'queued' ? ` ${job.progress.percent}%` : ''}
           </span>

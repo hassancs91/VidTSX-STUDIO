@@ -28,6 +28,7 @@ import { usePresetList } from '../hooks/usePresetList';
 import { ImportPresetOffer } from './ImportPresetOffer';
 import { usePackageProgress } from '../hooks/usePackageProgress';
 import { ImportReportCards } from './ImportReportCards';
+import { LOOK } from './prism-look';
 
 const STRATEGY_NOTE: Record<StudioPackageInfo['mediaStrategy'], string> = {
   full: 'Full media — self-contained.',
@@ -164,7 +165,7 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
                 Close
               </Button>
               <Button
-                variant="primary"
+                variant="hero"
                 onClick={() => onOpenProject(report.projectId)}
                 data-import-open-project
               >
@@ -182,7 +183,7 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
               ) : (
                 <>
                   <label className="flex flex-col gap-1">
-                    <span className="text-[10px] uppercase tracking-wider text-text-muted">
+                    <span className={`text-[10px] ${LOOK.fieldLabel}`}>
                       Import as
                     </span>
                     <TextInput
@@ -231,7 +232,7 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
                       Cancel
                     </Button>
                     <Button
-                      variant="primary"
+                      variant="hero"
                       onClick={() => void handleImport()}
                       disabled={importing}
                       data-import-package-confirm
@@ -252,15 +253,14 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
 function PackageSummary({ info }: { info: StudioPackageInfo }) {
   return (
     <div
-      className="flex flex-col gap-1 rounded-[6px] bg-app-deep px-3 py-2.5"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="flex flex-col gap-1 rounded-[10px] border border-border-input bg-app-base px-3 py-2.5"
       data-import-package-summary
     >
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-[13px] font-medium text-text-primary truncate">
+        <span className="text-[13px] font-semibold text-text-primary truncate">
           {info.project.name}
         </span>
-        <span className="text-[10px] text-text-muted tabular-nums shrink-0">
+        <span className="font-mono text-[10px] text-text-muted tabular-nums shrink-0">
           {formatPackageBytes(info.totalBytes)}
         </span>
       </div>
@@ -317,7 +317,7 @@ function BrandOffer({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[10px] uppercase tracking-wider text-text-muted">
+      <span className={`text-[10px] ${LOOK.fieldLabel}`}>
         Brand — the package carries “{brandName}”
       </span>
       <div className="flex flex-col gap-1">
@@ -333,7 +333,7 @@ function BrandOffer({
               checked={mode === option.mode}
               onChange={() => onMode(option.mode)}
               disabled={option.mode === 'match' && brands.length === 0}
-              className="mt-[3px]"
+              className="mt-[3px] accent-accent"
             />
             <span className="text-[11px] text-text-secondary">
               {option.label}

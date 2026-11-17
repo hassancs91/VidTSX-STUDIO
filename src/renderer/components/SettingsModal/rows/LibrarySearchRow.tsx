@@ -23,7 +23,7 @@ export function LibrarySearchRow() {
   const percent = Math.round(downloadPercent ?? 0);
 
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border" data-library-search-row>
+    <div className="bg-app-base rounded-[10px] p-3 border border-border" data-library-search-row>
       {/* Stacked: the select's long option labels set its width, so beside the text it crushed the text column. */}
       <div className="flex flex-col gap-2">
         <div className="min-w-0">
@@ -40,8 +40,8 @@ export function LibrarySearchRow() {
             </div>
           )}
           {downloading && (
-            <div className="mt-2 h-[4px] w-full rounded-[2px] bg-app-hover overflow-hidden" data-library-search-progress>
-              <div className="h-full bg-accent" style={{ width: `${percent}%` }} />
+            <div className="mt-2 h-[4px] w-full rounded-[2px] bg-border-input overflow-hidden" data-library-search-progress>
+              <div className="h-full bg-spectrum" style={{ width: `${percent}%` }} />
             </div>
           )}
           {error && (
@@ -57,7 +57,7 @@ export function LibrarySearchRow() {
             </Button>
           )}
           <select
-            className="min-w-0 flex-1 bg-app-base border border-border rounded px-2 py-1 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+            className="min-w-0 flex-1 bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer"
             value={status?.choice ?? 'auto'}
             onChange={(e) => void setChoice(e.target.value as LibrarySearchChoice)}
             disabled={!status}

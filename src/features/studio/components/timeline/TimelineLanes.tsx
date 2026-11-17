@@ -60,11 +60,11 @@ export function TimelineLanes({
       {timeline.tracks.map((track) => (
         <div
           key={track.id}
-          className="relative"
+          // Audio lanes sit a shade darker (black at 25 %, as the mockup draws)
+          className={track.kind === 'audio' ? 'relative bg-black/25' : 'relative'}
           style={{
             height: TRACK_HEIGHT,
             borderBottom: '0.5px solid var(--color-border)',
-            backgroundColor: track.kind === 'audio' ? 'rgba(0,0,0,0.18)' : 'transparent',
           }}
           onPointerDown={(e) => {
             if (e.target === e.currentTarget) onLanePointerDown(e);

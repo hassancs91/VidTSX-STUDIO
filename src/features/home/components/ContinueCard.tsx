@@ -11,12 +11,27 @@ interface Props {
   onOpen: () => void;
 }
 
-/** A 16:9 tile for the kinds that have no poster of their own. */
+type Kind = HomeContinueItem['kind'];
+
+/** The kind chip on the picture: the same word the meta line starts with. */
+const KIND_LABEL: Record<Kind, string> = { studio: 'Studio', motion: 'TSX', session: 'Agent' };
+const KIND_DOT: Record<Kind, string> = {
+  studio: 'bg-accent-green',
+  motion: 'bg-accent-lilac',
+  session: 'bg-accent',
+};
+
+/** A landscape project at least this wide (16:10 and up) fills the top of its
+ *  card; a squarer or portrait one keeps its own shape in a box, as before.
+ *  `Infinity` puts every poster back in its box. */
+const POSTER_FILLS_FROM_ASPECT = 1.6;
+
+/** The icon tile for the kinds that have no poster of their own. */
 function KindTile({ icon }: { icon: React.ReactNode }) {
   return (
     <div
-      className="rounded-[3px] flex items-center justify-center bg-app-base text-text-dim"
-      style={{ height: 94, aspectRatio: '16 / 9', border: '0.5px solid var(--color-border-hover)' }}
+      className="w-[46px] h-[46px] rounded-[12px] flex items-center justify-center text-text-muted"
+      style={{ border: '0.5px solid var(--color-border-input)' }}
       data-poster="kind"
     >
       {icon}
@@ -36,18 +51,24 @@ function subtitle(item: HomeContinueItem): string {
   }
 }
 
-/** One Continue card — the Studio browser's card styling (UI_SPEC panel
- *  tones, 110 px media area, name + meta), for all three kinds. */
+/** One Continue card — picture on top (a Studio poster, or the kind's icon),
+ *  the kind chip on the picture, then name + meta; the same for all three
+ *  kinds. */
 export function ContinueCard({ item, posterSrc, palette, onOpen }: Props) {
+  const fills =
+    item.kind === 'studio' && item.height > 0 && item.width / item.height >= POSTER_FILLS_FROM_ASPECT;
   return (
     <button
       onClick={onOpen}
       data-home-card={item.kind}
       data-home-card-key={item.key}
-      className="group text-left flex flex-col rounded-[8px] bg-app-deep hover:bg-app-hover transition-colors cursor-pointer overflow-hidden"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="group text-left flex flex-col rounded-[12px] bg-app-surface border-[0.5px] border-border hover:bg-app-raise hover:border-border-hover transition-colors cursor-pointer overflow-hidden"
     >
-      <div className="h-[110px] flex items-center justify-center bg-app-surface px-2">
+      <div
+        className={`relative w-full h-[110px] flex items-center justify-center ${fills ? '' : 'px-2'} ${
+          item.kind === 'studio' ? 'bg-app-deep' : 'bg-app-raise'
+        }`}
+      >
         {item.kind === 'studio' && (
           <ProjectPoster
             src={posterSrc}
@@ -55,13 +76,21 @@ export function ContinueCard({ item, posterSrc, palette, onOpen }: Props) {
             height={item.height}
             name={item.title}
             palette={palette}
+            fill={fills}
           />
         )}
-        {item.kind === 'motion' && <KindTile icon={<Wand2 size={20} strokeWidth={1.5} />} />}
-        {item.kind === 'session' && <KindTile icon={<Bot size={20} strokeWidth={1.5} />} />}
+        {item.kind === 'motion' && <KindTile icon={<Wand2 size={21} strokeWidth={1.5} />} />}
+        {item.kind === 'session' && <KindTile icon={<Bot size={21} strokeWidth={1.5} />} />}
+        <span
+          aria-hidden="true"
+          className="absolute left-[7px] top-[7px] flex items-center gap-[5px] px-1.5 py-0.5 rounded-[5px] bg-app-deep/[0.72] font-mono text-[9px] leading-[1.35] uppercase tracking-[0.08em] text-text-secondary"
+        >
+          <span className={`block w-[5px] h-[5px] rounded-full ${KIND_DOT[item.kind]}`} />
+          {KIND_LABEL[item.kind]}
+        </span>
       </div>
-      <div className="px-2.5 py-2 w-full">
-        <div className="text-[12px] font-medium text-text-primary truncate">{item.title}</div>
+      <div className="px-2.5 pt-2 pb-[9px] w-full">
+        <div className="text-[12px] font-semibold text-text-primary truncate">{item.title}</div>
         <div className="text-[10px] text-text-muted mt-0.5 truncate">{subtitle(item)}</div>
       </div>
     </button>

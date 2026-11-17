@@ -1,39 +1,113 @@
 @import "tailwindcss";
+@import "./fonts.css";
 
 @source "../../features/**/*.tsx";
 @source "../../shared/**/*.tsx";
 
-@theme {
-  --color-app-deep: #131316;
-  --color-app-base: #1a1a1e;
-  --color-app-surface: #222226;
-  --color-app-hover: #2a2a2e;
-  --color-app-active: #2a2a30;
-  --color-app-player: #0d0d0f;
-  --color-accent: #7F77DD;
-  --color-accent-light: #c8b4ff;
-  --color-accent-green: #5DCAA5;
-  --color-accent-amber: #EF9F27;
-  --color-accent-red: #F09595;
-  /* Info/links per UI_SPEC (`text-accent-blue`) — previously undefined, so
-     buttons using it fell back to the UA default (black) on dark surfaces. */
-  --color-accent-blue: #85B7EB;
-  --color-border: #2a2a2e;
-  --color-border-hover: #3a3a3e;
-  --color-border-input: #333333;
-  --color-text-primary: #e0e0e0;
-  --color-text-secondary: #bbbbbb;
-  --color-text-muted: #999999;
-  --color-text-dim: #666666;
-  /* Faintest text tier — used pervasively as `text-text-ghost` for hint
-     copy. Previously undefined, so it fell back to the inherited (often
-     black) color and rendered invisible on dark surfaces. */
-  --color-text-ghost: #555555;
-  /* Status colors — referenced as `text-status-error`,
-     `var(--color-status-error)`, etc. (delete buttons, error text). Match the
-     rgba(239,68,68) error backgrounds already used elsewhere. */
-  --color-status-error: #ef4444;
-  --color-status-success: #10b981;
+/*
+ * The app's tokens: the calm Prism look (2.0). Spec: docs/ui-v2/PRISM_RESTYLE_PLAN.md
+ * section 4. Token NAMES are stable (about 4,800 places read them); only values
+ * changed in the restyle. `static`: every token is emitted even when no class
+ * uses it, because many are read from inline styles as var(--color-*).
+ */
+@theme static {
+  /* Surfaces: flat near-black with a slight cool cast. */
+  --color-app-deep: #08090c;
+  --color-app-base: #0c0d12;
+  --color-app-surface: #111319;
+  --color-app-hover: #1a1d27;
+  --color-app-active: #212532;
+  --color-app-player: #050608;
+  /* A card's hover surface (between surface and hover). */
+  --color-app-raise: #15171f;
+  /* Card surface and its edge: `bg-app-card` / `border-app-border` were used
+     in code before they existed (cards with no background or border). */
+  --color-app-card: #111319;
+  --color-app-border: #1b1e29;
+
+  /* Accent: bright cyan. Anything SOLID in this color carries
+     --color-on-accent text, never white. */
+  --color-accent: #7df0ff;
+  /* Active icon and text tint: cyan too (it marks active items in about 160
+     places). Use --color-accent-lilac where lilac is wanted. */
+  --color-accent-light: #7df0ff;
+  --color-accent-green: #6ee7b7;
+  --color-accent-amber: #ffb86b;
+  --color-accent-red: #ff6d8a;
+  --color-accent-blue: #7cc8ff;
+  --color-accent-lilac: #b79cff;
+  --color-accent-pink: #ff7ad9;
+  /* Text and icons on a bright cyan or spectrum fill. */
+  --color-on-accent: #061018;
+  /* Low mint tint behind "good" text (BrandsDialog read it with a fallback). */
+  --color-accent-green-bg: rgb(110 231 183 / 0.14);
+
+  --color-border: #1b1e29;
+  --color-border-hover: #363b4d;
+  --color-border-input: #262a38;
+
+  --color-text-primary: #eceef6;
+  --color-text-secondary: #b3b8c9;
+  --color-text-muted: #7e8499;
+  --color-text-dim: #596074;
+  --color-text-ghost: #454b5e;
+
+  --color-status-error: #ff5c7a;
+  --color-status-success: #6ee7b7;
+
+  /* Behind a dialog (with a light blur). */
+  --color-scrim: rgb(4 5 8 / 0.62);
+  /* Status-bar sparklines. */
+  --color-sparkline: #6c7489;
+  /* The shared 3D viewer's "light" backdrop: a viewing aid, not a theme color. */
+  --color-viewer-light: #e8e8ec;
+
+  /* The fringe: a 1 px pink edge on the left and a 1 px cyan edge on the
+     right. The selected thing only (`shadow-fringe`). */
+  --shadow-fringe: -1px 0 0 rgb(255 122 217 / 0.6), 1px 0 0 rgb(125 240 255 / 0.7);
+  /* Under a dialog panel (`shadow-dialog`). */
+  --shadow-dialog: 0 40px 80px -30px #000;
+  /* Under small floating things: toasts, menus (`shadow-float`). */
+  --shadow-float: 0 12px 28px -12px rgb(0 0 0 / 0.8);
+
+  /* Type. Display: screen and dialog titles, large status lines. Body:
+     everything else. Mono: numbers, timecode, paths, meta. The system stacks
+     that were in use before stay as the fallback. */
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-mono: "Martian Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+:root {
+  /* The spectrum: the ONE main button of a view, and progress fills
+     (`bg-spectrum`). */
+  --gradient-spectrum: linear-gradient(100deg, #7df0ff, #b79cff 55%, #ff7ad9);
+}
+
+@utility bg-spectrum {
+  background-image: var(--gradient-spectrum);
+}
+
+/* User content keeps the font it had before the restyle: a composition in the
+   Remotion Player that sets no font of its own inherits from the page, and it
+   must not pick up the app's UI font. */
+.__remotion-player {
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
+
+/* Keyboard focus: one cyan ring (the mockups' rule) for a control that has no
+   focus style of its own, in place of Chromium's default ring. `:focus-visible`
+   only, so clicking a button draws nothing. In the base layer on purpose: every
+   utility (`outline-none`, `focus:outline-none`) and every inline style still
+   wins, so a field that marks focus with its border looks as before. Not on
+   html, body or embedded documents (Chromium draws no ring there either), and
+   not on user content in the Remotion Player. */
+@layer base {
+  :focus-visible:not(html, body, iframe, embed, object, webview, .__remotion-player, .__remotion-player *) {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }
 
 /* Skeleton loader animations */
@@ -71,7 +145,7 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-border);
+  background: var(--color-border-input);
   border-radius: 4px;
 }
 

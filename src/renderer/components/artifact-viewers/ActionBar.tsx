@@ -62,7 +62,7 @@ export function ActionBar({ artifact, running, studioProjectOpen, onRun, extra =
       className="flex items-center gap-1.5 px-2.5 h-[36px] shrink-0 overflow-x-auto bg-app-surface"
       style={{ borderTop: '0.5px solid var(--color-border)' }}
     >
-      <span className="text-[10px] text-text-dim truncate shrink-0 mr-1 max-w-[180px]">
+      <span className="text-[10px] text-text-secondary truncate shrink-0 mr-1 max-w-[180px]">
         {artifact.title}
       </span>
       {actions.map((action) => {
@@ -74,7 +74,7 @@ export function ActionBar({ artifact, running, studioProjectOpen, onRun, extra =
             onClick={() => onRun(action)}
             disabled={running !== null || blocked}
             title={blocked ? 'Open a Studio project first' : label}
-            className="flex items-center gap-1 shrink-0 whitespace-nowrap rounded-[6px] px-2 py-1 text-[11px] text-text-secondary hover:bg-app-hover disabled:opacity-40"
+            className="flex items-center gap-1 shrink-0 whitespace-nowrap rounded-[8px] px-2 py-1 text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary disabled:opacity-40 focus-visible:-outline-offset-2"
             style={{ border: '0.5px solid var(--color-border-hover)' }}
           >
             <Icon size={11} strokeWidth={1.75} />

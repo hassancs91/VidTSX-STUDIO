@@ -545,14 +545,14 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
 
   // ── Button styles ───────────────────────────────────────────────────────
   const btnClass =
-    'w-7 h-7 rounded flex items-center justify-center text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors';
+    'w-7 h-7 rounded-[8px] flex items-center justify-center text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors';
   const btnActiveClass =
-    'w-7 h-7 rounded flex items-center justify-center bg-app-hover text-accent transition-colors';
+    'w-7 h-7 rounded-[8px] flex items-center justify-center bg-app-hover text-accent transition-colors';
 
   // ── Render ──────────────────────────────────────────────────────────────
   if (!serverUrl || !preloadPath) {
     return (
-      <div className={`flex flex-col bg-app-player rounded-lg overflow-hidden ${className}`}>
+      <div className={`flex flex-col bg-app-player rounded-[12px] overflow-hidden ${className}`}>
         <div className="flex-1 flex items-center justify-center">
           <div className="w-4 h-4 border-2 border-accent border-t-transparent rounded-full animate-spin" role="status" />
         </div>
@@ -561,7 +561,7 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
   }
 
   return (
-    <div ref={containerRef} className={`flex flex-col bg-app-player rounded-lg overflow-hidden ${className}`}>
+    <div ref={containerRef} className={`flex flex-col bg-app-player rounded-[12px] overflow-hidden ${className}`}>
       {/* Preview area */}
       <div className="flex-1 relative min-h-0">
         {/* Container for imperatively-created webview (separate OS process) */}
@@ -587,7 +587,7 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
               </div>
               <button
                 onClick={reloadWebview}
-                className="mt-2 px-3 py-1 text-[10px] bg-app-hover text-text-secondary rounded hover:text-text-primary transition-colors"
+                className="mt-2 px-3 py-1 text-[10px] bg-app-hover text-text-secondary rounded-[8px] hover:text-text-primary transition-colors"
               >
                 Reload
               </button>
@@ -604,7 +604,7 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
             </p>
             <button
               onClick={reloadWebview}
-              className="px-4 py-1.5 text-[11px] bg-accent text-white rounded hover:bg-accent/80 transition-colors"
+              className="px-4 py-1.5 text-[11px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover rounded-[8px] hover:bg-app-active transition-colors"
             >
               Reload Preview
             </button>
@@ -621,16 +621,16 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
         <div className="px-3 pt-2 pb-1 flex items-center">
           <div
             ref={trackRef}
-            className="flex-1 h-1.5 bg-app-hover rounded-full relative cursor-pointer group"
+            className="flex-1 h-1.5 bg-border-input rounded-full relative cursor-pointer group"
             onClick={handleTrackClick}
             onMouseDown={handleMouseDown}
           >
             <div
-              className="absolute top-0 left-0 h-full bg-accent rounded-full transition-all"
+              className="absolute top-0 left-0 h-full bg-spectrum rounded-full transition-all"
               style={{ width: `${progress * 100}%` }}
             />
             <div
-              className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-white shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+              className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-text-primary shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
               style={{
                 left: `calc(${progress * 100}% - 6px)`,
                 cursor: isDragging ? 'grabbing' : 'grab',
@@ -702,15 +702,15 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
             </button>
             {showSpeedMenu && (
               <div
-                className="absolute bottom-full right-0 mb-1 bg-app-surface border border-app-border rounded shadow-lg py-1 min-w-[60px]"
+                className="absolute bottom-full right-0 mb-1 bg-app-raise border border-border-hover rounded-[10px] shadow-float p-1 min-w-[60px]"
                 style={{ fontSize: 11 }}
               >
                 {SPEED_OPTIONS.map((s) => (
                   <button
                     key={s}
                     onClick={() => changeSpeed(s)}
-                    className={`w-full px-3 py-1 text-left hover:bg-app-hover ${
-                      s === playbackRate ? 'text-accent' : 'text-text-secondary'
+                    className={`w-full px-3 py-1 rounded-[6px] text-left hover:bg-app-hover ${
+                      s === playbackRate ? 'bg-app-active text-text-primary' : 'text-text-secondary'
                     }`}
                   >
                     {s}x
@@ -727,8 +727,8 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
             style={{
               fontSize: 10,
               fontFamily: 'var(--font-mono, monospace)',
-              backgroundColor: 'rgba(124, 110, 246, 0.15)',
-              border: '0.5px solid var(--color-accent, #7c6ef6)',
+              backgroundColor: 'color-mix(in srgb, var(--color-accent) 15%, transparent)',
+              border: '0.5px solid var(--color-accent)',
             }}
             title={
               canvasInfo
@@ -772,7 +772,7 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
             </button>
             {showQualityMenu && (
               <div
-                className="absolute bottom-full right-0 mb-1 bg-app-surface border border-app-border rounded shadow-lg py-1 min-w-[160px]"
+                className="absolute bottom-full right-0 mb-1 bg-app-raise border border-border-hover rounded-[10px] shadow-float p-1 min-w-[160px]"
                 style={{ fontSize: 11 }}
               >
                 <div className="px-3 py-1 text-text-dim" style={{ fontSize: 10 }}>
@@ -785,8 +785,8 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
                       setPreviewQuality(opt.value);
                       setShowQualityMenu(false);
                     }}
-                    className={`w-full px-3 py-1 text-left hover:bg-app-hover ${
-                      opt.value === previewQuality ? 'text-accent' : 'text-text-secondary'
+                    className={`w-full px-3 py-1 rounded-[6px] text-left hover:bg-app-hover ${
+                      opt.value === previewQuality ? 'bg-app-active text-text-primary' : 'text-text-secondary'
                     }`}
                   >
                     {opt.label} &mdash; {Math.round(PREVIEW_QUALITY_SCALE[opt.value] * 100)}%

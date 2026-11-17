@@ -1,5 +1,6 @@
 import { ErrorBanner, ProgressBar } from '@shared/components';
 import { REMBG_STAGE_LABELS, type RemoveBackgroundError, type RemoveBackgroundJob } from '../hooks/useRemoveBackground';
+import { LOOK } from './prism-look';
 
 interface RemoveBackgroundStatusProps {
   job: RemoveBackgroundJob | null;
@@ -18,14 +19,14 @@ export function RemoveBackgroundStatus({ job, error, onCancel, onDismissError }:
   return (
     <div className="absolute bottom-3 right-3 z-30 w-[300px] max-w-[calc(100%-24px)]" data-testid="rembg-status">
       {job && (
-        <div className="bg-app-surface border border-border rounded-lg shadow-xl p-3">
+        <div className={`p-3 ${LOOK.float}`}>
           <div className="flex items-center justify-between gap-2 mb-1">
             <span className="text-[11px] font-medium text-text-primary truncate">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-accent animate-pulse mr-1.5 align-middle" />
               {REMBG_STAGE_LABELS[job.stage]}
               {job.pct !== undefined ? ` · ${Math.round(job.pct)}%` : ''}
             </span>
-            <button type="button" onClick={onCancel} className="text-[10px] text-text-dim hover:text-accent-red shrink-0">Cancel</button>
+            <button type="button" onClick={onCancel} className="text-[10px] text-text-muted hover:text-accent-red shrink-0">Cancel</button>
           </div>
           <ProgressBar value={job.pct ?? (job.stage === 'saving' ? 100 : 0)} />
           <div className="mt-1 text-[10px] text-text-dim truncate" title={job.label}>

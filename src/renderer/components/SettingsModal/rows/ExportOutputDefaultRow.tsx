@@ -5,7 +5,7 @@ import {
   type ResolutionPresetId,
 } from '@shared/render-presets';
 
-const SELECT = 'bg-app-base border border-border rounded px-2 py-1 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer shrink-0';
+const SELECT = 'bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer shrink-0';
 
 /**
  * Settings › Rendering — the Output the Studio Export dialog starts on
@@ -26,7 +26,7 @@ export function ExportOutputDefaultRow({
   settingsLoading: boolean;
 }) {
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border" data-export-output-default-row>
+    <div className="bg-app-base rounded-[10px] p-3 border border-border" data-export-output-default-row>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] text-text-muted mb-1">Default Studio export output</div>

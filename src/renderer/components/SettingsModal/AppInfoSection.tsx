@@ -12,20 +12,20 @@ export function AppInfoSection() {
   }, []);
 
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border">
+    <div className="bg-app-base rounded-[10px] p-3 border border-border">
       <div className="flex items-center gap-2">
         <div className="text-[12px] text-text-secondary">
           VidTSX Studio v{version || '…'}
         </div>
         <span
-          className="text-accent-light"
+          className="font-mono text-text-secondary"
           style={{
             fontSize: '9px',
             fontWeight: 600,
             letterSpacing: '0.5px',
             padding: '1px 5px',
             borderRadius: '3px',
-            border: '0.5px solid var(--color-accent-light)',
+            border: '0.5px solid var(--color-border-hover)',
             lineHeight: 1,
           }}
         >

@@ -41,9 +41,9 @@ export function EditComposer({ prompt, onPromptChange, budget, onBudgetChange, p
 
   return (
     <div className="shrink-0 p-3 flex flex-col gap-2" style={{ borderTop: '0.5px solid var(--color-border)' }} data-edit-composer>
-      <span className="text-[11px] text-text-muted font-medium">Edit</span>
+      <span className="text-[11px] text-text-secondary font-semibold">Edit</span>
       <textarea
-        className="bg-app-base text-text-primary rounded-[6px] px-3 py-2 resize-none focus:outline-none w-full"
+        className="bg-app-deep text-text-primary rounded-[10px] px-3 py-2 resize-none focus:outline-none w-full"
         style={{ fontSize: 11, border: '0.5px solid var(--color-border-input)', height: 56, fontFamily: 'inherit' }}
         placeholder="Describe a change to this version…"
         value={prompt}
@@ -64,8 +64,7 @@ export function EditComposer({ prompt, onPromptChange, budget, onBudgetChange, p
           )}
           <button
             onClick={onCancel}
-            className="ml-auto shrink-0 px-3 py-1 rounded-[6px] text-[11px] font-medium transition-colors cursor-pointer text-red-400 hover:text-white hover:bg-red-500/80"
-            style={{ border: '1px solid rgba(239,68,68,0.4)' }}
+            className="ml-auto shrink-0 px-3 py-1 rounded-[8px] text-[11px] font-semibold transition-colors cursor-pointer text-accent-red border-[0.5px] border-accent-red/45 hover:bg-accent-red/10"
             data-edit-cancel
           >
             Cancel
@@ -73,13 +72,13 @@ export function EditComposer({ prompt, onPromptChange, budget, onBudgetChange, p
         </div>
       ) : (
         <div className="flex items-center gap-2 min-w-0">
-          <div className="flex rounded-[6px] overflow-hidden shrink-0" style={{ border: '0.5px solid var(--color-border)' }} title={budgetHint(budget, cost)}>
+          <div className="flex rounded-[8px] overflow-hidden shrink-0" style={{ border: '0.5px solid var(--color-border-input)' }} title={budgetHint(budget, cost)}>
             {BUDGET_CHOICES.map((choice, i) => (
               <button
                 key={choice.value}
                 onClick={() => onBudgetChange(choice.value)}
-                className={`px-[6px] py-[3px] text-[10px] transition-colors duration-150 cursor-pointer ${
-                  budget === choice.value ? 'bg-accent text-white' : 'bg-app-base text-text-muted hover:bg-app-hover'
+                className={`px-[6px] py-[3px] text-[10px] transition-colors duration-150 cursor-pointer focus-visible:-outline-offset-2 ${
+                  budget === choice.value ? 'bg-app-active text-text-primary font-semibold' : 'bg-app-base text-text-muted hover:bg-app-hover'
                 }`}
                 style={{ borderRight: i < BUDGET_CHOICES.length - 1 ? '0.5px solid var(--color-border)' : 'none' }}
                 data-edit-budget={choice.value}
@@ -95,8 +94,8 @@ export function EditComposer({ prompt, onPromptChange, budget, onBudgetChange, p
         </div>
       )}
       {busy && job.status !== 'queued' && (
-        <div className="h-[3px] rounded-full bg-app-base overflow-hidden">
-          <div className="h-full bg-accent rounded-full transition-[width] duration-500" style={{ width: `${job.progress.percent}%` }} />
+        <div className="h-[4px] rounded-[2px] bg-border-input overflow-hidden">
+          <div className="h-full bg-spectrum transition-[width] duration-500" style={{ width: `${job.progress.percent}%` }} />
         </div>
       )}
     </div>

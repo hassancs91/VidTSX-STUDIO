@@ -68,12 +68,12 @@ export function GalleryImagePickerField({ label, value, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-[10px] uppercase tracking-wider text-text-muted">{label}</span>
+      <span className="text-[10px] text-text-muted">{label}</span>
 
       {selected && (
         <div
-          className="relative rounded-md overflow-hidden bg-app-deep flex items-center justify-center"
-          style={{ height: 100, border: '0.5px solid var(--color-border)' }}
+          className="relative rounded-[8px] overflow-hidden bg-app-deep flex items-center justify-center"
+          style={{ height: 100, border: '0.5px solid var(--color-border-input)' }}
         >
           <img
             src={thumbUrl(state.basePath, selected.fileName)}
@@ -95,8 +95,8 @@ export function GalleryImagePickerField({ label, value, onChange }: Props) {
       )}
 
       <div
-        className="rounded-md bg-app-deep p-1 grid grid-cols-3 gap-1 overflow-y-auto"
-        style={{ maxHeight: 220, border: '0.5px solid var(--color-border)' }}
+        className="rounded-[8px] bg-app-deep p-1 grid grid-cols-3 gap-1 overflow-y-auto"
+        style={{ maxHeight: 220, border: '0.5px solid var(--color-border-input)' }}
       >
         {state.status === 'loading' && (
           <div className="col-span-3 flex items-center justify-center h-20 text-[11px] text-text-dim">
@@ -122,7 +122,7 @@ export function GalleryImagePickerField({ label, value, onChange }: Props) {
               title={entry.prompt || entry.fileName}
               className={`
                 relative aspect-square rounded overflow-hidden bg-app-base
-                hover:ring-1 hover:ring-accent transition-all
+                hover:ring-1 hover:ring-accent transition-all focus-visible:-outline-offset-2
                 ${isSelected ? 'ring-2 ring-accent' : ''}
               `}
             >

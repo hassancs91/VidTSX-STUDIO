@@ -7,6 +7,7 @@ import type { ResolvedCutStyleState } from '../hooks/useResolvedCutStyle';
 import { ProjectFormatFields } from './ProjectFormatFields';
 import { ProjectBrandFields } from './ProjectBrandFields';
 import { ProjectCutStyleFields } from './ProjectCutStyleFields';
+import { LOOK } from './prism-look';
 
 interface Props {
   isOpen: boolean;
@@ -25,7 +26,7 @@ interface Props {
 }
 
 function SectionTitle({ children }: { children: string }) {
-  return <div className="text-[10px] uppercase tracking-wider text-text-muted">{children}</div>;
+  return <div className={`text-[10px] ${LOOK.sectionLabel}`}>{children}</div>;
 }
 
 /**

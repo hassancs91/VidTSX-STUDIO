@@ -23,20 +23,19 @@ export function JobStreamView({ jobId, label, fallback }: JobStreamViewProps) {
 
   return (
     <div
-      className="flex-1 min-h-0 flex flex-col m-2 rounded-lg overflow-hidden"
-      style={{ border: '0.5px solid var(--color-border)', background: 'var(--color-app-bg)' }}
+      className="flex-1 min-h-0 flex flex-col m-2 rounded-[12px] overflow-hidden bg-app-deep"
+      style={{ border: '0.5px solid var(--color-border)' }}
     >
       {label && (
         <div
-          className="px-3 py-1.5 text-[10px] text-text-dim shrink-0"
-          style={{ borderBottom: '0.5px solid var(--color-border)' }}
+          className="px-3 pt-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-text-dim shrink-0"
         >
           {label}
         </div>
       )}
       <pre
         ref={preRef}
-        className="flex-1 min-h-0 overflow-auto px-3 py-2 text-[10px] leading-[1.5] text-text-secondary font-mono whitespace-pre-wrap"
+        className="flex-1 min-h-0 overflow-auto px-3 pt-1.5 pb-2.5 text-[10px] leading-[1.55] text-text-secondary font-body whitespace-pre-wrap"
       >
         {text}
       </pre>

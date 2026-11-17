@@ -18,6 +18,7 @@ import { EFFECT_WARNING_TEXT } from '../services/filter-status';
 import { findClip } from '../services/timeline-ops';
 import { FilterCard } from './FilterCard';
 import { ImportPackDialog } from './ImportPackDialog';
+import { LOOK } from './prism-look';
 
 interface Props {
   category: FilterCategory;
@@ -222,7 +223,7 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2 p-2.5" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
-      <span className="text-[11px] font-medium text-text-muted">{title}</span>
+      <span className={`text-[11px] ${LOOK.sectionLabel}`}>{title}</span>
       {children}
     </div>
   );

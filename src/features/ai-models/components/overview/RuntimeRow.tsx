@@ -3,6 +3,7 @@ import { Button, ProgressBar, StatusBadge } from '@shared/components';
 import type { SystemRuntimeIpc } from '@shared/ipc/types';
 import type { RuntimeInstallProgress } from '../../hooks/useSystemRuntimes';
 import { formatBytes } from '../../services/format-bytes';
+import { ROW_BUTTON } from '../row-button';
 
 /** Runtime · Status · On disk · actions — shared by the rows and the header captions. */
 export const RUNTIME_GRID_COLS = 'grid-cols-[minmax(200px,1.4fr)_minmax(140px,1fr)_88px_minmax(150px,auto)]';
@@ -69,7 +70,7 @@ export function RuntimeRow({ runtime, progress, onInstall, onRemove }: RuntimeRo
                     setConfirming(false);
                     onRemove();
                   }}
-                  className="h-[22px] rounded px-1.5 text-[9px] font-medium text-accent-red hover:bg-accent-red/10"
+                  className={`h-[22px] px-1.5 text-[9px] ${ROW_BUTTON.confirmRemove}`}
                   title="Deletes the runtime files; models stay"
                 >
                   Confirm remove
@@ -77,7 +78,7 @@ export function RuntimeRow({ runtime, progress, onInstall, onRemove }: RuntimeRo
                 <button
                   type="button"
                   onClick={() => setConfirming(false)}
-                  className="h-[22px] rounded px-1.5 text-[9px] text-text-dim hover:text-text-secondary"
+                  className={`h-[22px] px-1.5 text-[9px] ${ROW_BUTTON.outline}`}
                 >
                   Keep
                 </button>

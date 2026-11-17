@@ -5,6 +5,7 @@ import type { StudioMediaAsset } from '../types';
 import type { AutoCutPhase } from '../hooks/useAutoCut';
 import type { ResolvedCutStyleState } from '../hooks/useResolvedCutStyle';
 import type { CutStyleOverrideChoice } from '../services/cut-style-override';
+import { LOOK } from './prism-look';
 
 interface Props {
   asset: StudioMediaAsset;
@@ -51,9 +52,9 @@ export function AutoCutRunner({
       className="flex flex-col gap-2 pt-1"
       style={{ borderTop: '0.5px solid var(--color-border)' }}
     >
-      <span className="text-[10px] uppercase tracking-wider text-text-muted">Auto Cut</span>
+      <span className={`text-[10px] ${LOOK.sectionLabel}`}>Auto Cut</span>
       <div className="flex items-baseline gap-2 min-w-0">
-        <span className="text-[10px] text-text-dim shrink-0">Style</span>
+        <span className="text-[10px] text-text-muted shrink-0">Style</span>
         <span
           data-cut-style-readout
           className="text-[11px] text-text-secondary truncate"
