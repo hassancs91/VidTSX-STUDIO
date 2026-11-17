@@ -27,7 +27,8 @@ import {
   parseAiRuntimeDirName,
 } from './catalogue';
 import { aiRuntimePythonPath, readAiRuntimeManifest } from './manifest';
-import { checkDisk, checkPathBudget, checkPlatform, chooseVariant, readLongPathsEnabled } from './preflight';
+import { checkDisk, checkPathBudget, checkPlatform, readLongPathsEnabled } from './preflight';
+import { resolveRequestedBuild, runtimeBuildCatalogue } from './runtime-build';
 import { runPipelineSelftest } from './selftest';
 import { getGpuFacts } from './gpu';
 import { getAiRuntimeDevOverrides } from './dev-overrides';
@@ -138,8 +139,14 @@ async function doInstall(opts: InstallAiRuntimeOptions): Promise<void> {
 
   // ---- preflight
   const gpu = await getGpuFacts();
-  const variant: AiRuntimeVariant = opts.variant ?? chooseVariant(gpu, AI_RUNTIME_CATALOGUE.cu126.minDriver).variant;
-  const entry = AI_RUNTIME_CATALOGUE[variant];
+  // An RTX 50 card gets the cu130 build, or the CPU runtime while the catalogue holds no
+  // cu130 entry (the status carries the message).
+  const resolved = resolveRequestedBuild(opts.variant, gpu, runtimeBuildCatalogue(AI_RUNTIME_CATALOGUE));
+  if (resolved.fallback) {
+    log.warn('Runtime falls back to the CPU build', { wanted: resolved.fallback.wanted, code: resolved.fallback.code });
+  }
+  const variant: AiRuntimeVariant = resolved.variant;
+  const entry = resolved.entry;
   const name = aiRuntimeDirName(entry.version, variant);
   const finalDir = getAiRuntimeDir(entry.version, variant);
   const stagingDir = `${finalDir}.tmp`;

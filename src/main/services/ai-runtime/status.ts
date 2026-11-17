@@ -15,7 +15,8 @@ import type {
 import { getAiRuntimeDir, getAiRuntimeRoot } from '../../utils/paths';
 import { AI_RUNTIME_CATALOGUE, AI_RUNTIME_VARIANTS, AI_RUNTIME_VERSION, formatRuntimeBytes, parseAiRuntimeDirName } from './catalogue';
 import { aiRuntimePythonPath, readAiRuntimeManifest } from './manifest';
-import { checkDisk, checkPathBudget, checkPlatform, chooseVariant, readLongPathsEnabled, rootBudgetChars } from './preflight';
+import { checkDisk, checkPathBudget, checkPlatform, readLongPathsEnabled, rootBudgetChars } from './preflight';
+import { resolveRuntimeBuild, runtimeBuildCatalogue } from './runtime-build';
 import { getGpuFacts } from './gpu';
 import { getAiRuntimeDevOverrides } from './dev-overrides';
 import { getAiRuntimeInstallProgress, getAiRuntimeLastError, isAiRuntimeInstalling, isAiRuntimeRemoving } from './install';
@@ -108,7 +109,10 @@ export async function getAiRuntimeStatus(): Promise<AiRuntimeStatus> {
   const root = getAiRuntimeRoot();
   const [gpu, longPaths, scan] = await Promise.all([getGpuFacts(), readLongPathsEnabled(), scanInstalledRuntime()]);
   const diskFreeBytes = await freeBytesAt(root).catch(() => 0);
-  const recommendation = chooseVariant(gpu, AI_RUNTIME_CATALOGUE.cu126.minDriver);
+  // RTX 50 cards need the cu130 build; while the catalogue holds no entry for it the CPU
+  // runtime is recommended and `fallback` says why.
+  const resolved = resolveRuntimeBuild(gpu, runtimeBuildCatalogue(AI_RUNTIME_CATALOGUE));
+  const recommendation = { variant: resolved.variant, reason: resolved.reason };
   const platformIssue = checkPlatform();
 
   const variants = {} as Record<AiRuntimeVariant, AiRuntimeVariantInfo>;
@@ -156,5 +160,6 @@ export async function getAiRuntimeStatus(): Promise<AiRuntimeStatus> {
     rootBudgetChars: rootBudgetChars(AI_RUNTIME_CATALOGUE.cu126.maxRelativePathLength),
     longPathsEnabled: longPaths,
     diskFreeBytes,
+    fallback: resolved.fallback,
   };
 }

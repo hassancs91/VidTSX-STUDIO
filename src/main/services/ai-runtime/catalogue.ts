@@ -24,7 +24,7 @@ export const AI_RUNTIME_VARIANTS: readonly AiRuntimeVariant[] = ['cu126', 'cpu']
 
 export interface AiRuntimeCatalogueEntry {
   version: string;
-  variant: AiRuntimeVariant;
+  variant: AiRuntimeVariant | 'cu130';
   /** Primary URL first, mirrors after (download engine falls through on hard failure). */
   urls: readonly string[];
   /** sha256 of the zip. */
@@ -91,6 +91,15 @@ export const AI_RUNTIME_CATALOGUE: Record<AiRuntimeVariant, AiRuntimeCatalogueEn
     licence: 'PSF-2.0 (CPython), BSD-3-Clause (PyTorch); per-package notices in licenses/',
   },
 };
+
+/**
+ * The CUDA 13.0 build (`cu130`) that RTX 50 cards need — see runtime-build.ts.
+ * null in 2.0 as shipped: the zip is not built or uploaded yet, so an RTX 50 card gets
+ * the CPU runtime and a message. To publish it, replace `null` with the entry that
+ * scripts/ai-runtime/build-stack.ps1 prints for the cu130 build (never by hand, never a
+ * placeholder). Its `minDriver` is the driver floor the choice enforces.
+ */
+export const AI_RUNTIME_CU130_ENTRY: AiRuntimeCatalogueEntry | null = null;
 
 /** Folder name of an installed runtime: `<version>-<variant>`. */
 export function aiRuntimeDirName(version: string, variant: AiRuntimeVariant): string {
