@@ -65,6 +65,12 @@ export function VideoModelsContent() {
           onDelete={lib.removeModel}
           onReveal={lib.openFolder}
           onOpenExternal={lib.openExternal}
+          downloads={lib.downloads}
+          rowErrors={lib.rowErrors}
+          onDownloadCompanions={lib.downloadCompanions}
+          onPauseDownload={lib.pauseDownload}
+          onResumeDownload={lib.resumeDownload}
+          onCancelDownload={lib.cancelDownload}
         />
       }
       recommended={

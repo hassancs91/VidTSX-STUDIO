@@ -448,6 +448,7 @@ export interface ElectronAPI {
   sdImageCliStatus: () => Promise<import('../../shared/ipc/types').SdImageCliStatusResponse>;
   sdImageCliInstall: (req?: import('../../shared/ipc/types').SdImageCliInstallRequest) => Promise<import('../../shared/ipc/types').SdImageCliInstallResponse>;
   sdVideoModelDownload: (data: import('../../shared/ipc/types').SdVideoModelDownloadRequest) => Promise<import('../../shared/ipc/types').SdVideoModelDownloadResponse>;
+  sdVideoDownloadCompanions: (data: import('../../shared/ipc/types').SdVideoDownloadCompanionsRequest) => Promise<import('../../shared/ipc/types').SdVideoDownloadCompanionsResponse>;
   appOpenExternal: (data: import('../../shared/ipc/types').AppOpenExternalRequest) => Promise<import('../../shared/ipc/types').AppOpenExternalResponse>;
   tsxJobStart: (data: import('../../shared/ipc/types').TsxJobStartRequest) => Promise<import('../../shared/ipc/types').TsxJobStartResponse>;
   tsxJobCancel: (data: import('../../shared/ipc/types').TsxJobCancelRequest) => Promise<import('../../shared/ipc/types').TsxJobCancelResponse>;

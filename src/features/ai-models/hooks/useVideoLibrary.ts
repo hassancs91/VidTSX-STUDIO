@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DownloadProgressEvent, ModelsScanResponse } from '@shared/ipc/types';
+import { fetchMissingCompanions, withRowError } from '../services/companion-fetch';
 import type { ModelDownloadStatus } from './useImageLibrary';
 
 const EMPTY_SCAN: ModelsScanResponse = {
@@ -224,10 +225,33 @@ export function useVideoLibrary() {
 
   const openExternal = useCallback((url: string) => window.api.appOpenExternal({ url }), []);
 
+  // A failed "Download files" on an installed row: the message stays on that row.
+  const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
+
+  /**
+   * Fetch only the files an installed model still misses (a Wan model's
+   * few-step LoRA, an encoder, a VAE). Progress arrives on the same broadcast
+   * as a full download; main does not rescan after it, so the service does.
+   */
+  const downloadCompanions = useCallback(
+    async (modelId: string) => {
+      await fetchMissingCompanions(modelId, {
+        isBusy: (id) => downloads[id] !== undefined,
+        download: (request) => window.api.sdVideoDownloadCompanions(request),
+        refresh: rescan,
+        setDownloads,
+        setRowError: (id, message) => setRowErrors((prev) => withRowError(prev, id, message)),
+      });
+    },
+    [downloads, rescan],
+  );
+
   return {
     scan,
     loading,
     downloads,
+    rowErrors,
+    downloadCompanions,
     error,
     rescan,
     removeModel,

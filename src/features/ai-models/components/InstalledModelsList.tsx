@@ -46,6 +46,8 @@ interface InstalledModelsListProps {
   downloads?: Record<string, ModelDownloadStatus>;
   /** One-click download of a model's missing companion files. Omit to hide the "Download files" action. */
   onDownloadCompanions?: (modelId: string) => void;
+  /** The message of a failed companion download, keyed by model id; shown under that row. */
+  rowErrors?: Record<string, string>;
   onPauseDownload?: (modelId: string) => void;
   onResumeDownload?: (modelId: string) => void;
   onCancelDownload?: (modelId: string) => void;
@@ -55,6 +57,7 @@ function InstalledRow({
   model,
   active,
   download,
+  error,
   onUse,
   onDelete,
   onReveal,
@@ -69,6 +72,7 @@ function InstalledRow({
   model: InstalledModelIpc;
   active: boolean;
   download?: ModelDownloadStatus;
+  error?: string;
   onUse?: (id: string) => void;
   onDelete: (id: string) => void;
   onReveal: () => void;
@@ -116,7 +120,7 @@ function InstalledRow({
             {/* Actions */}
             <div className="flex items-center gap-1.5">
               {companions.length > 0 && onDownloadCompanions && (
-                <button onClick={() => onDownloadCompanions(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.main}`} title="Download the missing files so this model is ready to use">Download files</button>
+                <button data-download-companions={model.id} onClick={() => onDownloadCompanions(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.main}`} title="Download the missing files so this model is ready to use">Download files</button>
               )}
               {model.ready && !active && onUse && (
                 <button onClick={() => onUse(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.main}`} title="Set as active model">Use</button>
@@ -143,6 +147,13 @@ function InstalledRow({
           </>
         )}
       </div>
+
+      {/* A failed "Download files" says why, on the row it belongs to */}
+      {!downloading && error && (
+        <div data-companions-error role="alert" className="mt-1.5 pl-1 text-[10px] text-accent-red break-words">
+          {error}
+        </div>
+      )}
 
       {/* Missing companion detail — hidden while downloading */}
       {!downloading && companions.length > 0 && (
@@ -179,6 +190,7 @@ export function InstalledModelsList({
   hasParams,
   onOpenExternal,
   downloads,
+  rowErrors,
   onDownloadCompanions,
   onPauseDownload,
   onResumeDownload,
@@ -208,6 +220,7 @@ export function InstalledModelsList({
               model={m}
               active={activeModelId === m.id}
               download={downloads?.[m.id]}
+              error={rowErrors?.[m.id]}
               onUse={onUse}
               onDelete={onDelete}
               onReveal={onReveal}
