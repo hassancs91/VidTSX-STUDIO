@@ -3,6 +3,7 @@
 // (src/main/services/python-models/registry.ts); these are its IPC projections.
 import type { AiRuntimeState, AiRuntimeVariant } from './ai-runtime';
 import type { FitResult } from '../../model-library/fit';
+import type { ModelLicence } from '../../model-library/licence';
 
 export type PythonModelCategoryIpc = 'image' | '3d';
 
@@ -24,7 +25,8 @@ export interface PythonModelStatusIpc {
   sizeLabel: string;
   /** Bytes still to download, own files + missing companions. */
   bytesMissing: number;
-  licence: { name: string; url: string };
+  /** The model's licence (L1): id, name, level, url and, when the level asks for one, a note. */
+  licence: ModelLicence;
   sourceUrl: string;
   /** All files present (own + companions). */
   installed: boolean;

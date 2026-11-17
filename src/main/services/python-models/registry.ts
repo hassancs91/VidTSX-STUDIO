@@ -10,6 +10,8 @@
  */
 import { z } from 'zod';
 import type { PythonPipelineId } from '../../../local-python-engine/types';
+import { LICENCES } from '../../../shared/model-library/licences';
+import type { ModelLicence } from '../../../shared/model-library/licence';
 
 export type PythonModelCategory = 'image' | '3d';
 
@@ -56,7 +58,8 @@ export interface PythonModelProfile {
   files: PythonModelFile[];
   /** Other catalogue models whose files this model also needs at run time. */
   companions: string[];
-  licence: { name: string; url: string };
+  /** The licence of the model weights (L1). The card shows `name` and links `url`. */
+  licence: ModelLicence;
   sourceUrl: string;
   /** GPU floor in MB; null when the model never uses the GPU. */
   vramMb: number | null;
@@ -112,7 +115,12 @@ export const PYTHON_MODEL_CATALOG: readonly PythonModelProfile[] = [
     runtime: { id: 'pytorch', stack: PYTHON_MODEL_STACK },
     files: [U2NET_FILE],
     companions: [],
-    licence: { name: 'MIT (rembg) · Apache-2.0 (U²-Net weights)', url: 'https://github.com/danielgatis/rembg/blob/main/LICENSE.txt' },
+    // The weights come from xuebinqin/U-2-Net (Apache-2.0, the link); rembg, which publishes the ONNX file, is MIT.
+    licence: {
+      ...LICENCES.apache2,
+      name: 'MIT (rembg) · Apache-2.0 (U²-Net weights)',
+      url: 'https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE',
+    },
     sourceUrl: 'https://github.com/danielgatis/rembg',
     vramMb: null,
     cpuOk: true,
@@ -148,7 +156,12 @@ export const PYTHON_MODEL_CATALOG: readonly PythonModelProfile[] = [
       },
     ],
     companions: [],
-    licence: { name: 'MIT (rembg) · Apache-2.0 (ISNet/DIS weights)', url: 'https://github.com/xuebinqin/DIS/blob/main/LICENSE.md' },
+    // The weights come from xuebinqin/DIS (Apache-2.0, the link); rembg, which publishes the ONNX file, is MIT.
+    licence: {
+      ...LICENCES.apache2,
+      name: 'MIT (rembg) · Apache-2.0 (ISNet/DIS weights)',
+      url: 'https://github.com/xuebinqin/DIS/blob/main/LICENSE.md',
+    },
     sourceUrl: 'https://github.com/xuebinqin/DIS',
     vramMb: null,
     cpuOk: true,
@@ -195,7 +208,9 @@ export const PYTHON_MODEL_CATALOG: readonly PythonModelProfile[] = [
       },
     ],
     companions: ['rembg-u2net'],
-    licence: { name: 'MIT', url: 'https://huggingface.co/stabilityai/TripoSR/blob/main/LICENSE' },
+    // Hugging Face tag of stabilityai/TripoSR: mit (VAST-AI-Research/TripoSR on GitHub is MIT too).
+    // The repo has no LICENSE file, so the link is the MIT text itself.
+    licence: LICENCES.mit,
     sourceUrl: 'https://huggingface.co/stabilityai/TripoSR',
     vramMb: 4096,
     cpuOk: true,

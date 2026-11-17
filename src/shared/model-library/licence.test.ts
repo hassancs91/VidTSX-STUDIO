@@ -130,7 +130,6 @@ describe('the licence data', () => {
 // (`src/local-video-engine/model-licences.test.ts`). Still to do (A5, next agent):
 describe('licence coverage still to do', () => {
   it.todo('local LLM: 32 entries (src/llm-engine/model-registry.ts)');
-  it.todo('Python models: 3 entries (src/main/services/python-models/registry.ts, has { name, url } today)');
   it.todo('audio: 28 entries (src/audio-engine/model-registry.ts; eight voices bring espeak-ng data)');
   it.todo('analysis models: 3 entries (src/analysis-engine/model-manifest.ts, has a licence string today)');
 });
