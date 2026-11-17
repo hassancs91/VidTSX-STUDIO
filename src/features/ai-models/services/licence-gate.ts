@@ -40,11 +40,11 @@ export const LICENCE_TEXT = {
   cancelLabel: 'Cancel',
   acknowledgeTitle: 'Licence conditions',
   acknowledgeLead: (name: string) =>
-    `This download is covered by the licence "${name}", which sets conditions on its use.`,
+    `This model is covered by the licence "${name}", which sets conditions on its use.`,
   acknowledgeAccept: 'I understand',
   nonCommercialTitle: 'Non-commercial licence',
   nonCommercialLead: (name: string) =>
-    `This download is covered by the licence "${name}". Under this licence the model may not be used commercially.`,
+    `This model is covered by the licence "${name}". Under this licence the model may not be used commercially.`,
   nonCommercialCheckbox: 'I will not use this model for commercial work',
   nonCommercialAccept: 'Download',
   /** A link-only entry ("Get ↗", then Import): the accepting button of the confirm and of the dialog. */

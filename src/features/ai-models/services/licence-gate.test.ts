@@ -62,7 +62,7 @@ describe('licenceSteps', () => {
       kind: 'acknowledge',
       licence: RAIL,
       title: 'Licence conditions',
-      lead: 'This download is covered by the licence "CreativeML OpenRAIL-M", which sets conditions on its use.',
+      lead: 'This model is covered by the licence "CreativeML OpenRAIL-M", which sets conditions on its use.',
       note: 'Lists uses that are not allowed.',
       linkLabel: 'Read the licence',
       acceptLabel: 'I understand',
@@ -75,7 +75,7 @@ describe('licenceSteps', () => {
     expect(step.kind).toBe('non-commercial-dialog');
     expect(step.title).toBe('Non-commercial licence');
     expect(step.lead).toBe(
-      'This download is covered by the licence "FLUX.1 [dev] Non-Commercial License". Under this licence the model may not be used commercially.',
+      'This model is covered by the licence "FLUX.1 [dev] Non-Commercial License". Under this licence the model may not be used commercially.',
     );
     expect(step.note).toBe('Research and personal use only.');
     expect(step.checkboxLabel).toBe('I will not use this model for commercial work');
