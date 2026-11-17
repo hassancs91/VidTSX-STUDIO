@@ -131,3 +131,12 @@ describe('the licence data', () => {
 // embeddings, local LLM, Python models, analysis models and audio (`model-licences.test.ts` in
 // `src/embedding-engine`, `src/llm-engine`, `src/main/services/python-models`, `src/analysis-engine`,
 // `src/audio-engine`).
+
+// L1 is closed (release 2.0): every catalogue named above is filled, and no `it.todo` is left.
+describe('the licence constants (L1, final count)', () => {
+  it('holds 22 licences: 2 permissive, 12 conditional, 8 non-commercial', () => {
+    const count = (level: string): number => Object.values(LICENCES).filter((l) => l.level === level).length;
+    expect(Object.keys(LICENCES)).toHaveLength(22);
+    expect([count('permissive'), count('conditional'), count('non-commercial')]).toEqual([2, 12, 8]);
+  });
+});
