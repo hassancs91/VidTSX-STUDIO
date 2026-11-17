@@ -1,5 +1,15 @@
 import type { LlmModelDefinition } from './types';
+import { LICENCES } from '../shared/model-library/licences';
 
+/**
+ * Licences (L1): every entry carries the licence its download repo states (the
+ * Hugging Face licence tag). A GGUF re-pack with no tag takes the licence of
+ * the model it converts; the four DeepSeek distills carry DeepSeek's own MIT.
+ * The vendor licences (Gemma, Llama, Qwen Research) were graded from the
+ * licence text, not from the tag. The catalogue has no "recommended" flag
+ * today; the rule that a non-commercial entry never gets one is held by
+ * model-licences.test.ts.
+ */
 export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
   // ═══════════════════════════════════════════════════════════════════
   // Tiny models (< 1 GB) — good for testing & low-end hardware
@@ -19,6 +29,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Ultra-lightweight model for simple text tasks and testing',
     capabilities: [],
     releaseDate: '2024-11',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -35,6 +46,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Tiny but capable general model with 32K context',
     capabilities: ['multilingual'],
     releaseDate: '2024-09',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -51,6 +63,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Latest-gen Qwen with massive 256K context at tiny size',
     capabilities: ['multilingual'],
     releaseDate: '2025-06',
+    licence: LICENCES.apache2,
   },
 
   // ═══════════════════════════════════════════════════════════════════
@@ -71,6 +84,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Google\'s latest tiny model, strong for its size',
     capabilities: ['multilingual'],
     releaseDate: '2025-03',
+    licence: LICENCES.gemma,
   },
 
   {
@@ -87,6 +101,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Meta\'s lightweight model with 128K context window',
     capabilities: ['multilingual'],
     releaseDate: '2024-09',
+    licence: LICENCES.llama32Community,
   },
 
   {
@@ -103,6 +118,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Solid general-purpose small model with multilingual support',
     capabilities: ['multilingual'],
     releaseDate: '2024-09',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -119,6 +135,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Code-specialized tiny model for scripting and generation',
     capabilities: ['coding'],
     releaseDate: '2024-11',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -135,6 +152,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Reasoning-focused distill with chain-of-thought capability',
     capabilities: ['reasoning'],
     releaseDate: '2025-01',
+    licence: LICENCES.mit,
   },
 
   {
@@ -151,6 +169,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Latest-gen Qwen with 256K context, great general performance',
     capabilities: ['multilingual'],
     releaseDate: '2025-06',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -167,6 +186,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'HuggingFace\'s efficient small model for simple tasks',
     capabilities: [],
     releaseDate: '2024-11',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -183,6 +203,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Google\'s previous-gen small model, solid reasoning',
     capabilities: ['multilingual'],
     releaseDate: '2024-06',
+    licence: LICENCES.gemma,
   },
 
   // ═══════════════════════════════════════════════════════════════════
@@ -203,6 +224,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Meta\'s versatile 3B model with 128K context',
     capabilities: ['multilingual'],
     releaseDate: '2024-09',
+    licence: LICENCES.llama32Community,
   },
 
   {
@@ -219,6 +241,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Microsoft\'s compact model, strong on math and reasoning',
     capabilities: ['reasoning', 'multilingual'],
     releaseDate: '2024-08',
+    licence: LICENCES.mit,
   },
 
   {
@@ -235,6 +258,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Microsoft\'s latest mini — beats GPT-4o on math benchmarks',
     capabilities: ['reasoning', 'coding', 'multilingual'],
     releaseDate: '2025-02',
+    licence: LICENCES.mit,
   },
 
   {
@@ -251,6 +275,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Google\'s latest with 128K context and vision support',
     capabilities: ['vision', 'multilingual'],
     releaseDate: '2025-03',
+    licence: LICENCES.gemma,
   },
 
   {
@@ -267,6 +292,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Best general model at 4B size, 256K context window',
     capabilities: ['multilingual'],
     releaseDate: '2025-06',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -283,6 +309,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Reliable general-purpose model with strong multilingual support',
     capabilities: ['multilingual'],
     releaseDate: '2024-09',
+    licence: LICENCES.qwenResearch,
   },
 
   // ═══════════════════════════════════════════════════════════════════
@@ -303,6 +330,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Strong all-rounder at 7B, great quality-to-size ratio',
     capabilities: ['multilingual'],
     releaseDate: '2024-09',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -319,6 +347,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Top coding model at 7B — ideal for TSX and script generation',
     capabilities: ['coding'],
     releaseDate: '2024-11',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -335,6 +364,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Strong reasoning with chain-of-thought at 7B size',
     capabilities: ['reasoning'],
     releaseDate: '2025-01',
+    licence: LICENCES.mit,
   },
 
   {
@@ -351,6 +381,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Meta\'s workhorse 8B model with 128K context',
     capabilities: ['coding', 'multilingual'],
     releaseDate: '2024-07',
+    licence: LICENCES.llama31Community,
   },
 
   // ═══════════════════════════════════════════════════════════════════
@@ -371,6 +402,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Latest-gen Qwen 9B with vision and 256K context',
     capabilities: ['vision', 'multilingual'],
     releaseDate: '2025-06',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -387,6 +419,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Google\'s best mid-size model with vision and 128K context',
     capabilities: ['vision', 'coding', 'multilingual'],
     releaseDate: '2025-03',
+    licence: LICENCES.gemma,
   },
 
   {
@@ -403,6 +436,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Mistral + Nvidia collab, great for conversation and coding',
     capabilities: ['coding', 'multilingual'],
     releaseDate: '2024-07',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -419,6 +453,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'High-quality general model, excellent for complex tasks',
     capabilities: ['coding', 'multilingual'],
     releaseDate: '2024-09',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -435,6 +470,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Powerful reasoning model, strong on math and logic at 14B',
     capabilities: ['reasoning', 'coding'],
     releaseDate: '2025-01',
+    licence: LICENCES.mit,
   },
 
   {
@@ -451,6 +487,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Microsoft\'s best — exceptional reasoning, math, and coding',
     capabilities: ['reasoning', 'coding', 'multilingual'],
     releaseDate: '2024-12',
+    licence: LICENCES.mit,
   },
 
   // ═══════════════════════════════════════════════════════════════════
@@ -471,6 +508,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Mistral\'s efficient 24B, strong across all tasks',
     capabilities: ['coding', 'multilingual'],
     releaseDate: '2025-01',
+    licence: LICENCES.apache2,
   },
 
   {
@@ -487,6 +525,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Google\'s flagship open model with vision and 128K context',
     capabilities: ['vision', 'coding', 'reasoning', 'multilingual'],
     releaseDate: '2025-03',
+    licence: LICENCES.gemma,
   },
 
   {
@@ -503,6 +542,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Outperforms OpenAI o1-mini on reasoning benchmarks',
     capabilities: ['reasoning', 'coding'],
     releaseDate: '2025-01',
+    licence: LICENCES.mit,
   },
 
   {
@@ -519,6 +559,7 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Best open-source coding model — rivals GPT-4 on code tasks',
     capabilities: ['coding'],
     releaseDate: '2024-11',
+    licence: LICENCES.apache2,
   },
 
   // ═══════════════════════════════════════════════════════════════════
@@ -539,5 +580,6 @@ export const LLM_MODEL_CATALOG: LlmModelDefinition[] = [
     description: 'Meta\'s flagship — competitive with GPT-4o across all tasks',
     capabilities: ['coding', 'reasoning', 'multilingual'],
     releaseDate: '2024-12',
+    licence: LICENCES.llama33Community,
   },
 ];

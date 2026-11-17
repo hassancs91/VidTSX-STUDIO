@@ -61,6 +61,7 @@ export async function handleLocalLlmModelsList(
     capabilities: m.capabilities,
     releaseDate: m.releaseDate,
     downloaded: isModelDownloaded(m.id),
+    licence: m.licence,
   }));
   return { models: result };
 }

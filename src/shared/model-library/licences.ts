@@ -118,7 +118,7 @@ export const LICENCES = {
       'Free to use within the restrictions of the licence (Attachment A). ' +
       'Entities with annual revenue of at least US $10,000,000 are required to obtain a paid commercial licence from Lightricks.',
   },
-  /** Gemma 3 (the text encoder LTX-2.3 downloads). */
+  /** Gemma 2 and Gemma 3: the local LLM entries, and the text encoder LTX-2.3 downloads. */
   gemma: {
     id: 'gemma',
     name: 'Gemma Terms of Use',
@@ -127,6 +127,49 @@ export const LICENCES = {
     note:
       'Use follows the Gemma Terms of Use and their Prohibited Use Policy. ' +
       'The use restrictions go with any copy of the model that is passed on.',
+  },
+  /** Llama 3.1 (Meta). The text is the LICENSE of Meta's llama-models repo; the model repos are gated. */
+  llama31Community: {
+    id: 'llama3.1',
+    name: 'Llama 3.1 Community License Agreement',
+    level: 'conditional',
+    url: 'https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE',
+    note:
+      'Use follows the Llama 3.1 Community License and its Acceptable Use Policy. ' +
+      'Passing the model on requires a copy of the licence and a visible "Built with Llama"; a licensee whose ' +
+      'products had more than 700 million monthly active users when the version was released must request a licence from Meta.',
+  },
+  /** Llama 3.2 (Meta). The text is the LICENSE of Meta's llama-models repo; the model repos are gated. */
+  llama32Community: {
+    id: 'llama3.2',
+    name: 'Llama 3.2 Community License Agreement',
+    level: 'conditional',
+    url: 'https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/LICENSE',
+    note:
+      'Use follows the Llama 3.2 Community License and its Acceptable Use Policy. ' +
+      'Passing the model on requires a copy of the licence and a visible "Built with Llama"; a licensee whose ' +
+      'products had more than 700 million monthly active users when the version was released must request a licence from Meta.',
+  },
+  /** Llama 3.3 (Meta). The text is the LICENSE of Meta's llama-models repo; the model repos are gated. */
+  llama33Community: {
+    id: 'llama3.3',
+    name: 'Llama 3.3 Community License Agreement',
+    level: 'conditional',
+    url: 'https://github.com/meta-llama/llama-models/blob/main/models/llama3_3/LICENSE',
+    note:
+      'Use follows the Llama 3.3 Community License and its Acceptable Use Policy. ' +
+      'Passing the model on requires a copy of the licence and a visible "Built with Llama"; a licensee whose ' +
+      'products had more than 700 million monthly active users when the version was released must request a licence from Meta.',
+  },
+  /** Qwen2.5 3B (the other Qwen2.5 sizes of the local LLM catalogue are Apache-2.0). */
+  qwenResearch: {
+    id: 'qwen-research',
+    name: 'Qwen Research License Agreement',
+    level: 'non-commercial',
+    url: 'https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF/blob/main/LICENSE',
+    note:
+      'For non-commercial use only, which the licence defines as research or evaluation purposes. ' +
+      'Commercial use requires a separate licence from Alibaba Cloud.',
   },
 } as const satisfies Record<string, ModelLicence>;
 
