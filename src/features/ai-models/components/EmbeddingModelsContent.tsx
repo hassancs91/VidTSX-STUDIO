@@ -1,7 +1,11 @@
 import { useState } from 'react';
 import { ProgressBar } from '@shared/components';
 import { ROW_BUTTON } from './row-button';
+import { LicenceLine } from './LicenceLine';
+import { LicencePrompt } from './LicencePrompt';
 import { useEmbeddingModels } from '../hooks/use-embedding-models';
+import { useLicenceGate } from '../hooks/useLicenceGate';
+import { profileLicences } from '../services/licence-gate';
 
 // ─── Icons ────────────────────────────────────────────────────────
 
@@ -85,6 +89,10 @@ export function EmbeddingModelsContent() {
     deleteModel,
     clearError,
   } = useEmbeddingModels();
+
+  // Licence first (plan L2): an entry whose licence needs acceptance asks before its download starts.
+  const gate = useLicenceGate();
+  const guardedDownload = gate.guard((id) => profileLicences(models, id), downloadModel);
 
   const MAX_CONCURRENT = 3;
   const [filter, setFilter] = useState<'all' | 'small' | 'medium'>('all');
@@ -171,6 +179,7 @@ export function EmbeddingModelsContent() {
               {/* Name */}
               <div className="min-w-0">
                 <div className="text-[12px] text-text-secondary truncate">{model.name}</div>
+                <LicenceLine licence={model.licence} onOpenExternal={gate.openExternal} />
               </div>
 
               {/* Language */}
@@ -255,7 +264,7 @@ export function EmbeddingModelsContent() {
                   </div>
                 ) : (
                   <button
-                    onClick={() => downloadModel(model.id)}
+                    onClick={() => guardedDownload(model.id)}
                     disabled={activeCount >= MAX_CONCURRENT}
                     className={`flex items-center gap-1 px-2 h-[24px] text-[10px] ${
                       activeCount >= MAX_CONCURRENT
@@ -282,6 +291,7 @@ export function EmbeddingModelsContent() {
           </div>
         )}
       </div>
+      <LicencePrompt step={gate.step} onAccept={gate.accept} onCancel={gate.cancel} onOpenExternal={gate.openExternal} />
     </>
   );
 }

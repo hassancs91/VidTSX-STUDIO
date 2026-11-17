@@ -77,6 +77,8 @@ export function useLicenceGate() {
 
   const accept = useCallback(() => answer(true), [answer]);
   const cancel = useCallback(() => answer(false), [answer]);
+  // The licence link of a line or of the prompt, for a page whose own hook opens no links.
+  const openExternal = useCallback((url: string) => window.api.appOpenExternal({ url }), []);
 
-  return { step, ensureAccepted, guard, accept, cancel };
+  return { step, ensureAccepted, guard, accept, cancel, openExternal };
 }
