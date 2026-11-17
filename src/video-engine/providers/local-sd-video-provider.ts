@@ -21,6 +21,7 @@ import type {
 import { VideoEngineError } from '../types';
 import { logEngine } from '../../logging/log-engine';
 import { framesForDuration, LOCAL_VIDEO_ASPECTS, LOCAL_VIDEO_DURATIONS, sizeForAspect } from './local-video-request';
+import { localResolutionsFor, sizeForResolution } from './local-video-resolution';
 import { planLocalVideoRetry } from './local-video-retry';
 
 /** The slice of the local sd-cli video engine this provider drives (injected, so tests need no Electron). */
@@ -81,6 +82,7 @@ function sniffExtension(base64: string): string {
 /** Capability view of an installed, ready local model — what the pickers and the normalizer read. */
 export function toLocalVideoModelInfo(model: InstalledModel<VideoModelMeta>): VideoModelInfo {
   const { defaults, capabilities, family } = model.meta;
+  const resolutions = localResolutionsFor(model.meta);
   const route =
     capabilities.t2v && capabilities.i2v
       ? 'text or image → video'
@@ -94,6 +96,8 @@ export function toLocalVideoModelInfo(model: InstalledModel<VideoModelMeta>): Vi
     dialect: 'local-sd',
     durations: { kind: 'discrete', values: [...LOCAL_VIDEO_DURATIONS] },
     aspectRatios: [...LOCAL_VIDEO_ASPECTS],
+    // X85: only a model whose catalogue entry states more than one size offers the choice.
+    ...(resolutions ? { resolutions } : {}),
     supports: { audio: family === 'ltx', firstFrame: capabilities.i2v, lastFrame: false, seed: true },
     pricePerSecondUsd: 0,
   };
@@ -167,7 +171,8 @@ export class LocalSdVideoProvider implements VideoProvider {
     }
 
     const initImagePath = request.firstFrame ? await this.stageFirstFrame(request.firstFrame) : undefined;
-    const { width, height } = sizeForAspect(defaults, request.aspectRatio);
+    // X85: the chosen resolution picks the size; the aspect rule then turns it as it does the default.
+    const { width, height } = sizeForAspect(sizeForResolution(model.meta, request.resolution), request.aspectRatio);
     let local: LocalVideoRequest = {
       modelId: model.id,
       prompt: request.prompt,

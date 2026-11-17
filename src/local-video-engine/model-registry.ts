@@ -289,6 +289,11 @@ export const VIDEO_MODEL_CATALOG: LicensedProfile<VideoModelMeta>[] = [
       capabilities: { t2v: true, i2v: true },
       useDiffusionModelFlag: true,
       companions: withFewStepLora('wan22-ti2v-5b-q4', WAN22_5B_COMPANIONS),
+      // X85: 720p stays a choice beside the 480p default. Default first.
+      sizes: [
+        { label: '480p', width: 832, height: 480 },
+        { label: '720p', width: 1280, height: 704 },
+      ],
     },
   },
 

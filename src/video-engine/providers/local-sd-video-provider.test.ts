@@ -274,3 +274,47 @@ describe('LocalSdVideoProvider out-of-memory retry ladder (V1)', () => {
     expect((await p2.poll(second.providerJobId)).status).toBe('failed');
   });
 });
+
+describe('the resolution choice of a local model (X85)', () => {
+  const SIZES: NonNullable<VideoModelMeta['sizes']> = [
+    { label: '480p', width: 832, height: 480 },
+    { label: '720p', width: 1280, height: 704 },
+  ];
+
+  it('a model whose entry states two sizes publishes both labels, default first', () => {
+    expect(toLocalVideoModelInfo(installed('wan', { sizes: SIZES })).resolutions).toEqual(['480p', '720p']);
+  });
+
+  it('a model with no stated sizes, or one, publishes no resolutions', () => {
+    expect('resolutions' in toLocalVideoModelInfo(installed('wan'))).toBe(false);
+    expect('resolutions' in toLocalVideoModelInfo(installed('wan', { sizes: SIZES.slice(0, 1) }))).toBe(false);
+  });
+
+  it('the chosen resolution reaches the preflight and the engine as the request size', async () => {
+    const engine = fakeEngine([installed('wan', { sizes: SIZES })]);
+    const prepare = vi.fn(async (r: LocalVideoRequest) => r);
+    const provider = new LocalSdVideoProvider('local', engine, { prepare });
+
+    await provider.submit(request({ resolution: '720p', aspectRatio: '16:9' }));
+    await provider.submit(request({ resolution: '720p', aspectRatio: '9:16' }));
+
+    expect(prepare.mock.calls[0][0]).toMatchObject({ width: 1280, height: 704 });
+    expect(engine.enqueued.map((r) => [r.width, r.height])).toEqual([
+      [1280, 704],
+      [704, 1280],
+    ]);
+  });
+
+  it('no resolution, or one the model does not list, keeps the default size', async () => {
+    const engine = fakeEngine([installed('wan', { sizes: SIZES })]);
+    const provider = new LocalSdVideoProvider('local', engine, {});
+
+    await provider.submit(request({ aspectRatio: '16:9' }));
+    await provider.submit(request({ resolution: '1080p', aspectRatio: '16:9' }));
+
+    expect(engine.enqueued.map((r) => [r.width, r.height])).toEqual([
+      [832, 480],
+      [832, 480],
+    ]);
+  });
+});

@@ -60,6 +60,13 @@ export interface VideoCompanionRequirement {
   licence?: ModelLicence;
 }
 
+/** One output size of a local video model, in landscape (the aspect rule turns it). */
+export interface VideoSizeChoice {
+  label: '480p' | '720p';
+  width: number;
+  height: number;
+}
+
 /**
  * Category payload nested under `ModelProfileEnvelope<VideoModelMeta>.meta`.
  * Holds everything the (future) sd-cli video runner needs beyond the file path.
@@ -67,6 +74,11 @@ export interface VideoCompanionRequirement {
 export interface VideoModelMeta {
   family: VideoModelFamily;
   defaults: VideoGenerationDefaults;
+  /**
+   * The output sizes this model can be asked for, default first (X85). Absent or
+   * one entry = the defaults' size only; more than one = a Resolution choice.
+   */
+  sizes?: VideoSizeChoice[];
   capabilities: VideoModelCapabilities;
   /** Use --diffusion-model instead of -m (diffusion-model-only GGUFs). */
   useDiffusionModelFlag?: boolean;
