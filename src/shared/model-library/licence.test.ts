@@ -129,7 +129,6 @@ describe('the licence data', () => {
 // (`src/local-image-engine/model-licences.test.ts`) and video
 // (`src/local-video-engine/model-licences.test.ts`). Still to do (A5, next agent):
 describe('licence coverage still to do', () => {
-  it.todo('whisper: 5 entries (src/main/services/whisper.ts)');
   it.todo('embeddings: 8 entries (src/embedding-engine/model-registry.ts)');
   it.todo('local LLM: 32 entries (src/llm-engine/model-registry.ts)');
   it.todo('Python models: 3 entries (src/main/services/python-models/registry.ts, has { name, url } today)');

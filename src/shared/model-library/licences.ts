@@ -17,6 +17,12 @@ export const LICENCES = {
     level: 'permissive',
     url: 'https://www.apache.org/licenses/LICENSE-2.0',
   },
+  mit: {
+    id: 'mit',
+    name: 'MIT',
+    level: 'permissive',
+    url: 'https://opensource.org/license/mit',
+  },
   /** Stable Diffusion 1.5 and models built on it. */
   openrailM: {
     id: 'creativeml-openrail-m',
