@@ -292,6 +292,7 @@ export const IPC = {
   // Local video models (Wan/LTX/LingBot via sd-cli) — the library uses the generic MODELS_* channels;
   // generation goes through the video engine's local provider (VIDEO_GENERATE), not a channel of its own.
   SDVIDEO_MODEL_DOWNLOAD: 'sdvideo:model:download',
+  SDVIDEO_DOWNLOAD_COMPANIONS: 'sdvideo:download:companions',
 
   // Generic model-library operations (category-agnostic; image implemented in v1)
   MODELS_SCAN: 'models:scan',
