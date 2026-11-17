@@ -160,6 +160,8 @@ export async function downloadVideoModelCompanions(
   if (!profile) {
     throw new ModelLibraryError('unknown-model', `Unknown video model: ${profileId}`);
   }
+  // "Download missing files" sits behind the same guard as the full download (X74).
+  await assertLicencesAccepted(profile);
 
   const modelsDir = await getVideoModelsDir();
   const files = companionDownloads(await missingCompanionsFor(profile), modelsDir, profile.meta.family);

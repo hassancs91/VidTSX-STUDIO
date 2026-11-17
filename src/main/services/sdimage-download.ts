@@ -179,6 +179,10 @@ export async function downloadModelCompanions(
   if (!installed) {
     throw new ModelLibraryError('unknown-model', `Model not installed: ${modelId}`);
   }
+  // "Download missing files" sits behind the same guard as the full download (X74). An
+  // imported model has no catalogue profile: it carries no licence and is never refused.
+  const profile = SD_MODEL_CATALOG.find((p) => p.id === installed.id);
+  if (profile) await assertLicencesAccepted(profile);
 
   const modelsDir = await getImageModelsDir();
   const files = companionFiles(installed.meta, modelsDir);
