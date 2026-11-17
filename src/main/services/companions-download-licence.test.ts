@@ -3,6 +3,7 @@
 // stop before any folder or network work when the model's licence, or a
 // companion's, was not accepted, and go on once it was. An imported image
 // model has no catalogue profile, so it has no licence and is never refused.
+import path from 'path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
@@ -80,12 +81,35 @@ function imageInstalled(id: string): void {
   h.getLastScan.mockReturnValue({ installed: [{ id, meta: {} }] });
 }
 
+/** A companion the image model still misses, with a direct link. */
+const MISSING_VAE = {
+  kind: 'vae',
+  fileNames: ['ae.safetensors'],
+  sourceUrl: 'https://example.invalid/vae',
+  downloadUrl: 'https://example.invalid/vae/ae.safetensors',
+  sizeLabel: '1 MB',
+};
+
+/** Exactly one download was handed to the download manager: the missing VAE, for this model. */
+function expectVaeEnqueuedFor(modelId: string): void {
+  const finalPath = path.join('X:/models/image', 'ae.safetensors');
+  expect(h.enqueueDownload).toHaveBeenCalledTimes(1);
+  expect(h.enqueueDownload.mock.calls[0][0]).toMatchObject({
+    id: 'sdimage-companion-ae.safetensors',
+    url: MISSING_VAE.downloadUrl,
+    destPath: `${finalPath}.part`,
+    finalizePath: finalPath,
+    metadata: { modelId, type: 'sdimage-model' },
+  });
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   h.getAcceptedLicenceIds.mockResolvedValue([]);
   h.getImageModelsDir.mockResolvedValue('X:/models/image');
   h.getVideoModelsDir.mockResolvedValue('X:/models/video');
-  h.missingImageCompanionsFor.mockResolvedValue([]);
+  // The image-side lookup is synchronous (the video one is not): it answers a list, never a promise.
+  h.missingImageCompanionsFor.mockReturnValue([]);
   h.missingVideoCompanionsFor.mockResolvedValue([]);
   h.enqueueDownload.mockResolvedValue(undefined);
   h.mkdir.mockResolvedValue(undefined);
@@ -103,18 +127,29 @@ describe('downloadModelCompanions (image) — licence guard (X74)', () => {
     expect(h.enqueueDownload).not.toHaveBeenCalled();
   });
 
-  it('goes on once the licence id is stored', async () => {
+  it('goes on once the licence id is stored: the missing file is enqueued', async () => {
     imageInstalled('flux-dev-q8');
     h.getAcceptedLicenceIds.mockResolvedValue([LICENCES.flux1DevNonCommercial.id]);
-    expect(await messageThrownBy(() => downloadModelCompanions('flux-dev-q8'))).not.toContain('Accept the licence');
-    expect(h.getImageModelsDir).toHaveBeenCalled();
+    h.missingImageCompanionsFor.mockReturnValue([MISSING_VAE]);
+    expect(await messageThrownBy(() => downloadModelCompanions('flux-dev-q8'))).toBe('');
+    expect(h.missingImageCompanionsFor).toHaveBeenCalledWith({}, 'X:/models/image');
+    expectVaeEnqueuedFor('flux-dev-q8');
   });
 
   it('never refuses an imported model: no catalogue profile, no licence, the stored list is not read', async () => {
     imageInstalled('imported-my-own-model');
-    expect(await messageThrownBy(() => downloadModelCompanions('imported-my-own-model'))).not.toContain('Accept the licence');
+    h.missingImageCompanionsFor.mockReturnValue([MISSING_VAE]);
+    expect(await messageThrownBy(() => downloadModelCompanions('imported-my-own-model'))).toBe('');
     expect(h.getAcceptedLicenceIds).not.toHaveBeenCalled();
+    expectVaeEnqueuedFor('imported-my-own-model');
+  });
+
+  it('ends quietly past the guard when no file is missing: nothing is enqueued', async () => {
+    imageInstalled('flux-dev-q8');
+    h.getAcceptedLicenceIds.mockResolvedValue([LICENCES.flux1DevNonCommercial.id]);
+    expect(await messageThrownBy(() => downloadModelCompanions('flux-dev-q8'))).toBe('');
     expect(h.getImageModelsDir).toHaveBeenCalled();
+    expect(h.enqueueDownload).not.toHaveBeenCalled();
   });
 
   it('answers the not-installed error before any licence check', async () => {
