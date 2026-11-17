@@ -33,14 +33,65 @@ describe('withSpokenSpans', () => {
     expect(out[1].end).toBe(18.07);
   });
 
-  it('leaves a word as it is when nothing was silent before it', () => {
+  // X152: this test used to pin "returned as stamped", and the captions then dropped the word.
+  it('gives a word with nothing silent before it 50 ms past its stamp when no word follows', () => {
     const tight = words(['a', 1, 2], ['b', 2, 2]);
-    expect(withSpokenSpans(tight)[1]).toBe(tight[1]);
+    expect(withSpokenSpans(tight)).toEqual(words(['a', 1, 2], ['b', 2, 2.05]));
   });
 
   it('changes nothing when run a second time', () => {
     const once = withSpokenSpans(TALK);
     expect(withSpokenSpans(once)).toEqual(once);
+  });
+});
+
+describe('withSpokenSpans: a single word with too little silence before it (X152)', () => {
+  const NO_GAP = words(['a', 1, 2], ['b', 2, 2], ['c', 2, 3]);
+  const SMALL_GAP = words(['a', 1, 2], ['b', 2.02, 2.02], ['c', 2.02, 3]);
+  const STAMP_20MS = words(['a', 1, 2], ['the', 2, 2.02], ['speech', 2.02, 3]);
+  const SHORT_LENDER = words(['a', 1, 2], ['b', 2, 2], ['c', 2, 2.08]);
+  const NOTHING_TO_LEND = words(['a', 1, 2], ['b', 2, 2], ['c', 2, 2.05]);
+  const AT_START = words(['So', 0, 0], ['idea', 0, 1.2]);
+
+  it('with no gap at all it gets 50 ms, borrowed from the start of the next timed word', () => {
+    const out = withSpokenSpans(NO_GAP);
+    expect(out).toEqual(words(['a', 1, 2], ['b', 2, 2.05], ['c', 2.05, 3]));
+    expect(out[0]).toBe(NO_GAP[0]);
+  });
+
+  it('a gap under 50 ms is used first, and only the rest is borrowed', () => {
+    expect(withSpokenSpans(SMALL_GAP)).toEqual(words(['a', 1, 2], ['b', 2, 2.05], ['c', 2.05, 3]));
+  });
+
+  it('a 20 ms stamp with no gap is stretched to 50 ms the same way', () => {
+    expect(withSpokenSpans(STAMP_20MS)).toEqual(words(['a', 1, 2], ['the', 2, 2.05], ['speech', 2.05, 3]));
+  });
+
+  it('never leaves the lending word shorter than 50 ms: the word takes what it can lend', () => {
+    expect(withSpokenSpans(SHORT_LENDER)).toEqual(words(['a', 1, 2], ['b', 2, 2.03], ['c', 2.03, 2.08]));
+  });
+
+  it('stays as stamped when the next word can lend nothing (X153)', () => {
+    const out = withSpokenSpans(NOTHING_TO_LEND);
+    expect(out[1]).toBe(NOTHING_TO_LEND[1]);
+    expect(out[2]).toBe(NOTHING_TO_LEND[2]);
+  });
+
+  it('at the very start of the transcript it takes the first 50 ms', () => {
+    expect(withSpokenSpans(AT_START)).toEqual(words(['So', 0, 0.05], ['idea', 0.05, 1.2]));
+  });
+
+  it('changes nothing when run a second time, in each of these shapes', () => {
+    for (const shape of [NO_GAP, SMALL_GAP, STAMP_20MS, SHORT_LENDER, NOTHING_TO_LEND, AT_START]) {
+      const once = withSpokenSpans(shape);
+      expect(withSpokenSpans(once)).toEqual(once);
+    }
+  });
+
+  it('keeps the word in the captions, with no gap and with a small one', () => {
+    const texts = (list: SourceWord[]) => deriveCaptionSegments(master(clip()), source(list))[0].words.map((w) => w.text);
+    expect(texts(NO_GAP)).toEqual(['a', 'b', 'c']);
+    expect(texts(SMALL_GAP)).toEqual(['a', 'b', 'c']);
   });
 });
 

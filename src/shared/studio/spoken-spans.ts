@@ -10,10 +10,13 @@
 // shares that gap evenly, in order (X135). With too little silence for 50 ms
 // each, or none, every word of the run gets 50 ms from where the silence began
 // and the next timed word starts that much later (it keeps at least 50 ms).
+// A single word is a run of one: with under 50 ms of silence before it, it
+// gets its 50 ms the same way (X152).
 //
 // The Transcript panel has its own copy of the single-word rule, with the same
 // two numbers (`withSpokenSpans` in the studio feature's transcript-doc.ts). It
-// does not know the run rule (X134): for a run, the panel and the captions differ.
+// does not know the run rule (X134) or the borrowing: for a run, and for a word
+// with under 50 ms of silence before it, the panel and the captions differ.
 
 import type { SourceWord } from './caption-words';
 
@@ -30,7 +33,8 @@ const toMs = (seconds: number): number => Math.round(seconds * 1000) / 1000;
 /**
  * Each durationless word starts where the word before it ended (at most one
  * second earlier than its stamp); a run of them stamped at one instant shares
- * that time. A single word with nothing silent before it is returned as it is.
+ * that time. With under 50 ms of silence for each word, one word or a run, each
+ * gets 50 ms and the next timed word starts that much later.
  * Running the result through again changes nothing.
  */
 export function withSpokenSpans(words: readonly SourceWord[]): SourceWord[] {
@@ -42,19 +46,19 @@ export function withSpokenSpans(words: readonly SourceWord[]): SourceWord[] {
       continue;
     }
     // The run: the durationless words that follow with no silence of their own to claim.
+    // Most runs are one word long.
     let count = 1;
     while (i + count < out.length && durationless(out[i + count]) && out[i + count].start - out[i + count - 1].end < MIN_SPOKEN_SECONDS - EPSILON) count++;
     const first = out[i];
     const previousEnd = i > 0 ? out[i - 1].end : 0;
     const from = Math.max(Math.min(previousEnd, first.start), first.start - MAX_BACKFILL_SECONDS, 0);
-    if (count > 1) shareRun(out, i, count, from);
-    else if (from < first.start) out[i] = { ...first, start: from };
+    shareRun(out, i, count, from);
     i += count;
   }
   return out;
 }
 
-/** Lays the run of `count` durationless words that starts at index `at` over the time from `from`. */
+/** Lays the run of `count` durationless words (one or more) that starts at index `at` over the time from `from`. */
 function shareRun(out: SourceWord[], at: number, count: number, from: number): void {
   const stampEnd = out[at + count - 1].end;
   const next: SourceWord | undefined = out[at + count];
