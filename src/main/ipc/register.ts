@@ -39,6 +39,7 @@ import { registerVideoStudioIpc } from './registrations/video-studio';
 import { registerStudioIpc } from './registrations/studio';
 import { registerMemoryIpc } from './registrations/memory';
 import { registerNewsIpc } from './registrations/news';
+import { registerLicenceAcksIpc } from './registrations/licence-acks';
 import { registerUpdaterIpc } from './registrations/updater';
 import { registerLibraryIpc } from './registrations/library';
 import { registerLibrarySearchIpc } from './registrations/library-search';
@@ -92,6 +93,7 @@ export function registerAllIPC(): void {
   registerStudioIpc();
   registerMemoryIpc();
   registerNewsIpc();
+  registerLicenceAcksIpc();
   registerUpdaterIpc();
   registerLibraryIpc();
   registerLibrarySearchIpc();

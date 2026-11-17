@@ -657,6 +657,11 @@ export const IPC = {
   // stores — recent Studio / Motion projects, agent sessions, the status
   // strip. Reads only; nothing here spawns a process or calls a provider.
   HOME_SUMMARY: 'home:summary',
+
+  // Model licence acknowledgements (release 2.0, L1 / L2): the ids of the
+  // licences the user accepted, stored with the app settings.
+  LICENCE_ACKS_GET: 'licences:acks:get',
+  LICENCE_ACKS_ADD: 'licences:acks:add',
 } as const;
 
 export type IpcChannel = (typeof IPC)[keyof typeof IPC];

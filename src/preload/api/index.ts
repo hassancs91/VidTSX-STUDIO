@@ -44,5 +44,6 @@ export { memoryApi } from './memory';
 export { studioNotesApi } from './studio-notes';
 export { studioBrandFontsApi } from './studio-brand-fonts';
 export { newsApi } from './news';
+export { licencesApi } from './licences';
 export { agentsApi } from './agents';
 export { homeApi } from './home';

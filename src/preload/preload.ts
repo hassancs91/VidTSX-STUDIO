@@ -47,6 +47,7 @@ import { memoryApi } from './api/memory';
 import { studioNotesApi } from './api/studio-notes';
 import { studioBrandFontsApi } from './api/studio-brand-fonts';
 import { newsApi } from './api/news';
+import { licencesApi } from './api/licences';
 import { agentsApi } from './api/agents';
 import { homeApi } from './api/home';
 
@@ -99,6 +100,7 @@ const api = {
   ...studioNotesApi,
   ...studioBrandFontsApi,
   ...newsApi,
+  ...licencesApi,
   ...agentsApi,
   ...homeApi,
 };
