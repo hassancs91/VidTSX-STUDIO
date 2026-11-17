@@ -3,6 +3,7 @@ import { StatusBadge } from '@shared/components';
 import { useVideoLibrary } from '../hooks/useVideoLibrary';
 import { profileToCatalogRow, splitCatalogSections } from '../services/catalog-sections';
 import { localVideoExperimentalLabel } from '../services/local-video-label';
+import { recommendedCaption } from '../services/recommended-caption';
 import { InstalledModelsList } from './InstalledModelsList';
 import { AllModelsList } from './local/AllModelsList';
 import { LocalModelPage } from './local/LocalModelPage';
@@ -12,7 +13,7 @@ import { SdCliRuntimeChip } from './local/SdCliRuntimeChip';
 
 /**
  * The Video section on the local-model template (docs/ai-models-redesign.md
- * §3.3 / §3.5): sd-cli chip + models folder, Installed, the five recommended
+ * §3.3 / §3.5): sd-cli chip + models folder, Installed, the recommended
  * picks with a "Tested" chip where a release pass generated a clip, and the
  * full catalog behind "All models". This page manages models only — a ready
  * model generates from the Videos screen, Studio, the agents and Flows through
@@ -84,7 +85,7 @@ export function VideoModelsContent() {
         <RecommendedModelsList
           rows={sections.recommended}
           downloads={lib.downloads}
-          caption="Five picks across hardware tiers, smallest first. Tested marks a model a release pass generated a clip from on a supported machine."
+          caption={recommendedCaption(sections.recommended.length)}
           {...catalogActions}
         />
       }
