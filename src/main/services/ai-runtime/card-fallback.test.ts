@@ -274,6 +274,20 @@ describe('a GPU build that does not support the card', () => {
     expect(await readRuntimeFallbackMarker(tmpRoot)).toMatchObject({ build: 'cu126', gpuName: RTX_4090.name });
   });
 
+  it('replaces a GPU build that is already in place (Install pressed again: the verify-only path)', async () => {
+    await installAiRuntime();
+    expect(existsSync(dirOf('cu126'))).toBe(true);
+    enqueueDownload.mockClear();
+
+    state.gpuError = UNSUPPORTED;
+    await installAiRuntime();
+    expect(downloadedBuilds()).toEqual(['cpu']);
+    expect(existsSync(dirOf('cu126'))).toBe(false);
+    expect(existsSync(dirOf('cpu'))).toBe(true);
+    expect(await readRuntimeFallbackMarker(tmpRoot)).toMatchObject({ build: 'cu126', gpuName: RTX_4090.name });
+    expect((await getAiRuntimeStatus()).installed?.variant).toBe('cpu');
+  });
+
   it('works the same for the cu130 build on an RTX 50 card (FIXTURE entry)', async () => {
     state.cu130 = FIXTURE_CU130;
     state.gpu = RTX_5080;
