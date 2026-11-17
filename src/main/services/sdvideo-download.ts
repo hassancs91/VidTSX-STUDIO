@@ -20,6 +20,7 @@ import type { VideoCompanionRequirement, VideoDownloadProgress } from '../../loc
 import { enqueueDownload } from './download-manager';
 import { getVideoModelsDir, missingCompanionsFor, videoProfileById } from './sdvideo-library';
 import { loraDirFor } from './lora-companions';
+import { assertLicencesAccepted } from './licence-guard';
 
 type ProgressCallback = (progress: VideoDownloadProgress) => void;
 
@@ -118,6 +119,9 @@ export async function downloadVideoProfileModel(
   if (!profile) {
     throw new ModelLibraryError('unknown-model', `Unknown video model: ${profileId}`);
   }
+  // Main is the guard behind the licence dialog (X73): a catalogue model whose
+  // licence, or a companion's, needs acceptance is not downloaded without it.
+  await assertLicencesAccepted(profile);
   if (!profile.downloadUrl) {
     throw new ModelLibraryError(
       'import-failed',

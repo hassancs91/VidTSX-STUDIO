@@ -30,6 +30,7 @@ import { enqueueDownload } from './download-manager';
 import { getImageModelsDir, getLastScan, scanImageLibrary } from './sdimage-library';
 import { missingCompanionsFor } from './sdimage-companions';
 import { loraDirFor } from './lora-companions';
+import { assertLicencesAccepted } from './licence-guard';
 
 type ProgressCallback = (progress: SdDownloadProgress) => void;
 
@@ -132,6 +133,9 @@ export async function downloadProfileModel(
   if (!profile) {
     throw new ModelLibraryError('unknown-model', `Unknown model: ${profileId}`);
   }
+  // Main is the guard behind the licence dialog (X73): a catalogue model whose
+  // licence, or a companion's, needs acceptance is not downloaded without it.
+  await assertLicencesAccepted(profile);
   if (!profile.downloadUrl) {
     throw new ModelLibraryError(
       'import-failed',
