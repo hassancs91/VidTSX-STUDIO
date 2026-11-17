@@ -5,13 +5,14 @@
  */
 import fs from 'fs/promises';
 import path from 'path';
-import type { AiRuntimeVariant } from '@shared/ipc/types/ai-runtime';
+import type { AiRuntimeBuild } from '@shared/ipc/types/ai-runtime';
 
 export interface AiRuntimeManifest {
   schema: number;
   name: string;
   version: string;
-  variant: AiRuntimeVariant;
+  /** The build the zip was made as: `cu126`, `cu130` (RTX 50 cards) or `cpu`. */
+  variant: AiRuntimeBuild;
   python: string;
   pythonBuild?: string;
   torch: string;
@@ -53,7 +54,7 @@ function nullableStr(v: unknown): string | null {
 export function parseAiRuntimeManifest(raw: unknown): AiRuntimeManifest {
   if (!isRecord(raw)) throw new Error('manifest.json: not a JSON object');
   const variant = str(raw.variant, 'variant');
-  if (variant !== 'cu126' && variant !== 'cpu') throw new Error(`manifest.json: unknown variant "${variant}"`);
+  if (variant !== 'cu126' && variant !== 'cu130' && variant !== 'cpu') throw new Error(`manifest.json: unknown variant "${variant}"`);
   return {
     schema: typeof raw.schema === 'number' ? raw.schema : 1,
     name: str(raw.name, 'name'),

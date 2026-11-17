@@ -7,7 +7,7 @@
  *
  * No `electron` import — this module is unit-tested in plain Node.
  */
-import type { AiRuntimeVariant } from '@shared/ipc/types/ai-runtime';
+import type { AiRuntimeBuild, AiRuntimeVariant } from '@shared/ipc/types/ai-runtime';
 
 export type { AiRuntimeVariant };
 
@@ -101,12 +101,16 @@ export const AI_RUNTIME_CATALOGUE: Record<AiRuntimeVariant, AiRuntimeCatalogueEn
  */
 export const AI_RUNTIME_CU130_ENTRY: AiRuntimeCatalogueEntry | null = null;
 
-/** Folder name of an installed runtime: `<version>-<variant>`. */
-export function aiRuntimeDirName(version: string, variant: AiRuntimeVariant): string {
-  return `${version}-${variant}`;
+/** Folder name of an installed runtime: `<version>-<build>` (`cu126`, `cu130` or `cpu`). */
+export function aiRuntimeDirName(version: string, build: AiRuntimeBuild): string {
+  return `${version}-${build}`;
 }
 
-/** Download-task id per variant (one task at a time per variant). */
+/**
+ * Download-task id per SLOT (one task at a time per slot). The cu130 build downloads under
+ * the GPU slot's id: the renderer follows `install.downloadId`, and a model job cancels the
+ * runtime download by its slot (ipc/python-model-job.ts).
+ */
 export function aiRuntimeDownloadId(variant: AiRuntimeVariant): string {
   return `ai-runtime-${variant}`;
 }
@@ -117,11 +121,14 @@ export function formatRuntimeBytes(bytes: number): string {
   return `${Math.round(bytes / 1_000_000)} MB`;
 }
 
-const DIR_NAME_RE = /^(\d{4}\.\d{2}\.\d+)-(cu126|cpu)$/;
+const DIR_NAME_RE = /^(\d{4}\.\d{2}\.\d+)-(cu126|cu130|cpu)$/;
 
-/** Parse `<version>-<variant>` back into its parts; null for anything else (e.g. `.tmp` staging). */
-export function parseAiRuntimeDirName(name: string): { version: string; variant: AiRuntimeVariant } | null {
+/**
+ * Parse `<version>-<build>` back into its parts; null for anything else (e.g. `.tmp` staging).
+ * `variant` is the BUILD on disk; `slotOfBuild` (runtime-build.ts) gives the renderer's slot.
+ */
+export function parseAiRuntimeDirName(name: string): { version: string; variant: AiRuntimeBuild } | null {
   const m = DIR_NAME_RE.exec(name);
   if (!m) return null;
-  return { version: m[1], variant: m[2] as AiRuntimeVariant };
+  return { version: m[1], variant: m[2] as AiRuntimeBuild };
 }

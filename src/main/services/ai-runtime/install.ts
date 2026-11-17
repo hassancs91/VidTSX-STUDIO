@@ -17,7 +17,7 @@ import { statfs } from 'fs/promises';
 import { enqueueDownload, cancelDownload, getAllDownloads } from '../download-manager';
 import { getAiRuntimeDir, getAiRuntimeRoot, getPipelinesDir } from '../../utils/paths';
 import { logEngine } from '../../../logging/log-engine';
-import type { AiRuntimeInstallPhase, AiRuntimeInstallProgress, AiRuntimeVariant } from '@shared/ipc/types/ai-runtime';
+import type { AiRuntimeBuild, AiRuntimeInstallPhase, AiRuntimeInstallProgress, AiRuntimeVariant } from '@shared/ipc/types/ai-runtime';
 import {
   AI_RUNTIME_CATALOGUE,
   AI_RUNTIME_DOWNLOAD_TYPE,
@@ -145,10 +145,13 @@ async function doInstall(opts: InstallAiRuntimeOptions): Promise<void> {
   if (resolved.fallback) {
     log.warn('Runtime falls back to the CPU build', { wanted: resolved.fallback.wanted, code: resolved.fallback.code });
   }
+  // `variant` is the renderer's slot (the phases, the download task id); `build` names what
+  // is on disk: the folder, the zip and the manifest (`cu130` fills the GPU slot on an RTX 50 card).
   const variant: AiRuntimeVariant = resolved.variant;
+  const build: AiRuntimeBuild = resolved.build;
   const entry = resolved.entry;
-  const name = aiRuntimeDirName(entry.version, variant);
-  const finalDir = getAiRuntimeDir(entry.version, variant);
+  const name = aiRuntimeDirName(entry.version, build);
+  const finalDir = getAiRuntimeDir(entry.version, build);
   const stagingDir = `${finalDir}.tmp`;
   const zipPath = path.join(root, `${name}.zip`);
   setPhase(variant, 'preflight');
@@ -158,7 +161,7 @@ async function doInstall(opts: InstallAiRuntimeOptions): Promise<void> {
 
   if (!opts.repair && (await exists(path.join(finalDir, 'manifest.json')))) {
     log.info('Runtime already installed, verifying only', { name });
-    await verify(finalDir, variant, entry.torch);
+    await verify(finalDir, variant, build, entry.torch);
     return;
   }
 
@@ -178,12 +181,12 @@ async function doInstall(opts: InstallAiRuntimeOptions): Promise<void> {
     destPath: zipPath,
     sha256: entry.sha256,
     extraction: { format: 'zip', destDir: stagingDir, deleteArchive: true },
-    metadata: { type: AI_RUNTIME_DOWNLOAD_TYPE, variant, version: entry.version },
+    metadata: { type: AI_RUNTIME_DOWNLOAD_TYPE, variant, build, version: entry.version },
   });
 
   // ---- verify + warm up on the staged folder, then reveal atomically
   try {
-    await verify(stagingDir, variant, entry.torch);
+    await verify(stagingDir, variant, build, entry.torch);
     setPhase(variant, 'finalizing');
     await rmrf(finalDir);
     await renameWithRetry(stagingDir, finalDir);
@@ -196,12 +199,15 @@ async function doInstall(opts: InstallAiRuntimeOptions): Promise<void> {
   log.info('Runtime installed', { name, dir: finalDir });
 }
 
-/** manifest → selftest both pipelines → warm-up. Throws a readable error on any mismatch. */
-async function verify(dir: string, variant: AiRuntimeVariant, expectedTorch: string): Promise<void> {
+/**
+ * manifest → selftest both pipelines → warm-up. Throws a readable error on any mismatch.
+ * `variant` is the slot the phases are published under; `build` is what the manifest must say.
+ */
+async function verify(dir: string, variant: AiRuntimeVariant, build: AiRuntimeBuild, expectedTorch: string): Promise<void> {
   setPhase(variant, 'verifying', 'Checking the downloaded files');
   const manifest = await readAiRuntimeManifest(dir);
-  if (manifest.variant !== variant || manifest.version !== AI_RUNTIME_VERSION) {
-    throw new Error(`Downloaded runtime is ${manifest.name}, expected ${aiRuntimeDirName(AI_RUNTIME_VERSION, variant)}.`);
+  if (manifest.variant !== build || manifest.version !== AI_RUNTIME_VERSION) {
+    throw new Error(`Downloaded runtime is ${manifest.name}, expected ${aiRuntimeDirName(AI_RUNTIME_VERSION, build)}.`);
   }
   const python = aiRuntimePythonPath(dir, manifest);
   if (!(await exists(python))) throw new Error('python.exe is missing from the extracted runtime.');
