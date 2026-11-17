@@ -40,9 +40,9 @@ interface EdgeDrag {
 }
 
 const ACCEPTED_FILL =
-  'repeating-linear-gradient(-45deg, rgba(239,159,39,0.30) 0 6px, rgba(239,159,39,0.10) 6px 12px)';
+  'repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-accent-amber) 30%, transparent) 0 6px, color-mix(in srgb, var(--color-accent-amber) 10%, transparent) 6px 12px)';
 const REJECTED_FILL =
-  'repeating-linear-gradient(-45deg, rgba(130,130,140,0.16) 0 6px, rgba(130,130,140,0.06) 6px 12px)';
+  'repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-text-muted) 16%, transparent) 0 6px, color-mix(in srgb, var(--color-text-muted) 6%, transparent) 6px 12px)';
 
 function snapToWords(
   seconds: number,
@@ -200,9 +200,9 @@ export const CutRegionLayer = memo(function CutRegionLayer({
               top: trackIndex * TRACK_HEIGHT,
               height: TRACK_HEIGHT,
               background: rejected ? REJECTED_FILL : ACCEPTED_FILL,
-              borderLeft: `1.5px solid ${rejected ? '#55555e' : '#EF9F27'}`,
-              borderRight: `1.5px solid ${rejected ? '#55555e' : '#EF9F27'}`,
-              outline: selected ? '2px solid var(--color-accent-light, #c8b4ff)' : 'none',
+              borderLeft: `1.5px solid ${rejected ? 'var(--color-text-ghost)' : 'var(--color-accent-amber)'}`,
+              borderRight: `1.5px solid ${rejected ? 'var(--color-text-ghost)' : 'var(--color-accent-amber)'}`,
+              outline: selected ? '2px solid var(--color-accent)' : 'none',
               outlineOffset: -2,
             }}
             title={item.note ?? `Cut ${seconds} s`}
@@ -215,10 +215,10 @@ export const CutRegionLayer = memo(function CutRegionLayer({
           >
             {width > 34 && (
               <span
-                className="absolute top-[3px] left-[3px] px-[4px] rounded-[3px] text-[8px] font-bold leading-[13px] pointer-events-none"
+                className="absolute top-[3px] left-[3px] px-[4px] rounded-[3px] font-mono text-[8px] font-bold leading-[13px] pointer-events-none"
                 style={{
-                  background: rejected ? '#55555e' : '#EF9F27',
-                  color: rejected ? '#bbbbbb' : '#131316',
+                  background: rejected ? 'var(--color-text-ghost)' : 'var(--color-accent-amber)',
+                  color: rejected ? 'var(--color-text-secondary)' : 'var(--color-on-accent)',
                   textDecoration: rejected ? 'line-through' : 'none',
                 }}
               >
@@ -257,8 +257,8 @@ function EdgeHandle({
       className="absolute top-1/2 -translate-y-1/2 w-[7px] h-[22px] rounded-[3px] cursor-ew-resize"
       style={{
         [side]: -4,
-        background: 'var(--color-accent-light, #c8b4ff)',
-        boxShadow: '0 0 0 1px rgba(0,0,0,0.35)',
+        background: 'var(--color-accent)',
+        boxShadow: '0 0 0 1px var(--color-scrim)',
       }}
     />
   );

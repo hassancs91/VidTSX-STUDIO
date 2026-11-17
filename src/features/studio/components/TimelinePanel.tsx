@@ -591,7 +591,7 @@ export function TimelinePanel({
                     width: marqueeRect.width,
                     height: marqueeRect.height,
                     border: '1px dashed var(--color-accent-light)',
-                    background: 'rgba(127, 119, 221, 0.12)',
+                    background: 'color-mix(in srgb, var(--color-accent) 10%, transparent)',
                   }}
                 />
               )}

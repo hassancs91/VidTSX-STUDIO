@@ -37,6 +37,7 @@
   --color-accent-blue: #7cc8ff;
   --color-accent-lilac: #b79cff;
   --color-accent-pink: #ff7ad9;
+  --color-accent-indigo: #7c8aff; /* Studio video clips (PRISM_RESTYLE_PLAN section 4) */
   /* Text and icons on a bright cyan or spectrum fill. */
   --color-on-accent: #061018;
   /* Low mint tint behind "good" text (BrandsDialog read it with a fallback). */

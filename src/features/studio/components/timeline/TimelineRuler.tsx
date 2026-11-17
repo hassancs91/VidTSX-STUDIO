@@ -56,7 +56,7 @@ export function TimelineRuler({
           style={{
             left: secondsToPx(rangeIn, pxPerSecond),
             width: secondsToPx(rangeOut - rangeIn, pxPerSecond),
-            background: 'rgba(127, 119, 221, 0.18)',
+            background: 'color-mix(in srgb, var(--color-accent) 10%, transparent)',
             borderLeft: '1px solid var(--color-accent-light)',
             borderRight: '1px solid var(--color-accent-light)',
           }}
@@ -81,7 +81,7 @@ export function TimelineRuler({
           style={{ left: secondsToPx(seconds, pxPerSecond) }}
         >
           <div className="w-px h-[6px] bg-[var(--color-border-hover)]" />
-          <span className="ml-1 text-[9px] leading-[10px] text-text-ghost whitespace-nowrap">
+          <span className="ml-1 font-mono text-[9px] leading-[10px] text-text-dim whitespace-nowrap">
             {formatTimecode(seconds)}
           </span>
         </div>

@@ -30,15 +30,25 @@ interface Props {
 
 const AUDIO_KINDS: ReadonlySet<StudioClipKind> = new Set(['video', 'audio', 'sfx']);
 
+/** Prism clip colors by kind (PRISM_RESTYLE_PLAN §4): a low-alpha fill with a
+ *  stronger border, both mixed from tokens so no color literal lives here. */
+function tint(token: string, percent: number): string {
+  return `color-mix(in srgb, var(${token}) ${percent}%, transparent)`;
+}
+
 const KIND_STYLE: Record<StudioClipKind, { fill: string; border: string }> = {
-  video: { fill: 'rgba(127,119,221,0.30)', border: '#7F77DD' },
-  image: { fill: 'rgba(239,159,39,0.28)', border: '#EF9F27' },
-  audio: { fill: 'rgba(93,202,165,0.26)', border: '#5DCAA5' },
-  sfx: { fill: 'rgba(93,202,165,0.26)', border: '#5DCAA5' },
-  tsx: { fill: 'rgba(200,180,255,0.26)', border: '#c8b4ff' },
-  caption: { fill: 'rgba(240,149,149,0.24)', border: '#F09595' },
+  video: { fill: tint('--color-accent-indigo', 20), border: tint('--color-accent-indigo', 60) },
+  image: { fill: tint('--color-accent-amber', 18), border: tint('--color-accent-amber', 55) },
+  audio: { fill: tint('--color-accent-green', 16), border: tint('--color-accent-green', 50) },
+  sfx: { fill: tint('--color-accent-green', 16), border: tint('--color-accent-green', 50) },
+  tsx: { fill: tint('--color-accent-lilac', 18), border: tint('--color-accent-lilac', 60) },
+  caption: { fill: tint('--color-accent-pink', 16), border: tint('--color-accent-pink', 55) },
 };
 
+const MISSING_FILL = tint('--color-accent-red', 22);
+
+// Black / white literals further down (label shadow, fade wedges, fade and trim
+// handles) are on purpose: they sit on clip media (PRISM_RESTYLE_PLAN §3 rule 7).
 const HANDLE_WIDTH = 7;
 
 function TimelineClipInner({
@@ -69,13 +79,13 @@ function TimelineClipInner({
         left,
         width,
         height: heightPx - 6,
-        backgroundColor: missing ? 'rgba(229,72,77,0.22)' : style.fill,
+        backgroundColor: missing ? MISSING_FILL : style.fill,
         border: missing
-          ? '1px solid #e5484d'
+          ? '1px solid var(--color-accent-red)'
           : selected
-            ? `1px solid ${style.border}`
-            : '0.5px solid rgba(255,255,255,0.14)',
-        boxShadow: selected ? `0 0 0 1px ${missing ? '#e5484d' : style.border}66` : 'none',
+            ? '1px solid var(--color-text-primary)'
+            : `1px solid ${style.border}`,
+        boxShadow: selected ? 'var(--shadow-fringe)' : 'none',
       }}
       onPointerDown={(e) => onPointerDown(e, clip, 'move')}
       onContextMenu={(e) => onContextMenu?.(e, clip)}
@@ -113,8 +123,8 @@ function TimelineClipInner({
           title={effect.warning ? `${effect.label}\n${EFFECT_WARNING_TEXT[effect.warning]}` : effect.analysis ? `${effect.label}\n${effect.analysis.message} — the clip plays plain until the track lands` : effect.label}
           className="absolute top-[2px] right-[3px] text-[8px] leading-[12px] px-[4px] rounded-[3px] pointer-events-none font-medium whitespace-nowrap"
           style={{
-            background: effect.warning ? 'var(--color-accent-amber)' : effect.analysis ? 'rgba(0,0,0,0.6)' : effect.label === 'off' ? 'rgba(0,0,0,0.55)' : 'var(--color-accent)',
-            color: effect.analysis ? 'var(--color-accent)' : effect.label === 'off' && !effect.warning ? 'var(--color-text-muted)' : '#fff',
+            background: effect.warning ? 'var(--color-accent-amber)' : effect.analysis ? 'var(--color-scrim)' : effect.label === 'off' ? 'var(--color-scrim)' : 'var(--color-accent)',
+            color: effect.analysis ? 'var(--color-accent)' : effect.label === 'off' && !effect.warning ? 'var(--color-text-muted)' : 'var(--color-on-accent)',
             ...(effect.analysis ? { border: '0.5px solid var(--color-accent)' } : {}),
           }}
         >
