@@ -27,15 +27,14 @@ export function ImportFlowDialog({ preview, installing, onInstall, onCancel }: P
   const needs = preview.needs.map((need) => NEED_LABELS[need] ?? `Needs: ${need}`);
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-6" onClick={onCancel}>
+    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-scrim backdrop-blur-[3px] p-6" onClick={onCancel}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-[440px] rounded-[8px] bg-app-surface"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="w-full max-w-[440px] rounded-[14px] bg-app-surface border border-border-hover shadow-dialog"
         data-flow-import-dialog
       >
-        <div className="flex items-center justify-between px-3 h-[40px]" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
-          <span className="text-[13px] font-medium text-text-secondary">Import a flow</span>
+        <div className="flex items-center justify-between px-3 h-[40px] border-b border-app-border">
+          <span className="font-display text-[13px] font-semibold text-text-primary">Import a flow</span>
           <button onClick={onCancel} title="Close" className="text-text-muted hover:text-text-primary">
             <X size={14} strokeWidth={1.75} />
           </button>
@@ -54,7 +53,7 @@ export function ImportFlowDialog({ preview, installing, onInstall, onCancel }: P
             <span className="text-[10px] text-text-dim">by {preview.author}</span>
           </div>
           {tag.notice ? (
-            <div className="rounded-[6px] px-2 py-1.5 text-[10px] leading-snug text-accent-amber" style={{ backgroundColor: 'rgba(239,159,39,0.12)' }}>
+            <div className="rounded-[6px] bg-accent-amber/10 px-2 py-1.5 text-[10px] leading-snug text-accent-amber">
               {tag.notice}
             </div>
           ) : null}
@@ -72,18 +71,17 @@ export function ImportFlowDialog({ preview, installing, onInstall, onCancel }: P
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2 px-3 py-2" style={{ borderTop: '0.5px solid var(--color-border)' }}>
+        <div className="flex items-center justify-end gap-2 px-3 py-2 border-t border-app-border">
           <button
             onClick={onCancel}
-            className="rounded-[6px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover"
-            style={{ border: '0.5px solid var(--color-border-hover)' }}
+            className="rounded-[8px] border border-border-hover px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover"
           >
             Cancel
           </button>
           <button
             onClick={onInstall}
             disabled={installing}
-            className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white disabled:opacity-40"
+            className="rounded-[8px] bg-spectrum px-2.5 py-1 text-[11px] font-bold text-on-accent hover:brightness-110 disabled:opacity-40 disabled:hover:brightness-100"
           >
             {installing ? 'Installing…' : 'Install'}
           </button>

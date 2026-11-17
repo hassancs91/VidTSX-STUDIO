@@ -67,7 +67,7 @@ export function VideoJobCard({ job, now, onCancel, onDismiss }: VideoJobCardProp
                     : `${job.progress.percent}%`}
                 </span>
                 {job.progress.note && (
-                  <span className="px-2 text-center text-[10px] leading-tight text-amber-400" data-job-note>
+                  <span className="px-2 text-center text-[10px] leading-tight text-accent-amber" data-job-note>
                     {job.progress.note}
                   </span>
                 )}

@@ -179,7 +179,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
             title={note}
             data-render-note
             className="flex items-center gap-1 min-w-0 max-w-[240px] px-2 py-[2px] rounded-full text-[10px] cursor-default"
-            style={{ backgroundColor: 'rgba(127, 119, 221, 0.16)', color: 'var(--color-accent-light)' }}
+            style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent) 16%, transparent)', color: 'var(--color-accent-light)' }}
           >
             <InfoIcon />
             <span className="truncate">{note}</span>

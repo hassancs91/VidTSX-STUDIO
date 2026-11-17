@@ -126,7 +126,7 @@ export function ReviewCutsSection({
 
       <div className="flex items-center gap-2 pt-1">
         <Button
-          variant="primary"
+          variant="hero"
           size="sm"
           disabled={acceptedCount === 0}
           onClick={() => {
