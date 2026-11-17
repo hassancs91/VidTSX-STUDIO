@@ -1,5 +1,6 @@
 import type { ModelProfileEnvelope } from '@shared/model-library/types';
 import type { VideoCompanionRequirement, VideoModelMeta } from './types';
+import { fewStepDefaults, withFewStepLora } from './few-step-loras';
 
 /**
  * Curated catalog of local video model profiles (Wan via stable-diffusion.cpp).
@@ -213,7 +214,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     category: 'video',
     name: 'Wan 2.1 T2V 1.3B Q4 (smallest)',
     sizeBytes: 865_581_280,
-    sizeLabel: '866 MB (+3.1 GB shared companions)',
+    sizeLabel: '866 MB (+3.3 GB shared companions)',
     matchFileNames: ['Wan2.1-T2V-1.3B-Q4_0.gguf'],
     sourceUrl: 'https://huggingface.co/samuelchristlie/Wan2.1-T2V-1.3B-GGUF',
     downloadUrl:
@@ -221,10 +222,10 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     requirements: { minVramGB: 8, minRamGB: 16 },
     meta: {
       family: 'wan21',
-      defaults: WAN21_1_3B_DEFAULTS,
+      defaults: fewStepDefaults('wan21-t2v-1.3b-q4', WAN21_1_3B_DEFAULTS),
       capabilities: { t2v: true, i2v: false },
       useDiffusionModelFlag: true,
-      companions: WAN21_COMPANIONS,
+      companions: withFewStepLora('wan21-t2v-1.3b-q4', WAN21_COMPANIONS),
     },
   },
 
@@ -233,7 +234,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     category: 'video',
     name: 'Wan 2.1 T2V 1.3B Q8 (better quality)',
     sizeBytes: 1_535_768_800,
-    sizeLabel: '1.5 GB (+3.1 GB shared companions)',
+    sizeLabel: '1.5 GB (+3.3 GB shared companions)',
     matchFileNames: ['Wan2.1-T2V-1.3B-Q8_0.gguf'],
     sourceUrl: 'https://huggingface.co/samuelchristlie/Wan2.1-T2V-1.3B-GGUF',
     downloadUrl:
@@ -241,10 +242,10 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     requirements: { minVramGB: 10, minRamGB: 16 },
     meta: {
       family: 'wan21',
-      defaults: WAN21_1_3B_DEFAULTS,
+      defaults: fewStepDefaults('wan21-t2v-1.3b-q8', WAN21_1_3B_DEFAULTS),
       capabilities: { t2v: true, i2v: false },
       useDiffusionModelFlag: true,
-      companions: WAN21_COMPANIONS,
+      companions: withFewStepLora('wan21-t2v-1.3b-q8', WAN21_COMPANIONS),
     },
   },
 
@@ -257,7 +258,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     category: 'video',
     name: 'Wan 2.2 TI2V 5B Q4 (text + image to video)',
     sizeBytes: 3_029_086_560,
-    sizeLabel: '3.0 GB (+4.3 GB shared companions)',
+    sizeLabel: '3.0 GB (+4.9 GB shared companions)',
     matchFileNames: ['Wan2.2-TI2V-5B-Q4_0.gguf'],
     sourceUrl: 'https://huggingface.co/QuantStack/Wan2.2-TI2V-5B-GGUF',
     downloadUrl:
@@ -266,10 +267,10 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     meta: {
       family: 'wan22',
       // Wan 2.2 TI2V 5B is a native 720p/24fps model
-      defaults: { width: 1280, height: 704, frames: 33, fps: 24, steps: 20, cfgScale: 5.0, sampler: 'euler' },
+      defaults: fewStepDefaults('wan22-ti2v-5b-q4', { width: 1280, height: 704, frames: 33, fps: 24, steps: 20, cfgScale: 5.0, sampler: 'euler' }),
       capabilities: { t2v: true, i2v: true },
       useDiffusionModelFlag: true,
-      companions: WAN22_5B_COMPANIONS,
+      companions: withFewStepLora('wan22-ti2v-5b-q4', WAN22_5B_COMPANIONS),
     },
   },
 
@@ -278,7 +279,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     category: 'video',
     name: 'Wan 2.1 T2V 14B Q4 (high quality)',
     sizeBytes: 9_030_949_504,
-    sizeLabel: '9.0 GB (+3.1 GB shared companions)',
+    sizeLabel: '9.0 GB (+3.7 GB shared companions)',
     matchFileNames: ['wan2.1-t2v-14b-Q4_0.gguf'],
     sourceUrl: 'https://huggingface.co/city96/Wan2.1-T2V-14B-gguf',
     downloadUrl:
@@ -286,10 +287,10 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     requirements: { minVramGB: 16, minRamGB: 32 },
     meta: {
       family: 'wan21',
-      defaults: WAN21_1_3B_DEFAULTS,
+      defaults: fewStepDefaults('wan21-t2v-14b-q4', WAN21_1_3B_DEFAULTS),
       capabilities: { t2v: true, i2v: false },
       useDiffusionModelFlag: true,
-      companions: WAN21_COMPANIONS,
+      companions: withFewStepLora('wan21-t2v-14b-q4', WAN21_COMPANIONS),
     },
   },
 
@@ -298,7 +299,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     category: 'video',
     name: 'Wan 2.1 I2V 14B 480p Q4 (image to video)',
     sizeBytes: 10_247_552_384,
-    sizeLabel: '10.2 GB (+4.4 GB shared companions)',
+    sizeLabel: '10.2 GB (+5.1 GB shared companions)',
     matchFileNames: ['wan2.1-i2v-14b-480p-Q4_0.gguf'],
     sourceUrl: 'https://huggingface.co/city96/Wan2.1-I2V-14B-480P-gguf',
     downloadUrl:
@@ -306,10 +307,10 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     requirements: { minVramGB: 20, minRamGB: 32 },
     meta: {
       family: 'wan21',
-      defaults: WAN21_1_3B_DEFAULTS,
+      defaults: fewStepDefaults('wan21-i2v-14b-480p-q4', WAN21_1_3B_DEFAULTS),
       capabilities: { t2v: false, i2v: true },
       useDiffusionModelFlag: true,
-      companions: WAN21_I2V_COMPANIONS,
+      companions: withFewStepLora('wan21-i2v-14b-480p-q4', WAN21_I2V_COMPANIONS),
     },
   },
 

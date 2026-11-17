@@ -1,4 +1,4 @@
-import type { VideoCompanionRequirement } from './types';
+import type { VideoCompanionRequirement, VideoModelMeta } from './types';
 
 /**
  * Few-step LoRAs for the Wan models already in the catalogue (plan C2,
@@ -86,3 +86,23 @@ export const FEW_STEP_PLANS: Readonly<Record<string, FewStepPlan>> = {
   'wan21-t2v-14b-q4': { lora: WAN21_T2V_14B_LORA, steps: 4, cfgScale: 1 },
   'wan21-i2v-14b-480p-q4': { lora: WAN21_I2V_14B_480P_LORA, steps: 4, cfgScale: 1 },
 };
+
+function planFor(id: string): FewStepPlan {
+  const plan = FEW_STEP_PLANS[id];
+  if (!plan) throw new Error(`No few-step plan for the video model "${id}"`);
+  return plan;
+}
+
+/** The entry's defaults with the plan's steps and guidance: a NEW object (the base is shared by several entries). */
+export function fewStepDefaults(id: string, base: VideoModelMeta['defaults']): VideoModelMeta['defaults'] {
+  const { steps, cfgScale } = planFor(id);
+  return { ...base, steps, cfgScale };
+}
+
+/** The entry's companions plus the plan's LoRA: a NEW array (the base arrays are shared by several entries). */
+export function withFewStepLora(
+  id: string,
+  base: readonly VideoCompanionRequirement[],
+): VideoCompanionRequirement[] {
+  return [...base, planFor(id).lora];
+}
