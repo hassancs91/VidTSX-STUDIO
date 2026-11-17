@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { StatusBadge } from '@shared/components';
 import { useVideoLibrary } from '../hooks/useVideoLibrary';
 import { profileToCatalogRow, splitCatalogSections } from '../services/catalog-sections';
+import { localVideoExperimentalLabel } from '../services/local-video-label';
 import { InstalledModelsList } from './InstalledModelsList';
 import { AllModelsList } from './local/AllModelsList';
 import { LocalModelPage } from './local/LocalModelPage';
@@ -26,6 +27,7 @@ export function VideoModelsContent() {
   }, [lib.scan.profiles]);
 
   const readyCount = lib.scan.installed.filter((m) => m.ready).length;
+  const experimental = localVideoExperimentalLabel();
   const catalogActions = {
     onDownload: lib.downloadProfile,
     onPause: lib.pauseDownload,
@@ -44,6 +46,11 @@ export function VideoModelsContent() {
           onRescan={lib.rescan}
           note={
             <span className="flex flex-wrap items-center gap-1.5">
+              {experimental && (
+                <span data-local-video-experimental="models" className="inline-flex">
+                  <StatusBadge tone={experimental.tone} title={experimental.title}>{experimental.label}</StatusBadge>
+                </span>
+              )}
               {readyCount > 0 ? (
                 <StatusBadge tone="success">{`${readyCount} ready`}</StatusBadge>
               ) : (

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Button, ReferenceImageLibrary, VideoModelFields } from '@shared/components';
 import type { VideoModelInfoIpc, VideoProviderInfo } from '@shared/ipc/types';
+import { LocalVideoExperimentalNote } from './LocalVideoExperimentalNote';
 import { ReferenceMediaPicker } from './ReferenceMediaPicker';
 import {
   availableModes,
@@ -203,6 +204,8 @@ export function VideoControlPanel({
             </select>
           </div>
         )}
+
+        <LocalVideoExperimentalNote providerId={selectedProvider} />
 
         {/* Model */}
         <div>
