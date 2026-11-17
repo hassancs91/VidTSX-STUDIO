@@ -1,13 +1,12 @@
 import { useState } from 'react';
-import { Modal } from '@shared/components';
+import { Button, Modal } from '@shared/components';
 import type { LicenceStep } from '../services/licence-gate';
-import { ROW_BUTTON } from './row-button';
 
 interface LicencePromptProps {
   /** The open step of `useLicenceGate()`; null renders nothing. */
   step: LicenceStep | null;
   onAccept: () => void;
-  /** Cancel, the close button and Escape: nothing is stored. */
+  /** Cancel, the close button, Escape and a click beside the dialog: nothing is stored. */
   onCancel: () => void;
   onOpenExternal: (url: string) => void;
 }
@@ -48,7 +47,7 @@ function PromptBody({ step, onAccept, onCancel, onOpenExternal }: PromptBodyProp
             type="checkbox"
             checked={confirmed}
             onChange={(e) => setConfirmed(e.target.checked)}
-            className="mt-[2px]"
+            className="mt-0.5 accent-accent"
             data-licence-confirm
           />
           <span>{step.checkboxLabel}</span>
@@ -59,24 +58,14 @@ function PromptBody({ step, onAccept, onCancel, onOpenExternal }: PromptBodyProp
           {step.error}
         </p>
       )}
-      <div className="flex justify-end gap-2 pt-1">
-        <button
-          type="button"
-          onClick={onCancel}
-          className={`h-[28px] px-3 text-[11px] ${ROW_BUTTON.outline}`}
-          data-licence-cancel
-        >
+      {/* The footer of the feature's other dialog (ModelSetupDialog): secondary + hero, small. */}
+      <div className="flex items-center justify-end gap-2 pt-1">
+        <Button type="button" variant="secondary" size="sm" onClick={onCancel} data-licence-cancel>
           {step.cancelLabel}
-        </button>
-        <button
-          type="button"
-          onClick={onAccept}
-          disabled={!canAccept}
-          className={`h-[28px] px-3 text-[11px] ${canAccept ? ROW_BUTTON.main : ROW_BUTTON.disabled}`}
-          data-licence-accept
-        >
+        </Button>
+        <Button type="button" variant="hero" size="sm" onClick={onAccept} disabled={!canAccept} data-licence-accept>
           {step.acceptLabel}
-        </button>
+        </Button>
       </div>
     </div>
   );
