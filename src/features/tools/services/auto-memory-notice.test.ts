@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AutoMemoryMove } from '@shared/model-library/auto-memory-moves';
 import { autoMemoryNotice } from './auto-memory-notice';
 
-const START = 'To fit your graphics card, this run';
+const START = 'To fit your graphics card, the app';
 const SLOWER = 'It is slower, but it avoids running out of memory.';
 const NEUTRAL =
   'Memory-saving settings were turned on for this run — it needs more memory than your GPU has (it can be slower, but avoids an out-of-memory crash).';

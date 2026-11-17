@@ -7,7 +7,7 @@ export interface AutoMemoryResult {
   autoMemoryMoves?: readonly AutoMemoryMove[];
 }
 
-/** Each move in plain words, as the rest of the sentence "this run …". */
+/** Each move in plain words, as the rest of the sentence "the app …". */
 const MOVE_WORDS: Record<AutoMemoryMove, string> = {
   offload: 'kept parts of the model in system memory',
   'text-encoder-cpu': 'ran the text encoder on the CPU',
@@ -42,5 +42,5 @@ export function autoMemoryNotice(result: AutoMemoryResult): string | null {
   const ending = tilingOnly
     ? 'This avoids running out of memory.'
     : 'It is slower, but it avoids running out of memory.';
-  return `To fit your graphics card, this run ${joinWithAnd(moves.map((move) => MOVE_WORDS[move]))}. ${ending}`;
+  return `To fit your graphics card, the app ${joinWithAnd(moves.map((move) => MOVE_WORDS[move]))}. ${ending}`;
 }
