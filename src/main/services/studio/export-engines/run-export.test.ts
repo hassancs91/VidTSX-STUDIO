@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
+import { renderTimelineAudio } from './audio-pass';
 
 let tmpDir = '';
 
@@ -276,6 +277,66 @@ describe('runStudioExport', () => {
       await expect(run('job-mux-ok')).resolves.toMatchObject({ outputPath: path.join(tmpDir, 'job-mux-ok.mp4'), fileSize: 13 });
       await expect(fs.access(keptFor('job-mux-ok'))).rejects.toThrow();
       await expect(fs.access(scratchOf('job-mux-ok'))).rejects.toThrow();
+    });
+  });
+
+  describe('an audio pass that fails after the render succeeded (X133)', () => {
+    const audioError = 'The timeline audio could not be mixed';
+    const scratchOf = (jobId: string) => path.join(tmpDir, 'export', jobId);
+    const keptFor = (jobId: string) => path.join(tmpDir, `${jobId}.rendered-video.mkv`);
+
+    /** An engine that hands over the picture alone, so the audio pass runs here (step 2). */
+    function engineWritesPictureOnly(): void {
+      produce.mockImplementation(async (input: { workDir: string }) => {
+        const videoPath = path.join(input.workDir, 'video.mkv');
+        await fs.writeFile(videoPath, 'rendered frames');
+        return { videoPath };
+      });
+    }
+
+    afterEach(() => {
+      vi.mocked(renderTimelineAudio).mockReset();
+    });
+
+    it('keeps the rendered video, picture only, and names its path in the error; no mux runs and the scratch goes', async () => {
+      engineWritesPictureOnly();
+      vi.mocked(renderTimelineAudio).mockRejectedValueOnce(new Error(audioError));
+      await expect(run('job-audio')).rejects.toThrow(`${audioError}. The rendered video was kept, without its sound: ${keptFor('job-audio')}`);
+      expect(await fs.readFile(keptFor('job-audio'), 'utf8')).toBe('rendered frames');
+      expect(finishExport).not.toHaveBeenCalled();
+      await expect(fs.access(scratchOf('job-audio'))).rejects.toThrow();
+    });
+
+    it("joins an engine's pieces into the kept video when the audio pass fails", async () => {
+      produce.mockImplementation(async (input: { workDir: string }) => ({ videoPath: path.join(input.workDir, 'pieces.txt'), videoDemuxer: 'concat', frames: 30 }));
+      ffmpeg.run.mockImplementation(async (_binary: string, args: string[]) => {
+        await fs.writeFile(args[args.length - 1], 'joined pieces');
+      });
+      vi.mocked(renderTimelineAudio).mockRejectedValueOnce(new Error(audioError));
+      const kept = keptFor('job-audio-pieces');
+      await expect(run('job-audio-pieces')).rejects.toThrow(`${audioError}. The rendered video was kept, without its sound: ${kept}`);
+      expect(await fs.readFile(kept, 'utf8')).toBe('joined pieces');
+    });
+
+    it('reports the audio failure alone when the video cannot be kept', async () => {
+      produce.mockImplementation(async (input: { workDir: string }) => ({ videoPath: path.join(input.workDir, 'pieces.txt'), videoDemuxer: 'concat', frames: 30 }));
+      ffmpeg.run.mockRejectedValue(new Error('No space left on device'));
+      vi.mocked(renderTimelineAudio).mockRejectedValueOnce(new Error(audioError));
+      const failure: unknown = await run('job-audio-lost').catch((err: unknown) => err);
+      expect(failure instanceof Error ? failure.message : failure).toBe(audioError);
+      await expect(fs.access(keptFor('job-audio-lost'))).rejects.toThrow();
+    });
+
+    it('keeps nothing when the export is cancelled during the audio pass', async () => {
+      engineWritesPictureOnly();
+      vi.mocked(renderTimelineAudio).mockImplementationOnce(async () => {
+        cancelStudioExport('job-audio-cancel');
+        throw new Error('Cancelled');
+      });
+      const failure: unknown = await run('job-audio-cancel').catch((err: unknown) => err);
+      expect(failure instanceof Error ? failure.message : failure).toBe('Cancelled');
+      await expect(fs.access(keptFor('job-audio-cancel'))).rejects.toThrow();
+      await expect(fs.access(scratchOf('job-audio-cancel'))).rejects.toThrow();
     });
   });
 });

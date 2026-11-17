@@ -50,13 +50,28 @@ export async function keepRenderedVideo(options: KeepRenderedVideoOptions): Prom
       await moveFile(product.videoPath, keptPath);
     }
     await fs.access(keptPath);
-    log.info('Mux failed: the rendered video was kept', { jobId: options.jobId, keptPath, joined: pieces });
+    log.info('The export failed after its render: the rendered video was kept', { jobId: options.jobId, keptPath, joined: pieces });
     return { path: keptPath, hasSound: !pieces && product.audioPath === product.videoPath };
   } catch (err) {
     await fs.rm(keptPath, { force: true }).catch(() => {});
-    log.warn('Mux failed and the rendered video could not be kept', { jobId: options.jobId, keptPath, error: err instanceof Error ? err.message : String(err) });
+    log.warn('The export failed after its render and the rendered video could not be kept', { jobId: options.jobId, keptPath, error: err instanceof Error ? err.message : String(err) });
     return null;
   }
+}
+
+/**
+ * The error to throw for a step that failed AFTER the render (the audio pass, the mux): the same
+ * reason plus where the rendered video was kept. The failure itself, unchanged, when the export
+ * was cancelled or the video could not be kept. `onKeeping` runs right before the keep starts.
+ */
+export async function failureWithKeptVideo(failure: unknown, options: KeepRenderedVideoOptions, onKeeping?: () => void): Promise<unknown> {
+  if (options.signal.aborted) return failure;
+  onKeeping?.();
+  const kept = await keepRenderedVideo(options);
+  if (!kept || options.signal.aborted) return failure;
+  const reason = (failure instanceof Error ? failure.message : String(failure)).trim();
+  const keptNote = kept.hasSound ? 'The rendered video was kept' : 'The rendered video was kept, without its sound';
+  return new Error(`${reason}${/[.!?…]$/.test(reason) ? '' : '.'} ${keptNote}: ${kept.path}`, { cause: failure });
 }
 
 /** A rename; a copy when the scratch and the output folder are on different drives. */

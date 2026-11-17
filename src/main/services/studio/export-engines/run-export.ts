@@ -19,7 +19,7 @@ import { renderTimelineAudio } from './audio-pass';
 import { checkExportDisk } from './export-disk-check';
 import { checkExportFonts } from './export-font-check';
 import { finishExport } from './finishing';
-import { keepRenderedVideo } from './keep-rendered-video';
+import { failureWithKeptVideo } from './keep-rendered-video';
 import { resolveExportEngine } from './registry';
 import { EXPORT_COLOR, type ExportRenderSettings } from './types';
 import { summaryLine, verifyExport } from './verify';
@@ -150,17 +150,26 @@ async function produceExport(options: StudioExportRunOptions, workDir: string, s
   // counts stay on every later tick: the queue row persists the last one.
   const allFrames = { done: entry.durationInFrames, total: entry.durationInFrames };
   options.onProgress('finishing', 0, allFrames, 'Mixing audio…');
+  // X2 / X133: once the frames are rendered, a failed later step (the audio pass, the mux) keeps
+  // the video: it leaves the scratch before the scratch is removed, and the error says where it
+  // is. A cancel keeps nothing.
+  const keepOptions = { jobId: options.jobId, product, outputPath: options.outputPath, signal };
+  const onKeeping = (): void => options.onProgress('finishing', 99, allFrames, 'Keeping the rendered video…');
   let audioPath = product.audioPath;
   if (!audioPath) {
     audioPath = path.join(workDir, 'audio.wav');
-    await renderTimelineAudio({
-      bundleUrl: options.bundleUrl,
-      entry,
-      outputPath: audioPath,
-      render: options.render,
-      signal,
-      onProgress: (fraction) => options.onProgress('finishing', Math.round(fraction * 80), allFrames, 'Mixing audio…'),
-    });
+    try {
+      await renderTimelineAudio({
+        bundleUrl: options.bundleUrl,
+        entry,
+        outputPath: audioPath,
+        render: options.render,
+        signal,
+        onProgress: (fraction) => options.onProgress('finishing', Math.round(fraction * 80), allFrames, 'Mixing audio…'),
+      });
+    } catch (err) {
+      throw await failureWithKeptVideo(err, keepOptions, onKeeping);
+    }
   }
   const audioDoneAt = Date.now();
 
@@ -179,15 +188,7 @@ async function produceExport(options: StudioExportRunOptions, workDir: string, s
       onProgress: (fraction) => options.onProgress('finishing', 80 + Math.round(fraction * 20), allFrames, 'Writing the file…'),
     });
   } catch (err) {
-    // X2: the frames are rendered and only this last write failed. The video leaves the
-    // scratch before the scratch is removed, and the error says where it is.
-    if (signal.aborted) throw err;
-    options.onProgress('finishing', 99, allFrames, 'Keeping the rendered video…');
-    const kept = await keepRenderedVideo({ jobId: options.jobId, product, outputPath: options.outputPath, signal });
-    if (!kept || signal.aborted) throw err;
-    const reason = (err instanceof Error ? err.message : String(err)).trim();
-    const keptNote = kept.hasSound ? 'The rendered video was kept' : 'The rendered video was kept, without its sound';
-    throw new Error(`${reason}${/[.!?…]$/.test(reason) ? '' : '.'} ${keptNote}: ${kept.path}`, { cause: err });
+    throw await failureWithKeptVideo(err, keepOptions, onKeeping);
   }
   log.info('Export finished', {
     jobId: options.jobId,
