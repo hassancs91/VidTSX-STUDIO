@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { ProgressBar } from '@shared/components';
 import { ROW_BUTTON } from './row-button';
+import { LicenceLine } from './LicenceLine';
 import { useAudioModels } from '../hooks/use-audio-models';
+import type { useLicenceGate } from '../hooks/useLicenceGate';
+import { profileLicences } from '../services/licence-gate';
 
 // ─── Icons ────────────────────────────────────────────────────────
 
@@ -77,7 +80,14 @@ const GRID_COLUMNS = '1fr 100px 70px 70px 80px 140px';
 
 // ─── Component ────────────────────────────────────────────────────
 
-export function AudioModelsContent() {
+interface AudioModelsContentProps {
+  /** The page's one licence gate (plan L2): Download asks through it first. */
+  licenceGuard: ReturnType<typeof useLicenceGate>['guard'];
+  /** Opens a licence page in the browser. */
+  onOpenExternal: (url: string) => void;
+}
+
+export function AudioModelsContent({ licenceGuard, onOpenExternal }: AudioModelsContentProps) {
   const {
     models,
     loading,
@@ -85,13 +95,20 @@ export function AudioModelsContent() {
     downloads,
     activeCount,
     error,
-    downloadModel,
+    downloadModel: startDownload,
     pauseDownload,
     resumeDownload,
     cancelDownload,
     deleteModel,
     clearError,
   } = useAudioModels();
+
+  // Main refuses an entry until every licence of it is stored: the entry's own
+  // first, then the second one (the eSpeak NG data eight voices bring).
+  const downloadModel = licenceGuard(
+    (id) => profileLicences(models, id),
+    (id) => startDownload(id),
+  );
 
   const MAX_CONCURRENT = 3;
   const [filter, setFilter] = useState<'all' | 'stt' | 'tts'>('all');
@@ -189,8 +206,13 @@ export function AudioModelsContent() {
               style={{ gridTemplateColumns: GRID_COLUMNS }}
             >
               {/* Name */}
-              <div className="min-w-0">
+              <div className="min-w-0 overflow-hidden">
                 <div className="text-[12px] text-text-secondary truncate">{model.name}</div>
+                <LicenceLine
+                  licence={model.licence}
+                  companions={model.companionLicences}
+                  onOpenExternal={onOpenExternal}
+                />
               </div>
 
               {/* Language */}

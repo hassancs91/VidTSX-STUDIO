@@ -161,7 +161,7 @@ export function AudioTabContent() {
           <p className="-mt-2 mb-3 text-[11px] text-text-muted">
             Models for the built-in voice engine — text-to-speech and real-time transcription.
           </p>
-          <AudioModelsContent />
+          <AudioModelsContent licenceGuard={gate.guard} onOpenExternal={gate.openExternal} />
         </div>
       )}
       <LicencePrompt step={gate.step} onAccept={gate.accept} onCancel={gate.cancel} onOpenExternal={gate.openExternal} />
