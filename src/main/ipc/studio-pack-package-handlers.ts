@@ -4,7 +4,7 @@
 // without writing (and owns the OS picker), INSTALL re-reads and writes,
 // PENDING claims a double-clicked file parked by `packages/pending-open.ts`.
 
-import { app, BrowserWindow, dialog, type IpcMainInvokeEvent, type OpenDialogOptions } from 'electron';
+import { app, type IpcMainInvokeEvent, type OpenDialogOptions } from 'electron';
 import { logEngine } from '../../logging/log-engine';
 import type {
   StudioPackPackageInspectRequest,
@@ -19,6 +19,7 @@ import { getInstalledPacksDir } from '../services/library/library-paths';
 import { inspectPackPackage, PackageReadError, type PackPackageDeps } from '../services/studio/pack-package';
 import { installPackPackage } from '../services/studio/pack-install';
 import { getBuiltinPacksDir } from '../utils/paths';
+import { showOpenDialogForSender } from '../utils/open-dialog';
 
 const log = logEngine.createLogger('PackImport');
 
@@ -48,8 +49,8 @@ export async function handleStudioPackPackageInspect(
         properties: ['openFile'],
         filters: [{ name: 'VidTSX packs', extensions: packPackageExtensions(data?.pick).map((ext) => ext.slice(1)) }],
       };
-      const win = BrowserWindow.fromWebContents(event.sender);
-      const picked = win ? await dialog.showOpenDialog(win, options) : await dialog.showOpenDialog(options);
+      // Owned by the window that asked; a minimized one is restored first (X-G1b).
+      const picked = await showOpenDialogForSender(event.sender, options);
       if (picked.canceled || picked.filePaths.length === 0) return { success: false, canceled: true };
       filePath = picked.filePaths[0];
     }
