@@ -19,6 +19,7 @@ import { renderTimelineAudio } from './audio-pass';
 import { checkExportDisk } from './export-disk-check';
 import { checkExportFonts } from './export-font-check';
 import { finishExport } from './finishing';
+import { keepRenderedVideo } from './keep-rendered-video';
 import { resolveExportEngine } from './registry';
 import { EXPORT_COLOR, type ExportRenderSettings } from './types';
 import { summaryLine, verifyExport } from './verify';
@@ -165,17 +166,29 @@ async function produceExport(options: StudioExportRunOptions, workDir: string, s
 
   // 3. Mux under the colour policy.
   options.onProgress('finishing', 80, allFrames, 'Writing the file…');
-  await finishExport({
-    videoPath: product.videoPath,
-    videoDemuxer: product.videoDemuxer,
-    expectedFrames: product.frames,
-    audioPath,
-    outputPath: options.outputPath,
-    color: EXPORT_COLOR,
-    fps: entry.fps,
-    signal,
-    onProgress: (fraction) => options.onProgress('finishing', 80 + Math.round(fraction * 20), allFrames, 'Writing the file…'),
-  });
+  try {
+    await finishExport({
+      videoPath: product.videoPath,
+      videoDemuxer: product.videoDemuxer,
+      expectedFrames: product.frames,
+      audioPath,
+      outputPath: options.outputPath,
+      color: EXPORT_COLOR,
+      fps: entry.fps,
+      signal,
+      onProgress: (fraction) => options.onProgress('finishing', 80 + Math.round(fraction * 20), allFrames, 'Writing the file…'),
+    });
+  } catch (err) {
+    // X2: the frames are rendered and only this last write failed. The video leaves the
+    // scratch before the scratch is removed, and the error says where it is.
+    if (signal.aborted) throw err;
+    options.onProgress('finishing', 99, allFrames, 'Keeping the rendered video…');
+    const kept = await keepRenderedVideo({ jobId: options.jobId, product, outputPath: options.outputPath, signal });
+    if (!kept || signal.aborted) throw err;
+    const reason = (err instanceof Error ? err.message : String(err)).trim();
+    const keptNote = kept.hasSound ? 'The rendered video was kept' : 'The rendered video was kept, without its sound';
+    throw new Error(`${reason}${/[.!?…]$/.test(reason) ? '' : '.'} ${keptNote}: ${kept.path}`, { cause: err });
+  }
   log.info('Export finished', {
     jobId: options.jobId,
     engine: options.engineId,
