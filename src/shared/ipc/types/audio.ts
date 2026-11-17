@@ -1,3 +1,5 @@
+import type { ModelLicence } from '../../model-library/licence';
+
 // ─── Audio Engine types ───
 export interface AudioStatusResponse {
   available: boolean;
@@ -18,6 +20,10 @@ export interface AudioModelIpc {
   numSpeakers?: number;
   /** Absolute path to model directory (only set when downloaded) */
   modelPath?: string;
+  /** The model's licence (release 2.0, L1). */
+  licence?: ModelLicence;
+  /** What else the download brings (espeak-ng's data, the voice a voice is built on); absent when nothing. */
+  companionLicences?: ModelLicence[];
 }
 
 export interface AudioModelsListRequest {

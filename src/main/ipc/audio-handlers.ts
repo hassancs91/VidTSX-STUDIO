@@ -86,6 +86,7 @@ import {
   getAudioModelsDir,
 } from '../services/audio-models';
 import { enqueueDownload } from '../services/download-manager';
+import { assertLicencesAccepted } from '../services/licence-guard';
 import { getAudioSettings, saveAudioSettings } from '../services/settings';
 import { logEngine } from '../../logging/log-engine';
 
@@ -133,6 +134,8 @@ export async function handleAudioModelsList(
           ? (m.sherpaConfig as TtsSherpaConfig).numSpeakers
           : undefined,
         modelPath: downloaded ? getModelDir(m.id) : undefined,
+        licence: m.licence,
+        ...(m.companionLicences ? { companionLicences: m.companionLicences } : {}),
       };
     });
     return { models: result };
@@ -151,6 +154,8 @@ export async function handleAudioModelDownload(
       log.warn('Unknown audio model requested', { modelId: data.modelId });
       return { success: false, error: `Unknown model: ${data.modelId}` };
     }
+
+    await assertLicencesAccepted(model);
 
     log.info('Downloading audio model', { modelId: data.modelId, name: model.name });
 

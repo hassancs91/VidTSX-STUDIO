@@ -12,6 +12,8 @@ import { getAcceptedLicenceIds } from './licence-acks';
 export interface LicensedDownload {
   licence?: ModelLicence;
   meta?: unknown;
+  /** Second licences the entry states itself (the audio catalogue: espeak-ng data, the voice it is built on). */
+  companionLicences?: ReadonlyArray<ModelLicence>;
 }
 
 export function licenceRefusalMessage(licence: ModelLicence): string {
@@ -25,7 +27,7 @@ export function licenceRefusalMessage(licence: ModelLicence): string {
  */
 export async function assertLicencesAccepted(profile: LicensedDownload): Promise<void> {
   const fields = licenceFieldsFor(profile);
-  const licences = [fields.licence, ...(fields.companionLicences ?? [])];
+  const licences = [fields.licence, ...(fields.companionLicences ?? []), ...(profile.companionLicences ?? [])];
   if (licencesToAccept(licences, []).length === 0) return;
   const pending = licencesToAccept(licences, await getAcceptedLicenceIds());
   if (pending.length > 0) throw new Error(licenceRefusalMessage(pending[0]));

@@ -128,9 +128,6 @@ describe('the licence data', () => {
 // Coverage per catalogue. Filled and tested next to its catalogue: image and
 // video (`model-licences.test.ts` in `src/local-image-engine` and
 // `src/local-video-engine`), whisper (`src/main/services/whisper-models.test.ts`),
-// embeddings, local LLM, Python models and analysis models (`model-licences.test.ts` in
-// `src/embedding-engine`, `src/llm-engine`, `src/main/services/python-models`, `src/analysis-engine`).
-// Still to do (A5, next agent):
-describe('licence coverage still to do', () => {
-  it.todo('audio: 28 entries (src/audio-engine/model-registry.ts; eight voices bring espeak-ng data)');
-});
+// embeddings, local LLM, Python models, analysis models and audio (`model-licences.test.ts` in
+// `src/embedding-engine`, `src/llm-engine`, `src/main/services/python-models`, `src/analysis-engine`,
+// `src/audio-engine`).

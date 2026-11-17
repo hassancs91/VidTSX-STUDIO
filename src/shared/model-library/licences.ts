@@ -171,6 +171,63 @@ export const LICENCES = {
       'For non-commercial use only, which the licence defines as research or evaluation purposes. ' +
       'Commercial use requires a separate licence from Alibaba Cloud.',
   },
+  /** eSpeak NG's data folder, which eight voice archives of the audio catalogue carry (the text is its COPYING file). */
+  gpl3EspeakNg: {
+    id: 'gpl-3.0-or-later',
+    name: 'GNU GPL v3.0 or later (eSpeak NG data)',
+    level: 'conditional',
+    url: 'https://github.com/espeak-ng/espeak-ng/blob/master/COPYING',
+    note:
+      "The download includes eSpeak NG's pronunciation data under the GNU GPL version 3 or later: free to use, " +
+      'also commercially, but anyone who passes that data on must keep it under the same licence and offer its source.',
+  },
+  /** SenseVoice (FunASR family). Section 3 of the text says "for reference and learning purposes only". */
+  funasrModel: {
+    id: 'funasr-model-license-1.1',
+    name: 'FunASR Model Open Source License Agreement 1.1',
+    level: 'non-commercial',
+    url: 'https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE',
+    note:
+      'The licence text says the model is for reference and learning only, and asks you to name the source and ' +
+      "its authors and keep the model's name. The project's page says commercial use is allowed when the licence " +
+      'is followed, but the licence owner has not confirmed that yet.',
+  },
+  /** A Piper voice whose card names CC BY 4.0 as the licence of its recordings (LibriTTS-R). */
+  ccBy4: {
+    id: 'cc-by-4.0',
+    name: 'CC BY 4.0',
+    level: 'conditional',
+    url: 'https://creativecommons.org/licenses/by/4.0/',
+    note: 'Free to use, also commercially. If you share the voice or something built from it, credit its makers.',
+  },
+  /** The Piper voice Amy: its card says "License: See URL", and that URL is a CC BY-SA 4.0 repository. */
+  ccBySa4: {
+    id: 'cc-by-sa-4.0',
+    name: 'CC BY-SA 4.0',
+    level: 'conditional',
+    url: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    note:
+      'Free to use, also commercially. If you share the voice or something built from it, credit its makers ' +
+      'and keep it under the same licence.',
+  },
+  /** The Piper voice Lessac, and a voice fine-tuned from it: the card names only the licence of the recordings. */
+  lessacBlizzard2013: {
+    id: 'blizzard-2013-lessac-research',
+    name: 'Blizzard 2013 Research Licence (Lessac recordings)',
+    level: 'non-commercial',
+    url: 'https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html',
+    note:
+      'The voice is built on recordings released under a research licence: for research and exploration only, ' +
+      'not for any commercial purpose.',
+  },
+  /** The Piper voice GLaDOS: MIT in its project, whose page also says the character is Valve's. */
+  gladosFanVoice: {
+    id: 'mit-glados',
+    name: 'MIT (GLaDOS fan project)',
+    level: 'conditional',
+    url: 'https://github.com/dnhkng/GlaDOS/blob/main/LICENSE.txt',
+    note: 'Published under the MIT licence by a fan project. Its page states that GLaDOS and Portal belong to Valve.',
+  },
 } as const satisfies Record<string, ModelLicence>;
 
 /**
