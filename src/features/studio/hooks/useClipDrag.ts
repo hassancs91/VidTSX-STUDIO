@@ -5,6 +5,7 @@ import { updateClip } from '../services/clip-update-ops';
 import { moveClips } from '../services/timeline-group-ops';
 import { trimClipRippleAll } from '../services/ripple-ops';
 import { collectSnapTargets, snapSeconds } from '../services/snapping';
+import { startEdgeAutoScroll, type EdgeAutoScroll } from '../services/edge-autoscroll';
 import type { TimelineAction } from './useTimeline';
 import type { ClipDragKind } from '../components/timeline/TimelineClip';
 
@@ -25,6 +26,16 @@ interface DragState {
    *  re-resolution from the pointerup coords, so boundary jitter between the
    *  last move and the release can't flip the outcome. */
   lastTargetTrackId: string | null;
+  /** Last pointer seen — an edge auto-scroll frame re-derives the preview from it. */
+  lastClientX: number;
+  lastClientY: number;
+  autoScroll: EdgeAutoScroll | null;
+}
+
+/** Horizontal pointer travel since the press, in content px: screen travel
+ *  plus whatever the lanes viewport scrolled meanwhile (edge auto-scroll). */
+function travelPx(drag: DragState, clientX: number): number {
+  return clientX - drag.pointerX + (drag.autoScroll?.scrolledPx() ?? 0);
 }
 
 interface Options {
@@ -36,6 +47,8 @@ interface Options {
   selectedClipIds: string[];
   getPlayheadSeconds: () => number;
   sourceDurationOf: (clip: StudioClip) => number | undefined;
+  /** The horizontally scrolling lanes viewport — edge auto-scroll target. */
+  scrollRef: React.RefObject<HTMLDivElement | null>;
   lanesRef: React.RefObject<HTMLDivElement | null>;
   trackHeight: number;
   dispatch: React.Dispatch<TimelineAction>;
@@ -65,6 +78,7 @@ export function useClipDrag({
   selectedClipIds,
   getPlayheadSeconds,
   sourceDurationOf,
+  scrollRef,
   lanesRef,
   trackHeight,
   dispatch,
@@ -99,7 +113,7 @@ export function useClipDrag({
         snapEnabled: snap,
         rippleAllTracks: rippleAll,
       } = latestRef.current;
-      const deltaSeconds = (clientX - drag.pointerX) / pps;
+      const deltaSeconds = travelPx(drag, clientX) / pps;
       const origin = drag.origin;
       const originEnd = clipEndTime(origin);
 
@@ -179,6 +193,13 @@ export function useClipDrag({
       );
       if (!track || track.locked) return;
 
+      const el = scrollRef.current;
+      const autoScroll = el
+        ? startEdgeAutoScroll(el, event.clientX, () => {
+            const drag = dragRef.current;
+            if (drag) setPreview(computePreview(drag, drag.lastClientX, drag.lastClientY));
+          })
+        : null;
       dragRef.current = {
         clipId: clip.id,
         kind,
@@ -195,22 +216,32 @@ export function useClipDrag({
         groupIds,
         pendingCollapse: groupIds !== null,
         lastTargetTrackId: null,
+        lastClientX: event.clientX,
+        lastClientY: event.clientY,
+        autoScroll,
       };
     },
-    [getPlayheadSeconds, onSelect, onToggleSelect, sourceDurationOf],
+    [getPlayheadSeconds, onSelect, onToggleSelect, sourceDurationOf, scrollRef, computePreview],
   );
+
+  // Unmount mid-drag: don't leave a scroll frame loop running.
+  useEffect(() => () => dragRef.current?.autoScroll?.stop(), []);
 
   useEffect(() => {
     const onMove = (event: PointerEvent) => {
       const drag = dragRef.current;
       if (!drag) return;
+      drag.lastClientX = event.clientX;
+      drag.lastClientY = event.clientY;
       setPreview(computePreview(drag, event.clientX, event.clientY));
+      drag.autoScroll?.update(event.clientX);
     };
 
     const onUp = (event: PointerEvent) => {
       const drag = dragRef.current;
       dragRef.current = null;
       if (!drag) return;
+      drag.autoScroll?.stop();
       setPreview(null);
 
       // A click that never moved just selects — committing it would add an
@@ -219,7 +250,7 @@ export function useClipDrag({
       // BOTH axes: dragging a clip straight down to another lane is a real
       // move with near-zero horizontal delta. Trims only ever use X.
       const noMove =
-        Math.abs(event.clientX - drag.pointerX) < 2 &&
+        Math.abs(travelPx(drag, event.clientX)) < 2 &&
         (drag.kind !== 'move' || Math.abs(event.clientY - drag.pointerY) < 2);
       if (noMove) {
         if (drag.pendingCollapse) onSelect(drag.clipId);
@@ -227,7 +258,7 @@ export function useClipDrag({
       }
 
       const { pxPerSecond: pps, snapEnabled: snap } = latestRef.current;
-      const deltaSeconds = (event.clientX - drag.pointerX) / pps;
+      const deltaSeconds = travelPx(drag, event.clientX) / pps;
       const origin = drag.origin;
 
       if (drag.kind === 'move') {

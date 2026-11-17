@@ -7,11 +7,11 @@ interface RenderItemDetailsProps {
   job: RenderQueueJob;
 }
 
-function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
+function DetailRow({ label, value, wrap = false }: { label: string; value: React.ReactNode; wrap?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <span className="text-[10px] text-text-muted shrink-0">{label}</span>
-      <span className="text-[11px] text-text-secondary text-right truncate">{value}</span>
+      <span className={`text-[11px] text-text-secondary ${wrap ? 'text-left break-words min-w-0' : 'text-right truncate'}`}>{value}</span>
     </div>
   );
 }
@@ -152,7 +152,7 @@ export function RenderItemDetails({ job }: RenderItemDetailsProps) {
             />
           )}
           {job.status === 'rendering' && liveProgress?.phase === 'rendering' && liveProgress.message && (
-            <DetailRow label="Note" value={liveProgress.message} />
+            <DetailRow label="Note" value={liveProgress.message} wrap />
           )}
           {job.status === 'rendering' && liveProgress?.phase && liveProgress.phase !== 'rendering' && (
             <DetailRow

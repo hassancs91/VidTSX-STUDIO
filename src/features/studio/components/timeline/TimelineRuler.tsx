@@ -15,6 +15,8 @@ interface Props {
   /** Export range points (Slice D2) — a monitoring aid, never in the document. */
   rangeIn: number | null;
   rangeOut: number | null;
+  /** The horizontally scrolling lanes viewport — marker drags edge-scroll it. */
+  scrollRef: React.RefObject<HTMLDivElement | null>;
 }
 
 /** Time ruler. Scrubbing is handled by the panel (the whole lane stack is one
@@ -31,6 +33,7 @@ export function TimelineRuler({
   onMarkerRemove,
   rangeIn,
   rangeOut,
+  scrollRef,
 }: Props) {
   const step = rulerStep(pxPerSecond);
   const count = Math.floor(durationSeconds / step) + 1;
@@ -86,6 +89,8 @@ export function TimelineRuler({
       <RulerMarkers
         markers={markers}
         pxPerSecond={pxPerSecond}
+        maxSeconds={durationSeconds}
+        scrollRef={scrollRef}
         onSeek={onMarkerSeek}
         onMove={onMarkerMove}
         onRename={onMarkerRename}

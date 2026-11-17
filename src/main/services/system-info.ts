@@ -2,9 +2,6 @@ import os from 'os';
 import { statfsSync } from 'fs';
 import { execFile } from 'child_process';
 import { app } from 'electron';
-import { audioEngine } from '../../audio-engine';
-import { llmLocalEngine } from '../../llm-engine';
-import { isSdCliInstalled } from './sdimage-models';
 import { parseCudaVersion } from './nvidia-smi-cuda';
 import type { SystemInfoGetResponse } from '../../shared/ipc/types';
 
@@ -89,18 +86,17 @@ function getDiskInfo(): { freeBytes: number; totalBytes: number } {
 
 // ─── Main entry point ─────────────────────────────────────────────
 
+/**
+ * The Overview's Hardware panel. Hardware only: probing the local engines here
+ * (node-llama-cpp, sherpa-onnx) loaded their whole module graphs synchronously
+ * on the main thread and froze the window for ~0.5 s on the first visit.
+ */
 export async function getSystemInfo(): Promise<SystemInfoGetResponse> {
-  const [gpuResult, llmAvailable] = await Promise.all([
-    detectGpu(),
-    llmLocalEngine.isAvailable(),
-  ]);
+  const gpuResult = await detectGpu();
 
   const ramTotal = os.totalmem();
   const ramFree = os.freemem();
   const disk = getDiskInfo();
-
-  const audioAvailable = audioEngine.isSherpaAvailable();
-  const imageAvailable = isSdCliInstalled();
 
   return {
     gpu: {
@@ -114,11 +110,5 @@ export async function getSystemInfo(): Promise<SystemInfoGetResponse> {
       freeBytes: ramFree,
     },
     disk,
-    engines: {
-      audio: { available: audioAvailable },
-      llm: { available: llmAvailable, backend: llmLocalEngine.getGpuInfo()?.backend },
-      embedding: { available: false },
-      image: { available: imageAvailable },
-    },
   };
 }

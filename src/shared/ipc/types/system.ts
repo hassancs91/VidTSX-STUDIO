@@ -30,12 +30,6 @@ export interface SystemInfoGetResponse {
     freeBytes: number;
     totalBytes: number;
   };
-  engines: {
-    audio: { available: boolean };
-    llm: { available: boolean; backend?: string };
-    embedding: { available: boolean };
-    image: { available: boolean };
-  };
 }
 
 // ─── Runtimes table (AI Models → Overview, docs/ai-models-redesign.md §3.1) ───

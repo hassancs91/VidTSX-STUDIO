@@ -50,6 +50,23 @@ const ChevronIcon = ({ expanded }: { expanded: boolean }) => (
   </svg>
 );
 
+const InfoIcon = () => (
+  <svg
+    width={10}
+    height={10}
+    viewBox="0 0 12 12"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth={1.3}
+    strokeLinecap="round"
+    className="shrink-0"
+  >
+    <circle cx="6" cy="6" r="5" />
+    <path d="M6 5.5V8.5" />
+    <circle cx="6" cy="3.6" r="0.4" fill="currentColor" />
+  </svg>
+);
+
 const statusColors: Record<string, string> = {
   rendering: 'var(--color-accent)',
   queued: 'var(--color-text-dim)',
@@ -65,6 +82,10 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
   const progress = liveProgress?.percent ?? job.progress;
   const syncCheck = useExportSyncCheck(job);
 
+  // An engine's notice (docs/export-engines-plan.md D4) or a finishing step.
+  // It can run to a sentence, so it rides in a pill beside the bar, not here.
+  const note = job.status === 'rendering' ? liveProgress?.message : undefined;
+
   const getStatusText = () => {
     switch (job.status) {
       case 'rendering': {
@@ -74,12 +95,10 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
             phase === 'preparing' ? 'Preparing' :
             phase === 'extracting_audio' ? 'Extracting audio' :
             phase === 'bundling' ? 'Bundling' :
-            phase === 'finishing' ? (liveProgress?.message ?? 'Finishing') :
+            phase === 'finishing' ? 'Finishing' :
             phase === 'verifying' ? 'Verifying' : 'Working';
-          return `${label}... ${clampPercent(progress)}%`;
+          return `${label}… ${clampPercent(progress)}%`;
         }
-        // An engine's notice while it renders (docs/export-engines-plan.md D4).
-        if (liveProgress?.message) return `${liveProgress.message} ${clampPercent(progress)}%`;
         return `${clampPercent(progress)}%`;
       }
       case 'queued':
@@ -154,12 +173,25 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
           </div>
         </div>
 
+        {/* Engine notice — the full text on hover and in the details panel */}
+        {note && (
+          <span
+            title={note}
+            data-render-note
+            className="flex items-center gap-1 min-w-0 max-w-[240px] px-2 py-[2px] rounded-full text-[10px] cursor-default"
+            style={{ backgroundColor: 'rgba(127, 119, 221, 0.16)', color: 'var(--color-accent-light)' }}
+          >
+            <InfoIcon />
+            <span className="truncate">{note}</span>
+          </span>
+        )}
+
         {/* Progress */}
         <RenderProgress progress={progress} status={job.status} />
 
         {/* Status text */}
         <div
-          className="w-16 text-[11px] text-right"
+          className="min-w-16 text-[11px] text-right whitespace-nowrap"
           style={{ color: statusColors[job.status] }}
         >
           {getStatusText()}
