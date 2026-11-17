@@ -1,5 +1,6 @@
 import { ProgressBar } from '@shared/components';
 import { contentSafetyBlockMessage } from '@shared/content-safety';
+import { jobProgressLabel } from '../services/job-progress-label';
 import type { VideoJobView } from '../types';
 import { LOOK } from './prism-look';
 
@@ -48,6 +49,8 @@ export function VideoJobCard({ job, now, onCancel, onDismiss }: VideoJobCardProp
   const message = job.blocked
     ? contentSafetyBlockMessage(job.blocked)
     : job.error;
+  // Null while a job waits to retry: its note is shown without a "0%" above it.
+  const progressLabel = job.progress ? jobProgressLabel(job.progress) : null;
 
   return (
     <div className="flex flex-col rounded-[10px] border border-border-input bg-app-surface overflow-hidden">
@@ -61,11 +64,11 @@ export function VideoJobCard({ job, now, onCancel, onDismiss }: VideoJobCardProp
             {job.progress && (
               <div className="flex w-[70%] flex-col items-center gap-1" data-job-progress={job.progress.percent}>
                 <ProgressBar value={job.progress.percent} />
-                <span className="text-[10px] text-text-dim">
-                  {job.progress.totalSteps > 0
-                    ? `Step ${job.progress.step}/${job.progress.totalSteps}`
-                    : `${job.progress.percent}%`}
-                </span>
+                {progressLabel !== null && (
+                  <span className="text-[10px] text-text-dim" data-job-progress-label>
+                    {progressLabel}
+                  </span>
+                )}
                 {job.progress.note && (
                   <span className="px-2 text-center text-[10px] leading-tight text-accent-amber" data-job-note>
                     {job.progress.note}
