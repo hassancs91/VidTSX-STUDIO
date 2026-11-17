@@ -96,6 +96,14 @@ const FEATURE_FLAGS: Record<string, boolean> = {
   // License UI kept dormant — the app is free (BYOK). The license shell stays
   // compiled for possible future reuse; flip this to resurface the section.
   'license-ui': false,
+  // Local video is labelled "experimental" in the UI (release 2.0, plan C2:
+  // docs/v2-models/PLAN.md section 0, "Gate (test H1)"). SHIPS ON. Hasan sets
+  // it to false once his GPU test meets the target: a 5-second 480p clip in
+  // 5–8 minutes on a 6–8 GB card. It only draws a label: nothing is hidden or
+  // blocked by it. Read it with isLocalVideoExperimental() below, NOT with
+  // isFeatureEnabled(): dev builds force every plain flag on, and this label
+  // must go away in dev builds too when the switch is off.
+  'local-video-experimental': true,
 };
 
 export function isFeatureEnabled(id: string): boolean {
@@ -106,4 +114,12 @@ export function isFeatureEnabled(id: string): boolean {
   const flag = FEATURE_FLAGS[id];
   if (flag === undefined) return false;
   return import.meta.env.DEV ? true : flag;
+}
+
+/**
+ * The one switch for the local video "experimental" label (see the comment on
+ * `local-video-experimental` above). The same answer in dev and packaged builds.
+ */
+export function isLocalVideoExperimental(): boolean {
+  return FEATURE_FLAGS['local-video-experimental'] === true;
 }

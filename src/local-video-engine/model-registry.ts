@@ -197,6 +197,12 @@ const WAN21_1_3B_DEFAULTS = {
 // 8 GiB for the OS/app — no CPU VAE decode (that needs 26–64 GB and is never
 // planned). Measured: the 14B sampled at 32 GB without paging; the 1.3B at
 // 15.8 GB. Pinned by model-registry-minimums.test.ts.
+//
+// `recommended` (plan C2, 2026-11-17): only on an entry that produced a clip
+// on real hardware. Today that is `wan21-t2v-1.3b-q4` alone (research 03 §3).
+// The few-step LoRAs with their steps and guidance are in few-step-loras.ts;
+// an entry takes those defaults only together with its LoRA companion.
+// Pinned by model-registry-c2.test.ts.
 export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
   {
     id: 'wan21-t2v-1.3b-q4',
@@ -242,36 +248,12 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
     },
   },
 
-  {
-    id: 'lingbot-dense-1.3b',
-    category: 'video',
-    name: 'LingBot-Video Dense 1.3B (small, t2v+i2v)',
-    sizeBytes: 2_791_967_328,
-    sizeLabel: '2.8 GB (+2.8 GB companions)',
-    // The repo file is a generic `diffusion_pytorch_model.safetensors` — it is
-    // saved under this canonical name on download (matchFileNames[0]).
-    matchFileNames: ['lingbot-video-dense-1.3b.safetensors'],
-    sourceUrl: 'https://huggingface.co/robbyant/lingbot-video-dense-1.3b',
-    downloadUrl:
-      'https://huggingface.co/robbyant/lingbot-video-dense-1.3b/resolve/main/transformer/diffusion_pytorch_model.safetensors',
-    requirements: { minVramGB: 6, minRamGB: 16 },
-    meta: {
-      family: 'lingbot',
-      // LingBot aligns to Wan-style temporal compression: 33/49/81 frames.
-      defaults: { width: 832, height: 480, frames: 33, fps: 16, steps: 20, cfgScale: 3.0, sampler: 'euler' },
-      capabilities: { t2v: true, i2v: true },
-      useDiffusionModelFlag: true,
-      companions: LINGBOT_COMPANIONS,
-    },
-  },
-
   // ═══════════════════════════════════════════════════════════════════
   // Larger Wan models (14B / Wan 2.2 5B)
   // ═══════════════════════════════════════════════════════════════════
 
   {
     id: 'wan22-ti2v-5b-q4',
-    recommended: true,
     category: 'video',
     name: 'Wan 2.2 TI2V 5B Q4 (text + image to video)',
     sizeBytes: 3_029_086_560,
@@ -313,7 +295,6 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
 
   {
     id: 'wan21-i2v-14b-480p-q4',
-    recommended: true,
     category: 'video',
     name: 'Wan 2.1 I2V 14B 480p Q4 (image to video)',
     sizeBytes: 10_247_552_384,
@@ -337,29 +318,7 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
   // ═══════════════════════════════════════════════════════════════════
 
   {
-    id: 'ltx23-dev-22b-q4',
-    recommended: true,
-    category: 'video',
-    name: 'LTX-2.3 Dev 22B Q4 (720p, audio+video)',
-    sizeBytes: 12_716_211_232,
-    sizeLabel: '12.7 GB (+11.5 GB companions)',
-    matchFileNames: ['ltx-2.3-22b-dev-Q4_0.gguf'],
-    sourceUrl: 'https://huggingface.co/unsloth/LTX-2.3-GGUF',
-    downloadUrl:
-      'https://huggingface.co/unsloth/LTX-2.3-GGUF/resolve/main/ltx-2.3-22b-dev-Q4_0.gguf',
-    requirements: { minVramGB: 16, minRamGB: 48 },
-    meta: {
-      family: 'ltx',
-      defaults: { width: 1280, height: 720, frames: 33, fps: 24, steps: 20, cfgScale: 6.0, sampler: 'euler' },
-      capabilities: { t2v: true, i2v: true },
-      useDiffusionModelFlag: true,
-      companions: LTX23_DEV_COMPANIONS,
-    },
-  },
-
-  {
     id: 'ltx23-distilled-22b-q3ks',
-    recommended: true,
     category: 'video',
     name: 'LTX-2.3 Distilled 22B Q3 (smallest LTX, faster)',
     sizeBytes: 9_946_936_352,
@@ -376,6 +335,58 @@ export const VIDEO_MODEL_CATALOG: VideoModelProfile[] = [
       capabilities: { t2v: true, i2v: true },
       useDiffusionModelFlag: true,
       companions: LTX23_DISTILLED_COMPANIONS,
+    },
+  },
+
+  // ═══════════════════════════════════════════════════════════════════
+  // Demoted in 2.0 (plan C2, research 03 §3): listed last, never recommended
+  // ═══════════════════════════════════════════════════════════════════
+  // LingBot: its maker describes the family as built for embodied
+  // intelligence (robotics), not general b-roll. LTX-2.3 Dev: 20 steps with
+  // guidance on a 22B model is the slowest path in this list, and upstream
+  // bug #1579 (motion distortion) is open; the distilled LTX above is the
+  // LTX to pick.
+
+  {
+    id: 'lingbot-dense-1.3b',
+    category: 'video',
+    name: 'LingBot-Video Dense 1.3B (small, t2v+i2v)',
+    sizeBytes: 2_791_967_328,
+    sizeLabel: '2.8 GB (+2.8 GB companions)',
+    // The repo file is a generic `diffusion_pytorch_model.safetensors` — it is
+    // saved under this canonical name on download (matchFileNames[0]).
+    matchFileNames: ['lingbot-video-dense-1.3b.safetensors'],
+    sourceUrl: 'https://huggingface.co/robbyant/lingbot-video-dense-1.3b',
+    downloadUrl:
+      'https://huggingface.co/robbyant/lingbot-video-dense-1.3b/resolve/main/transformer/diffusion_pytorch_model.safetensors',
+    requirements: { minVramGB: 6, minRamGB: 16 },
+    meta: {
+      family: 'lingbot',
+      // LingBot aligns to Wan-style temporal compression: 33/49/81 frames.
+      defaults: { width: 832, height: 480, frames: 33, fps: 16, steps: 20, cfgScale: 3.0, sampler: 'euler' },
+      capabilities: { t2v: true, i2v: true },
+      useDiffusionModelFlag: true,
+      companions: LINGBOT_COMPANIONS,
+    },
+  },
+
+  {
+    id: 'ltx23-dev-22b-q4',
+    category: 'video',
+    name: 'LTX-2.3 Dev 22B Q4 (advanced, slow: 720p, audio+video)',
+    sizeBytes: 12_716_211_232,
+    sizeLabel: '12.7 GB (+11.5 GB companions)',
+    matchFileNames: ['ltx-2.3-22b-dev-Q4_0.gguf'],
+    sourceUrl: 'https://huggingface.co/unsloth/LTX-2.3-GGUF',
+    downloadUrl:
+      'https://huggingface.co/unsloth/LTX-2.3-GGUF/resolve/main/ltx-2.3-22b-dev-Q4_0.gguf',
+    requirements: { minVramGB: 16, minRamGB: 48 },
+    meta: {
+      family: 'ltx',
+      defaults: { width: 1280, height: 720, frames: 33, fps: 24, steps: 20, cfgScale: 6.0, sampler: 'euler' },
+      capabilities: { t2v: true, i2v: true },
+      useDiffusionModelFlag: true,
+      companions: LTX23_DEV_COMPANIONS,
     },
   },
 ];
