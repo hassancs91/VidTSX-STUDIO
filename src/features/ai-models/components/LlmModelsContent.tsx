@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { ProgressBar } from '@shared/components';
 import { ROW_BUTTON } from './row-button';
+import { LicenceLine } from './LicenceLine';
+import { LicencePrompt } from './LicencePrompt';
+import { useLicenceGate } from '../hooks/useLicenceGate';
+import { profileLicences } from '../services/licence-gate';
 import { useLocalLlm } from '../../../renderer/hooks/useLocalLlm';
 
 // ─── Icons ────────────────────────────────────────────────────────
@@ -84,7 +88,7 @@ export function LlmModelsContent() {
     activeDownloadCount,
     downloadError,
     modelLoading,
-    downloadModel,
+    downloadModel: startDownload,
     pauseDownload,
     resumeDownload,
     cancelDownload,
@@ -93,6 +97,14 @@ export function LlmModelsContent() {
     unloadModel,
     clearDownloadError,
   } = useLocalLlm();
+
+  // The licence gate (plan L2): main refuses a model whose licence is
+  // conditional or non-commercial until its id is stored, so Download asks first.
+  const gate = useLicenceGate();
+  const downloadModel = gate.guard(
+    (id) => profileLicences(models, id),
+    (id) => startDownload(id),
+  );
 
   const [search, setSearch] = useState('');
   const downloadedCount = models.filter((m) => m.downloaded).length;
@@ -184,7 +196,10 @@ export function LlmModelsContent() {
                     </span>
                   )}
                 </div>
-                <div className="text-[9px] text-text-dim font-mono truncate">{model.id}</div>
+                <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+                  <span className="shrink-0 text-[9px] text-text-dim font-mono">{model.id}</span>
+                  <LicenceLine licence={model.licence} onOpenExternal={gate.openExternal} />
+                </div>
               </div>
 
               {/* Params */}
@@ -316,6 +331,7 @@ export function LlmModelsContent() {
           </div>
         )}
       </div>
+      <LicencePrompt step={gate.step} onAccept={gate.accept} onCancel={gate.cancel} onOpenExternal={gate.openExternal} />
     </>
   );
 }
