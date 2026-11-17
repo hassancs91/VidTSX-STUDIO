@@ -15,6 +15,7 @@ import { ImageEngineError } from '../types';
 import type { SdGenerationRequest } from '../../local-image-engine';
 import { FAMILY_PARAM_SCHEMAS, imageLocalEngine } from '../../local-image-engine';
 import { logEngine } from '../../logging/log-engine';
+import { autoMemoryMoves, type AutoMemoryMove } from '@shared/model-library/auto-memory-moves';
 
 const log = logEngine.createLogger('LocalSdProvider');
 
@@ -188,6 +189,7 @@ export class LocalSdImageProvider implements ImageProvider {
 
     const numImages = Math.max(1, request.numImages ?? 1);
     const images: GeneratedImage[] = [];
+    const memoryMoves: AutoMemoryMove[] = [];
     const startTime = Date.now();
 
     try {
@@ -196,9 +198,11 @@ export class LocalSdImageProvider implements ImageProvider {
           throw new ImageEngineError('Image generation cancelled', this.id);
         }
 
-        let sdRequest = toSdRequest(request, modelId, i, sourceImagePath);
-        if (this.prepare) {
-          sdRequest = await this.prepare(sdRequest);
+        const asked = toSdRequest(request, modelId, i, sourceImagePath);
+        const sdRequest = this.prepare ? await this.prepare(asked) : asked;
+        // X60: what the preparer switched on, named once for the caller's notice.
+        for (const move of autoMemoryMoves(asked, sdRequest)) {
+          if (!memoryMoves.includes(move)) memoryMoves.push(move);
         }
 
         const { requestId, promise } = imageLocalEngine.enqueueAwait(sdRequest);
@@ -233,6 +237,7 @@ export class LocalSdImageProvider implements ImageProvider {
       model: modelId,
       provider: this.id,
       durationMs: Date.now() - startTime,
+      ...(memoryMoves.length > 0 ? { autoMemoryMoves: memoryMoves } : {}),
     };
   }
 }

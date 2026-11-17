@@ -1,4 +1,5 @@
 // ─── Image generation types ───
+import type { AutoMemoryMove } from '@shared/model-library/auto-memory-moves';
 import type { ContentSafetyBlockInfo } from '../../content-safety/types';
 import type { ImageModelParams, ImageParamSchema } from '../../presets/image-model-params';
 
@@ -111,6 +112,11 @@ export interface ImageGenerateRequest {
 
 export interface ImageGenerateResponse {
   success: boolean;
+  /**
+   * Local models only (X60): the memory-saving moves the preflight switched on
+   * for this run, in a fixed order. Absent when it changed nothing.
+   */
+  autoMemoryMoves?: AutoMemoryMove[];
   images?: Array<{
     base64: string;
     width: number;

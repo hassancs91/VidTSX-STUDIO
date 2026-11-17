@@ -1,3 +1,4 @@
+import type { AutoMemoryMove } from '@shared/model-library/auto-memory-moves';
 import type { ProviderKeyId } from '../shared/providers/registry';
 import type { ImageModelParams, ImageParamSchema } from '../shared/presets/image-model-params';
 
@@ -45,6 +46,8 @@ export interface ImageGenerationResponse {
   model: string;
   provider: ImageProviderId;
   durationMs: number;
+  /** Local models only (X60): the memory-saving moves the request preparer switched on. */
+  autoMemoryMoves?: AutoMemoryMove[];
 }
 
 /** Metadata about a supported model */

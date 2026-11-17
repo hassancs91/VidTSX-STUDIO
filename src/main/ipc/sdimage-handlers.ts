@@ -222,10 +222,15 @@ export async function handleSdImageGenerate(
       LOCAL_IMAGE_PROVIDER_ID,
       data.modelId ?? imageLocalEngine.getActiveModelId(),
     );
-    const { request, autoOffloadEnabled } = await applySdGenerationPreflight(withOverride);
+    const { request, autoOffloadEnabled, autoMemoryMoves } = await applySdGenerationPreflight(withOverride);
 
     const requestId = imageLocalEngine.enqueue(request);
-    return { success: true, requestId, autoOffloadEnabled: autoOffloadEnabled || undefined };
+    return {
+      success: true,
+      requestId,
+      autoOffloadEnabled: autoOffloadEnabled || undefined,
+      autoMemoryMoves: autoMemoryMoves.length > 0 ? autoMemoryMoves : undefined,
+    };
   } catch (err) {
     if (err instanceof ModerationBlockedError) {
       return { success: false, error: err.message, blocked: err.toBlockInfo() };

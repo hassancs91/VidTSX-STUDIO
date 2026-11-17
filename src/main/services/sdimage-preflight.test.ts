@@ -60,8 +60,9 @@ describe('applySdGenerationPreflight — I1 offload plan', () => {
   });
 
   it('Flux 1024² on a 16 GB T4 gets --clip-on-cpu + --vae-on-cpu', async () => {
-    const { request, autoOffloadEnabled } = await applySdGenerationPreflight(REQ);
+    const { request, autoOffloadEnabled, autoMemoryMoves } = await applySdGenerationPreflight(REQ);
     expect(autoOffloadEnabled).toBe(true);
+    expect(autoMemoryMoves).toEqual(['text-encoder-cpu', 'vae-cpu']);
     expect(request.clipOnCpu).toBe(true);
     expect(request.vaeOnCpu).toBe(true);
     expect(request.offloadToCpu).toBeUndefined();
@@ -69,23 +70,26 @@ describe('applySdGenerationPreflight — I1 offload plan', () => {
 
   it('Flux 1024² on a 24 GB A10G gets --clip-on-cpu only', async () => {
     state.vramGB = 23028 / 1024;
-    const { request, autoOffloadEnabled } = await applySdGenerationPreflight(REQ);
+    const { request, autoOffloadEnabled, autoMemoryMoves } = await applySdGenerationPreflight(REQ);
     expect(autoOffloadEnabled).toBe(true);
+    expect(autoMemoryMoves).toEqual(['text-encoder-cpu']);
     expect(request.clipOnCpu).toBe(true);
     expect(request.vaeOnCpu).toBeUndefined();
   });
 
   it('unknown VRAM leaves the request as it is', async () => {
     state.vramGB = null;
-    const { request, autoOffloadEnabled } = await applySdGenerationPreflight(REQ);
+    const { request, autoOffloadEnabled, autoMemoryMoves } = await applySdGenerationPreflight(REQ);
     expect(autoOffloadEnabled).toBe(false);
+    expect(autoMemoryMoves).toEqual([]);
     expect(request).toEqual(REQ);
   });
 
   it('a request with its own offload choice is left alone', async () => {
     const own = { ...REQ, vaeOnCpu: true };
-    const { request, autoOffloadEnabled } = await applySdGenerationPreflight(own);
+    const { request, autoOffloadEnabled, autoMemoryMoves } = await applySdGenerationPreflight(own);
     expect(autoOffloadEnabled).toBe(false);
+    expect(autoMemoryMoves).toEqual([]);
     expect(request).toEqual(own);
   });
 });

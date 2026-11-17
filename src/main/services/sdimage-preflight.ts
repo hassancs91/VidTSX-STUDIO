@@ -15,6 +15,7 @@
 import { stat } from 'fs/promises';
 import { evaluateFit, type FitRequirement, type FitResult } from '@shared/model-library/fit';
 import { gradeFitWithOffloadPlan } from '@shared/model-library/fit-offload';
+import { autoMemoryMoves, type AutoMemoryMove } from '@shared/model-library/auto-memory-moves';
 import type { InstalledModel } from '@shared/model-library/types';
 import { ModelLibraryError } from '@shared/model-library/types';
 import type { ResolvedSdModel, SdGenerationRequest, SdModelFamily, SdModelMeta } from '../../local-image-engine/types';
@@ -169,7 +170,7 @@ function assertLoraPlan(modelId: string, request: SdGenerationRequest): void {
  * over-VRAM models as before. Missing/unscanned models fall through to the
  * engine's own "not installed" handling.
  */
-export async function applySdGenerationPreflight(
+async function planGenerationRequest(
   request: SdGenerationRequest,
 ): Promise<{ request: SdGenerationRequest; autoOffloadEnabled: boolean }> {
   const modelId = request.modelId ?? imageLocalEngine.getActiveModelId();
@@ -195,4 +196,20 @@ export async function applySdGenerationPreflight(
     return { request: { ...request, offloadToCpu: true }, autoOffloadEnabled: true };
   }
   return { request, autoOffloadEnabled: false };
+}
+
+export interface SdGenerationPreflight {
+  request: SdGenerationRequest;
+  autoOffloadEnabled: boolean;
+  /** The memory-saving moves this preflight switched on (X48); empty when it changed nothing. */
+  autoMemoryMoves: AutoMemoryMove[];
+}
+
+/**
+ * The generation-path preflight, plus the NAMES of what it applied: the
+ * difference between the request as asked and the request as planned.
+ */
+export async function applySdGenerationPreflight(request: SdGenerationRequest): Promise<SdGenerationPreflight> {
+  const planned = await planGenerationRequest(request);
+  return { ...planned, autoMemoryMoves: autoMemoryMoves(request, planned.request) };
 }

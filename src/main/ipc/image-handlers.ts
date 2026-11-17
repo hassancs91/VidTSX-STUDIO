@@ -300,6 +300,8 @@ export async function handleImageGenerate(
       images: result.images,
       model: result.model,
       durationMs: result.durationMs,
+      // X60: a local run names the memory-saving moves its preflight applied.
+      ...(result.autoMemoryMoves?.length ? { autoMemoryMoves: result.autoMemoryMoves } : {}),
     };
   } catch (err) {
     if (ctrl?.signal.aborted) {
