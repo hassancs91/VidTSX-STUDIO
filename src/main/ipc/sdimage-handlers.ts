@@ -10,6 +10,7 @@ import type {
   SdImageModelDeleteRequest,
   SdImageModelDeleteResponse,
   SdImageCliStatusResponse,
+  SdImageCliInstallRequest,
   SdImageCliInstallResponse,
   SdImageSetActiveModelRequest,
   SdImageSetActiveModelResponse,
@@ -31,8 +32,9 @@ import { checkGenerationPrompt } from '../../moderation-engine/generation-gate';
 import { ModerationBlockedError } from '../../shared/content-safety';
 import { checkImageBase64 } from '../services/content-safety/image-safety';
 import { recordBlocked } from '../services/content-safety/blocked-counters';
-import { isSdCliInstalled, getSdCliBinaryPath } from '../services/sdimage-models';
-import { installSdCli, isSdCliInstalling } from '../services/sdcli-install';
+import { isSdCliInstalled } from '../services/sdimage-models';
+import { installSdCli, sdCliInstallNeeded } from '../services/sdcli-install';
+import { getSdCliStatus } from '../services/sdcli-status';
 import { resetSdImageEngine } from '../services/sdimage-init';
 import { refreshSdVideoBinary } from '../services/sdvideo-init';
 import { scanImageLibrary, removeImageModel } from '../services/sdimage-library';
@@ -131,19 +133,18 @@ export async function handleSdImageModelDelete(
 export async function handleSdImageCliStatus(
   _event: IpcMainInvokeEvent,
 ): Promise<SdImageCliStatusResponse> {
-  return {
-    installed: isSdCliInstalled(),
-    path: getSdCliBinaryPath(),
-    installing: isSdCliInstalling(),
-  };
+  return getSdCliStatus();
 }
 
 export async function handleSdImageCliInstall(
   _event: IpcMainInvokeEvent,
+  req?: SdImageCliInstallRequest,
 ): Promise<SdImageCliInstallResponse> {
   try {
-    if (!isSdCliInstalled() || isSdCliInstalling()) {
-      await installSdCli();
+    // A build chosen by hand ("use the Vulkan build") also replaces a current engine of the other build.
+    const build = req?.build === 'cuda12' || req?.build === 'vulkan' ? req.build : null;
+    if (sdCliInstallNeeded(build)) {
+      await installSdCli(build);
       // Forget the memoized engine init so the next engine use resolves the
       // freshly installed binary instead of the missing bundled path — and
       // re-point the video engine, which shares the binary.

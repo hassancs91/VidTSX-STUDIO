@@ -6,6 +6,7 @@ import type {
 } from './types';
 import { adaptPrompt } from './prompt-adapter';
 import { classifySdCliFailure, SdCliError } from '../local-image-engine/sd-cli-failure';
+import { parseSdCliStep } from '../local-image-engine/sd-cli-progress';
 
 export interface VideoCliRunOptions {
   sdCliBinaryPath: string;
@@ -101,13 +102,8 @@ export function buildVideoArgs(
  * fill with — the rate unit decides. Pure; exported for unit tests.
  */
 export function parseProgress(line: string, requestId: string): VideoGenerationProgress | null {
-  const stepMatch =
-    line.match(/(\d+)\s*\/\s*(\d+)\s*-\s*[\d.]+\s*(?:s\/it|it\/s)/i) ?? line.match(/\bstep\s+(\d+)\s*\/\s*(\d+)/i);
-  if (!stepMatch) return null;
-  const step = parseInt(stepMatch[1], 10);
-  const totalSteps = parseInt(stepMatch[2], 10);
-  if (totalSteps <= 0) return null;
-  return { requestId, step, totalSteps, percent: Math.round((step / totalSteps) * 100) };
+  const step = parseSdCliStep(line);
+  return step ? { requestId, ...step } : null;
 }
 
 function parseSeed(output: string): number {

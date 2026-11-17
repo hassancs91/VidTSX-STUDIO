@@ -1,33 +1,38 @@
 /**
- * One-click in-app install of the sd-cli engine (stable-diffusion.cpp) —
- * mirrors the whisper.cpp flow: pinned official upstream release, downloaded
- * on first use, nothing self-hosted (V1_RELEASE_PLAN.md Phase F).
+ * One-click in-app install of the sd-cli engine (stable-diffusion.cpp): the pinned official
+ * `leejet/stable-diffusion.cpp` release, downloaded on first use, nothing self-hosted. The
+ * release, its builds and the build choice are data in `sdcli-builds.ts`.
  *
- * Provenance: sd-cli IS the official `leejet/stable-diffusion.cpp` release
- * binary (docs/local-image-models-implementation.md §C). Vulkan backend =
- * vendor-neutral GPU with built-in CPU fallback via the ggml-cpu-* variants.
+ * Two builds (docs/v2-models/PLAN.md, E1): CUDA 12 for NVIDIA cards (the engine zip plus
+ * upstream's CUDA runtime zip, two downloads) and Vulkan for everything else (one download, any
+ * GPU, CPU fallback through the ggml-cpu-* variants). After a CUDA install the engine is asked
+ * for its devices; when it lists no CUDA device (an old driver, a missing DLL) the Vulkan build
+ * is installed instead.
  *
- * ⚠️ Matched-set rule: the exe dynamically loads ggml — sd-cli.exe and ALL
- * DLLs must come from the SAME release zip, so the FULL zip is extracted into
- * `userData/sd-cli/` and never mixed with other releases.
+ * ⚠️ Matched-set rule: the exe dynamically loads ggml, so sd-cli.exe and ALL DLLs must come from
+ * the SAME release and build. Every install first removes the engine files already in
+ * `userData/sd-cli/`, then extracts the full zip(s) there. The marker file is written last, so a
+ * folder with an exe and no current marker is an install to replace.
  */
 import fs from 'fs/promises';
 import path from 'path';
 import { enqueueDownload } from './download-manager';
-import { getSdCliUserDir, isSdCliInstalled } from './sdimage-models';
+import { getGpuFacts } from './ai-runtime/gpu';
+import { getSdCliUserDir, isSdCliInstalled, readSdCliMarker } from './sdimage-models';
+import { SDCLI_BUILDS, SDCLI_MARKER_FILE, chooseSdCliBuild, serializeSdCliMarker } from './sdcli-builds';
+import type { SdCliBuildId } from './sdcli-builds';
+import { hasCudaDevice, listSdCliDevices } from './sdcli-devices';
 import { logEngine } from '../../logging/log-engine';
 
 const log = logEngine.createLogger('SdCliInstall');
 
-// Pinned upstream release. Upstream is rolling-release; the pin + checksum is
-// the v1 supply-chain story (optional later: mirror the zip as a fallback URL).
-export const SDCLI_RELEASE_TAG = 'master-778-c00a9e9';
-const SDCLI_ZIP_NAME = `sd-master-c00a9e9-bin-win-vulkan-x64.zip`;
-export const SDCLI_DOWNLOAD_URL = `https://github.com/leejet/stable-diffusion.cpp/releases/download/${SDCLI_RELEASE_TAG}/${SDCLI_ZIP_NAME}`;
-/** SHA-256 of the 37,696,851-byte zip, computed from the upstream asset. */
-export const SDCLI_ZIP_SHA256 = 'd7b6729c0f52daf0eb499f28e32aef35d6f4c2b7cef038ff553de435b1ce1935';
-/** Download task id — renderer filters DOWNLOAD_PROGRESS events on metadata.type. */
-export const SDCLI_DOWNLOAD_ID = 'sdcli-binary';
+/** `metadata.type` of every engine download: the renderer filters DOWNLOAD_PROGRESS events on it. */
+export const SDCLI_DOWNLOAD_TYPE = 'sdcli-binary';
+
+/** Shipped in the engine zips, never run by the app. */
+const UNUSED_FILES = ['sd-server.exe', 'start-server.bat', 'start-server.sh'];
+/** What an engine install leaves in the folder. Licences (.txt) sit next to the binaries. */
+const ENGINE_FILE = /\.(dll|exe|txt|bat|sh)$/i;
 
 let inflight: Promise<void> | null = null;
 
@@ -37,18 +42,28 @@ export function isSdCliInstalling(): boolean {
 }
 
 /**
- * Download + verify + extract the pinned sd-cli release into userData/sd-cli.
- * Idempotent while running (concurrent calls share one install). Progress
- * reaches the renderer through the global DOWNLOAD_PROGRESS broadcast.
+ * True when a click on Install has work to do: no current engine on disk, an install is running
+ * (the click joins it), or a build chosen by hand is not the build on disk.
  */
-export function installSdCli(): Promise<void> {
-  inflight ??= doInstall().finally(() => {
+export function sdCliInstallNeeded(override?: SdCliBuildId | null): boolean {
+  if (inflight !== null || !isSdCliInstalled()) return true;
+  if (!override) return false;
+  return readSdCliMarker()?.build !== override;
+}
+
+/**
+ * Download + verify + extract the pinned sd-cli release into userData/sd-cli. `override` is a
+ * build chosen by hand; without it the card decides. Idempotent while running (concurrent calls
+ * share one install). Progress reaches the renderer through the global DOWNLOAD_PROGRESS broadcast.
+ */
+export function installSdCli(override?: SdCliBuildId | null): Promise<void> {
+  inflight ??= doInstall(override ?? null).finally(() => {
     inflight = null;
   });
   return inflight;
 }
 
-async function doInstall(): Promise<void> {
+async function doInstall(override: SdCliBuildId | null): Promise<void> {
   if (process.platform !== 'win32') {
     throw new Error('In-app sd-cli install currently supports Windows only. On macOS/Linux, build stable-diffusion.cpp from source.');
   }
@@ -56,25 +71,66 @@ async function doInstall(): Promise<void> {
   const dir = getSdCliUserDir();
   await fs.mkdir(dir, { recursive: true });
 
-  const zipPath = path.join(dir, SDCLI_ZIP_NAME);
-  log.info('Installing sd-cli', { url: SDCLI_DOWNLOAD_URL, dir });
+  const choice = chooseSdCliBuild(await getGpuFacts(), override);
+  log.info('Installing sd-cli', { build: choice.build, reason: choice.reason, dir });
+  await installBuild(dir, choice.build);
 
-  // Engine verifies the SHA-256 before extraction and deletes the archive after.
-  await enqueueDownload({
-    id: SDCLI_DOWNLOAD_ID,
-    url: SDCLI_DOWNLOAD_URL,
-    destPath: zipPath,
-    sha256: SDCLI_ZIP_SHA256,
-    extraction: { format: 'zip', destDir: dir, deleteArchive: true },
-    metadata: { type: 'sdcli-binary' },
-  });
-
-  // sd-server.exe ships in the zip but is deliberately not kept (unused; the
-  // app only spawns sd-cli). Licenses (.txt) stay alongside the binaries.
-  await fs.unlink(path.join(dir, 'sd-server.exe')).catch(() => {});
+  // A driver that is too old for the CUDA runtime shows here, not in the download.
+  if (choice.build === 'cuda12') {
+    const listing = await listSdCliDevices(path.join(dir, 'sd-cli.exe'));
+    if (!hasCudaDevice(listing.devices)) {
+      const seen = { devices: listing.devices.map((d) => d.name), error: listing.error };
+      if (override === 'cuda12') {
+        log.warn('The CUDA build lists no CUDA device. It stays because it was chosen by hand.', seen);
+      } else {
+        log.warn('The CUDA build lists no CUDA device, so the Vulkan build is installed instead.', seen);
+        await installBuild(dir, 'vulkan');
+      }
+    }
+  }
 
   if (!isSdCliInstalled()) {
     throw new Error('sd-cli install finished but the executable was not found. Try again, and check disk space.');
   }
   log.info('sd-cli installed', { dir });
+}
+
+/** Clear the folder, fetch every zip of one build in order, drop what is unused, write the marker. */
+async function installBuild(dir: string, buildId: SdCliBuildId): Promise<void> {
+  const { assets } = SDCLI_BUILDS[buildId];
+  await removeEngineFiles(dir, new Set(assets.map((a) => a.fileName)));
+
+  for (const [index, asset] of assets.entries()) {
+    // The download engine verifies the SHA-256 before extraction and deletes the archive after.
+    await enqueueDownload({
+      id: asset.downloadId,
+      url: asset.url,
+      destPath: path.join(dir, asset.fileName),
+      sha256: asset.sha256,
+      extraction: { format: 'zip', destDir: dir, deleteArchive: true },
+      metadata: { type: SDCLI_DOWNLOAD_TYPE, build: buildId, part: String(index + 1), parts: String(assets.length) },
+    });
+  }
+
+  for (const name of UNUSED_FILES) await removeFile(dir, name);
+  await fs.writeFile(path.join(dir, SDCLI_MARKER_FILE), serializeSdCliMarker(buildId), 'utf8');
+}
+
+/** The matched-set rule: nothing of an earlier release or build may stay next to the new files. */
+async function removeEngineFiles(dir: string, keepZips: ReadonlySet<string>): Promise<void> {
+  // The marker goes first: a folder that is half cleared must not count as a current install.
+  await removeFile(dir, SDCLI_MARKER_FILE);
+  for (const name of await fs.readdir(dir)) {
+    const staleZip = /\.zip$/i.test(name) && !keepZips.has(name);
+    if (ENGINE_FILE.test(name) || staleZip) await removeFile(dir, name);
+  }
+}
+
+async function removeFile(dir: string, name: string): Promise<void> {
+  try {
+    await fs.unlink(path.join(dir, name));
+  } catch (err) {
+    if (typeof err === 'object' && err !== null && (err as { code?: unknown }).code === 'ENOENT') return;
+    throw new Error(`Could not remove the old engine file ${name}. Stop any running local image or video generation and try again.`);
+  }
 }
