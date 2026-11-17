@@ -106,7 +106,8 @@ export const LICENCES = {
     id: 'ltx-2-community-license-agreement',
     name: 'LTX-2 Community License Agreement',
     level: 'conditional',
-    url: 'https://github.com/Lightricks/LTX-2/blob/main/LICENSE',
+    // `LICENSE-2` is the model licence; `LICENSE` in the same repo is Apache-2.0 for the code.
+    url: 'https://github.com/Lightricks/LTX-2/blob/main/LICENSE-2',
     note:
       'Free to use within the restrictions of the licence (Attachment A). ' +
       'Entities with annual revenue of at least US $10,000,000 are required to obtain a paid commercial licence from Lightricks.',
