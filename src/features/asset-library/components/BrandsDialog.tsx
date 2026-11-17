@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { StudioBrand } from '@shared/types/asset-library';
 import type { StudioBrandInput } from '@shared/studio/brand';
+import { useEscapeToClose } from '../hooks/useEscapeToClose';
 import { BrandForm } from './BrandForm';
 
 /**
@@ -29,6 +30,8 @@ export function BrandsDialog({
   startNew?: boolean;
 }) {
   const [editing, setEditing] = useState<StudioBrand | 'new' | null>(startNew ? 'new' : null);
+  // X44: Escape closes the dialog, as the scrim and Close do (the shared Modal's rule).
+  useEscapeToClose(onClose);
   const [error, setError] = useState<string | null>(null);
 
   const save = async (input: StudioBrandInput, brandId?: string) => {

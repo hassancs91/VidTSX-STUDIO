@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { StudioPresetEntry } from '@shared/types/studio-preset';
 import type { StudioPresetInput } from '@shared/studio/preset';
+import { useEscapeToClose } from '../hooks/useEscapeToClose';
 import { PresetForm } from './PresetForm';
 
 const KIND_LABEL: Record<StudioPresetEntry['videoKind'], string> = {
@@ -35,6 +36,8 @@ export function PresetsDialog({
   startNew?: boolean;
 }) {
   const [editing, setEditing] = useState<StudioPresetEntry | 'new' | null>(startNew ? 'new' : null);
+  // X44: Escape closes the dialog, as the scrim and Close do (the shared Modal's rule).
+  useEscapeToClose(onClose);
   const [error, setError] = useState<string | null>(null);
 
   const save = async (input: StudioPresetInput, presetId?: string) => {
