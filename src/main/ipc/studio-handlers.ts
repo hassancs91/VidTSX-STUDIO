@@ -98,6 +98,7 @@ import { buildAgentSystemPrompt } from '../services/studio/studio-agent-prompt';
 import { loadAgentChat, resetAgentChat, saveAgentChat } from '../services/studio/agent-chat-store';
 import { findSttEntry } from '../../shared/presets/stt-models';
 import { transcriptionEngine } from '../../transcription-engine';
+import { fillAlphaFlagsOnLoad } from '../services/studio/export-alpha';
 import { createExportEntry } from '../services/studio/export-entry';
 import { isExportVerifyAvailable, listExportEngineStatus } from '../services/studio/export-engines';
 import { getRenderDefaultExportEngine } from '../services/settings';
@@ -180,7 +181,9 @@ export async function handleStudioProjectLoad(
     await snapshotOnOpen(project);
     return {
       success: true,
-      project,
+      // X128: assets from before 2.0 get probe.hasAlpha here (WebM / MOV only),
+      // so the preview plays a transparent overlay from its original.
+      project: await fillAlphaFlagsOnLoad(project),
       folderPath,
       ...(loaded.recovered ? { recovered: true } : {}),
       ...(loaded.unsaved ? { unsaved: true } : {}),

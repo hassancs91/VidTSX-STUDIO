@@ -2,13 +2,18 @@ import { join } from 'path';
 import type { StudioMediaAsset, StudioProject } from '../../../shared/types/studio';
 import { probeMedia } from './media-import';
 
-/** A file that cannot be probed reads as opaque: the export goes on as before. */
-async function probeFileHasAlpha(filePath: string): Promise<boolean> {
+/** true / false = what ffprobe states; undefined = the file could not be probed. */
+async function probeFileAlpha(filePath: string): Promise<boolean | undefined> {
   try {
     return (await probeMedia(filePath, 'video')).hasAlpha === true;
   } catch {
-    return false;
+    return undefined;
   }
+}
+
+/** A file that cannot be probed reads as opaque: the export goes on as before. */
+async function probeFileHasAlpha(filePath: string): Promise<boolean> {
+  return (await probeFileAlpha(filePath)) ?? false;
 }
 
 /**
@@ -71,4 +76,78 @@ export function proxySourcePaths(project: StudioProject, cacheDir: string): Reco
     paths[asset.id] = join(cacheDir, ...asset.proxy.path.split('/'));
   }
   return paths;
+}
+
+/** Containers that can carry transparency: the only files probed when a project loads. */
+const ALPHA_CONTAINER = /\.(webm|mov)$/i;
+const LOAD_PROBES_AT_ONCE = 4;
+/** The most a project load waits for these probes, all of them together. */
+const LOAD_FILL_LIMIT_MS = 5000;
+
+/** Resolves when the work does, or after ms, whichever comes first. */
+async function settledWithin(ms: number, work: Promise<void>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      work,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * The project handed to the renderer, with probe.hasAlpha filled for video
+ * assets imported before 2.0 (X128): the preview needs the flag to play a
+ * transparent WebM from its original instead of its H.264 proxy.
+ *
+ * - Only a video asset with NO flag whose extension can carry alpha (.webm,
+ *   .mov) is probed, once. A project with no such asset is not probed and
+ *   comes back as the same object.
+ * - A file that cannot be probed (or not in time) keeps no flag: it is tried
+ *   again at the next load, and the load never fails or waits long for it.
+ * - Nothing is written here. The flag rides on the loaded project and is
+ *   saved with the project's next normal save.
+ */
+export async function fillAlphaFlagsOnLoad(
+  project: StudioProject,
+  alphaOf: (filePath: string) => Promise<boolean | undefined> = probeFileAlpha,
+  limitMs: number = LOAD_FILL_LIMIT_MS,
+): Promise<StudioProject> {
+  const pending = project.assets.filter(
+    (a) =>
+      a.kind === 'video' &&
+      a.probe !== undefined &&
+      a.probe.hasAlpha === undefined &&
+      ALPHA_CONTAINER.test(a.path),
+  );
+  if (pending.length === 0) return project;
+  const found = new Map<string, boolean>();
+  const probeAll = async (): Promise<void> => {
+    for (let i = 0; i < pending.length; i += LOAD_PROBES_AT_ONCE) {
+      await Promise.all(
+        pending.slice(i, i + LOAD_PROBES_AT_ONCE).map(async (asset) => {
+          try {
+            const hasAlpha = await alphaOf(asset.path);
+            if (hasAlpha !== undefined) found.set(asset.id, hasAlpha);
+          } catch {
+            // Same as "could not be probed": no flag.
+          }
+        }),
+      );
+    }
+  };
+  await settledWithin(limitMs, probeAll());
+  if (found.size === 0) return project;
+  const settled = new Map(found);
+  return {
+    ...project,
+    assets: project.assets.map((asset) => {
+      const hasAlpha = settled.get(asset.id);
+      return hasAlpha === undefined ? asset : { ...asset, probe: { ...asset.probe, hasAlpha } };
+    }),
+  };
 }

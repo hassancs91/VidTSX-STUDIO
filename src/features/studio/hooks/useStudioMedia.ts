@@ -1,3 +1,4 @@
+import { previewSourceOf } from '../services/preview-source';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { StudioMediaJobEvent } from '@shared/ipc/types';
 import { findSttEntry } from '@shared/presets/stt-models';
@@ -358,7 +359,8 @@ export function useStudioMedia(
     (assetId: string): string | null => {
       const asset = assets.find((a) => a.id === assetId);
       if (!asset || !assetBaseUrl) return null;
-      if (asset.proxy?.status === 'ready') {
+      // X128: a transparent WebM plays from its original (its proxy has no alpha).
+      if (asset.proxy && previewSourceOf(asset) === 'proxy') {
         const proxyUrl = cacheUrl(asset.proxy.path);
         if (proxyUrl) return proxyUrl;
       }

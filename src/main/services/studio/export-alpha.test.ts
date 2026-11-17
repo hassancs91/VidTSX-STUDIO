@@ -7,7 +7,7 @@ vi.mock('./media-import', () => ({ probeMedia: vi.fn() }));
 
 import { join } from 'path';
 import { serializeTimeline } from '../../../shared/studio/serialize';
-import { proxySourcePaths, resolveAlphaFlags } from './export-alpha';
+import { fillAlphaFlagsOnLoad, proxySourcePaths, resolveAlphaFlags } from './export-alpha';
 
 function project(assets: StudioMediaAsset[], clips: StudioClip[]): StudioProject {
   return {
@@ -128,5 +128,52 @@ describe('proxySourcePaths (X128)', () => {
       ['f', false],
       ['o', true],
     ]);
+  });
+});
+
+describe('fillAlphaFlagsOnLoad (X128)', () => {
+  const at = (id: string, filePath: string, hasAlpha?: boolean): StudioMediaAsset => ({
+    ...video(id, hasAlpha),
+    path: filePath,
+  });
+
+  it('an old WebM / MOV asset (no flag) is probed once and gets the flag; the document handed in is not touched', async () => {
+    const probe = vi.fn(async (filePath: string) => filePath.endsWith('.webm'));
+    const input = project([at('o', 'C:/m/overlay.webm'), at('p', 'C:/m/phone.MOV')], [clip('1', 'o', 0)]);
+    const out = await fillAlphaFlagsOnLoad(input, probe);
+    expect(probe.mock.calls.map((c) => c[0])).toEqual(['C:/m/overlay.webm', 'C:/m/phone.MOV']);
+    expect(out.assets.map((a) => a.probe.hasAlpha)).toEqual([true, false]);
+    expect(input.assets.map((a) => a.probe.hasAlpha)).toEqual([undefined, undefined]);
+  });
+
+  it('a project with no such asset is not probed and comes back as the same object', async () => {
+    const probe = vi.fn(async (_path: string) => true);
+    const voice: StudioMediaAsset = { id: 'm', kind: 'audio', path: 'C:/m/voice.webm', probe: { duration: 9, hasAudio: true } };
+    const input = project(
+      [at('cam', 'C:/m/cam.mp4'), at('new', 'C:/m/new.webm', false), at('ov', 'C:/m/ov.webm', true), voice],
+      [clip('1', 'cam', 0)],
+    );
+    expect(await fillAlphaFlagsOnLoad(input, probe)).toBe(input);
+    expect(probe).not.toHaveBeenCalled();
+  });
+
+  it('a file that cannot be probed keeps no flag and never fails the load', async () => {
+    const probe = vi.fn(async (filePath: string): Promise<boolean | undefined> => {
+      if (filePath.includes('gone')) return undefined;
+      if (filePath.includes('throws')) throw new Error('ffprobe exited 1');
+      return true;
+    });
+    const input = project([at('a', 'C:/m/gone.webm'), at('b', 'C:/m/throws.webm'), at('c', 'C:/m/ok.webm')], []);
+    const out = await fillAlphaFlagsOnLoad(input, probe);
+    expect(out.assets.map((a) => a.probe.hasAlpha)).toEqual([undefined, undefined, true]);
+    expect(out.assets.map((a) => 'hasAlpha' in a.probe)).toEqual([false, false, true]);
+    expect(out.assets[0]).toBe(input.assets[0]);
+  });
+
+  it('a probe that never answers does not hold the load: the same project after the limit', async () => {
+    const never = vi.fn((_path: string) => new Promise<boolean | undefined>(() => {}));
+    const input = project([at('a', 'C:/m/slow.webm')], []);
+    expect(await fillAlphaFlagsOnLoad(input, never, 20)).toBe(input);
+    expect(never).toHaveBeenCalledTimes(1);
   });
 });
