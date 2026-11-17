@@ -1,6 +1,7 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { Button } from '@shared/components';
 import { useToast } from '@renderer/contexts/ToastContext';
+import { shouldAnnounceModelSwitch } from '../services/model-switch';
 import type { GenerationSettings, AspectRatioPreset, ImageMode } from '../types';
 import { ASPECT_RATIO_KEYS } from '../services/aspect-ratios';
 import { STYLE_PRESETS as DEFAULT_STYLE_PRESETS, CONTENT_PRESETS as DEFAULT_CONTENT_PRESETS } from '../services/style-presets';
@@ -101,11 +102,27 @@ export function ControlPanel({
     setParams({});
   };
 
+  // X43: every visited screen stays mounted, and the list also reloads when
+  // another screen changes the providers. The picked model always moves to a
+  // valid one; the toast is only for a provider change made in this panel.
+  const userSwitchedProviderAt = useRef<number | null>(null);
+  const changeProvider = (providerId: string) => {
+    userSwitchedProviderAt.current = Date.now();
+    onProviderChange?.(providerId);
+  };
+
   // Reset model when models list changes (e.g., after provider switch)
   useEffect(() => {
     if (models.length > 0 && !models.find((m) => m.id === model)) {
       setModel(models[0].id);
-      showToast(`Model switched to ${models[0].name}`, 'info');
+      const announce = shouldAnnounceModelSwitch({
+        modelIds: models.map((m) => m.id),
+        pickedId: model,
+        userSwitchedAt: userSwitchedProviderAt.current,
+        now: Date.now(),
+      });
+      userSwitchedProviderAt.current = null;
+      if (announce) showToast(`Model switched to ${models[0].name}`, 'info');
     }
   }, [models]); // eslint-disable-line react-hooks/exhaustive-deps
   const [numImages, setNumImages] = useState(1);
@@ -225,7 +242,7 @@ export function ControlPanel({
             activeFolderId={activeFolderId}
             providers={providers}
             activeProvider={activeProvider}
-            onProviderChange={onProviderChange}
+            onProviderChange={onProviderChange && changeProvider}
             pendingImport={pendingBulkImport}
             onImportConsumed={() => setPendingBulkImport(null)}
           />
@@ -334,7 +351,7 @@ export function ControlPanel({
                 <select
                   className={`w-full px-2 py-1.5 text-[12px] cursor-pointer ${LOOK.field}`}
                   value={activeProvider || ''}
-                  onChange={(e) => onProviderChange?.(e.target.value)}
+                  onChange={(e) => changeProvider(e.target.value)}
                   disabled={isGenerating}
                 >
                   {providers.map((p) => (
