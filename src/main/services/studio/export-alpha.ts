@@ -1,3 +1,4 @@
+import { join } from 'path';
 import type { StudioMediaAsset, StudioProject } from '../../../shared/types/studio';
 import { probeMedia } from './media-import';
 
@@ -53,4 +54,21 @@ export async function resolveAlphaFlags(
     assets.push({ ...asset, probe: { ...asset.probe, hasAlpha } });
   }
   return changed ? { ...project, assets } : project;
+}
+
+/**
+ * Which assets a proxy-source export (a draft) reads from their 540p proxy:
+ * asset id → the proxy's absolute path. Call it with the flags SETTLED
+ * (resolveAlphaFlags): an asset that carries transparency is left out, so it is
+ * read from its original even in a draft (X128). Its proxy is H.264, which has
+ * no alpha, and would paint the overlay opaque over the tracks below.
+ */
+export function proxySourcePaths(project: StudioProject, cacheDir: string): Record<string, string> {
+  const paths: Record<string, string> = {};
+  for (const asset of project.assets) {
+    if (asset.kind !== 'video' || asset.proxy?.status !== 'ready') continue;
+    if (asset.probe.hasAlpha === true) continue;
+    paths[asset.id] = join(cacheDir, ...asset.proxy.path.split('/'));
+  }
+  return paths;
 }

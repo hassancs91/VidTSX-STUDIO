@@ -5,7 +5,9 @@ import type { StudioClip, StudioMediaAsset, StudioProject } from '../../../share
 // media-import-alpha.test.ts); every case injects its own.
 vi.mock('./media-import', () => ({ probeMedia: vi.fn() }));
 
-import { resolveAlphaFlags } from './export-alpha';
+import { join } from 'path';
+import { serializeTimeline } from '../../../shared/studio/serialize';
+import { proxySourcePaths, resolveAlphaFlags } from './export-alpha';
 
 function project(assets: StudioMediaAsset[], clips: StudioClip[]): StudioProject {
   return {
@@ -76,5 +78,55 @@ describe('resolveAlphaFlags (X126)', () => {
     const input = project([video('unused'), music], [clip('1', 'm', 0, 'audio')]);
     expect(await resolveAlphaFlags(input, NONE, probe)).toBe(input);
     expect(probe).not.toHaveBeenCalled();
+  });
+});
+
+describe('proxySourcePaths (X128)', () => {
+  const CACHE = join('C:', 'proj', 'cache');
+  const withProxy = (asset: StudioMediaAsset): StudioMediaAsset => ({
+    ...asset,
+    proxy: { path: 'proxies/' + asset.id + '.mp4', status: 'ready' },
+  });
+
+  it('an ordinary asset with a ready proxy is read from its proxy', () => {
+    const input = project([withProxy(video('plain', false))], [clip('1', 'plain', 0)]);
+    expect(proxySourcePaths(input, CACHE)).toEqual({ plain: join(CACHE, 'proxies', 'plain.mp4') });
+  });
+
+  it('a transparent asset is left out, so it is read from its original', () => {
+    const input = project(
+      [withProxy(video('overlay', true)), withProxy(video('plain', false))],
+      [clip('1', 'plain', 0), clip('2', 'overlay', 2)],
+    );
+    expect(Object.keys(proxySourcePaths(input, CACHE))).toEqual(['plain']);
+  });
+
+  it('an asset with no proxy and an asset that is not a video are left out', () => {
+    const music: StudioMediaAsset = { id: 'm', kind: 'audio', path: 'C:/m.mp3', probe: { duration: 9, hasAudio: true } };
+    const input = project([video('bare', false), music], [clip('1', 'bare', 0)]);
+    expect(proxySourcePaths(input, CACHE)).toEqual({});
+  });
+
+  it('a proxy-source export of an old project: the overlay is probed, read from its original and marked transparent; the footage keeps its proxy', async () => {
+    const probe = vi.fn(async (filePath: string) => filePath === 'C:/overlay.webm');
+    const input = project(
+      [withProxy(video('footage')), withProxy(video('overlay'))],
+      [clip('f', 'footage', 0), clip('o', 'overlay', 2)],
+    );
+    // The order createExportEntry keeps: flags first, then the proxy substitution.
+    const settled = await resolveAlphaFlags(input, NONE, probe);
+    const sourcePaths = proxySourcePaths(settled, CACHE);
+    const read: Record<string, string> = {};
+    const clips = serializeTimeline(settled, (assetId) => {
+      const asset = settled.assets.find((a) => a.id === assetId);
+      if (!asset) return null;
+      read[assetId] = sourcePaths[assetId] ?? asset.path;
+      return read[assetId];
+    }).tracks[0].clips;
+    expect(read).toEqual({ footage: join(CACHE, 'proxies', 'footage.mp4'), overlay: 'C:/overlay.webm' });
+    expect(clips.map((c) => [c.id, c.transparent === true])).toEqual([
+      ['f', false],
+      ['o', true],
+    ]);
   });
 });
