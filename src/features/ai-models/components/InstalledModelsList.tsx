@@ -4,6 +4,7 @@ import { Panel, StatusBadge } from '@shared/components';
 import type { InstalledModelIpc, UnrecognizedFileIpc } from '@shared/ipc/types';
 import type { ModelIssue } from '@shared/model-library/types';
 import type { ModelDownloadStatus } from '../hooks/useImageLibrary';
+import { missingCompanionRow } from '../services/model-row-labels';
 import { DownloadCell } from './DownloadCell';
 import { FamilyBadge } from './FamilyBadge';
 import { FitBadge } from './FitBadge';
@@ -146,10 +147,15 @@ function InstalledRow({
       {/* Missing companion detail — hidden while downloading */}
       {!downloading && companions.length > 0 && (
         <div className="mt-1.5 pl-1 flex flex-col gap-0.5">
-          {companions.map((c) => (
-            <div key={c.kind} className="flex items-center gap-2 text-[10px] text-text-dim">
-              <span className="text-accent-amber">Missing {c.kind}:</span>
-              <span className="font-mono">{c.expectedNames[0]}</span>
+          {companions.map((c) => ({ c, row: missingCompanionRow(c) })).map(({ c, row }) => (
+            <div key={row.key} className="flex items-center gap-2 text-[10px] text-text-dim" data-missing-companion={c.kind}>
+              <span className="shrink-0 text-accent-amber">Missing {row.label}:</span>
+              <span className="font-mono">{row.fileName}</span>
+              {row.folder && (
+                <span className="min-w-0 truncate" title={row.folder}>
+                  in <span className="font-mono">{row.folder}</span>
+                </span>
+              )}
               {c.sourceUrl && (
                 <button onClick={() => onOpenExternal(c.sourceUrl!)} className="text-accent-light hover:underline">Get ↗</button>
               )}
