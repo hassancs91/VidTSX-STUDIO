@@ -4,8 +4,9 @@
  * The engine prints one `name<TAB>description` per line on stdout and its backend log on stderr.
  * Seen on the pinned Vulkan build: `Vulkan0<TAB>NVIDIA RTX A3000 Laptop GPU`, `CPU<TAB>…`.
  *
- * The install flow runs this after a CUDA install: a CUDA build that lists no CUDA device cannot
- * use the card (an old driver, a missing runtime DLL), and the Vulkan build is installed instead.
+ * The install flow runs this after a CUDA install: a CUDA build that lists no device besides the
+ * CPU cannot use the card (an old driver, a missing runtime DLL), and the Vulkan build is
+ * installed instead.
  */
 import { execFile } from 'child_process';
 import path from 'path';
@@ -38,8 +39,14 @@ export function parseSdCliDevices(stdout: string): SdCliDevice[] {
   return devices;
 }
 
+/**
+ * Asked about the listing of the `cuda12` build only. That build has no other GPU backend, so any
+ * listed device that is not the CPU is its CUDA device. The name is not matched: the CUDA build's
+ * own spelling was never seen (`CUDA0` is an assumption), and a wrong guess would send every
+ * NVIDIA install to the Vulkan build.
+ */
 export function hasCudaDevice(devices: readonly SdCliDevice[]): boolean {
-  return devices.some((device) => /^cuda/i.test(device.name));
+  return devices.some((device) => device.name.toLowerCase() !== 'cpu');
 }
 
 /** Never rejects: an exe that does not run gives an empty list and the reason. */

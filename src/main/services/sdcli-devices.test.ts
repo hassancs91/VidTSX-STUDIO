@@ -16,7 +16,8 @@ const VULKAN_STDOUT =
 
 /**
  * The CUDA build was not run in this session, so its line is an assumption built on the Vulkan
- * naming above (backend name + index). The match is on the prefix, in any letter case.
+ * naming above (backend name + index). `hasCudaDevice` does not depend on that name: the CUDA
+ * build has no other GPU backend, so any device that is not the CPU is its GPU device.
  */
 const CUDA_STDOUT = 'CUDA0\tNVIDIA GeForce RTX 3060\r\nCPU\tAMD Ryzen 5 5600X 6-Core Processor\r\n';
 
@@ -50,13 +51,20 @@ describe('parseSdCliDevices', () => {
 });
 
 describe('hasCudaDevice', () => {
-  it('is false for a Vulkan listing, even when the card is an NVIDIA card', () => {
-    expect(hasCudaDevice(parseSdCliDevices(VULKAN_STDOUT))).toBe(false);
+  it('is true for the assumed CUDA0 line', () => {
+    expect(hasCudaDevice(parseSdCliDevices(CUDA_STDOUT))).toBe(true);
   });
 
-  it('is true when a device name starts with cuda, in any letter case', () => {
-    expect(hasCudaDevice(parseSdCliDevices(CUDA_STDOUT))).toBe(true);
+  it('is true for a GPU device with any other name: the CUDA build has no other GPU backend', () => {
+    expect(hasCudaDevice(parseSdCliDevices('cuda:0\tNVIDIA GeForce RTX 3060\r\nCPU\tSome CPU\r\n'))).toBe(true);
+    expect(hasCudaDevice([{ name: 'GPU0', description: 'NVIDIA GeForce RTX 4070' }])).toBe(true);
     expect(hasCudaDevice([{ name: 'cuda1', description: 'x' }])).toBe(true);
+  });
+
+  it('is false when the CPU is the only device, in any letter case', () => {
+    expect(hasCudaDevice([{ name: 'CPU', description: 'Some CPU' }])).toBe(false);
+    expect(hasCudaDevice([{ name: 'cpu', description: 'Some CPU' }])).toBe(false);
+    expect(hasCudaDevice([{ name: 'Cpu', description: 'Some CPU' }])).toBe(false);
   });
 
   it('is false for an empty list', () => {
