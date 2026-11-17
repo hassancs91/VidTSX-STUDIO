@@ -70,6 +70,8 @@ export interface VideoModelMeta {
 export interface ResolvedVideoModel {
   modelId: string;
   modelFilePath: string;
+  /** The model's own LoRAs (its `lora` companions, e.g. a few-step LoRA). Absent = none. */
+  loras?: import('../local-image-engine/types').ResolvedLoras;
   family: VideoModelFamily;
   defaults: VideoGenerationDefaults;
   capabilities: VideoModelCapabilities;

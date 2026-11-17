@@ -1,4 +1,5 @@
 import { spawn, ChildProcess } from 'child_process';
+import { planLoras, withLoraTags } from './lora-args';
 import type {
   SdGenerationRequest,
   SdGenerationProgress,
@@ -38,10 +39,11 @@ export function buildArgs(
 ): string[] {
   const { defaults } = resolved;
   const useDiffusionModel = Boolean(resolved.useDiffusionModelFlag) && !resolved.allInOne;
+  const loras = planLoras(resolved.loras, request);
 
   const args: string[] = [
     useDiffusionModel ? '--diffusion-model' : '-m', resolved.modelFilePath,
-    '-p', request.prompt,
+    '-p', withLoraTags(request.prompt, loras?.uses ?? []),
     '-W', String(request.width ?? defaults.width),
     '-H', String(request.height ?? defaults.height),
     '--steps', String(request.steps ?? defaults.steps),
@@ -92,12 +94,9 @@ export function buildArgs(
     args.push('--vae', request.vaePath);
   }
 
-  if (request.loraPath) {
-    args.push('--lora-model-dir', request.loraPath);
-  }
-
-  if (request.loraMultiplier !== undefined) {
-    args.push('--lora-multiplier', String(request.loraMultiplier));
+  // One folder for every LoRA of the run; each LoRA and its strength is a tag in the prompt.
+  if (loras) {
+    args.push('--lora-model-dir', loras.dir);
   }
 
   if (request.batchCount !== undefined && request.batchCount > 1) {

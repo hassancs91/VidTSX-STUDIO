@@ -5,6 +5,7 @@ import type {
   VideoGenerationRequest,
 } from './types';
 import { adaptPrompt } from './prompt-adapter';
+import { planLoras, withLoraTags } from '../local-image-engine/lora-args';
 import { classifySdCliFailure, SdCliError } from '../local-image-engine/sd-cli-failure';
 import { parseSdCliStep } from '../local-image-engine/sd-cli-progress';
 
@@ -37,11 +38,12 @@ export function buildVideoArgs(
 ): string[] {
   const { defaults, family } = resolved;
   const adapted = adaptPrompt(family, request.prompt, request.negativePrompt);
+  const loras = planLoras(resolved.loras);
 
   const args: string[] = [
     '-M', 'vid_gen',
     '--diffusion-model', resolved.modelFilePath,
-    '-p', adapted.prompt,
+    '-p', withLoraTags(adapted.prompt, loras?.uses ?? []),
     '-W', String(request.width ?? defaults.width),
     '-H', String(request.height ?? defaults.height),
     '--steps', String(request.steps ?? defaults.steps),
@@ -91,6 +93,8 @@ export function buildVideoArgs(
   if (companionPaths.audioVae) args.push('--audio-vae', companionPaths.audioVae);
   if (companionPaths.embeddings) args.push('--embeddings-connectors', companionPaths.embeddings);
   if (companionPaths.clipVision) args.push('--clip_vision', companionPaths.clipVision);
+  // The model's own LoRAs (e.g. a few-step LoRA): one folder here, one tag each in the prompt.
+  if (loras) args.push('--lora-model-dir', loras.dir);
 
   return args;
 }

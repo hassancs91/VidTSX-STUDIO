@@ -78,6 +78,21 @@ export interface ResolvedSdModel {
     clipL?: string;
     t5xxl?: string;
   };
+  /** The model's own LoRAs (its `lora` companions, e.g. a few-step LoRA). Absent = none. */
+  loras?: ResolvedLoras;
+}
+
+/** One LoRA of a run. `name` is its file name in the LoRA folder, without the extension. */
+export interface LoraUse {
+  name: string;
+  /** Strength, written into the prompt tag `<lora:name:0.8>`. Default 1.0. */
+  strength?: number;
+}
+
+/** LoRA files the engine can load: ONE folder (`--lora-model-dir`) and the LoRAs to use from it. */
+export interface ResolvedLoras {
+  dir: string;
+  uses: LoraUse[];
 }
 
 // ─── Generation ────────────────────────────────────────────────────
@@ -115,9 +130,9 @@ export interface SdGenerationRequest {
   threads?: number;
   /** Path to a separate VAE model file */
   vaePath?: string;
-  /** Path to a LoRA weights file */
+  /** Path to ONE LoRA weights file. Its folder becomes `--lora-model-dir`, its name a prompt tag. */
   loraPath?: string;
-  /** LoRA multiplier (default 1.0) */
+  /** Strength of `loraPath` (default 1.0), written into the prompt tag: `<lora:name:0.8>`. */
   loraMultiplier?: number;
   /** Batch count: number of images to generate */
   batchCount?: number;

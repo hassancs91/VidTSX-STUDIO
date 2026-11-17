@@ -38,8 +38,8 @@ function runnerFlags(): string[] {
 const options = helpOptions(help);
 const flat = help.replace(/\s+/g, ' ');
 
-/** Sent today, gone from this build. E4 (queue item A2) removes it from the image runner. */
-const PENDING_REMOVAL = ['--lora-multiplier'];
+/** Sent by a runner, gone from this build. Empty since E4 took `--lora-multiplier` out of the image runner. */
+const PENDING_REMOVAL: string[] = [];
 
 /** Sent today, still accepted, marked "deprecated" by this build. Kept for 2.0 (the pin is fixed). */
 const DEPRECATED_IN_USE = ['--clip-on-cpu', '--diffusion-fa', '--vae-on-cpu'];

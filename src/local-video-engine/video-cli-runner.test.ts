@@ -124,3 +124,28 @@ describe('buildVideoArgs', () => {
     expect(JSON.parse(negative).universal_negative.visual_quality.length).toBeGreaterThan(0);
   });
 });
+
+describe('buildVideoArgs: LoRAs', () => {
+  const FEW_STEP = { dir: 'C:\\models\\video\\loras', uses: [{ name: 'wan-4step', strength: 1 }] };
+
+  it('sends no LoRA flag and leaves the prompt alone when the model has no LoRA', () => {
+    const args = buildVideoArgs(wanModel(), req(), 'o.webm');
+    expect(args).not.toContain('--lora-model-dir');
+    expect(args.join(' ')).not.toContain('<lora:');
+  });
+
+  it("sends the model's LoRA folder and one prompt tag per LoRA, after the adapted prompt", () => {
+    const plain = argValue(buildVideoArgs(wanModel(), req(), 'o.webm'), '-p');
+    const args = buildVideoArgs(wanModel({ loras: FEW_STEP }), req(), 'o.webm');
+    expect(argValue(args, '--lora-model-dir')).toBe('C:\\models\\video\\loras');
+    expect(argValue(args, '-p')).toBe(`${plain} <lora:wan-4step:1.0>`);
+    expect(args).not.toContain('--lora-multiplier');
+  });
+
+  it('writes two LoRAs as two tags from one folder', () => {
+    const two = { dir: FEW_STEP.dir, uses: [{ name: 'high', strength: 1 }, { name: 'low', strength: 0.9 }] };
+    const args = buildVideoArgs(wanModel({ loras: two }), req(), 'o.webm');
+    expect(argValue(args, '-p')?.endsWith(' <lora:high:1.0><lora:low:0.9>')).toBe(true);
+    expect(args.filter((a) => a === '--lora-model-dir')).toHaveLength(1);
+  });
+});
