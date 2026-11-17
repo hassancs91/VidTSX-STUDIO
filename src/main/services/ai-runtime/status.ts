@@ -17,6 +17,7 @@ import { AI_RUNTIME_CATALOGUE, AI_RUNTIME_VARIANTS, AI_RUNTIME_VERSION, formatRu
 import { aiRuntimePythonPath, readAiRuntimeManifest } from './manifest';
 import { checkDisk, checkPathBudget, checkPlatform, readLongPathsEnabled, rootBudgetChars } from './preflight';
 import { resolveRuntimeBuild, runtimeBuildCatalogue, slotOfBuild } from './runtime-build';
+import { applyFallbackMarker, readRuntimeFallbackMarker } from './fallback-marker';
 import { getGpuFacts } from './gpu';
 import { getAiRuntimeDevOverrides } from './dev-overrides';
 import { getAiRuntimeInstallProgress, getAiRuntimeLastError, isAiRuntimeInstalling, isAiRuntimeRemoving } from './install';
@@ -112,7 +113,14 @@ export async function getAiRuntimeStatus(): Promise<AiRuntimeStatus> {
   const diskFreeBytes = await freeBytesAt(root).catch(() => 0);
   // RTX 50 cards need the cu130 build; while the catalogue holds no entry for it the CPU
   // runtime is recommended and `fallback` says why.
-  const resolved = resolveRuntimeBuild(gpu, runtimeBuildCatalogue(AI_RUNTIME_CATALOGUE));
+  // A GPU build whose self-test found it cannot run on this card left a marker in the root:
+  // the CPU runtime stays recommended, with the message, also after a restart.
+  const resolved = applyFallbackMarker(
+    resolveRuntimeBuild(gpu, runtimeBuildCatalogue(AI_RUNTIME_CATALOGUE)),
+    await readRuntimeFallbackMarker(root),
+    gpu?.name ?? null,
+    AI_RUNTIME_CATALOGUE.cpu,
+  );
   const recommendation = { variant: resolved.variant, reason: resolved.reason };
   const platformIssue = checkPlatform();
 

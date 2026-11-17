@@ -8,6 +8,8 @@ Events:
   {"type":"result","outputPath":..,"stats":{..}}
   {"type":"error","code":..,"message":..}
 Error codes: oom | cuda-mismatch | import | weights-corrupt | cancelled | bad-request | network | unknown
+  plus, only from --selftest (gpu_selftest below): gpu-unsupported-card | gpu-selftest-failed.
+  That self-test also adds gpuOp (bool) to its ready line: True = one operation ran on the GPU and matched the CPU.
   network = a worker tried to reach the internet. Every file a pipeline touches is declared in the
   app's catalogue and downloaded up front, so this is an app bug (undeclared companion), not a
   user error (Stage 0 "MUST change" #5).
@@ -19,7 +21,9 @@ import sys
 import traceback
 import zipfile
 
-ERROR_CODES = ("oom", "cuda-mismatch", "import", "weights-corrupt", "cancelled", "bad-request", "network", "unknown")
+ERROR_CODES = ("oom", "cuda-mismatch", "import", "weights-corrupt", "cancelled", "bad-request", "network", "unknown",
+               # Sent only by gpu_selftest() below (the install's --selftest); the app's installer reads them.
+               "gpu-unsupported-card", "gpu-selftest-failed")
 
 # Take a private copy of fd 1 for protocol lines, then point Python's stdout at stderr so
 # any library print() cannot corrupt the JSON stream.
@@ -120,6 +124,31 @@ def classify(exc: BaseException) -> tuple[str, str]:
     if isinstance(exc, FileNotFoundError):
         return "bad-request", _msg(exc)
     return "unknown", f"{name}: {_msg(exc)}"
+
+
+def gpu_selftest(torch) -> bool:
+    """Install self-test only: run ONE small operation on the GPU and compare it with the CPU.
+
+    Returns False without touching the GPU on a CPU build or when CUDA is not available, and
+    True when the operation ran and matched (the runner reports it as "gpuOp" on the ready line).
+    A failure ends the process with an error line: "gpu-unsupported-card" when the exception says
+    this build has no kernels for this card, "gpu-selftest-failed" for anything else.
+    """
+    if getattr(torch.version, "cuda", None) is None or not torch.cuda.is_available():
+        return False
+    try:
+        values = [1.0, 2.0, 3.0, 4.0]
+        on_cpu = torch.tensor(values) * 2.0
+        on_gpu = (torch.tensor(values, device="cuda") * 2.0).cpu()
+        if not torch.equal(on_cpu, on_gpu):
+            raise RuntimeError(f"the GPU returned {on_gpu.tolist()}, the CPU {on_cpu.tolist()}")
+    except Exception as exc:  # noqa: BLE001
+        log(traceback.format_exc())
+        low = str(exc).lower()
+        if "no kernel image" in low or "sm_120" in low:
+            error("gpu-unsupported-card", "This AI runtime build does not support this graphics card. " + _msg(exc))
+        error("gpu-selftest-failed", "The AI runtime could not run a test operation on the graphics card. " + _msg(exc))
+    return True
 
 
 def install_cancel_handlers() -> None:

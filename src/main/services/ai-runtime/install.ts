@@ -30,6 +30,7 @@ import { aiRuntimePythonPath, readAiRuntimeManifest } from './manifest';
 import { checkDisk, checkPathBudget, checkPlatform, readLongPathsEnabled } from './preflight';
 import { resolveRequestedBuild, runtimeBuildCatalogue } from './runtime-build';
 import { runPipelineSelftest } from './selftest';
+import { installWithCardFallback, selftestOnCard } from './card-fallback';
 import { getGpuFacts } from './gpu';
 import { getAiRuntimeDevOverrides } from './dev-overrides';
 import { pythonLocalEngine } from '../../../local-python-engine';
@@ -83,7 +84,7 @@ export interface InstallAiRuntimeOptions {
  * call (any options) joins the install in flight.
  */
 export function installAiRuntime(opts: InstallAiRuntimeOptions = {}): Promise<void> {
-  inflight ??= doInstall(opts)
+  inflight ??= installWithCardFallback(opts, doInstall)
     .then(() => { lastError = null; })
     .catch((err: unknown) => {
       lastError = err instanceof Error ? err.message : String(err);
@@ -214,11 +215,9 @@ async function verify(dir: string, variant: AiRuntimeVariant, build: AiRuntimeBu
   const pipelines = getPipelinesDir();
 
   setPhase(variant, 'verifying', 'Starting Python for the first time (Windows scans new files; this can take a minute)');
-  const triposr = await runPipelineSelftest(python, pipelines, 'triposr');
-  if (triposr.ready.torch !== expectedTorch) {
-    throw new Error(`Runtime reports torch ${triposr.ready.torch ?? 'none'}, expected ${expectedTorch}.`);
-  }
-  log.info('triposr selftest ok', { ms: triposr.ms, cuda: triposr.ready.cuda, device: triposr.ready.device });
+  const triposr = await selftestOnCard(python, pipelines, build); // throws AiRuntimeUnsupportedCardError → CPU fallback (card-fallback.ts)
+  if (triposr.ready.torch !== expectedTorch) throw new Error(`Runtime reports torch ${triposr.ready.torch ?? 'none'}, expected ${expectedTorch}.`);
+  log.info('triposr selftest ok', { ms: triposr.ms, cuda: triposr.ready.cuda, device: triposr.ready.device, gpuOp: triposr.gpuOp });
 
   setPhase(variant, 'warming-up', 'Preparing the image tools');
   const rembg = await runPipelineSelftest(python, pipelines, 'rembg');

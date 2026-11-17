@@ -51,12 +51,15 @@ def pick_device(want: str):
     return "cpu"
 
 
-def emit_ready(torch):
+def emit_ready(torch, gpu_op=None):
     cuda = bool(torch.cuda.is_available())
     dev = torch.cuda.get_device_name(0) if cuda else "cpu"
     vram = int(torch.cuda.get_device_properties(0).total_memory // (1024 * 1024)) if cuda else 0
-    P.emit({"type": "ready", "torch": torch.__version__, "cuda": cuda, "device": dev, "vramMb": vram,
-            "python": sys.version.split()[0], "importSeconds": round(time.perf_counter() - T0, 2)})
+    event = {"type": "ready", "torch": torch.__version__, "cuda": cuda, "device": dev, "vramMb": vram,
+             "python": sys.version.split()[0], "importSeconds": round(time.perf_counter() - T0, 2)}
+    if gpu_op is not None:
+        event["gpuOp"] = gpu_op  # --selftest only: True = one operation ran on the GPU and matched the CPU
+    P.emit(event)
 
 
 def main():
@@ -71,7 +74,8 @@ def main():
 
     import torch  # noqa: E402  (the expensive import; cold-start is measured up to `ready`)
 
-    emit_ready(torch)
+    # --selftest: one small operation on the GPU first (protocol.gpu_selftest); a failure exits there.
+    emit_ready(torch, P.gpu_selftest(torch) if args.selftest else None)
     if args.selftest:
         return
 
