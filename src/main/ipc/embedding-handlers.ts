@@ -94,6 +94,7 @@ export async function handleEmbeddingModelsList(
           maxTokens: m.maxTokens,
           sizeLabel: m.sizeLabel,
           sizeBytes: m.sizeBytes,
+          licence: m.licence,
           downloaded,
           modelPath: downloaded ? getEmbeddingModelDir(m.id) : undefined,
         };

@@ -1,3 +1,5 @@
+import type { ModelLicence } from '../shared/model-library/licence';
+
 export type EmbeddingModelSize = 'small' | 'medium';
 
 export interface EmbeddingModelDefinition {
@@ -13,6 +15,8 @@ export interface EmbeddingModelDefinition {
   sizeLabel: string;
   /** HuggingFace repo ID, e.g. "Xenova/all-MiniLM-L6-v2" */
   hfRepoId: string;
+  /** The licence the source repo states (L1). Required: a new entry without one does not compile. */
+  licence: ModelLicence;
   /** Files to download from the HF repo */
   files: string[];
   /** If true, model is excluded from the UI */
