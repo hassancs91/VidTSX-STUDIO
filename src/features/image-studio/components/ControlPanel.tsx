@@ -6,6 +6,7 @@ import { ASPECT_RATIO_KEYS } from '../services/aspect-ratios';
 import { STYLE_PRESETS as DEFAULT_STYLE_PRESETS, CONTENT_PRESETS as DEFAULT_CONTENT_PRESETS } from '../services/style-presets';
 import { ImageInput } from './ImageInput';
 import { ReferenceImageLibrary } from '@shared/components/ReferenceImageLibrary';
+import { LocalReferenceGuard } from './LocalReferenceGuard';
 import { BulkControlPanel } from './BulkControlPanel';
 import { AdvancedParamsSection } from './AdvancedParamsSection';
 import { LOOK } from './prism-look';
@@ -317,11 +318,13 @@ export function ControlPanel({
 
             {/* Reference image library (reference mode) */}
             {mode === 'reference' && (
-              <ReferenceImageLibrary
-                onEnabledImagesChange={onInputImagesChange}
-                pendingEnable={pendingUseAsInput}
-                onConsumePendingEnable={onConsumePendingUseAsInput}
-              />
+              <LocalReferenceGuard activeProvider={activeProvider} activeReferenceCount={inputImages.length}>
+                <ReferenceImageLibrary
+                  onEnabledImagesChange={onInputImagesChange}
+                  pendingEnable={pendingUseAsInput}
+                  onConsumePendingEnable={onConsumePendingUseAsInput}
+                />
+              </LocalReferenceGuard>
             )}
 
             {/* Provider */}

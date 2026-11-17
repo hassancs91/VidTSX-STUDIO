@@ -8,6 +8,7 @@ import { parseBulkJson, validateBulkPrompts } from '../services/bulk-generation'
 import { useBulkGeneration } from '../hooks/useBulkGeneration';
 import { BulkJobLog } from './BulkJobLog';
 import { ReferenceImageLibrary } from '@shared/components/ReferenceImageLibrary';
+import { LocalReferenceGuard } from './LocalReferenceGuard';
 import type { ImageModelInfoIpc, ContentPresetSetting, StylePresetSetting } from '../../../shared/ipc/types';
 import type { ImageStudioEntry } from '../../../shared/ipc/types';
 import { LOOK } from './prism-look';
@@ -300,7 +301,9 @@ export function BulkControlPanel({
         </div>
 
         {/* Reference images */}
-        <ReferenceImageLibrary onEnabledImagesChange={setReferenceImages} />
+        <LocalReferenceGuard activeProvider={activeProvider} activeReferenceCount={referenceImages.length}>
+          <ReferenceImageLibrary onEnabledImagesChange={setReferenceImages} />
+        </LocalReferenceGuard>
 
         {/* Shared settings */}
         {/* Content preset */}
