@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Button, ReferenceImageLibrary, VideoModelFields } from '@shared/components';
 import type { VideoModelInfoIpc, VideoProviderInfo } from '@shared/ipc/types';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { LocalVideoExperimentalNote } from './LocalVideoExperimentalNote';
 import { ReferenceMediaPicker } from './ReferenceMediaPicker';
 import {
@@ -190,8 +191,9 @@ export function VideoControlPanel({
         {providers.length > 1 && (
           <div>
             <div className={`text-[10px] mb-1 ${LOOK.label}`}>Provider</div>
-            <select
-              className={`w-full px-2 py-1.5 text-[12px] cursor-pointer ${LOOK.field}`}
+            <NativeSelect
+              className="text-[12px]"
+              wrapperClassName="w-full"
               value={selectedProvider ?? ''}
               onChange={(e) => onProviderChange(e.target.value)}
               disabled={isSubmitting}
@@ -201,7 +203,7 @@ export function VideoControlPanel({
                   {p.name}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         )}
 
@@ -210,8 +212,9 @@ export function VideoControlPanel({
         {/* Model */}
         <div>
           <div className={`text-[10px] mb-1 ${LOOK.label}`}>Model</div>
-          <select
-            className={`w-full px-2 py-1.5 text-[12px] cursor-pointer ${LOOK.field}`}
+          <NativeSelect
+            className="text-[12px]"
+            wrapperClassName="w-full"
             value={modelId}
             onChange={(e) => setModelId(e.target.value)}
             disabled={modelsLoading || models.length === 0}
@@ -227,7 +230,7 @@ export function VideoControlPanel({
                 {modelsLoading ? 'Loading models…' : 'No models available'}
               </option>
             )}
-          </select>
+          </NativeSelect>
         </div>
 
         {/* Frames — the image-to-video route */}
