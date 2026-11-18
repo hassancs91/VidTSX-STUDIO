@@ -540,6 +540,7 @@ export interface ElectronAPI {
   studioFilterModule: (data: import('../../shared/ipc/types').StudioFilterModuleRequest) => Promise<import('../../shared/ipc/types').StudioFilterModuleResponse>;
   studioPackPackageInspect: (data: import('../../shared/ipc/types').StudioPackPackageInspectRequest) => Promise<import('../../shared/ipc/types').StudioPackPackageInspectResponse>;
   studioPackPackageInstall: (data: import('../../shared/ipc/types').StudioPackPackageInstallRequest) => Promise<import('../../shared/ipc/types').StudioPackPackageInstallResponse>;
+  studioPackItemRemove: (data: import('../../shared/ipc/types').StudioPackItemRemoveRequest) => Promise<import('../../shared/ipc/types').StudioPackItemRemoveResponse>;
   studioPackPackagePending: () => Promise<import('../../shared/ipc/types').StudioPackPackagePendingResponse>;
   onStudioPackPackageOpenFile: (callback: () => void) => () => void;
   studioPackagePlan: (data: import('../../shared/ipc/types').StudioPackagePlanRequest) => Promise<import('../../shared/ipc/types').StudioPackagePlanResponse>;

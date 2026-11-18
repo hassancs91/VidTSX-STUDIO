@@ -13,17 +13,24 @@ import { PACK_DROP_ACCEPT } from '@shared/package-drop';
 import type { StudioTransitionInfo } from '@shared/ipc/types';
 import { useTransitionComponents, type TransitionList } from '../hooks/useTransitions';
 import { usePackImportQueue } from '../hooks/usePackImport';
+import { usePackItemRemove } from '../hooks/usePackItemRemove';
 import { JOIN_WARNING_TEXT, type JoinTargetInfo } from '../services/join-status';
+import { showsRemove, type PackUseTimeline } from '../services/pack-item-remove';
 import { MIN_TRANSITION_DURATION } from '../services/transition-ops';
 import { formatDuration } from '../services/format-time';
 import { Field, NumberField } from './inspector-controls';
 import { TransitionCard } from './TransitionCard';
 import { ImportPackDialog } from './ImportPackDialog';
+import { RemovableCard } from './RemovableCard';
+import { RemovePackItemDialog } from './RemovePackItemDialog';
 import { NATIVE_CARDS, cardCompositionSize } from './transition-demo-scenes';
 import { LOOK } from './prism-look';
 
 interface Props {
   list: TransitionList;
+  /** The open timeline: the Remove confirm counts the joins that use a
+   *  transition. Not given = not known, and the confirm claims nothing about it. */
+  timeline?: PackUseTimeline;
   /** The join a card click applies to; null = nothing selected. */
   target: JoinTargetInfo | null;
   /** Project frame size — cards preview in its aspect. */
@@ -50,7 +57,7 @@ function groupByPack(transitions: readonly StudioTransitionInfo[]) {
   return [...groups.entries()].map(([packId, group]) => ({ packId, ...group }));
 }
 
-export function TransitionsPanel({ list, target, width, height, onApply, onDuration, onRemove }: Props) {
+export function TransitionsPanel({ list, timeline, target, width, height, onApply, onDuration, onRemove }: Props) {
   const { transitions, installed, loading, refresh } = list;
   // Every open re-scans the pack roots: a folder-dropped pack appears here.
   useEffect(() => {
@@ -61,6 +68,8 @@ export function TransitionsPanel({ list, target, width, height, onApply, onDurat
   // dialog then reads the file itself (and shows why when it can't).
   const { showToast } = useToast();
   const { current: importPath, open: openImport, close: closeImport } = usePackImportQueue();
+  // Remove on an installed card (B-inv-9); never while the import dialog is up.
+  const remove = usePackItemRemove('transition', timeline ?? null, importPath !== null);
   const pickPackage = useCallback(async () => {
     const result = await window.api.studioPackPackageInspect({ pick: ['transition'] });
     if (result.filePath) openImport([result.filePath]);
@@ -200,21 +209,31 @@ export function TransitionsPanel({ list, target, width, height, onApply, onDurat
         groups.map((group) => (
           <Section key={group.packId} title={group.name}>
             <div className="grid grid-cols-2 gap-1.5" data-transition-pack={group.packId}>
-              {group.items.map((t) => (
-                <TransitionCard
-                  key={t.kind}
-                  kind={t.kind}
-                  name={t.name}
-                  {...(t.description ? { description: t.description } : {})}
-                  {...(t.usage ? { usage: t.usage } : {})}
-                  durationSeconds={t.durationSeconds}
-                  heavy={t.sceneCopies === 'multi'}
-                  component={components?.[t.kind]}
-                  active={currentKind === t.kind}
-                  blockedReason={blockedFor(false)}
-                  {...shared}
-                />
-              ))}
+              {group.items.map((t) => {
+                const item = (
+                  <TransitionCard
+                    key={t.kind}
+                    kind={t.kind}
+                    name={t.name}
+                    {...(t.description ? { description: t.description } : {})}
+                    {...(t.usage ? { usage: t.usage } : {})}
+                    durationSeconds={t.durationSeconds}
+                    heavy={t.sceneCopies === 'multi'}
+                    component={components?.[t.kind]}
+                    active={currentKind === t.kind}
+                    blockedReason={blockedFor(false)}
+                    {...shared}
+                  />
+                );
+                // Only an installed item can go: main marks those rows.
+                return showsRemove(t) ? (
+                  <RemovableCard key={t.kind} kind={t.kind} name={t.name} onRemove={() => remove.ask(t)}>
+                    {item}
+                  </RemovableCard>
+                ) : (
+                  item
+                );
+              })}
             </div>
           </Section>
         ))
@@ -233,6 +252,15 @@ export function TransitionsPanel({ list, target, width, height, onApply, onDurat
       </Section>
 
       {importPath && <ImportPackDialog key={importPath} filePath={importPath} onClose={closeImport} />}
+      {remove.pending && (
+        <RemovePackItemDialog
+          kind={remove.pending.row.kind}
+          confirm={remove.pending.confirm}
+          busy={remove.busy}
+          onConfirm={() => void remove.confirm()}
+          onCancel={remove.cancel}
+        />
+      )}
     </div>
   );
 }
