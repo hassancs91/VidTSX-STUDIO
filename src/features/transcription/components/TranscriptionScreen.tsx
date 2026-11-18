@@ -1,4 +1,5 @@
 import { Button, ProgressBar } from '@shared/components';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useTranscription, type EngineChoice } from '../hooks/useTranscription';
 import { useTranscriptionProjects } from '../hooks/useTranscriptionProjects';
 import { TranscriptViewer } from './TranscriptViewer';
@@ -10,8 +11,6 @@ import { LOOK } from './prism-look';
 function goToAiModels() {
   window.dispatchEvent(new CustomEvent('vidtsx:navigate', { detail: { screen: 'ai-models', section: 'audio' } }));
 }
-
-const selectClass = `w-full px-2 py-1.5 text-[12px] cursor-pointer ${LOOK.field}`;
 
 // Icons
 const MicrophoneIcon = () => (
@@ -280,8 +279,9 @@ export function TranscriptionScreen() {
           {selectedFile && engine === 'whisper' && (
             <div className="mt-4">
               <label className="block text-[11px] text-text-muted mb-1">Model</label>
-              <select
-                className={selectClass}
+              <NativeSelect
+                className="text-[12px]"
+                wrapperClassName="w-full"
                 value={selectedModel}
                 onChange={(e) => setSelectedModel(e.target.value)}
                 disabled={isProcessing || downloadedModels.length === 0}
@@ -295,7 +295,7 @@ export function TranscriptionScreen() {
                     </option>
                   ))
                 )}
-              </select>
+              </NativeSelect>
               {downloadedModels.length === 0 && (
                 <div className="text-[10px] text-text-dim mt-1">
                   Download a model in AI Models &rarr; Audio to start transcribing
@@ -308,8 +308,9 @@ export function TranscriptionScreen() {
           {selectedFile && engine === 'cloud' && (
             <div className="mt-4">
               <label className="block text-[11px] text-text-muted mb-1">Model</label>
-              <select
-                className={selectClass}
+              <NativeSelect
+                className="text-[12px]"
+                wrapperClassName="w-full"
                 value={cloudModelId}
                 onChange={(e) => setCloudModelId(e.target.value)}
                 disabled={isProcessing}
@@ -319,7 +320,7 @@ export function TranscriptionScreen() {
                     {m.name}{m.priceText ? ` · ${m.priceText}` : ''}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
               {cloudEntry && !cloudEntry.features.wordTimestamps && (
                 <div className="text-[10px] text-text-dim mt-1">
                   Plain text only — no word timestamps (not usable for captions)
@@ -357,8 +358,9 @@ export function TranscriptionScreen() {
           {selectedFile && (
             <div className="mt-3">
               <label className="block text-[11px] text-text-muted mb-1">Language</label>
-              <select
-                className={selectClass}
+              <NativeSelect
+                className="text-[12px]"
+                wrapperClassName="w-full"
                 value={selectedLanguage}
                 onChange={(e) => setSelectedLanguage(e.target.value)}
                 disabled={isProcessing}
@@ -371,7 +373,7 @@ export function TranscriptionScreen() {
                     {lang.name}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
           )}
 
