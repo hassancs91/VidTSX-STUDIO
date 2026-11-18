@@ -7,6 +7,7 @@ import {
 } from './stray-file-drop';
 
 interface FakeDrag extends FileDragEventLike {
+  dataTransfer: { types: string[]; dropEffect: string } | null;
   prevented: number;
 }
 
@@ -40,25 +41,30 @@ describe('isStrayFileDrag', () => {
 });
 
 describe('refuseStrayFileDrag', () => {
-  it('stops the default (the window opening the file) and shows that nothing takes it here', () => {
+  it('stops the default (the window opening the file)', () => {
     const event = drag(['Files']);
     expect(refuseStrayFileDrag(event)).toBe(true);
     expect(event.prevented).toBe(1);
-    expect(event.dataTransfer?.dropEffect).toBe('none');
+  });
+
+  // The TSX workspace listens on `window` itself and is registered AFTER the
+  // guard, so it runs after it: with dropEffect 'none' its drop would never come.
+  it('leaves dropEffect alone, so a zone that runs after the guard still gets its drop', () => {
+    const event = drag(['Files']);
+    refuseStrayFileDrag(event);
+    expect(event.dataTransfer?.dropEffect).toBe('copy');
   });
 
   it('does not touch a drag a zone took', () => {
     const event = drag(['Files'], true);
     expect(refuseStrayFileDrag(event)).toBe(false);
     expect(event.prevented).toBe(0);
-    expect(event.dataTransfer?.dropEffect).toBe('copy');
   });
 
   it('does not touch the app’s own drags', () => {
     const event = drag(['application/x-vidtsx-asset']);
     expect(refuseStrayFileDrag(event)).toBe(false);
     expect(event.prevented).toBe(0);
-    expect(event.dataTransfer?.dropEffect).toBe('copy');
   });
 });
 
@@ -82,7 +88,7 @@ describe('installStrayFileDropGuard', () => {
       const event = drag(['Files']);
       listeners.get(type)?.(event);
       expect(event.prevented).toBe(1);
-      expect(event.dataTransfer?.dropEffect).toBe('none');
+      expect(event.dataTransfer?.dropEffect).toBe('copy');
     }
   });
 });
