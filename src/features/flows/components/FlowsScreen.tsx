@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from 'react';
 import { Workflow } from 'lucide-react';
 import type { FlowImportPreview } from '@shared/ipc/types';
 import { isFeatureEnabled } from '@shared/feature-flags';
+import { PACKAGE_DROP_OVER_STYLE } from '@shared/hooks/usePackageDropZone';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { useFlowProjects } from '../hooks/useFlowProjects';
+import { useFlowDropImport } from '../hooks/useFlowDropImport';
 import { FREEZE_EVENT, pendingFreezeFromEvent, takePendingFreeze, type PendingFreeze } from '../services/pending-freeze';
 import { FLOWS_OPEN_EVENT, handoffFromEvent, takePendingHandoff, type FlowHandoff } from '../services/pending-handoff';
 import { FlowProjectList } from './FlowProjectList';
@@ -165,6 +167,11 @@ function FlowsScreenInner() {
     [refresh, showToast],
   );
 
+  // B-inv-8 / X-F2a: a .vidtsxflow dropped on the gallery takes the same route
+  // as Import: the path alone, so main asks and only the dialog's Install confirms.
+  const onDropMessage = useCallback((message: string) => showToast(message, 'error'), [showToast]);
+  const drop = useFlowDropImport(importFlow, consent !== null, onDropMessage);
+
   // A double-clicked `.vidtsxflow` parks in main until this screen claims it
   // — on mount, and again whenever the screen becomes active.
   useEffect(() => {
@@ -246,7 +253,7 @@ function FlowsScreenInner() {
         <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">Flows</span>
         {error && <span className="text-[11px] text-accent-red">{error}</span>}
       </div>
-      <div className="flex-1 min-h-0">
+      <div className="flex-1 min-h-0" style={drop.over ? PACKAGE_DROP_OVER_STYLE : undefined} {...drop.zoneProps}>
         {status === 'loading' ? (
           <div className="flex items-center justify-center h-full text-text-muted text-sm">Loading…</div>
         ) : (

@@ -97,3 +97,13 @@ export function enqueueDropPaths(queue: readonly string[], added: readonly strin
   for (const filePath of added) if (!next.includes(filePath)) next.push(filePath);
   return next;
 }
+
+/**
+ * The next waiting path and the list after it. Null while the zone is blocked
+ * (an import is running, or its question is still open) or nothing waits.
+ */
+export function takeNextDrop(queue: readonly string[], blocked: boolean): { next: string; rest: string[] } | null {
+  const [next, ...rest] = queue;
+  if (blocked || next === undefined) return null;
+  return { next, rest };
+}

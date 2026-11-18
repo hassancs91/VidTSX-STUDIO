@@ -8,7 +8,31 @@ import {
   packageKindOf,
   planPackageDrop,
   resolvePackageDrop,
+  takeNextDrop,
 } from './package-drop';
+
+describe('takeNextDrop', () => {
+  it('takes the first waiting path and leaves the rest, in drop order', () => {
+    const queue = ['C:\\a.vidtsxflow', 'C:\\b.vidtsxflow', 'C:\\c.vidtsxflow'];
+    expect(takeNextDrop(queue, false)).toEqual({
+      next: 'C:\\a.vidtsxflow',
+      rest: ['C:\\b.vidtsxflow', 'C:\\c.vidtsxflow'],
+    });
+    expect(queue).toHaveLength(3);
+  });
+
+  it('takes nothing while an import runs or its question is open', () => {
+    expect(takeNextDrop(['C:\\a.vidtsxflow', 'C:\\b.vidtsxflow'], true)).toBeNull();
+  });
+
+  it('takes nothing from an empty list', () => {
+    expect(takeNextDrop([], false)).toBeNull();
+  });
+
+  it('empties the list with the last path', () => {
+    expect(takeNextDrop(['C:\\a.vidtsxflow'], false)).toEqual({ next: 'C:\\a.vidtsxflow', rest: [] });
+  });
+});
 
 describe('PACKAGE_DROP_EXT', () => {
   it('is each package’s own extension', () => {
