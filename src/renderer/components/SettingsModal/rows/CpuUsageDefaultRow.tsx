@@ -1,4 +1,5 @@
 import type { RenderCpuUsage } from '@shared/ipc/types';
+import { NativeSelect } from '../../NativeSelect';
 
 const CPU_USAGE_SETTING_OPTIONS: { value: RenderCpuUsage; label: string; hint: string }[] = [
   { value: 'low', label: 'Low — 25%', hint: 'Machine stays fully usable' },
@@ -27,8 +28,8 @@ export function CpuUsageDefaultRow({
             Pre-selected in the render settings modal. Override per-render if needed.
           </div>
         </div>
-        <select
-          className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer"
+        <NativeSelect
+          className="text-[12px]"
           value={renderDefaultCpuUsage}
           onChange={(e) => void setRenderDefaultCpuUsage(e.target.value as RenderCpuUsage)}
           disabled={settingsLoading}
@@ -36,7 +37,7 @@ export function CpuUsageDefaultRow({
           {CPU_USAGE_SETTING_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
     </div>
   );

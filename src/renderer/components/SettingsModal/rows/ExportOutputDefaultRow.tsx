@@ -4,8 +4,7 @@ import {
   type RenderQualityLevel,
   type ResolutionPresetId,
 } from '@shared/render-presets';
-
-const SELECT = 'bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer shrink-0';
+import { NativeSelect } from '../../NativeSelect';
 
 /**
  * Settings › Rendering — the Output the Studio Export dialog starts on
@@ -36,8 +35,8 @@ export function ExportOutputDefaultRow({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <select
-            className={SELECT}
+          <NativeSelect
+            wrapperClassName="shrink-0" className="text-[12px]"
             value={renderDefaultExportResolution}
             onChange={(e) => void setRenderDefaultExportOutput({ resolution: e.target.value as ResolutionPresetId, quality: renderDefaultExportQuality })}
             disabled={settingsLoading}
@@ -47,9 +46,9 @@ export function ExportOutputDefaultRow({
             {EXPORT_RESOLUTION_PRESETS.map((p) => (
               <option key={p.value} value={p.value}>{p.label}</option>
             ))}
-          </select>
-          <select
-            className={SELECT}
+          </NativeSelect>
+          <NativeSelect
+            wrapperClassName="shrink-0" className="text-[12px]"
             value={renderDefaultExportQuality}
             onChange={(e) => void setRenderDefaultExportOutput({ resolution: renderDefaultExportResolution, quality: e.target.value as RenderQualityLevel })}
             disabled={settingsLoading}
@@ -58,7 +57,7 @@ export function ExportOutputDefaultRow({
             {RENDER_QUALITY_OPTIONS.map((q) => (
               <option key={q.value} value={q.value}>{q.label}</option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       </div>
     </div>

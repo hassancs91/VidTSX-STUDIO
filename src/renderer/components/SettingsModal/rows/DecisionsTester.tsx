@@ -2,6 +2,7 @@ import { Button, TextInput } from '@shared/components';
 import { TESTER_FAMILIES, TESTER_PROVIDERS } from '@shared/decisions-tester-form';
 import type { DecisionProviderChoice, DecisionTaskFamily } from '@shared/types/decisions';
 import { useDecisionsTester } from '../../../hooks/useDecisionsTester';
+import { NativeSelect } from '../../NativeSelect';
 
 const field =
   'w-full bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[11px] text-text-primary text-ellipsis outline-none focus:border-accent';
@@ -20,23 +21,23 @@ export function DecisionsTester() {
       <textarea className={`${field} min-h-[56px]`} placeholder="State — the evidence the question is about"
         value={form.state} onChange={(e) => setField('state', e.target.value)} data-decisions-tester-state />
       <div className="flex gap-2">
-        <select className={field} value={form.type} aria-label="Question type"
+        <NativeSelect wrapperClassName="w-full" className="text-[11px] text-ellipsis" value={form.type} aria-label="Question type"
           onChange={(e) => setField('type', e.target.value === 'noul' ? 'noul' : 'choice')}>
           <option value="choice">Pick one (choice)</option>
           <option value="noul">Yes / no (noul)</option>
-        </select>
-        <select className={field} value={form.provider} aria-label="Provider"
+        </NativeSelect>
+        <NativeSelect wrapperClassName="w-full" className="text-[11px] text-ellipsis" value={form.provider} aria-label="Provider"
           onChange={(e) => setField('provider', e.target.value as DecisionProviderChoice)}>
           {TESTER_PROVIDERS.map((p) => (
             <option key={p.value} value={p.value}>{p.label}</option>
           ))}
-        </select>
-        <select className={field} value={form.family} aria-label="Task family"
+        </NativeSelect>
+        <NativeSelect wrapperClassName="w-full" className="text-[11px] text-ellipsis" value={form.family} aria-label="Task family"
           onChange={(e) => setField('family', e.target.value as DecisionTaskFamily)}>
           {TESTER_FAMILIES.map((f) => (
             <option key={f.value} value={f.value}>{f.label}</option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
       <TextInput value={form.instructions} placeholder="Question instructions" aria-label="Question instructions"
         onChange={(e) => setField('instructions', e.target.value)} className="w-full" />

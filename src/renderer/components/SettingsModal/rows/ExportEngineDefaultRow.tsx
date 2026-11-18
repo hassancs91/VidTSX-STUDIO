@@ -1,4 +1,5 @@
 import { EXPORT_ENGINES, type ExportEngineId } from '@shared/studio/export-engines';
+import { NativeSelect } from '../../NativeSelect';
 
 /**
  * Settings › Rendering — the Studio export engine the Export dialog starts
@@ -29,8 +30,8 @@ export function ExportEngineDefaultRow({
           </div>
           <div className="text-[10px] text-text-dim mt-1 italic">{current.description}</div>
         </div>
-        <select
-          className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer shrink-0"
+        <NativeSelect
+          wrapperClassName="shrink-0" className="text-[12px]"
           value={renderDefaultExportEngine}
           onChange={(e) => void setRenderDefaultExportEngine(e.target.value as ExportEngineId)}
           disabled={settingsLoading}
@@ -38,7 +39,7 @@ export function ExportEngineDefaultRow({
           {EXPORT_ENGINES.map((opt) => (
             <option key={opt.id} value={opt.id}>{opt.label}</option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
     </div>
   );

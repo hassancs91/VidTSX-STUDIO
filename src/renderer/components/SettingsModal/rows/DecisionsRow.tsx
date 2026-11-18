@@ -16,6 +16,7 @@ import {
 } from '@shared/decisions-view';
 import { useDecisionsSettings } from '../../../hooks/useDecisionsSettings';
 import { DecisionsTester } from './DecisionsTester';
+import { NativeSelect } from '../../NativeSelect';
 
 const MODES: { value: DecisionsMode; label: string }[] = [
   { value: 'auto', label: 'Auto (default) — the first ready provider in the order' },
@@ -62,8 +63,8 @@ export function DecisionsRow() {
           )}
         </div>
 
-        <select
-          className="min-w-0 bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer"
+        <NativeSelect
+          wrapperClassName="min-w-0" className="text-[12px]"
           value={status?.mode ?? 'auto'}
           onChange={(e) => void apply({ mode: e.target.value as DecisionsMode })}
           disabled={busy}
@@ -75,7 +76,7 @@ export function DecisionsRow() {
               {opt.label}
             </option>
           ))}
-        </select>
+        </NativeSelect>
 
         <div className="flex flex-col gap-1" data-decisions-order>
           {views.map((v) => (

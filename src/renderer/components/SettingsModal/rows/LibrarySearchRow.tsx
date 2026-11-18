@@ -2,6 +2,7 @@ import { Button } from '@shared/components';
 import { effectiveModeLabel, modelSizeLabel, vectorStateLabel } from '@shared/library-search-text';
 import type { LibrarySearchChoice } from '@shared/types/library-search';
 import { useLibrarySearchSettings } from '../../../hooks/useLibrarySearchSettings';
+import { NativeSelect } from '../../NativeSelect';
 
 /** The ladder (design §4). Auto is the default (unset); the rerank rung is only ever an explicit choice (LS-r7). */
 const CHOICES: { value: LibrarySearchChoice; label: string }[] = [
@@ -56,8 +57,8 @@ export function LibrarySearchRow() {
               {downloading ? `Downloading… ${percent}%` : `Download (${size})`}
             </Button>
           )}
-          <select
-            className="min-w-0 flex-1 bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer"
+          <NativeSelect
+            wrapperClassName="min-w-0 flex-1" className="text-[12px]"
             value={status?.choice ?? 'auto'}
             onChange={(e) => void setChoice(e.target.value as LibrarySearchChoice)}
             disabled={!status}
@@ -68,7 +69,7 @@ export function LibrarySearchRow() {
                 {opt.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       </div>
     </div>

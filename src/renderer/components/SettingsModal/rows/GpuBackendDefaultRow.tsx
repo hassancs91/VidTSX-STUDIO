@@ -1,5 +1,6 @@
 import { GPU_BACKEND_OPTIONS } from '@shared/components/RenderSettingsModal';
 import type { RenderGpuBackend } from '@shared/ipc/types';
+import { NativeSelect } from '../../NativeSelect';
 
 export function GpuBackendDefaultRow({
   renderDefaultGpuBackend,
@@ -26,8 +27,8 @@ export function GpuBackendDefaultRow({
           </div>
           <div className="text-[10px] text-text-dim mt-1 italic">{hint}</div>
         </div>
-        <select
-          className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[12px] text-text-primary outline-none focus:border-accent cursor-pointer shrink-0"
+        <NativeSelect
+          wrapperClassName="shrink-0" className="text-[12px]"
           value={renderDefaultGpuBackend}
           onChange={(e) => void setRenderDefaultGpuBackend(e.target.value as RenderGpuBackend)}
           disabled={settingsLoading}
@@ -35,7 +36,7 @@ export function GpuBackendDefaultRow({
           {GPU_BACKEND_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>{opt.label}</option>
           ))}
-        </select>
+        </NativeSelect>
       </div>
     </div>
   );
