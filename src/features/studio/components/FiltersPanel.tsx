@@ -16,11 +16,15 @@ import type { FilterCategory, StudioClip, StudioTimeline } from '../types';
 import type { TimelineAction } from '../hooks/useTimeline';
 import { useFilterDefinitions, type FilterList } from '../hooks/useFilters';
 import { usePackImportQueue } from '../hooks/usePackImport';
+import { usePackItemRemove } from '../hooks/usePackItemRemove';
 import { isEffectClipKind } from '../services/effect-ops';
 import { EFFECT_WARNING_TEXT } from '../services/filter-status';
+import { showsRemove } from '../services/pack-item-remove';
 import { findClip } from '../services/timeline-ops';
 import { FilterCard } from './FilterCard';
 import { ImportPackDialog } from './ImportPackDialog';
+import { RemovableCard } from './RemovableCard';
+import { RemovePackItemDialog } from './RemovePackItemDialog';
 import { LOOK } from './prism-look';
 
 interface Props {
@@ -90,6 +94,9 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
   // reads the file itself (and shows why when it can't).
   const { showToast } = useToast();
   const { current: importPath, open: openImport, close: closeImport } = usePackImportQueue();
+  // Remove one installed item from this computer (not `remove` below, which
+  // takes the slot off the selected clips). The pack kind is 'filter' on both tabs.
+  const itemRemove = usePackItemRemove('filter', timeline, importPath !== null);
   const pickPackage = useCallback(async () => {
     const result = await window.api.studioPackPackageInspect({ pick: ['filter'] });
     if (result.filePath) openImport([result.filePath]);
@@ -196,22 +203,31 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
         groups.map((group) => (
           <Section key={group.packId} title={group.name}>
             <div className="grid grid-cols-2 gap-1.5" data-filter-pack={group.packId}>
-              {group.items.map((item) => (
-                <FilterCard
-                  key={item.kind}
-                  kind={item.kind}
-                  name={item.name}
-                  {...(item.tagline ? { tagline: item.tagline } : {})}
-                  {...(item.description ? { description: item.description } : {})}
-                  animated={item.animated}
-                  heavy={item.heavy}
-                  definition={definitions?.[item.kind]}
-                  active={currentKind === item.kind}
-                  blockedReason={blockedReason}
-                  onVisible={onVisible}
-                  onPick={apply}
-                />
-              ))}
+              {group.items.map((item) => {
+                const card = (
+                  <FilterCard
+                    key={item.kind}
+                    kind={item.kind}
+                    name={item.name}
+                    {...(item.tagline ? { tagline: item.tagline } : {})}
+                    {...(item.description ? { description: item.description } : {})}
+                    animated={item.animated}
+                    heavy={item.heavy}
+                    definition={definitions?.[item.kind]}
+                    active={currentKind === item.kind}
+                    blockedReason={blockedReason}
+                    onVisible={onVisible}
+                    onPick={apply}
+                  />
+                );
+                return showsRemove(item) ? (
+                  <RemovableCard key={item.kind} kind={item.kind} name={item.name} onRemove={() => itemRemove.ask(item)}>
+                    {card}
+                  </RemovableCard>
+                ) : (
+                  card
+                );
+              })}
             </div>
           </Section>
         ))
@@ -230,6 +246,15 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
       </Section>
 
       {importPath && <ImportPackDialog key={importPath} filePath={importPath} onClose={closeImport} />}
+      {itemRemove.pending && (
+        <RemovePackItemDialog
+          kind={itemRemove.pending.row.kind}
+          confirm={itemRemove.pending.confirm}
+          busy={itemRemove.busy}
+          onConfirm={() => void itemRemove.confirm()}
+          onCancel={itemRemove.cancel}
+        />
+      )}
     </div>
   );
 }

@@ -1361,6 +1361,7 @@ export function EditorShell({ projectId, onBack }: Props) {
             renderTransitions={() => (
               <TransitionsPanel
                 list={transitionList}
+                timeline={tl.timeline}
                 target={joinTarget}
                 width={project.settings.width}
                 height={project.settings.height}
