@@ -197,8 +197,9 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
           {getStatusText()}
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-1.5 ml-2">
+        {/* Actions — one fixed column (its widest state is three buttons, 194 px),
+            so the bar and the status sit at the same x in every row state */}
+        <div className="flex items-center justify-end gap-1.5 ml-2 min-w-[200px] shrink-0">
           {(job.status === 'rendering' || job.status === 'queued') && (
             <Button variant="secondary" onClick={() => onCancel(job.id)}>
               Cancel
