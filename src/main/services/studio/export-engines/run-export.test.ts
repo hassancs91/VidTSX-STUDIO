@@ -220,7 +220,7 @@ describe('runStudioExport', () => {
     it('keeps the rendered video next to the output and names its path in the error; the scratch still goes', async () => {
       engineWritesVideoFile();
       vi.mocked(finishExport).mockRejectedValueOnce(new Error(muxError));
-      await expect(run('job-mux')).rejects.toThrow(`${muxError} The rendered video was kept: ${keptFor('job-mux')}`);
+      await expect(run('job-mux')).rejects.toMatchObject({ message: `The rendered video was kept: ${keptFor('job-mux')}\n\nThe export stopped at its last step: ${muxError}` });
       expect(await fs.readFile(keptFor('job-mux'), 'utf8')).toBe('rendered frames');
       await expect(fs.access(scratchOf('job-mux'))).rejects.toThrow();
     });
@@ -235,9 +235,13 @@ describe('runStudioExport', () => {
       ffmpeg.run.mockImplementation(async (_binary: string, args: string[]) => {
         await fs.writeFile(args[args.length - 1], 'joined pieces');
       });
-      vi.mocked(finishExport).mockRejectedValueOnce(new Error('ffmpeg exited with code 1'));
+      // X162: the error leads with where the video is and carries ffmpeg's last line; the whole text stays in `cause`.
+      const muxFailure = new Error("ffmpeg exited with code 4294967283: Input #0, concat, from 'pieces.txt':\n  Stream #0:0: Video: h264\nError opening output files: Permission denied\n");
+      vi.mocked(finishExport).mockRejectedValueOnce(muxFailure);
       const kept = keptFor('job-mux-pieces');
-      await expect(run('job-mux-pieces')).rejects.toThrow(`ffmpeg exited with code 1. The rendered video was kept, without its sound: ${kept}`);
+      const failure: unknown = await run('job-mux-pieces').catch((err: unknown) => err);
+      expect(failure).toMatchObject({ message: `The rendered video was kept, without its sound: ${kept}\n\nThe export stopped at its last step: Error opening output files: Permission denied` });
+      expect(failure instanceof Error ? failure.cause : undefined).toBe(muxFailure);
       const args = ffmpeg.run.mock.calls[0][1] as string[];
       expect(args.slice(args.indexOf('-f'), args.indexOf('-i') + 2)).toEqual(['-f', 'concat', '-safe', '0', '-i', listPath]);
       expect(args).toEqual(expect.arrayContaining(['-c:v', 'copy', '-an']));
@@ -301,7 +305,7 @@ describe('runStudioExport', () => {
     it('keeps the rendered video, picture only, and names its path in the error; no mux runs and the scratch goes', async () => {
       engineWritesPictureOnly();
       vi.mocked(renderTimelineAudio).mockRejectedValueOnce(new Error(audioError));
-      await expect(run('job-audio')).rejects.toThrow(`${audioError}. The rendered video was kept, without its sound: ${keptFor('job-audio')}`);
+      await expect(run('job-audio')).rejects.toMatchObject({ message: `The rendered video was kept, without its sound: ${keptFor('job-audio')}\n\nThe export stopped at its last step: ${audioError}` });
       expect(await fs.readFile(keptFor('job-audio'), 'utf8')).toBe('rendered frames');
       expect(finishExport).not.toHaveBeenCalled();
       await expect(fs.access(scratchOf('job-audio'))).rejects.toThrow();
@@ -314,7 +318,7 @@ describe('runStudioExport', () => {
       });
       vi.mocked(renderTimelineAudio).mockRejectedValueOnce(new Error(audioError));
       const kept = keptFor('job-audio-pieces');
-      await expect(run('job-audio-pieces')).rejects.toThrow(`${audioError}. The rendered video was kept, without its sound: ${kept}`);
+      await expect(run('job-audio-pieces')).rejects.toMatchObject({ message: `The rendered video was kept, without its sound: ${kept}\n\nThe export stopped at its last step: ${audioError}` });
       expect(await fs.readFile(kept, 'utf8')).toBe('joined pieces');
     });
 

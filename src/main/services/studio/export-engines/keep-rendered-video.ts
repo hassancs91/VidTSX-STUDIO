@@ -12,6 +12,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { logEngine } from '../../../../logging/log-engine';
 import { getFfmpegBinary, runFfmpeg } from '../ffmpeg-bin';
+import { lastFailureLine } from './failure-reason';
 import { videoInputArgs } from './finishing';
 import type { ExportEngineProduct } from './types';
 
@@ -60,18 +61,23 @@ export async function keepRenderedVideo(options: KeepRenderedVideoOptions): Prom
 }
 
 /**
- * The error to throw for a step that failed AFTER the render (the audio pass, the mux): the same
- * reason plus where the rendered video was kept. The failure itself, unchanged, when the export
- * was cancelled or the video could not be kept. `onKeeping` runs right before the keep starts.
+ * The error to throw for a step that failed AFTER the render (the audio pass, the mux). It leads
+ * with where the rendered video was kept, then gives the reason in one line (X162: ffmpeg's whole
+ * stderr sat in front of the one sentence the user needs). The whole failure text goes to the
+ * log, and the failure itself is the error's `cause`. The failure itself, unchanged, when the
+ * export was cancelled or the video could not be kept. `onKeeping` runs right before the keep starts.
  */
 export async function failureWithKeptVideo(failure: unknown, options: KeepRenderedVideoOptions, onKeeping?: () => void): Promise<unknown> {
   if (options.signal.aborted) return failure;
   onKeeping?.();
   const kept = await keepRenderedVideo(options);
   if (!kept || options.signal.aborted) return failure;
-  const reason = (failure instanceof Error ? failure.message : String(failure)).trim();
+  const failureText = failure instanceof Error ? failure.message : String(failure);
+  log.warn('The step that failed after the render, in full', { jobId: options.jobId, error: failureText });
+  const reason = lastFailureLine(failureText);
   const keptNote = kept.hasSound ? 'The rendered video was kept' : 'The rendered video was kept, without its sound';
-  return new Error(`${reason}${/[.!?…]$/.test(reason) ? '' : '.'} ${keptNote}: ${kept.path}`, { cause: failure });
+  const stopped = reason ? `The export stopped at its last step: ${reason}` : 'The export stopped at its last step.';
+  return new Error(`${keptNote}: ${kept.path}\n\n${stopped}`, { cause: failure });
 }
 
 /** A rename; a copy when the scratch and the output folder are on different drives. */
