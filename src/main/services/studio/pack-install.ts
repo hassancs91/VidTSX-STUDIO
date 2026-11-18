@@ -45,7 +45,7 @@ export interface InstallOutcome {
 const token = (): string => crypto.randomBytes(4).toString('hex');
 
 /** Write through a temp file + rename, so a reader sees the old file or the new one. */
-async function writeAtomic(target: string, content: string): Promise<void> {
+export async function writeAtomic(target: string, content: string): Promise<void> {
   const temp = `${target}.tmp-${token()}`;
   await fs.writeFile(temp, content, 'utf-8');
   try {

@@ -5,6 +5,8 @@
 // runs HERE, at resolve, not only at export — a pack is code that runs in the
 // renderer, so a file that breaks the rules never executes.
 
+import { getInstalledPacksDir } from '../services/library/library-paths';
+import { removableFlag } from '../services/studio/pack-item-remove';
 import type { IpcMainInvokeEvent } from 'electron';
 import type {
   StudioTransitionListResponse,
@@ -39,6 +41,7 @@ export async function handleStudioTransitionList(): Promise<StudioTransitionList
         ...(t.description ? { description: t.description } : {}),
         ...(t.usage ? { usage: t.usage } : {}),
         ...(t.tier ? { tier: t.tier } : {}),
+        ...removableFlag(getInstalledPacksDir(), t.filePath),
       })),
     };
   } catch (err) {

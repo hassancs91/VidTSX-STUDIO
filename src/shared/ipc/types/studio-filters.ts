@@ -31,6 +31,8 @@ export interface StudioFilterInfo {
   /** `#rrggbb`, the card's accent. */
   accent?: string;
   symbol?: string;
+  /** Installed by the user (not shipped with the app): `studioPackItemRemove` can remove it. */
+  removable?: true;
 }
 
 export interface StudioFilterListResponse {

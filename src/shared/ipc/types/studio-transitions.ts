@@ -19,6 +19,8 @@ export interface StudioTransitionInfo {
   /** 'multi' mounts a scene more than once — the card's "heavy" badge. */
   sceneCopies: SceneCopies;
   version: string;
+  /** Installed by the user (not shipped with the app): `studioPackItemRemove` can remove it. */
+  removable?: true;
 }
 
 export interface StudioTransitionListResponse {

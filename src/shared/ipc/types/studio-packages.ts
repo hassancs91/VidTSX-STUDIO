@@ -81,3 +81,42 @@ export interface StudioPackPackageInstallResponse {
 export interface StudioPackPackagePendingResponse {
   filePath?: string;
 }
+
+// Removing ONE installed item (B-inv-9). Only a row the list marks
+// `removable` can go; main never knows which projects still use it.
+
+/** Why a removal wrote nothing. */
+export type StudioPackItemRemoveCode =
+  /** Not a `<pack>/<item>` pair of safe ids, or not a transition / filter. */
+  | 'invalid-id'
+  /** The pack ships with the app. */
+  | 'built-in'
+  /** No such installed pack, no such item in it — or it was removed already. */
+  | 'not-found'
+  /** The pack's folder is a link that leaves the installed-packs folder. */
+  | 'outside-packs-folder'
+  /** The disk refused (a file held open, no permission); `error` has the text. */
+  | 'failed';
+
+export interface StudioPackItemRemoveRequest {
+  type: PackItemType;
+  /** The list row's `kind`: `<packId>/<itemId>`, e.g. 'imported/swirl'. */
+  kind: string;
+}
+
+export interface StudioPackItemRemoved {
+  type: PackItemType;
+  kind: string;
+  packId: string;
+  itemId: string;
+  /** It was the pack's last item: the pack's folder went with it. */
+  packRemoved: boolean;
+}
+
+export interface StudioPackItemRemoveResponse {
+  success: boolean;
+  removed?: StudioPackItemRemoved;
+  /** Set whenever `success` is false. */
+  code?: StudioPackItemRemoveCode;
+  error?: string;
+}

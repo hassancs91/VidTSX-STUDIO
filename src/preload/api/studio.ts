@@ -89,6 +89,8 @@ import type {
   StudioPackPackageInstallRequest,
   StudioPackPackageInstallResponse,
   StudioPackPackagePendingResponse,
+  StudioPackItemRemoveRequest,
+  StudioPackItemRemoveResponse,
   StudioFilterListResponse,
   StudioFilterModuleRequest,
   StudioFilterModuleResponse,
@@ -255,6 +257,11 @@ export const studioApi = {
     data: StudioPackPackageInstallRequest,
   ): Promise<StudioPackPackageInstallResponse> =>
     ipcRenderer.invoke(IPC.STUDIO_PACK_PACKAGE_INSTALL, data),
+  // Remove ONE installed transition or filter (a row the list marks `removable`).
+  studioPackItemRemove: (
+    data: StudioPackItemRemoveRequest,
+  ): Promise<StudioPackItemRemoveResponse> =>
+    ipcRenderer.invoke(IPC.STUDIO_PACK_ITEM_REMOVE, data),
   studioPackPackagePending: (): Promise<StudioPackPackagePendingResponse> =>
     ipcRenderer.invoke(IPC.STUDIO_PACK_PACKAGE_PENDING),
   onStudioPackPackageOpenFile: (callback: () => void): (() => void) => {

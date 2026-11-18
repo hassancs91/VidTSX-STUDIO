@@ -6,6 +6,8 @@
 // none of the banned globals, the size cap) runs at resolve, and the file is
 // served exactly as the pack shipped it.
 
+import { getInstalledPacksDir } from '../services/library/library-paths';
+import { removableFlag } from '../services/studio/pack-item-remove';
 import { createHash } from 'crypto';
 import type { IpcMainInvokeEvent } from 'electron';
 import type {
@@ -44,7 +46,7 @@ function toInfo(item: FilterItem): StudioFilterInfo {
 export async function handleStudioFilterList(): Promise<StudioFilterListResponse> {
   try {
     const items = await listFilters();
-    return { success: true, filters: items.map(toInfo) };
+    return { success: true, filters: items.map((item) => ({ ...toInfo(item), ...removableFlag(getInstalledPacksDir(), item.filePath) })) };
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : 'Failed to list filters' };
   }

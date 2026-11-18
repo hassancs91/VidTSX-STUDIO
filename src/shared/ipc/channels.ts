@@ -525,6 +525,8 @@ export const IPC = {
   STUDIO_PACK_PACKAGE_INSTALL: 'studio:pack-package:install',
   STUDIO_PACK_PACKAGE_PENDING: 'studio:pack-package:pending',
   STUDIO_PACK_PACKAGE_OPEN_FILE: 'studio:pack-package:open-file',
+  // Removing ONE installed transition or filter (B-inv-9); a built-in is refused.
+  STUDIO_PACK_ITEM_REMOVE: 'studio:pack-item:remove',
   // Studio — project notes (notes/*.md, video-10 import gap 7)
   STUDIO_NOTES_LIST: 'studio:notes:list',
   STUDIO_NOTE_READ: 'studio:note:read',
