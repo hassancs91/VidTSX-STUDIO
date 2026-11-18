@@ -13,10 +13,15 @@
 // A single word is a run of one: with under 50 ms of silence before it, it
 // gets its 50 ms the same way (X152).
 //
-// The Transcript panel has its own copy of the single-word rule, with the same
-// two numbers (`withSpokenSpans` in the studio feature's transcript-doc.ts). It
-// does not know the run rule (X134) or the borrowing: for a run, and for a word
+// The Transcript panel keeps its OWN copy of the single-word rule, with the same
+// two numbers and without the run rule or the borrowing (`withSpokenSpans` in
+// src/features/studio/services/transcript-doc.ts): for a run, and for a word
 // with under 50 ms of silence before it, the panel and the captions differ.
+// That is on purpose (X134, dropped): the delete planner's cut decisions were
+// tuned on real footage with the panel's copy (a filler stamped under 50 ms with
+// no silence before it is refused as too tight to cut). Do not import this rule
+// there without re-testing that fixture (useTextEdit.test.ts, "Remove fillers …
+// too tight").
 
 import type { SourceWord } from './caption-words';
 
