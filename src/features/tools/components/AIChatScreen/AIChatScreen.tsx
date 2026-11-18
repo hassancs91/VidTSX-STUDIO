@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useAIChat } from '../../hooks/useAIChat';
 import type { AIChatMessage } from '../../hooks/useAIChat';
 import type { ThinkingLevel } from '@shared/tsx-engine';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { MessageBubble } from './MessageBubble';
 import { DebugPanel } from './DebugPanel';
 import { THINKING_LEVELS, AGENT_TOOLS } from './constants';
@@ -102,8 +103,9 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
         </button>
         <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary flex-1">AI Chat</span>
 
-        <select
-          className="bg-app-deep border border-border-input rounded-[6px] px-1.5 py-0.5 text-[10px] text-text-primary outline-none focus:border-accent cursor-pointer"
+        <NativeSelect
+          className="text-[10px]"
+          wrapperClassName="shrink-0"
           value={chat.selectedProvider}
           onChange={(e) => chat.setSelectedProvider(e.target.value)}
           disabled={chat.loading}
@@ -115,7 +117,7 @@ export function AIChatScreen({ onBack }: AIChatScreenProps) {
               <option key={p.id} value={p.id}>{p.name}</option>
             ))
           )}
-        </select>
+        </NativeSelect>
 
         <div className="flex rounded-[4px] overflow-hidden" style={{ border: '0.5px solid var(--color-border)' }}>
           {THINKING_LEVELS.map((level, idx) => (

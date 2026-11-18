@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Button } from '@shared/components';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useLlmAITester } from '../hooks/useLlmAITester';
 
 // ─── Icons ────────────────────────────────────────────────────────────
@@ -44,8 +45,9 @@ function CompletionTab({
         {/* Model selection */}
         <div>
           <div className="text-[10px] text-text-dim mb-1">Model</div>
-          <select
-            className="w-full bg-app-base border border-border rounded-[6px] px-2 h-[28px] text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+          <NativeSelect
+            className="text-[11px]"
+            wrapperClassName="w-full"
             value={hook.selectedModelId ?? ''}
             onChange={(e) => hook.setSelectedModelId(e.target.value)}
           >
@@ -58,7 +60,7 @@ function CompletionTab({
                 </option>
               ))
             )}
-          </select>
+          </NativeSelect>
           {hook.selectedModelId && hook.activeModelId !== hook.selectedModelId && (
             <div className="text-[9px] text-text-dim mt-1">
               Model will be auto-loaded on generate
@@ -265,8 +267,9 @@ function ChatTab({
         {/* Model */}
         <div className="w-[240px]">
           <div className="text-[10px] text-text-dim mb-1">Model</div>
-          <select
-            className="w-full bg-app-base border border-border rounded-[6px] px-2 h-[28px] text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+          <NativeSelect
+            className="text-[11px]"
+            wrapperClassName="w-full"
             value={hook.selectedModelId ?? ''}
             onChange={(e) => hook.setSelectedModelId(e.target.value)}
           >
@@ -279,7 +282,7 @@ function ChatTab({
                 </option>
               ))
             )}
-          </select>
+          </NativeSelect>
         </div>
 
         {/* System prompt */}

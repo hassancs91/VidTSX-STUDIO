@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useThumbnailGenerator } from '../hooks/useThumbnailGenerator';
 
 const IDEA_OPTIONS = [3, 4, 5, 6, 8, 10, 12, 15, 20] as const;
@@ -42,16 +43,15 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
           {gen.providers.length > 0 && (
             <div className="flex flex-col gap-1">
               <label className="text-[11px] text-text-muted font-medium">AI Provider</label>
-              <select
+              <NativeSelect
                 value={gen.selectedProvider}
                 onChange={(e) => gen.setSelectedProvider(e.target.value)}
-                className="h-[30px] px-2 rounded-[6px] bg-app-surface text-[11px] text-text-primary outline-none"
-                style={{ border: '0.5px solid var(--color-border)' }}
+                className="text-[11px]"
               >
                 {gen.providers.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
           )}
 
@@ -78,16 +78,15 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
             {/* Number of ideas */}
             <div className="flex flex-col gap-1">
               <label className="text-[11px] text-text-muted font-medium">Number of Ideas</label>
-              <select
+              <NativeSelect
                 value={gen.numberOfIdeas}
                 onChange={(e) => gen.setNumberOfIdeas(Number(e.target.value))}
-                className="h-[30px] px-2 rounded-[6px] bg-app-surface text-[11px] text-text-primary outline-none"
-                style={{ border: '0.5px solid var(--color-border)' }}
+                className="text-[11px]"
               >
                 {IDEA_OPTIONS.map((n) => (
                   <option key={n} value={n}>{n}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
 
             {/* Orientation */}

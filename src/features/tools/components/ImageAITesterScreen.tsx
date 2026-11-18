@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo } from 'react';
 import { Button, ErrorBanner, ProgressBar } from '@shared/components';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useImageAITester } from '../hooks/useImageAITester';
 
 // ─── Icons ────────────────────────────────────────────────────────────
@@ -143,8 +144,9 @@ export function ImageAITesterScreen({ onBack }: { onBack: () => void }) {
               {/* Model selection */}
               <div>
                 <div className="text-[10px] text-text-dim mb-1">Model</div>
-                <select
-                  className="w-full bg-app-base border border-border rounded-[6px] px-2 h-[28px] text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+                <NativeSelect
+                  className="text-[11px]"
+                  wrapperClassName="w-full"
                   value={selectedModelId ?? ''}
                   onChange={(e) => handleModelChange(e.target.value)}
                 >
@@ -153,7 +155,7 @@ export function ImageAITesterScreen({ onBack }: { onBack: () => void }) {
                       {m.name} ({m.family.toUpperCase()})
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
 
               {/* Prompt */}
@@ -240,15 +242,16 @@ export function ImageAITesterScreen({ onBack }: { onBack: () => void }) {
                 </div>
                 <div>
                   <div className="text-[10px] text-text-dim mb-1">Sampler</div>
-                  <select
-                    className="w-full bg-app-base border border-border rounded-[6px] px-2 h-[28px] text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+                  <NativeSelect
+                    className="text-[11px]"
+                    wrapperClassName="w-full"
                     value={sampler}
                     onChange={(e) => setSampler(e.target.value)}
                   >
                     {SAMPLERS.map((s) => (
                       <option key={s} value={s}>{s}</option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
                 <div>
                   <div className="text-[10px] text-text-dim mb-1">Seed (-1 = random)</div>
@@ -266,8 +269,9 @@ export function ImageAITesterScreen({ onBack }: { onBack: () => void }) {
               <div className="grid grid-cols-3 gap-2">
                 <div>
                   <div className="text-[10px] text-text-dim mb-1">Schedule</div>
-                  <select
-                    className="w-full bg-app-base border border-border rounded-[6px] px-2 h-[28px] text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+                  <NativeSelect
+                    className="text-[11px]"
+                    wrapperClassName="w-full"
                     value={schedule}
                     onChange={(e) => setSchedule(e.target.value)}
                   >
@@ -275,7 +279,7 @@ export function ImageAITesterScreen({ onBack }: { onBack: () => void }) {
                     {SCHEDULES.filter(Boolean).map((s) => (
                       <option key={s} value={s}>{s}</option>
                     ))}
-                  </select>
+                  </NativeSelect>
                 </div>
                 <div>
                   <div className="text-[10px] text-text-dim mb-1">Threads (0 = auto)</div>

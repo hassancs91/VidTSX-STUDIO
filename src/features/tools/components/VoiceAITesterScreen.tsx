@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useMemo } from 'react';
 import { Button, ProgressBar } from '@shared/components';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useVoiceAITester } from '../hooks/useVoiceAITester';
 
 // ─── Icons ────────────────────────────────────────────────────────────
@@ -53,8 +54,9 @@ function ModelSelect({
   return (
     <div>
       <div className="text-[10px] text-text-dim mb-1">{label}</div>
-      <select
-        className="w-full bg-app-base border border-border rounded-[6px] px-2 h-[28px] text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+      <NativeSelect
+        className="text-[11px]"
+        wrapperClassName="w-full"
         value={value ?? ''}
         onChange={(e) => onChange(e.target.value)}
       >
@@ -67,7 +69,7 @@ function ModelSelect({
             </option>
           ))
         )}
-      </select>
+      </NativeSelect>
     </div>
   );
 }
