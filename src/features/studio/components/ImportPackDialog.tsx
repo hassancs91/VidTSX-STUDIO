@@ -14,6 +14,7 @@ import type { InspectedPackage, InspectedPackageItem } from '@shared/ipc/types';
 import type { PackItemType } from '@shared/studio/pack-package';
 import { packPackageFormat } from '@shared/studio/pack-package';
 import { announcePacksChanged } from '../hooks/usePackImport';
+import { importActionLine, importInstallLabel } from '../services/pack-import-wording';
 import { LOOK } from './prism-look';
 
 interface Props {
@@ -26,20 +27,6 @@ const TYPES: readonly PackItemType[] = ['transition', 'filter'];
 const NOUN: Record<PackItemType, [string, string]> = { transition: ['transition', 'transitions'], filter: ['filter', 'filters'] };
 
 const count = (n: number, type: PackItemType): string => `${n} ${NOUN[type][n === 1 ? 0 : 1]}`;
-
-function actionLine(pkg: InspectedPackage): string | null {
-  const where = pkg.format === 'pack' ? `the "${pkg.packId}" pack` : 'Imported';
-  switch (pkg.action) {
-    case 'new':
-      return pkg.format === 'pack' ? `Installs as a new pack, "${pkg.packId}".` : 'Installs into Imported.';
-    case 'update':
-      return `Updates ${where} from ${pkg.installedVersion} to ${pkg.version}.`;
-    case 'same':
-      return `Version ${pkg.version} is already installed.`;
-    case 'downgrade':
-      return null; // its own warning box
-  }
-}
 
 /** The kind's own facts beside the name: a transition's length, a filter's category. */
 function facts(item: InspectedPackageItem): string {
@@ -99,7 +86,7 @@ export function ImportPackDialog({ filePath, onClose }: Props) {
   };
 
   const installable = pkg ? pkg.items.filter((item) => !item.refused).length : 0;
-  const line = pkg ? actionLine(pkg) : null;
+  const line = pkg ? importActionLine(pkg) : null;
   const sections = pkg ? TYPES.map((type) => ({ type, items: pkg.items.filter((i) => i.type === type) })).filter((s) => s.items.length > 0) : [];
 
   return (
@@ -190,15 +177,7 @@ export function ImportPackDialog({ filePath, onClose }: Props) {
             className={`px-2.5 py-1 text-[11px] ${LOOK.btnHero}`}
             data-import-install
           >
-            {installing
-              ? 'Installing…'
-              : pkg?.action === 'same'
-                ? 'Installed'
-                : pkg?.action === 'downgrade'
-                  ? 'Install the older version'
-                  : pkg?.action === 'update'
-                    ? 'Update'
-                    : 'Install'}
+            {importInstallLabel(pkg, installing)}
           </button>
         </div>
       </div>
