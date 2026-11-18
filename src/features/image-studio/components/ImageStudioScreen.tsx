@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useToast } from '@renderer/contexts/ToastContext';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useImageModels } from '../hooks/useImageModels';
 import { useImageGallery } from '../hooks/useImageGallery';
 import { useImageGeneration } from '../hooks/useImageGeneration';
@@ -416,27 +417,27 @@ export function ImageStudioScreen() {
                 className={`h-[26px] w-[160px] px-2 text-[11px] text-text-primary placeholder:text-text-dim ${LOOK.toolbarField}`}
               />
 
-              <select
+              <NativeSelect
                 value={filterModel}
                 onChange={(e) => setFilterModel(e.target.value)}
-                className={`h-[26px] px-1.5 text-[11px] text-text-secondary cursor-pointer ${LOOK.toolbarField}`}
+                className="text-[11px]"
               >
                 <option value="">All models</option>
                 {uniqueModels.map((m) => (
                   <option key={m} value={m}>{m}</option>
                 ))}
-              </select>
+              </NativeSelect>
 
-              <select
+              <NativeSelect
                 value={filterAspect}
                 onChange={(e) => setFilterAspect(e.target.value)}
-                className={`h-[26px] px-1.5 text-[11px] text-text-secondary cursor-pointer ${LOOK.toolbarField}`}
+                className="text-[11px]"
               >
                 <option value="">All ratios</option>
                 {uniqueAspects.map((a) => (
                   <option key={a} value={a}>{a}</option>
                 ))}
-              </select>
+              </NativeSelect>
 
               {hasFilters && (
                 <button

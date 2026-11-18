@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Button } from '@shared/components';
 import { useToast } from '@renderer/contexts/ToastContext';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { shouldAnnounceModelSwitch } from '../services/model-switch';
 import type { GenerationSettings, AspectRatioPreset, ImageMode } from '../types';
 import { ASPECT_RATIO_KEYS } from '../services/aspect-ratios';
@@ -351,8 +352,9 @@ export function ControlPanel({
             {providers.length > 1 && (
               <div>
                 <div className={`text-[10px] mb-1 ${LOOK.label}`}>Provider</div>
-                <select
-                  className={`w-full px-2 py-1.5 text-[12px] cursor-pointer ${LOOK.field}`}
+                <NativeSelect
+                  className="text-[12px]"
+                  wrapperClassName="w-full"
                   value={activeProvider || ''}
                   onChange={(e) => changeProvider(e.target.value)}
                   disabled={isGenerating}
@@ -360,15 +362,16 @@ export function ControlPanel({
                   {providers.map((p) => (
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
             )}
 
             {/* Model */}
             <div>
               <div className={`text-[10px] mb-1 ${LOOK.label}`}>Model</div>
-              <select
-                className={`w-full px-2 py-1.5 text-[12px] cursor-pointer ${LOOK.field}`}
+              <NativeSelect
+                className="text-[12px]"
+                wrapperClassName="w-full"
                 value={model}
                 onChange={(e) => selectModel(e.target.value)}
                 disabled={modelsLoading}
@@ -380,7 +383,7 @@ export function ControlPanel({
                 )) : (
                   <option value="" disabled>No models available</option>
                 )}
-              </select>
+              </NativeSelect>
             </div>
 
             {/* Aspect Ratio */}

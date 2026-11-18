@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { Button } from '@shared/components';
 import { useToast } from '@renderer/contexts/ToastContext';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { shouldAnnounceModelSwitch } from '../services/model-switch';
 import type { AspectRatioPreset } from '../types';
 import { ASPECT_RATIO_KEYS } from '../services/aspect-ratios';
@@ -387,8 +388,9 @@ export function BulkControlPanel({
         {providers.length > 1 && (
           <div>
             <div className={`text-[10px] mb-1 ${LOOK.label}`}>Provider</div>
-            <select
-              className={`w-full px-2 py-1.5 text-[11px] cursor-pointer ${LOOK.field}`}
+            <NativeSelect
+              className="text-[11px]"
+              wrapperClassName="w-full [&>select]:h-[30px]"
               value={activeProvider || ''}
               onChange={(e) => changeProvider(e.target.value)}
               disabled={bulk.isRunning}
@@ -396,7 +398,7 @@ export function BulkControlPanel({
               {providers.map((p) => (
                 <option key={p.id} value={p.id}>{p.name}</option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
         )}
 
@@ -404,8 +406,9 @@ export function BulkControlPanel({
         <div className="flex gap-2">
           <div className="flex-1">
             <div className={`text-[10px] mb-1 ${LOOK.label}`}>Model</div>
-            <select
-              className={`w-full px-2 py-1.5 text-[11px] cursor-pointer ${LOOK.field}`}
+            <NativeSelect
+              className="text-[11px]"
+              wrapperClassName="w-full [&>select]:h-[30px]"
               value={model}
               onChange={(e) => setModel(e.target.value)}
               disabled={modelsLoading || bulk.isRunning}
@@ -417,7 +420,7 @@ export function BulkControlPanel({
               )) : (
                 <option value="" disabled>No models available</option>
               )}
-            </select>
+            </NativeSelect>
           </div>
           <div>
             <div className={`text-[10px] mb-1 ${LOOK.label}`}>Images</div>
