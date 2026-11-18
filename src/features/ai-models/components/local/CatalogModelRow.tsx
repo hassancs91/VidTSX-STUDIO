@@ -74,7 +74,7 @@ export function CatalogModelRow({ row, download, onDownload, onPause, onResume, 
               className={`h-[24px] px-2 text-[10px] ${row.hasDownload ? ROW_BUTTON.outline : ROW_BUTTON.main}`}
               title={row.hasDownload ? sourceUrl : 'Opens the model page — download the file there, then Import it'}
             >
-              Get ↗
+              Get <span className="font-normal">↗</span>
             </button>
           )}
           {row.hasDownload && (
