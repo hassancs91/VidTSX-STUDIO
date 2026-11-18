@@ -5,6 +5,7 @@ import { CUT_PLAN_KNOBS, isCutPlanStyleName } from '@shared/studio/cut-style-spe
 import { CUT_KNOB_INFO, formatCutKnob } from '@shared/studio/cut-style-labels';
 import { pacingToCutBase } from '@shared/studio/cut-style-resolve';
 import { cutSpecProblems, presetCutBase, withPresetCutBase, withPresetCutKnob } from '@shared/studio/preset-cut';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 
 const inputClass =
   'h-[26px] px-2 rounded-[8px] bg-app-deep text-text-primary text-[11px] focus:outline-none focus:!border-accent w-full';
@@ -95,20 +96,20 @@ export function PresetCutFields({ style, file, fileError, onChange }: Props) {
       <div className="grid grid-cols-4 gap-x-3 gap-y-1.5">
         <label className={labelClass}>
           Base
-          <select
+          <NativeSelect
             value={own.base ?? ''}
             onChange={(e) =>
               onChange(withPresetCutBase(style, isCutPlanStyleName(e.target.value) ? e.target.value : undefined, file))
             }
             data-preset-cut-base
-            className={`${inputClass} appearance-none`}
-            style={inputStyle}
+            className="text-[11px]"
+            wrapperClassName="w-full"
           >
             <option value="">{paced ? `From pacing (${paced})` : `Default (${file.default})`}</option>
             <option value="tight">Tight</option>
             <option value="natural">Natural</option>
             <option value="relaxed">Relaxed</option>
-          </select>
+          </NativeSelect>
         </label>
         {CUT_PLAN_KNOBS.map((knob) => {
           const info = CUT_KNOB_INFO[knob];
