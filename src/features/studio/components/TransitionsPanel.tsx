@@ -9,6 +9,7 @@ import { Download, Trash2, TriangleAlert } from 'lucide-react';
 import { Button } from '@shared/components/Button';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { PACKAGE_DROP_OVER_STYLE, usePackageDropZone } from '@shared/hooks/usePackageDropZone';
+import { PACK_DROP_ACCEPT } from '@shared/package-drop';
 import type { StudioTransitionInfo } from '@shared/ipc/types';
 import { useTransitionComponents, type TransitionList } from '../hooks/useTransitions';
 import { usePackImportQueue } from '../hooks/usePackImport';
@@ -66,10 +67,11 @@ export function TransitionsPanel({ list, target, width, height, onApply, onDurat
     else if (!result.canceled) showToast(result.error ?? 'That file is not a transition package.', 'error');
   }, [openImport, showToast]);
 
-  // A .vidtsxpack dropped on the panel goes to the same dialog; any other
-  // file is named where an import error shows.
+  // A pack or a single transition dropped on the panel goes to the same dialog
+  // (X181: what the picker offers); any other file is named where an import
+  // error shows.
   const onDropMessage = useCallback((message: string) => showToast(message, 'error'), [showToast]);
-  const drop = usePackageDropZone('pack', openImport, onDropMessage);
+  const drop = usePackageDropZone('pack', openImport, onDropMessage, PACK_DROP_ACCEPT.transition);
 
   // Modules load as their cards scroll into view.
   const [visible, setVisible] = useState<string[]>([]);
@@ -220,7 +222,7 @@ export function TransitionsPanel({ list, target, width, height, onApply, onDurat
 
       <Section title="More transitions">
         <div className="text-[10px] text-text-dim leading-relaxed">
-          Import a pack (.vidtsxpack) or a single transition (.vidtsxtransition). Double-clicking one does the same, and a pack can be dropped on this panel.
+          Import a pack (.vidtsxpack) or a single transition (.vidtsxtransition). Double-clicking one does the same, and either can be dropped on this panel.
         </div>
         <div>
           <Button variant="secondary" size="sm" className="flex items-center gap-1" onClick={() => void pickPackage()} data-transition-import>

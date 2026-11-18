@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { FLOW_PACKAGE_EXT } from './flows/flow-package';
-import { PACK_PACKAGE_EXT } from './studio/pack-package';
+import { PACK_PACKAGE_EXT, packPackageExtensions } from './studio/pack-package';
 import {
+  PACK_DROP_ACCEPT,
   PACKAGE_DROP_EXT,
   enqueueDropPaths,
   packageDropMessage,
@@ -10,6 +11,59 @@ import {
   resolvePackageDrop,
   takeNextDrop,
 } from './package-drop';
+
+describe('a panel zone that takes a pack or a single package of its kind (X181)', () => {
+  it('takes what the panel’s Import picker offers, in the same order', () => {
+    expect(PACK_DROP_ACCEPT.transition.extensions).toEqual(packPackageExtensions(['transition']));
+    expect(PACK_DROP_ACCEPT.filter.extensions).toEqual(packPackageExtensions(['filter']));
+  });
+
+  it('takes a pack and a single package of its kind, any case, and leaves the other kind out', () => {
+    const names = ['Vol1.vidtsxpack', 'Glow.VidtsxTransition', 'grain.vidtsxfilter', 'notes.txt'];
+    expect(planPackageDrop('pack', names, PACK_DROP_ACCEPT.transition)).toEqual({
+      accepted: [0, 1],
+      unsupported: ['grain.vidtsxfilter', 'notes.txt'],
+    });
+    expect(planPackageDrop('pack', names, PACK_DROP_ACCEPT.filter)).toEqual({
+      accepted: [0, 2],
+      unsupported: ['Glow.VidtsxTransition', 'notes.txt'],
+    });
+  });
+
+  it('without a list, the pack zone still takes the pack alone', () => {
+    expect(planPackageDrop('pack', ['Vol1.vidtsxpack', 'glow.vidtsxtransition'])).toEqual({
+      accepted: [0],
+      unsupported: ['glow.vidtsxtransition'],
+    });
+  });
+
+  it('names every extension the zone takes in its message', () => {
+    expect(packageDropMessage('pack', ['notes.txt'], [], PACK_DROP_ACCEPT.transition)).toBe(
+      '"notes.txt" is not a transition package (.vidtsxpack, .vidtsxtransition).',
+    );
+    expect(packageDropMessage('pack', ['a.txt', 'b.vidtsxtransition'], [], PACK_DROP_ACCEPT.filter)).toBe(
+      'Not filter packages (.vidtsxpack, .vidtsxfilter): a.txt, b.vidtsxtransition.',
+    );
+  });
+
+  it('hands the single package’s path to the import and reads no path for the rest', () => {
+    const asked: number[] = [];
+    const result = resolvePackageDrop(
+      'pack',
+      ['glow.vidtsxtransition', 'notes.txt'],
+      (index) => {
+        asked.push(index);
+        return 'C:\\drop\\glow.vidtsxtransition';
+      },
+      PACK_DROP_ACCEPT.transition,
+    );
+    expect(result).toEqual({
+      paths: ['C:\\drop\\glow.vidtsxtransition'],
+      message: '"notes.txt" is not a transition package (.vidtsxpack, .vidtsxtransition).',
+    });
+    expect(asked).toEqual([0]);
+  });
+});
 
 describe('takeNextDrop', () => {
   it('takes the first waiting path and leaves the rest, in drop order', () => {

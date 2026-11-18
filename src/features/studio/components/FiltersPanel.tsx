@@ -10,6 +10,7 @@ import { Download, Trash2, TriangleAlert } from 'lucide-react';
 import { Button } from '@shared/components/Button';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { PACKAGE_DROP_OVER_STYLE, usePackageDropZone } from '@shared/hooks/usePackageDropZone';
+import { PACK_DROP_ACCEPT } from '@shared/package-drop';
 import type { StudioFilterInfo } from '@shared/ipc/types';
 import type { FilterCategory, StudioClip, StudioTimeline } from '../types';
 import type { TimelineAction } from '../hooks/useTimeline';
@@ -95,10 +96,11 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
     else if (!result.canceled) showToast(result.error ?? 'That file is not a filter package.', 'error');
   }, [openImport, showToast]);
 
-  // A .vidtsxpack dropped on the panel goes to the same dialog; any other
-  // file is named where an import error shows.
+  // A pack or a single filter dropped on the panel goes to the same dialog
+  // (X181: what the picker offers); any other file is named where an import
+  // error shows.
   const onDropMessage = useCallback((message: string) => showToast(message, 'error'), [showToast]);
-  const drop = usePackageDropZone('pack', openImport, onDropMessage);
+  const drop = usePackageDropZone('pack', openImport, onDropMessage, PACK_DROP_ACCEPT.filter);
 
   const apply = (kind: string) => dispatch({ type: 'clip-effect-set', clipIds: eligibleIds, kind, category, categories });
   const remove = () => {
@@ -217,7 +219,7 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
 
       <Section title={`More ${words.many.toLowerCase()}`}>
         <div className="text-[10px] text-text-dim leading-relaxed">
-          Import a pack (.vidtsxpack) or a single {words.one} (.vidtsxfilter). Double-clicking one does the same, and a pack can be dropped on this panel.
+          Import a pack (.vidtsxpack) or a single {words.one} (.vidtsxfilter). Double-clicking one does the same, and either can be dropped on this panel.
         </div>
         <div>
           <Button variant="secondary" size="sm" className="flex items-center gap-1" onClick={() => void pickPackage()} data-filter-import>

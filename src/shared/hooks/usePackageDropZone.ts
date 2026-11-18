@@ -7,7 +7,7 @@
 // it: the app's own drags (cards, clips, nodes) pass through untouched.
 
 import { useCallback, useState, type CSSProperties, type DragEvent } from 'react';
-import { resolvePackageDrop, type PackageDropKind } from '../package-drop';
+import { resolvePackageDrop, type PackageDropAccept, type PackageDropKind } from '../package-drop';
 
 /**
  * The zone's look while a file is dragged over it: the dashed accent outline
@@ -40,11 +40,14 @@ function carriesFiles(event: DragEvent<HTMLElement>): boolean {
 /**
  * @param onPaths the panel's import, given the dropped packages' paths in drop order
  * @param onMessage where the panel shows an import error (unsupported / unreadable files)
+ * @param accept what the zone takes when that is more than its kind’s one extension;
+ *   pass a module constant (`PACK_DROP_ACCEPT.transition`): the drop handler depends on it
  */
 export function usePackageDropZone(
   zone: PackageDropKind,
   onPaths: (paths: string[]) => void,
   onMessage: (message: string) => void,
+  accept?: PackageDropAccept,
 ): PackageDropZone {
   const [over, setOver] = useState(false);
 
@@ -72,11 +75,12 @@ export function usePackageDropZone(
         zone,
         files.map((file) => file.name),
         (index) => window.api.pathForDroppedFile(files[index]),
+        accept,
       );
       if (message) onMessage(message);
       if (paths.length > 0) onPaths(paths);
     },
-    [zone, onPaths, onMessage],
+    [zone, onPaths, onMessage, accept],
   );
 
   return {
