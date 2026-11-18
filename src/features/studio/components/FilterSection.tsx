@@ -12,6 +12,7 @@ import { Trash2 } from 'lucide-react';
 import { Button } from '@shared/components/Button';
 import type { StudioFilterInfo } from '@shared/ipc/types';
 import { resolveFilterParameters } from '@shared/studio/filter-runtime';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import type { StudioClip, StudioClipEffect } from '../types';
 import type { TimelineAction } from '../hooks/useTimeline';
 import type { EffectParams } from '../services/effect-ops';
@@ -175,13 +176,14 @@ function EntryBlock({
           {info.presets.length > 0 && (
             <label className="flex flex-col gap-1">
               <span className="text-[10px] text-text-muted">Preset</span>
-              <select
+              <NativeSelect
                 value={presetId}
                 onChange={(e) => {
                   const preset = info.presets.find((p) => p.id === e.target.value);
                   if (preset) commit({ ...preset.parameters });
                 }}
-                className={`h-[24px] px-1.5 text-[11px] ${LOOK.field}`}
+                className="text-[11px]"
+                wrapperClassName="[&>select]:h-[24px]"
                 data-effect-preset
               >
                 <option value="">{presetId ? '' : 'Custom'}</option>
@@ -190,7 +192,7 @@ function EntryBlock({
                     {p.name}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
           )}
           <EffectControls

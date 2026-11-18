@@ -1,5 +1,6 @@
 import { RENDER_QUALITY_OPTIONS, type RenderQualityLevel, type ResolutionOption, type ResolutionPresetId } from '@shared/render-presets';
 import type { ExportSource } from '@shared/studio/export-source';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import type { HeavyFootage } from '../services/export-estimate';
 
 interface Props {
@@ -21,8 +22,6 @@ interface Props {
   estimateText: string | null;
 }
 
-const SELECT = 'flex-1 min-w-0 bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[11px] text-text-primary outline-none focus:border-accent';
-
 /**
  * The Export dialog's Output section (docs/studio/EXPORT_OUTPUT_OPTIONS_PLAN.md):
  * resolution (never above the project size), quality, the proxy-source
@@ -41,8 +40,9 @@ export function ExportOutputSection({
       <div className="flex gap-2">
         <label className="flex-1 min-w-0 flex flex-col gap-1">
           <span className="text-[10px] text-text-muted">Resolution</span>
-          <select
-            className={SELECT}
+          <NativeSelect
+            className="text-[11px]"
+            wrapperClassName="flex-1 min-w-0"
             value={resolution}
             disabled={disabled}
             onChange={(e) => onResolution(e.target.value as ResolutionPresetId)}
@@ -53,12 +53,13 @@ export function ExportOutputSection({
                 {o.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         <label className="flex-1 min-w-0 flex flex-col gap-1">
           <span className="text-[10px] text-text-muted">Quality</span>
-          <select
-            className={SELECT}
+          <NativeSelect
+            className="text-[11px]"
+            wrapperClassName="flex-1 min-w-0"
             value={quality}
             disabled={disabled}
             onChange={(e) => onQuality(e.target.value as RenderQualityLevel)}
@@ -69,7 +70,7 @@ export function ExportOutputSection({
                 {q.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
       </div>
       <div className="text-[10px] text-text-ghost">

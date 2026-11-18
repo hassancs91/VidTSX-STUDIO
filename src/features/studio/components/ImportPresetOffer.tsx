@@ -1,4 +1,5 @@
 import type { StudioPackagePresetChoice } from '@shared/ipc/types';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { LOOK } from './prism-look';
 
 /**
@@ -62,11 +63,12 @@ export function ImportPresetOffer({
           </label>
         ))}
         {mode === 'match' && presets.length > 0 && (
-          <select
+          <NativeSelect
             value={matchPresetId}
             onChange={(e) => onMatch(e.target.value)}
             data-import-preset-match
-            className="ml-5 h-[26px] px-2 rounded-[8px] border border-border-input bg-app-deep text-text-primary text-[11px] focus:outline-none focus:border-accent"
+            className="text-[11px]"
+            wrapperClassName="ml-5"
           >
             <option value="">Choose a preset…</option>
             {presets.map((preset) => (
@@ -74,7 +76,7 @@ export function ImportPresetOffer({
                 {preset.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         )}
       </div>
     </div>

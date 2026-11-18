@@ -18,6 +18,7 @@ import {
   type RenderQualityLevel,
   type ResolutionPresetId,
 } from '@shared/render-presets';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { estimateExport, formatEstimate, heavyFootageOf, measuredExportRate } from '../services/export-estimate';
 import { ExportOutputSection } from './ExportOutputSection';
 import { LOOK } from './prism-look';
@@ -281,8 +282,8 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, jobs
               Verify (dev): export again through another engine and report the pixel diff + audio offset
             </label>
             {verify && (
-              <select
-                className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[11px] text-text-primary outline-none focus:border-accent"
+              <NativeSelect
+                className="text-[11px]"
                 value={verifyAgainst}
                 disabled={busy}
                 onChange={(e) => setVerifyAgainst(e.target.value as ExportEngineId)}
@@ -292,7 +293,7 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, jobs
                     {EXPORT_ENGINES.find((e) => e.id === s.id)?.label ?? s.id}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             )}
           </div>
         )}
