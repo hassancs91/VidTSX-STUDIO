@@ -111,6 +111,56 @@
   }
 }
 
+/* Checkboxes: the mockups' box (13 px, radius 4, cyan with a dark mark when
+   checked). Unchecked, it takes the input ground and border from the tokens
+   in place of the browser's white square. The real <input> stays, so the
+   keyboard, the focus ring above and screen readers work as before. In the
+   base layer on purpose: size, margin and cursor utilities still win. Left
+   alone: a checkbox that draws itself (`appearance-none`, the Flows pause
+   switch) and user content in the Remotion Player. */
+@layer base {
+  input[type='checkbox']:not([class*='appearance-none'], .__remotion-player *) {
+    appearance: none;
+    display: inline-grid;
+    place-content: center;
+    flex-shrink: 0;
+    width: 13px;
+    height: 13px;
+    border: 1px solid var(--color-border-input);
+    border-radius: 4px;
+    background-color: var(--color-app-deep);
+
+    &::after {
+      content: '';
+      width: 9px;
+      height: 9px;
+      background-color: var(--color-on-accent);
+      clip-path: polygon(0 54%, 12% 42%, 38% 68%, 88% 12%, 100% 24%, 38% 92%);
+      transform: scale(0);
+    }
+
+    &:checked,
+    &:indeterminate {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent);
+    }
+
+    &:checked::after {
+      transform: scale(1);
+    }
+
+    &:indeterminate::after {
+      clip-path: inset(41% 8%);
+      transform: scale(1);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}
+
 /* Skeleton loader animations */
 @keyframes skeleton-shimmer {
   0% { transform: translateX(-100%); }
