@@ -1,6 +1,22 @@
 # V2 line (2.0 → 3.0) — local models expansion and studio upgrades
 
-> **Status: plan agreed with Hasan on 2026-11-17. Nothing is built.**
+> **Status: plan agreed with Hasan on 2026-11-17. The 2.0 part is built on branch `release-2.0`
+> (the release-2.0 run, 2026-11-17 to 2026-11-18): not merged, nothing of it run on a GPU.
+> Nothing else is built.**
+>
+> **Status of the 2.0 work packages after the release-2.0 run (2026-11-18).** "needs GPU" = the
+> code and its unit tests are in, the GPU re-test is Hasan's.
+>
+> | Package | State | Commits on `release-2.0` |
+> |---|---|---|
+> | E1 | done, needs GPU: the app installs `master-1106-532d2c1`, CUDA 12 on NVIDIA, Vulkan otherwise, Vulkan fallback when the CUDA build lists no GPU device | `9f371d2d`, `ebd8c3c6`, `de0dbb2d`; UI `fb704fed`, `75772948`; `877aa8ad` (no install while a generation runs) |
+> | E2, E3 | done, needs GPU: temporal tiling with every tiled video decode; `--max-vram -1` after `--offload-to-cpu`; the text encoder was already on the CPU at 8 / 6 GB (no change); whole-run fit badge on installed image rows and catalogue cards (the three FLUX.2 klein cards stay ungraded) | `e6b78a88`, `25b6b7ad`; UI `fb704fed`; `ec85f9b5` (both image answers name the memory moves) |
+> | E4 | done, needs GPU: the `lora` companion kind, `loras\<family>\`, one `--lora-model-dir` + `<lora:name:strength>` tags | `ea3473b4`, `3dc8a368` |
+> | E5 | **decided against in this run: a decode-only retry is not possible on this engine.** The ladder from `gpu-e2e-fixes` stays as it is (it re-samples); no workaround built | — (finding in `e6b78a88`) |
+> | C2 (existing models) | done, needs GPU: the five Wan models carry their few-step LoRA + 4 steps / guidance 1 (3 / 1 on the 5B); companions-only download for an installed model; `recommended` only on `wan21-t2v-1.3b-q4`; LTX-2.3 Dev + LingBot demoted; minimums unchanged; the 5B defaults to 832×480 with `480p` / `720p` as a choice; the switch `'local-video-experimental'` ships on | `8546f999`, `7c70b0c8`, `fcb1cd12`, `5fa64a6e`, `d99a7c71`, `330c42c8`; UI `fda4428b`, `26e2016b`, `3eef12f6`, `cb01b1e0` |
+> | L1 | done: one shared licence type + rules, all 121 entries of the eight catalogues carry a licence, acceptance storage, main's guard on the image, video, local LLM and audio downloads | `0fd06238`, `05e6d710`, `1bd1553a`, `dfc7d3b0`, `05c77f51`, `df732e19`, `57827c7a`, `e9a2dc45`, `8e519441`, `a04514ce`, `5e5133c1`, `60f0aae1`; `6a196c88` (the guard on "download missing files") |
+> | L2 | done, needs Hasan's pass with real downloads: the licence line, the one-click confirm, the dialog, the gate in front of every model download (no accepting button was pressed, no download started) | `ef123157`, `e8c5f9ea`, `e64f7df1`, `5ff287c1`, `7eb0ae7d`, `633aa8f9`, `34864710`, `98c88b3e`, `08ffb00c`, `13f97b5b`, `92302ab2` |
+> | R2 (minimal form) | done, needs GPU: an RTX 50 card wants `cu130`; with no catalogue entry it gets the CPU runtime + the message; the install self-test runs one small operation on the GPU (never run). **The CUDA 13.0 runtime zip: not built; the build + publish steps are written for Hasan** (the run's handoff `35-A6-b.md` §6) | `a9e2822c`, `6ce182dc`, `b304e746`, `e136c9d3` |
 >
 > **Release decision (2026-11-17, end of session):** 2.0 ships with three things only — the
 > runtime fix, model licensing and the local video fix. Everything else in this plan is
