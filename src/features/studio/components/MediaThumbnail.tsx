@@ -80,12 +80,14 @@ export function MediaThumbnail({ asset, thumbnail, transcribeProgress, proxyPerc
           style={{ width: `${Math.max(2, Math.round(proxyPercent ?? 0))}%` }}
         />
       )}
+      {/* Grid tile: the bottom 17 px are the duration badge's lane (14 px pill + its 3 px edge),
+          and Missing + Locate… stack tighter above it, so the button never sits on the badge. */}
       {missing && (
         <div
           data-missing-badge={asset.id}
-          className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-black/55"
+          className={`absolute inset-0 flex flex-col items-center justify-center bg-black/55 ${compact ? 'gap-[2px] pb-[17px]' : 'gap-1'}`}
         >
-          <span className={`flex items-center gap-1 font-medium text-accent-red ${compact ? 'text-[9px]' : 'text-[10px]'}`}>
+          <span className={`flex items-center gap-1 font-medium text-accent-red ${compact ? 'text-[9px] leading-none' : 'text-[10px]'}`}>
             <TriangleAlert size={compact ? 10 : 12} strokeWidth={1.75} />
             Missing
           </span>
