@@ -47,3 +47,4 @@ export { newsApi } from './news';
 export { licencesApi } from './licences';
 export { agentsApi } from './agents';
 export { homeApi } from './home';
+export { droppedFileApi } from './dropped-file';

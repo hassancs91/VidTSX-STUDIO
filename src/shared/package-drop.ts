@@ -1,0 +1,99 @@
+// What a drop zone does with the files dropped on it (B-inv-8), from their
+// names alone: the Studio Transitions / Filters panels take a `.vidtsxpack`,
+// the Flows gallery takes a `.vidtsxflow`, anything else is named once in one
+// short message. Pure: the zone's hook (`usePackageDropZone`) only supplies
+// the paths (preload `pathForDroppedFile`) and hands them to the panel's own
+// import, the same one its Import button uses.
+
+/** What a dropped package is, and the zone that takes it (`data-drop-zone`). */
+export type PackageDropKind = 'pack' | 'flow';
+
+export interface PackageDropPlan {
+  /** Places (in the dropped list) of the files this zone imports, in drop order. */
+  accepted: number[];
+  /** Names the zone ignores, each once, in drop order. */
+  unsupported: string[];
+}
+
+export interface PackageDropResult {
+  /** Absolute paths to import, in drop order. */
+  paths: string[];
+  /** One line for the place the panel shows an import error; null on a clean drop. */
+  message: string | null;
+}
+
+/**
+ * Each zone's extension. The test pins these to the packages' own constants
+ * (`PACK_PACKAGE_EXT`, `FLOW_PACKAGE_EXT`); they are spelled here so a panel
+ * does not pull both package validators in for two strings.
+ */
+export const PACKAGE_DROP_EXT: Record<PackageDropKind, string> = { pack: '.vidtsxpack', flow: '.vidtsxflow' };
+const KINDS: readonly PackageDropKind[] = ['pack', 'flow'];
+/** How many names a message spells out before "and N more". */
+const NAMED = 3;
+
+/** The package a file name stands for, by its extension (any case). */
+export function packageKindOf(name: string): PackageDropKind | null {
+  const lower = name.toLowerCase();
+  return KINDS.find((kind) => lower.endsWith(PACKAGE_DROP_EXT[kind])) ?? null;
+}
+
+export function planPackageDrop(zone: PackageDropKind, names: readonly string[]): PackageDropPlan {
+  const accepted: number[] = [];
+  const unsupported: string[] = [];
+  names.forEach((name, index) => {
+    if (packageKindOf(name) === zone) accepted.push(index);
+    else if (!unsupported.includes(name)) unsupported.push(name);
+  });
+  return { accepted, unsupported };
+}
+
+function listed(names: readonly string[]): string {
+  const shown = names.slice(0, NAMED).join(', ');
+  return names.length > NAMED ? `${shown} and ${names.length - NAMED} more` : shown;
+}
+
+/** `unreadable` = accepted files whose place on disk could not be read. */
+export function packageDropMessage(
+  zone: PackageDropKind,
+  unsupported: readonly string[],
+  unreadable: readonly string[] = [],
+): string | null {
+  const ext = PACKAGE_DROP_EXT[zone];
+  const parts: string[] = [];
+  if (unsupported.length === 1) parts.push(`"${unsupported[0]}" is not a ${zone} file (${ext}).`);
+  else if (unsupported.length > 1) parts.push(`Not ${zone} files (${ext}): ${listed(unsupported)}.`);
+  if (unreadable.length === 1) parts.push(`Could not read where "${unreadable[0]}" is. Use Import instead.`);
+  else if (unreadable.length > 1) parts.push(`Could not read where these are: ${listed(unreadable)}. Use Import instead.`);
+  return parts.length > 0 ? parts.join(' ') : null;
+}
+
+/**
+ * The whole drop: which paths to import and what to say. `pathOf` is asked
+ * only for the files the zone takes (a path is not read for anything else).
+ */
+export function resolvePackageDrop(
+  zone: PackageDropKind,
+  names: readonly string[],
+  pathOf: (index: number) => string,
+): PackageDropResult {
+  const plan = planPackageDrop(zone, names);
+  const paths: string[] = [];
+  const unreadable: string[] = [];
+  for (const index of plan.accepted) {
+    const filePath = pathOf(index);
+    if (filePath) paths.push(filePath);
+    else unreadable.push(names[index]);
+  }
+  return { paths, message: packageDropMessage(zone, plan.unsupported, unreadable) };
+}
+
+/**
+ * Several dropped packages are imported one at a time, in drop order: the
+ * waiting list after `added` joins it. A path already waiting is not added twice.
+ */
+export function enqueueDropPaths(queue: readonly string[], added: readonly string[]): string[] {
+  const next = [...queue];
+  for (const filePath of added) if (!next.includes(filePath)) next.push(filePath);
+  return next;
+}

@@ -8,8 +8,10 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { Download, Trash2, TriangleAlert } from 'lucide-react';
 import { Button } from '@shared/components/Button';
 import { useToast } from '@renderer/contexts/ToastContext';
+import { PACKAGE_DROP_OVER_STYLE, usePackageDropZone } from '@shared/hooks/usePackageDropZone';
 import type { StudioTransitionInfo } from '@shared/ipc/types';
 import { useTransitionComponents, type TransitionList } from '../hooks/useTransitions';
+import { usePackImportQueue } from '../hooks/usePackImport';
 import { JOIN_WARNING_TEXT, type JoinTargetInfo } from '../services/join-status';
 import { MIN_TRANSITION_DURATION } from '../services/transition-ops';
 import { formatDuration } from '../services/format-time';
@@ -57,12 +59,17 @@ export function TransitionsPanel({ list, target, width, height, onApply, onDurat
   // Import: main owns the OS picker, so the first inspect only picks; the
   // dialog then reads the file itself (and shows why when it can't).
   const { showToast } = useToast();
-  const [importPath, setImportPath] = useState<string | null>(null);
+  const { current: importPath, open: openImport, close: closeImport } = usePackImportQueue();
   const pickPackage = useCallback(async () => {
     const result = await window.api.studioPackPackageInspect({ pick: ['transition'] });
-    if (result.filePath) setImportPath(result.filePath);
+    if (result.filePath) openImport([result.filePath]);
     else if (!result.canceled) showToast(result.error ?? 'That file is not a transition package.', 'error');
-  }, [showToast]);
+  }, [openImport, showToast]);
+
+  // A .vidtsxpack dropped on the panel goes to the same dialog; any other
+  // file is named where an import error shows.
+  const onDropMessage = useCallback((message: string) => showToast(message, 'error'), [showToast]);
+  const drop = usePackageDropZone('pack', openImport, onDropMessage);
 
   // Modules load as their cards scroll into view.
   const [visible, setVisible] = useState<string[]>([]);
@@ -86,7 +93,12 @@ export function TransitionsPanel({ list, target, width, height, onApply, onDurat
   };
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto" data-transitions-panel>
+    <div
+      className="flex flex-col h-full overflow-y-auto"
+      style={drop.over ? PACKAGE_DROP_OVER_STYLE : undefined}
+      data-transitions-panel
+      {...drop.zoneProps}
+    >
       <Section title="Selected join">
         {!target ? (
           <div className="text-[10px] text-text-dim leading-relaxed" data-join-target="">
@@ -208,7 +220,7 @@ export function TransitionsPanel({ list, target, width, height, onApply, onDurat
 
       <Section title="More transitions">
         <div className="text-[10px] text-text-dim leading-relaxed">
-          Import a pack (.vidtsxpack) or a single transition (.vidtsxtransition). Double-clicking one does the same.
+          Import a pack (.vidtsxpack) or a single transition (.vidtsxtransition). Double-clicking one does the same, and a pack can be dropped on this panel.
         </div>
         <div>
           <Button variant="secondary" size="sm" className="flex items-center gap-1" onClick={() => void pickPackage()} data-transition-import>
@@ -218,7 +230,7 @@ export function TransitionsPanel({ list, target, width, height, onApply, onDurat
         </div>
       </Section>
 
-      {importPath && <ImportPackDialog filePath={importPath} onClose={() => setImportPath(null)} />}
+      {importPath && <ImportPackDialog key={importPath} filePath={importPath} onClose={closeImport} />}
     </div>
   );
 }

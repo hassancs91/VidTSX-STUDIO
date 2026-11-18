@@ -209,6 +209,9 @@ export interface ElectronAPI {
   licenceAcksGet: () => Promise<import('../../shared/ipc/types').LicenceAcksGetResponse>;
   licenceAcksAdd: (data: import('../../shared/ipc/types').LicenceAcksAddRequest) => Promise<import('../../shared/ipc/types').LicenceAcksAddResponse>;
 
+  // A dropped file's absolute path (webUtils.getPathForFile, called in the preload; '' when it has none)
+  pathForDroppedFile: (file: File) => string;
+
   // Settings operations
   settingsGet: () => Promise<SettingsGetResponse>;
   settingsSetOutputFolder: (data: SettingsSetOutputFolderRequest) => Promise<SettingsSetOutputFolderResponse>;

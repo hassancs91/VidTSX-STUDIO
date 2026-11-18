@@ -50,6 +50,7 @@ import { newsApi } from './api/news';
 import { licencesApi } from './api/licences';
 import { agentsApi } from './api/agents';
 import { homeApi } from './api/home';
+import { droppedFileApi } from './api/dropped-file';
 
 const api = {
   ...appShellApi,
@@ -103,6 +104,7 @@ const api = {
   ...licencesApi,
   ...agentsApi,
   ...homeApi,
+  ...droppedFileApi,
 };
 
 contextBridge.exposeInMainWorld('api', api);
