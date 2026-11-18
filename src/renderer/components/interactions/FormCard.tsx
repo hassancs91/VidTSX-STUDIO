@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react';
 import type { InteractionFormField } from '../../../shared/types/agents';
 import { InteractionShell } from './InteractionShell';
+import { NativeSelect } from '../NativeSelect';
 import { formValues, missingRequiredFields } from './values';
 import type { InteractionCardProps, InteractionValues } from './types';
 
@@ -62,11 +63,12 @@ export function FormCard({
               {field.required ? <span className="text-accent-red"> *</span> : null}
             </span>
             {field.kind === 'select' ? (
-              <select
+              <NativeSelect
                 value={draft[field.id] ?? ''}
                 disabled={busy}
                 onChange={(e) => setDraft((d) => ({ ...d, [field.id]: e.target.value }))}
-                className="w-full h-[26px] rounded-[8px] bg-app-deep px-2 text-[11px] text-text-primary outline-none border-[0.5px] border-border-input focus:border-accent cursor-pointer"
+                className="text-[11px]"
+                wrapperClassName="w-full"
               >
                 <option value="">Choose…</option>
                 {(field.options ?? []).map((option) => (
@@ -74,7 +76,7 @@ export function FormCard({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             ) : field.kind === 'multiline' ? (
               <textarea
                 value={draft[field.id] ?? ''}
