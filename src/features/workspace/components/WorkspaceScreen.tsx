@@ -238,8 +238,8 @@ export function WorkspaceScreen() {
 
       for (const file of files) {
         if (file.name.endsWith(".tsx")) {
-          // Electron adds path property to File objects
-          const filePath = (file as unknown as { path?: string }).path;
+          // X180: the path comes from the preload (Electron took `File.path` away in version 32).
+          const filePath = window.api.pathForDroppedFile(file);
           if (filePath) {
             tsxFiles.push(filePath);
           }

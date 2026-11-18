@@ -35,7 +35,9 @@ export function FrameExtractorDropZone({ onFileDrop, onBrowse }: FrameExtractorD
 
     const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
     if (ACCEPTED_EXTENSIONS.includes(ext)) {
-      onFileDrop(file.path);
+      // X180: the path comes from the preload (Electron took `File.path` away in version 32).
+      const filePath = window.api.pathForDroppedFile(file);
+      if (filePath) onFileDrop(filePath);
     }
   };
 

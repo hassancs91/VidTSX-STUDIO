@@ -58,10 +58,10 @@ export function AgentGallery({ onOpenAgent }: Props) {
     const file = Array.from(e.dataTransfer.files).find((f) =>
       f.name.toLowerCase().endsWith(AGENT_PACKAGE_EXT),
     );
-    // Electron puts the real path on the dropped File — the same read the
-    // workspace and transcription drop zones do. Without it there is nothing
-    // main can open, so say so rather than failing silently.
-    const filePath = file ? (file as unknown as { path?: string }).path : undefined;
+    // The dropped File’s place on disk comes from the preload (X180: Electron
+    // took `File.path` away in version 32). Without it there is nothing main
+    // can open, so say so rather than failing silently.
+    const filePath = file ? window.api.pathForDroppedFile(file) : '';
     if (filePath) setImportPath(filePath);
     else if (file) showToast('Could not read that file’s location — use Import instead.', 'error');
   }, [showToast]);

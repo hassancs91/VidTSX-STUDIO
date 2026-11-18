@@ -58,7 +58,8 @@ export function ReferenceMediaPicker({
       e.stopPropagation();
       if (disabled || full) return;
       const dropped = Array.from(e.dataTransfer.files)
-        .map((f) => (f as File & { path?: string }).path)
+        // X180: the path comes from the preload (Electron took `File.path` away in version 32).
+        .map((f) => window.api.pathForDroppedFile(f))
         .filter((p): p is string => Boolean(p));
       if (dropped.length === 0) return;
       const merged = [...paths];

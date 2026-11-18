@@ -99,9 +99,10 @@ export function TranscriptionScreen() {
 
     const files = e.dataTransfer.files;
     if (files.length > 0) {
-      const file = files[0] as unknown as { path: string };
-      if (file.path) {
-        const error = handleFileDrop(file.path);
+      // X180: the path comes from the preload (Electron took `File.path` away in version 32).
+      const filePath = window.api.pathForDroppedFile(files[0]);
+      if (filePath) {
+        const error = handleFileDrop(filePath);
         if (error) {
           showToast(error, 'error');
         }
