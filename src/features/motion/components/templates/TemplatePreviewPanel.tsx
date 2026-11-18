@@ -3,6 +3,7 @@ import { Button, RenderSettingsModal, SkeletonLoader, type RenderSettings } from
 import { IsolatedPreview, useComponentLoader, setupVirtualModuleGlobals } from '@features/player';
 import { useRenderQueue } from '@features/render-queue';
 import { useToast } from '@renderer/contexts/ToastContext';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import {
   DEFAULT_OVERLAY_BACKDROP,
   TEMPLATE_BACKDROPS,
@@ -151,17 +152,17 @@ export function TemplatePreviewPanel({ session }: TemplatePreviewPanelProps) {
           {overlay && activeTab === 'preview' && (
             <label className="flex items-center gap-1.5 text-[10px] text-text-dim" title="Stand-in footage behind the overlay — preview only, never rendered">
               Backdrop
-              <select
+              <NativeSelect
                 value={backdrop}
                 onChange={(e) => { if (isTemplateBackdrop(e.target.value)) changeBackdrop(e.target.value); }}
                 data-template-backdrop
-                className="h-[22px] bg-app-deep text-text-secondary rounded-[6px] px-1.5 outline-none text-[10px] cursor-pointer"
-                style={{ border: '0.5px solid var(--color-border-input)' }}
+                className="text-[10px]"
+                wrapperClassName="[&>select]:h-[22px]"
               >
                 {TEMPLATE_BACKDROPS.map((b) => (
                   <option key={b} value={b}>{TEMPLATE_BACKDROP_LABELS[b]}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
           )}
           {loaderState.config && template && (

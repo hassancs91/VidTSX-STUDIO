@@ -2,6 +2,7 @@
 // the brand chosen here goes into the build request the builder works from).
 
 import type { StudioBrand } from '@shared/types/asset-library';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 
 interface Props {
   brands: StudioBrand[];
@@ -28,8 +29,9 @@ export function MotionBrandField({ brands, selectedBrandId, onChange, disabled }
       <label className="text-[10px] text-text-muted">
         Brand <span className="text-text-muted">(optional)</span>
       </label>
-      <select
-        className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent cursor-pointer w-full"
+      <NativeSelect
+        className="text-[11px]"
+        wrapperClassName="w-full"
         value={selectedBrandId}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
@@ -41,7 +43,7 @@ export function MotionBrandField({ brands, selectedBrandId, onChange, disabled }
             {b.name}
           </option>
         ))}
-      </select>
+      </NativeSelect>
       {brand ? (
         <div className="flex gap-1 mt-1">
           {swatches.map((color, i) => (

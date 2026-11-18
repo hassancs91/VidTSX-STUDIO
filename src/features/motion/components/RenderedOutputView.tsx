@@ -1,6 +1,7 @@
 import { Button } from '@shared/components';
 import { useRenderQueue, getFormatLabel, formatResolution, formatFileSize } from '@features/render-queue';
 import type { RenderHistoryEntry } from '@shared/ipc/types';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import type { RenderedOutputs } from '../hooks/useRenderedOutputs';
 import { GifPlayer } from './GifPlayer';
 
@@ -43,16 +44,16 @@ export function RenderedOutputView({ outputs, emptyText }: RenderedOutputViewPro
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
         {jobs.length > 1 ? (
-          <select
+          <NativeSelect
             value={selectedIndex}
             onChange={(e) => setSelectedIndex(Number(e.target.value))}
-            className="bg-app-deep text-text-secondary text-[10px] rounded-[6px] px-2 py-1 border-none outline-none cursor-pointer"
-            style={{ border: '0.5px solid var(--color-border-input)' }}
+            className="text-[10px]"
+            wrapperClassName="[&>select]:h-[24px]"
           >
             {jobs.map((job, i) => (
               <option key={i} value={i}>{describeRenderedEntry(job)}</option>
             ))}
-          </select>
+          </NativeSelect>
         ) : (
           <span className="text-[10px] text-text-muted">
             {describeRenderedEntry(selected)}

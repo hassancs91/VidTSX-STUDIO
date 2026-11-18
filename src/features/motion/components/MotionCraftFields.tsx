@@ -3,6 +3,7 @@
 // under the picker; "Your own…" opens a box for the user's words.
 
 import type { CraftPackInfo } from '@shared/studio/craft-pack';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { CUSTOM_STYLE_ID, hasCustomStyle, kindOptions, styleOptions, suggestLine, type CraftChoice } from '../services/craft-choice';
 
 export interface MotionCraftFieldsProps {
@@ -12,9 +13,6 @@ export interface MotionCraftFieldsProps {
   onStyleChange: (styleId: string) => void;
   onCustomStyleChange: (words: string) => void;
 }
-
-const SELECT =
-  'bg-app-deep border border-border-input rounded-[8px] px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent cursor-pointer w-full';
 
 export function MotionCraftFields({ packs, choice, onKindChange, onStyleChange, onCustomStyleChange }: MotionCraftFieldsProps) {
   const kinds = kindOptions(packs);
@@ -29,14 +27,14 @@ export function MotionCraftFields({ packs, choice, onKindChange, onStyleChange, 
         <label className="text-[10px] text-text-muted">
           Kind <span className="text-text-muted">(optional)</span>
         </label>
-        <select className={SELECT} value={choice.kindId} onChange={(e) => onKindChange(e.target.value)} data-motion-kind>
+        <NativeSelect className="text-[11px]" wrapperClassName="w-full" value={choice.kindId} onChange={(e) => onKindChange(e.target.value)} data-motion-kind>
           <option value="">None</option>
           {kinds.map((k) => (
             <option key={k.id} value={k.id} title={k.description}>
               {k.name}
             </option>
           ))}
-        </select>
+        </NativeSelect>
         {kind && (
           <span className="text-[9px] text-text-dim" data-motion-kind-hint>
             {kind.description}
@@ -49,7 +47,7 @@ export function MotionCraftFields({ packs, choice, onKindChange, onStyleChange, 
         <label className="text-[10px] text-text-muted">
           Style <span className="text-text-muted">(optional)</span>
         </label>
-        <select className={SELECT} value={choice.styleId} onChange={(e) => onStyleChange(e.target.value)} data-motion-style>
+        <NativeSelect className="text-[11px]" wrapperClassName="w-full" value={choice.styleId} onChange={(e) => onStyleChange(e.target.value)} data-motion-style>
           <option value="">None</option>
           {styles.map((s) => (
             <option key={s.id} value={s.id} title={s.description}>
@@ -57,7 +55,7 @@ export function MotionCraftFields({ packs, choice, onKindChange, onStyleChange, 
             </option>
           ))}
           {hasCustomStyle(packs) && <option value={CUSTOM_STYLE_ID}>Your own…</option>}
-        </select>
+        </NativeSelect>
         {custom && (
           <>
             <textarea
