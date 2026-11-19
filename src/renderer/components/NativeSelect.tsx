@@ -9,7 +9,7 @@ interface NativeSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 // The look of the shared `Select` (src/shared/components/Select.tsx): no
 // browser arrow, 26 px high, 0.5 px border, 8 / 26 px padding, thin chevron.
 const LOOK =
-  'w-full appearance-none h-[26px] pl-[8px] pr-[26px] bg-app-deep border-[0.5px] border-border-input rounded-[8px] text-text-primary outline-none focus:border-accent cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'block w-full appearance-none h-[26px] pl-[8px] pr-[26px] bg-app-deep border-[0.5px] border-border-input rounded-[8px] text-text-primary outline-none focus:border-accent cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 /**
  * A plain `<select>` with the Prism select look, for the places the shared
