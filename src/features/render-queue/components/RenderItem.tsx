@@ -251,7 +251,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
           style={{ marginLeft: 76 }}
         >
           <div
-            className="text-[10px] text-accent-red font-mono p-2 rounded-[8px] border border-accent-red/25"
+            className="text-[10px] text-accent-red font-mono whitespace-pre-line p-2 rounded-[8px] border border-accent-red/25"
             style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-red) 7%, transparent)' }}
           >
             {job.error}
