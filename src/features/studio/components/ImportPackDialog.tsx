@@ -15,6 +15,7 @@ import type { PackItemType } from '@shared/studio/pack-package';
 import { packPackageFormat } from '@shared/studio/pack-package';
 import { announcePacksChanged } from '../hooks/usePackImport';
 import { importActionLine, importInstallLabel } from '../services/pack-import-wording';
+import { escapeClosesImportPack } from '../services/import-pack-escape';
 import { LOOK } from './prism-look';
 
 interface Props {
@@ -61,6 +62,15 @@ export function ImportPackDialog({ filePath, onClose }: Props) {
       disposed = true;
     };
   }, [filePath]);
+
+  // Its own scrim, not the shared Modal: Escape closes it as Cancel does (X250).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (escapeClosesImportPack(e.key, installing)) onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [installing, onClose]);
 
   const install = async (): Promise<void> => {
     if (!pkg) return;
