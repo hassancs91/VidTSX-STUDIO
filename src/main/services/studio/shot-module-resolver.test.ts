@@ -107,7 +107,7 @@ describe('shot module cache entries', () => {
       success: true as const,
       code: 'export const Shot = null;',
       hash: 'h-3',
-      config: { durationInFrames: 90, fps: 30, width: 1920, height: 1080 },
+      config: { id: 'Shot', durationInFrames: 90, fps: 30, width: 1920, height: 1080 },
       componentName: 'Shot',
     };
     const target = shotModuleCachePath(cacheDir, 'intro', 1);
