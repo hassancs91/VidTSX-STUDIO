@@ -13,7 +13,7 @@ Grab the latest Windows installer from the [Releases page](https://github.com/ha
 
 ## What's inside
 
-The interface was redesigned for 2.0.
+The interface was redesigned for 1.5.
 
 ### 🎞️ Studio
 An AI-assisted video editor for talking-head footage, long or short, horizontal or vertical.

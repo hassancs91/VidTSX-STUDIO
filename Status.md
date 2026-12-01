@@ -162,7 +162,7 @@
   sign. publishers.ts lists vidtsx-3 only; released 1.1.0 trusted only vidtsx-1, so no shipped build loses a key.
 - **Gates:** check:types web 26 / node 10; built-ins test green (six flows, all `verified`); full vitest 3540
   passed, 4 failed in shot-generator / shot-module-resolver (load flakes, 28/28 alone).
-- **Release notes:** `docs/release-notes/2.0.0.md`, a DRAFT (version and wording are Hasan's call).
+- **Release notes:** `docs/release-notes/1.5.0.md` (renamed from `2.0.0.md` on 2026-12-01: this build ships as 1.5.0).
 - **Kling 3 Pro's rate, settled by fal's usage page (2026-10-31):** $0.112 a second with audio off, so a reel
   is about $2.25 as the description says. The page bills 64 s (16 lab + 48 part 4) = $7.168 exactly; it
   shows every Kling 3 row at the flat $0.14 and divides the cost by it ("51.20 seconds"), so its Quantity
