@@ -21,6 +21,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import type { CompositionConfig, TranspileResult } from '../tsx-transpiler';
 import { logEngine } from '../../../logging/log-engine';
+import { renameWithRetry } from '../../utils/rename-retry';
 
 const log = logEngine.createLogger('ShotModuleCache');
 
@@ -114,11 +115,14 @@ export async function writeShotModuleCache(
     code: tokenizeBaseUrl(result.code, baseUrl),
   };
   // Write-then-rename so a crash mid-write never leaves a torn entry behind.
+  // The rename retries: Windows refuses it while a reader (another resolve of
+  // the same shot, an antivirus scan) holds the old entry open, and a write
+  // that gave up there left the stale entry in place for the next cold start.
   const tmp = `${target}.${process.pid}.${Date.now()}.tmp`;
   try {
     await fs.mkdir(path.dirname(target), { recursive: true });
     await fs.writeFile(tmp, JSON.stringify(entry), 'utf-8');
-    await fs.rename(tmp, target);
+    await renameWithRetry(tmp, target);
   } catch (err) {
     await fs.rm(tmp, { force: true }).catch(() => undefined);
     log.warn('Shot module cache write failed', {

@@ -29,6 +29,7 @@ import {
   shotModuleCachePath,
   SHOT_MODULE_CACHE_FORMAT,
   tokenizeBaseUrl,
+  writeShotModuleCache,
 } from './shot-module-cache';
 
 const BASE = 'http://127.0.0.1:3200';
@@ -95,6 +96,31 @@ describe('shot module cache entries', () => {
     expect(isEntryUsable({ ...entry, format: SHOT_MODULE_CACHE_FORMAT + 1 }, key)).toBe(false);
     expect(isEntryUsable({ ...entry, code: undefined }, key)).toBe(false);
     expect(isEntryUsable(null, key)).toBe(false);
+  });
+
+  it('replaces an entry that a reader still holds open, once the reader lets go', async () => {
+    // Windows refuses a rename over a file another handle has open (EPERM). A
+    // write that gave up there left the OLD entry on disk; it must retry.
+    const cacheDir = path.join(tmpRoot, PROJECT, 'cache');
+    const key = { transpiler: 'fp-1', sourceSize: 3, sourceMtimeMs: 1 };
+    const result = {
+      success: true as const,
+      code: 'export const Shot = null;',
+      hash: 'h-3',
+      config: { durationInFrames: 90, fps: 30, width: 1920, height: 1080 },
+      componentName: 'Shot',
+    };
+    const target = shotModuleCachePath(cacheDir, 'intro', 1);
+    await writeShotModuleCache(cacheDir, 'intro', 1, key, result, BASE);
+
+    const reader = await fs.open(target, 'r');
+    const released = new Promise((r) => setTimeout(r, 120)).then(() => reader.close());
+    await writeShotModuleCache(cacheDir, 'intro', 1, { ...key, transpiler: 'fp-2' }, result, BASE);
+    await released;
+
+    const entry = JSON.parse(await fs.readFile(target, 'utf-8')) as { transpiler: string };
+    expect(entry.transpiler).toBe('fp-2');
+    expect((await fs.readdir(path.dirname(target))).filter((name) => name.endsWith('.tmp'))).toEqual([]);
   });
 });
 
