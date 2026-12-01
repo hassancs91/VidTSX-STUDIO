@@ -68,9 +68,20 @@ async function exists(p: string): Promise<boolean> {
   }
 }
 
-/** Installed-check reads the final artefact only, never the .zip or a .part. */
-export async function getFfmpegFullBinary(): Promise<string | null> {
+async function binaryOnDisk(): Promise<string | null> {
   return (await exists(binaryPath())) ? binaryPath() : null;
+}
+
+/**
+ * Installed-check reads the final artefact only, never the .zip or a .part,
+ * and never while the archive is still downloading or extracting: this is a
+ * SHARED build, so ffmpeg.exe is on disk seconds before the DLLs it needs. A
+ * status read or a proxy build in that window ran an ffmpeg that could not
+ * start, and its "no encoder" answer was cached for good (RS-2).
+ */
+export async function getFfmpegFullBinary(): Promise<string | null> {
+  if (isFfmpegFullDownloading()) return null;
+  return binaryOnDisk();
 }
 
 let inflight: Promise<void> | null = null;
@@ -104,9 +115,12 @@ async function doInstall(): Promise<void> {
     extraction: { format: 'zip', destDir: dir, deleteArchive: true },
     metadata: { type: FFMPEG_FULL_DOWNLOAD_TYPE },
   });
-  if (!(await getFfmpegFullBinary())) {
+  // The install's own check: the public one answers null until this returns.
+  if (!(await binaryOnDisk())) {
     throw new Error('The ffmpeg download finished but ffmpeg.exe was not found. Try again, and check disk space.');
   }
+  // Nor may a probe that ran against the half-extracted folder outlive it.
+  await fs.rm(path.join(dir, ENCODERS_CACHE_FILE), { force: true }).catch(() => {});
   log.info('Full ffmpeg installed', { dir });
 }
 
@@ -153,12 +167,16 @@ export function probeProxyEncoders(ffmpeg: string): Promise<ProxyEncoderProbe> {
 }
 
 let probing: Promise<ProxyEncoderProbe> | null = null;
+/** One log line per app run for an ffmpeg that cannot start, not one per proxy. */
+let warnedUnrunnable = false;
 
 async function doProbe(ffmpeg: string): Promise<ProxyEncoderProbe> {
   const cachePath = path.join(getFfmpegFullDir(), ENCODERS_CACHE_FILE);
   try {
     const cached = JSON.parse(await fs.readFile(cachePath, 'utf-8')) as ProxyEncoderProbe;
-    if (Array.isArray(cached.listed) && Array.isArray(cached.working)) return cached;
+    // An empty `listed` is never a real answer (see below), so a cache that
+    // holds one, written by a build before the RS-2 fix, is probed again.
+    if (Array.isArray(cached.listed) && Array.isArray(cached.working) && cached.listed.length > 0) return cached;
   } catch {
     // No cache yet.
   }
@@ -170,6 +188,16 @@ async function doProbe(ffmpeg: string): Promise<ProxyEncoderProbe> {
     if (code === 0) working.push(encoder);
   }
   const probe: ProxyEncoderProbe = { listed, working, probedAt: new Date().toISOString() };
+  if (listed.length === 0) {
+    // This build compiles NVENC, QSV and AMF in, so `-encoders` lists them on
+    // every machine. Nothing listed means ffmpeg itself did not run (a DLL
+    // missing or blocked): not a fact about the hardware, so not remembered.
+    if (!warnedUnrunnable) {
+      warnedUnrunnable = true;
+      log.warn('GPU proxy encoder probe: ffmpeg listed no encoder (it did not run); not remembering that', { ffmpeg });
+    }
+    return probe;
+  }
   log.info('Probed GPU proxy encoders', { ...probe });
   await fs.writeFile(cachePath, JSON.stringify(probe), 'utf-8').catch(() => {});
   // Disk hygiene, best effort: the shared zip's headers and import libs are
