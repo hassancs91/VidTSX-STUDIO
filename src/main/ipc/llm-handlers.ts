@@ -69,6 +69,16 @@ export async function handleLlmProvidersGet(): Promise<LlmProvidersGetResponse> 
     // the credential itself to the renderer.
     const savedIds = new Set(providers.map((p) => p.id));
     const extras: ProviderConfig[] = [];
+    // A fresh profile has nothing saved, and initLLMEngine then registers the
+    // keyless Claude subscription by default (buildDefaultConfigs); AI >
+    // Providers draws its switch ON with nothing to save. Report the same
+    // truth here, or every picker reads "No providers configured" until the
+    // user toggles that switch and saves (RSH-2). Only when NOTHING is saved:
+    // beside other saved configs the engine registers no such default.
+    const subscriptionPreset = visiblePresets.find((p) => p.id === 'claude-subscription');
+    if (providers.length === 0 && subscriptionPreset) {
+      extras.push({ ...subscriptionPreset, enabled: true });
+    }
     const localPreset = visiblePresets.find((p) => p.id === 'local');
     if (localPreset && !savedIds.has('local')) {
       extras.push({ ...localPreset, enabled: true });
