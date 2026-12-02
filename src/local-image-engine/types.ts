@@ -144,8 +144,9 @@ export interface SdGenerationRequest {
   batchCount?: number;
 }
 
+/** One generated image. The pixels travel as base64; sd-cli's temp file is
+ *  deleted once read (RL-3), so there is no path to hand on. */
 export interface SdGenerationResult {
-  outputPath: string;
   imageBase64: string;
   width: number;
   height: number;

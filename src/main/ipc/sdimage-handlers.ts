@@ -27,7 +27,6 @@ import type {
 } from '../../shared/ipc/types';
 import { imageLocalEngine } from '../../local-image-engine';
 import { SD_MODEL_CATALOG } from '../../local-image-engine/model-registry';
-import fs from 'fs/promises';
 import { checkGenerationPrompt } from '../../moderation-engine/generation-gate';
 import { ModerationBlockedError } from '../../shared/content-safety';
 import { checkImageBase64 } from '../services/content-safety/image-safety';
@@ -202,7 +201,8 @@ export async function handleSdImageGenerate(
           await checkImageBase64(result.imageBase64);
           event.sender.send(IPC.SDIMAGE_GENERATE_COMPLETE, { requestId, result });
         } catch (err) {
-          fs.unlink(result.outputPath).catch(() => {}); // never keep blocked pixels on disk
+          // Blocked pixels are never on disk: the engine deleted its temp file
+          // once read (RL-3), and nothing was filed.
           const blocked = err instanceof ModerationBlockedError ? err.toBlockInfo() : undefined;
           event.sender.send(IPC.SDIMAGE_GENERATE_ERROR, {
             requestId,

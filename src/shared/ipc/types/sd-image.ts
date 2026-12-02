@@ -176,7 +176,6 @@ export interface SdImageGenerateProgressEvent {
 export interface SdImageGenerateCompleteEvent {
   requestId: string;
   result: {
-    outputPath: string;
     imageBase64: string;
     width: number;
     height: number;

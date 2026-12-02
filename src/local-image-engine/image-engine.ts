@@ -247,30 +247,35 @@ export class ImageLocalEngine {
 
     const startTime = Date.now();
 
-    const cliResult = await runSdCli({
-      sdCliBinaryPath: this.sdCliBinaryPath,
-      resolved,
-      request,
-      outputPath,
-      requestId,
-      onProgress: (progress) => {
-        this.onProgress?.(progress);
-      },
-      onArgs: (args) => {
-        this.onSpawn?.(requestId, modelId, args);
-      },
-    });
+    // RL-3: the temp file on C: is only a hand-off from sd-cli. The caller
+    // gets base64 and files its own copy (or blocks it), so the file goes as
+    // soon as it is read — and on failure too, for a half-written one.
+    let cliResult: Awaited<ReturnType<typeof runSdCli>>;
+    let imageBase64: string;
+    try {
+      cliResult = await runSdCli({
+        sdCliBinaryPath: this.sdCliBinaryPath,
+        resolved,
+        request,
+        outputPath,
+        requestId,
+        onProgress: (progress) => {
+          this.onProgress?.(progress);
+        },
+        onArgs: (args) => {
+          this.onSpawn?.(requestId, modelId, args);
+        },
+      });
+      imageBase64 = (await fs.readFile(cliResult.outputPath)).toString('base64');
+    } finally {
+      await fs.unlink(outputPath).catch(() => {});
+    }
 
     const durationMs = Date.now() - startTime;
-
-    // Read generated image as base64
-    const imageBuffer = await fs.readFile(cliResult.outputPath);
-    const imageBase64 = imageBuffer.toString('base64');
 
     this.onModelUsed?.(modelId);
 
     return {
-      outputPath: cliResult.outputPath,
       imageBase64,
       width: request.width ?? resolved.defaults.width,
       height: request.height ?? resolved.defaults.height,
