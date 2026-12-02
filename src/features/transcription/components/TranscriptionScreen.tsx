@@ -6,6 +6,7 @@ import { TranscriptViewer } from './TranscriptViewer';
 import { WHISPER_LANGUAGES, CLOUD_LANGUAGES, STT_PROVIDER_LABELS } from '../types';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { LOOK } from './prism-look';
+import { cloudModelOptionLabel } from '../services/model-label';
 
 // Jump to the AI Models screen (cross-screen nav handled in App.tsx).
 function goToAiModels() {
@@ -317,7 +318,7 @@ export function TranscriptionScreen() {
               >
                 {cloudEntries.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.name}{m.priceText ? ` · ${m.priceText}` : ''}
+                    {cloudModelOptionLabel(m)}
                   </option>
                 ))}
               </NativeSelect>
