@@ -90,9 +90,8 @@ describe('image catalogue: decision 2', () => {
     expect(byId('sd35-large-turbo-q4').recommended).toBe(true);
   });
 
-  it('the recommended list after decision 2 (pin)', () => {
+  it('the recommended list after decision 2 and RCS-1 (pin)', () => {
     expect(SD_MODEL_CATALOG.filter((p) => p.recommended).map((p) => p.id)).toEqual([
-      'bk-sdm-tiny-q4_0',
       'sd15-base-q8',
       'sdxl-lightning',
       'sd35-large-turbo-q4',

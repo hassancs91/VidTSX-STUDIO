@@ -30,7 +30,9 @@ export const SD_MODEL_CATALOG: LicensedProfile<SdModelMeta>[] = [
   {
     id: 'bk-sdm-tiny-q4_0',
     licence: LICENCES.openrailM,
-    recommended: true,
+    // Not recommended (RCS-1, 1.5 test run): every picture comes out red-brown —
+    // the cast is in the 4-bit weights (a full-precision VAE does not remove it) —
+    // and Content Safety then blocks harmless fruit. SD 1.5 Base Q8 is the starter.
     category: 'image',
     name: 'BK-SDM-Tiny Q4 (fastest)',
     sizeBytes: 686_000_000,
