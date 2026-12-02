@@ -2,7 +2,7 @@
 
 **VidTSX Studio is a free app that edits your talking-head videos with an AI assistant and makes motion graphics, images and video clips, all on your own computer with your own AI keys.**
 
-**[⬇ Download for Windows](https://github.com/hassancs91/VidTSX-STUDIO/releases/latest)** &nbsp;·&nbsp; [All releases](https://github.com/hassancs91/VidTSX-STUDIO/releases) &nbsp;·&nbsp; [What's new in 1.5](docs/release-notes/1.5.0.md)
+**[⬇ Download for Windows](https://github.com/hassancs91/VidTSX-STUDIO/releases/latest)** &nbsp;·&nbsp; [All releases](https://github.com/hassancs91/VidTSX-STUDIO/releases) &nbsp;·&nbsp; [What's new in 1.5](docs/release-notes/1.5.1.md)
 
 ![The Studio editor: a talking-head clip with word-synced captions and a TSX shot on the video, the timeline below, and the editing assistant's summary in the chat on the right](docs/images/readme/studio.webp)
 
