@@ -115,6 +115,7 @@ export function buildShotTools(ctx: StudioToolContext): StudioTool[] {
         const lines = [
           `Shot ready: id "${shot.id}" (${shot.kind}, ${seconds} s, v${shot.activeVersion}).`,
           ...buildOutcomeLines(build, stills),
+          'It already shows on the timeline as a live preview the user can play while you build the next one; propose_shots then places the set where you say, for the user to keep or reject.',
           `Generated ${generatedShots.size}/${SHOTS_PER_PASS_CAP} this pass. When every shot of this pass is done, call propose_shots ONCE with all of them.`,
         ];
         return {

@@ -694,6 +694,12 @@ export function EditorShell({ projectId, onBack }: Props) {
           tl.dispatch({ type: 'shot-clip-insert', shot, preferredStart: insertAt, newClipId });
           tl.select(newClipId);
           showToast(`Shot "${shot.name}" ready — placed at the playhead`, 'success');
+        } else if (shot.origin?.by === 'agent') {
+          // Live (1.5 sitting): the assistant's shots land as they finish, so
+          // the user can play one while the next builds. The shot plan the
+          // agent proposes at the end re-places or removes them.
+          tl.dispatch({ type: 'shot-live-place', shot });
+          showToast(`Shot "${shot.name}" ready — on the timeline`, 'success');
         } else {
           showToast(`Shot "${shot.name}" ready`, 'success');
         }
@@ -1566,6 +1572,15 @@ export function EditorShell({ projectId, onBack }: Props) {
                 settings={project.settings.agent}
                 onSettingsChange={updateAgentSettings}
                 assets={project.assets}
+                review={{
+                  proposals: tl.proposals,
+                  onApply: (proposal) => {
+                    tl.dispatch({ type: 'proposal-apply', proposalId: proposal.id, rippleAllTracks });
+                    showToast('Applied — Ctrl+Z undoes the whole apply', 'success');
+                  },
+                  onReject: (proposal) => tl.dispatch({ type: 'proposal-reject', proposalId: proposal.id }),
+                  onDetails: () => setRightTab('inspector'),
+                }}
               />
             )}
           </div>
