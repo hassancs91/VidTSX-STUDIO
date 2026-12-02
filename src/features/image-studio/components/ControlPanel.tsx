@@ -3,6 +3,7 @@ import { Button } from '@shared/components';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { NativeSelect } from '@renderer/components/NativeSelect';
 import { shouldAnnounceModelSwitch } from '../services/model-switch';
+import { imageCostHint } from '../services/cost-hint';
 import type { GenerationSettings, AspectRatioPreset, ImageMode } from '../types';
 import { ASPECT_RATIO_KEYS } from '../services/aspect-ratios';
 import { STYLE_PRESETS as DEFAULT_STYLE_PRESETS, CONTENT_PRESETS as DEFAULT_CONTENT_PRESETS } from '../services/style-presets';
@@ -462,8 +463,8 @@ export function ControlPanel({
           >
             {isGenerating ? 'Generating...' : mode === 'edit' ? 'Edit Image' : mode === 'reference' ? 'Generate from References' : 'Generate'}
           </Button>
-          <div className={`text-[9px] mt-1.5 ${LOOK.footHint}`}>
-            Ctrl+Enter to generate
+          <div className={`text-[9px] mt-1.5 ${LOOK.footHint}`} data-image-cost-hint>
+            {imageCostHint(activeProvider, model, numImages)}
           </div>
         </div>
       )}
