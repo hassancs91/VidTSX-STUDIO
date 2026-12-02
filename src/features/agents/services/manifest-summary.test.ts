@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { AgentManifest, AgentSignatureStatus, InstalledAgent } from '@shared/types/agents';
-import { capabilitiesFor, needLabel, trustTagFor, unmetNeedsSentence } from './manifest-summary';
+import { capabilitiesFor, needLabel, needsCardLines, trustTagFor, unmetNeedsSentence } from './manifest-summary';
 
 function manifest(overrides: Partial<AgentManifest> = {}): AgentManifest {
   return {
@@ -114,10 +114,33 @@ describe('unmetNeedsSentence (RFA-2)', () => {
         { need: 'image-provider', met: false },
         { need: 'audio-provider', met: false },
       ]),
-    ).toBe('Needs a video provider, an image provider and an audio provider. Add one in AI → Providers.');
+    ).toBe('Needs a video provider, an image provider and an audio provider. Add them in AI → Providers.');
   });
 
   it('labels every need in plain words', () => {
     expect(needLabel('agent-provider')).toBe('AI provider that can run tools');
+  });
+});
+
+describe('needsCardLines (RFA-2)', () => {
+  it('is null when the agent needs nothing', () => {
+    expect(needsCardLines([])).toBeNull();
+  });
+
+  it('lists every need and, on a second line, the missing ones', () => {
+    expect(
+      needsCardLines([
+        { need: 'image-provider', met: true },
+        { need: 'video-provider', met: false },
+        { need: 'audio-provider', met: false },
+      ]),
+    ).toEqual({ needs: 'Needs image, video, audio providers', missing: 'Not set up: video, audio' });
+  });
+
+  it('has no missing line when all are set up', () => {
+    expect(needsCardLines([{ need: 'image-provider', met: true }])).toEqual({
+      needs: 'Needs image provider',
+      missing: null,
+    });
   });
 });

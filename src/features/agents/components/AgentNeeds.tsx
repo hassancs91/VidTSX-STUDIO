@@ -3,11 +3,11 @@
 
 import { AlertTriangle, Check } from 'lucide-react';
 import type { AgentNeedStatus } from '@shared/types/agents';
-import { needLabel, unmetNeedsSentence } from '../services/manifest-summary';
+import { needsCardLines, unmetNeedsSentence } from '../services/manifest-summary';
 
 interface Props {
   needs: AgentNeedStatus[] | undefined;
-  /** Header form: one line, with "Add one in AI → Providers" when something is missing. */
+  /** Header form: one line naming what is missing and where to add it. */
   variant: 'card' | 'header';
 }
 
@@ -28,27 +28,29 @@ export function AgentNeeds({ needs, variant }: Props) {
     );
   }
 
+  const lines = needsCardLines(needs);
+  if (!lines) return null;
   return (
     <div
-      className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 mt-1 text-[9px]"
+      className="mt-1 text-[9px] leading-[12px]"
       data-agent-needs={needs.map((n) => `${n.need}:${n.met ? 'ok' : 'missing'}`).join(',')}
       title={missing ?? 'Everything this agent needs is set up.'}
     >
-      <span className="text-text-dim">Needs</span>
-      {needs.map((n) => (
-        <span
-          key={n.need}
-          className={`flex items-center gap-0.5 ${n.met ? 'text-text-muted' : 'text-accent-amber'}`}
-        >
-          {n.met ? (
-            <Check size={9} strokeWidth={2} />
-          ) : (
-            <AlertTriangle size={9} strokeWidth={2} />
-          )}
-          {needLabel(n.need)}
-          {n.met ? null : ' (not set up)'}
-        </span>
-      ))}
+      <div className={`flex items-center gap-1 ${lines.missing ? 'text-text-dim' : 'text-text-muted'}`}>
+        {/* An icon-wide slot either way, so both lines start at the same edge. */}
+        {lines.missing ? (
+          <span className="w-[9px] shrink-0" />
+        ) : (
+          <Check size={9} strokeWidth={2} className="shrink-0" />
+        )}
+        <span className="truncate">{lines.needs}</span>
+      </div>
+      {lines.missing ? (
+        <div className="flex items-center gap-1 text-accent-amber">
+          <AlertTriangle size={9} strokeWidth={2} className="shrink-0" />
+          <span className="truncate">{lines.missing}</span>
+        </div>
+      ) : null}
     </div>
   );
 }
