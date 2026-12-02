@@ -6,6 +6,7 @@ import {
   findAgentResponse,
   buildAgyInstruction,
   pickHarvestedImage,
+  pickNamedImage,
 } from './agy-cli-protocol';
 
 const INIT_LINE = JSON.stringify({ event: 'init', conversation_id: 'conv-abc123' });
@@ -136,5 +137,25 @@ describe('pickHarvestedImage', () => {
   it('returns null when nothing harvestable exists', () => {
     expect(pickHarvestedImage([{ name: 'notes.json', mtimeMs: 1 }])).toBeNull();
     expect(pickHarvestedImage([])).toBeNull();
+  });
+});
+
+// RFA-1: agy 1.5.22 delegated generate_image to a subagent, so no DONE step
+// reached the stream and a finished image was reported as refused.
+describe('pickNamedImage', () => {
+  const files = [
+    { name: 'vidtsx_mx5x8th0_1796203630246.jpg', mtimeMs: 10 },
+    { name: 'vidtsx_older_1.jpg', mtimeMs: 99 },
+    { name: 'notes.md', mtimeMs: 100 },
+  ];
+
+  it('finds the file that carries the name this request pinned, not a newer one', () => {
+    expect(pickNamedImage(files, 'vidtsx_mx5x8th0')).toBe('vidtsx_mx5x8th0_1796203630246.jpg');
+  });
+
+  it('finds nothing when the request really was refused', () => {
+    expect(pickNamedImage(files, 'vidtsx_zzzz')).toBeNull();
+    expect(pickNamedImage([{ name: 'vidtsx_mx5x8th0.txt', mtimeMs: 1 }], 'vidtsx_mx5x8th0')).toBeNull();
+    expect(pickNamedImage(files, '')).toBeNull();
   });
 });

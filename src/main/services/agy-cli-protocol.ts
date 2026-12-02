@@ -138,3 +138,14 @@ export function pickHarvestedImage(files: HarvestCandidate[]): string | null {
   images.sort((a, b) => b.mtimeMs - a.mtimeMs);
   return images[0].name;
 }
+
+/**
+ * The image this request asked for, found by the unique name the instruction
+ * pinned (`vidtsx_<id>` plus whatever suffix and extension agy adds). Used
+ * when the stream shows no generate_image step: newer agy builds delegate the
+ * call to a subagent, and the file is then the only proof it ran.
+ */
+export function pickNamedImage(files: HarvestCandidate[], imageName: string): string | null {
+  if (!imageName) return null;
+  return pickHarvestedImage(files.filter((f) => f.name.startsWith(imageName)));
+}
