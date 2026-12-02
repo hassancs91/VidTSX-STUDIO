@@ -1,15 +1,19 @@
 # VidTSX Studio
 
-**AI-powered desktop video studio.** Edit talking-head footage with an AI assistant, generate [Remotion](https://www.remotion.dev/) TSX compositions, images and video clips with local models or cloud providers, transcribe locally, and render everything to MP4 on your own machine.
+**VidTSX Studio is a free Windows app that edits your talking-head videos with an AI assistant and makes motion graphics, images and video clips, all on your own computer with your own AI keys.**
 
-Free and source-available. Bring your own API keys — no account, no middleman servers, and no telemetry by default. The only optional exception is [opt-in crash reporting](#crash-reporting-opt-in), which is off until you enable it. Your keys are stored locally on your device — encrypted at rest with the OS keystore (Windows DPAPI) when available — and are only ever sent directly to the provider you choose.
+**[⬇ Download for Windows](https://github.com/hassancs91/VidTSX-STUDIO/releases/latest)** &nbsp;·&nbsp; [All releases](https://github.com/hassancs91/VidTSX-STUDIO/releases) &nbsp;·&nbsp; [What's new in 1.5](docs/release-notes/1.5.0.md)
+
+![The Studio editor: a talking-head clip with word-synced captions and a TSX shot on the video, the timeline below, and the editing assistant's summary in the chat on the right](docs/images/readme/studio.webp)
+
+No account and no middleman servers. Bring your own API keys, or use the local models and the Claude subscription you already have. There is no telemetry by default; the one exception is [opt-in crash reporting](#crash-reporting-opt-in), which stays off until you turn it on. Your keys stay on your computer, encrypted with the Windows keystore (DPAPI) when available, and go only to the provider you choose.
 
 ## Download
 
-Grab the latest Windows installer from the [Releases page](https://github.com/hassancs91/VidTSX-STUDIO/releases).
+Get the Windows installer (`VidTSX-Studio-Setup-x.y.z.exe`) from the **[latest release](https://github.com/hassancs91/VidTSX-STUDIO/releases/latest)**. The app updates itself after that.
 
-> Releases ship a Windows x64 installer. macOS/Linux users can build from source (see below).
-> The installer is not code-signed yet, so Windows SmartScreen shows a warning on first launch: choose **More info**, then **Run anyway**.
+> The installer is not code-signed yet, so Windows SmartScreen shows a warning the first time: choose **More info**, then **Run anyway**.
+> Releases ship for Windows x64 only. On macOS or Linux you can build from source (see below).
 
 ## What's inside
 
@@ -19,7 +23,7 @@ The interface was redesigned for 1.5.
 An AI-assisted video editor for talking-head footage, long or short, horizontal or vertical.
 
 - Import your clips (4K HEVC included — edits run on proxies), transcribe them (AssemblyAI, ElevenLabs or local whisper), and **Auto Cut** silences, retakes and fillers into a normal, hand-editable timeline (split, trim, ripple, undo).
-- An editing **assistant** in the project: "Edit this video end to end" transcribes, cuts, proposes TSX shots and b-roll, turns captions on and queues the export — every change arrives as a card you accept or reject.
+- An editing **assistant** in the project: "Edit this video end to end" transcribes, cuts, proposes TSX shots and b-roll, turns captions on and queues the export. Every change arrives as a card in the chat that you accept or reject, and its shots land on the timeline as they finish.
 - **Brands** (colours, fonts, vocabulary the transcriber is primed with), **editing presets** (a playbook per kind of video that learns from how you cut), word-synced **captions**, per-clip **transitions and filters** with packs you import by double-click or by dropping the file on the panel, and a `.vidtsx` project package for moving an edit between machines.
 - Export with the Standard engine (every frame rendered through Remotion, exactly as previewed) or the Fast engine, which copies untouched footage straight from the source files and renders only the edited parts.
 
@@ -43,6 +47,8 @@ Node-based recipes you run yourself or hand to an agent.
 
 - Six built-ins (a 30-second explainer, a product ad, a thumbnail, a frame strip, add an effect, an interior staging reel) and an editor for your own.
 - Nodes for LLM calls, image, video and audio generation, transcription and agents; a run pauses for your input where the flow says so. `.vidtsxflow` packages import with a double-click or a drop onto the Flows page.
+
+![The built-in "Interior staging reel" flow on the canvas: an uploaded room photo feeds three image steps, two video steps, and a join with a transition](docs/images/readme/flows.webp)
 
 ### 🖼️ Images
 Text-to-image, image editing, reference-based generation, bulk generation, and background removal.
@@ -72,6 +78,8 @@ Turn an image into a 3D model with an optional local AI runtime, downloaded on f
 - **Assets** — one library for brands, editing presets, generated images, videos and audio, and everything the agents make. Search matches words and, once you download its local model in Settings, meaning; the Studio assistant and the TSX Builder search the same library.
 - **AI Models** — provider keys, the local model library (images, video, whisper), the optional AI runtime, system/GPU detection, and a usage dashboard with cost per request. Every local model shows its license, and one under a conditional or non-commercial license asks you to confirm before its first download.
 - **Queue** — render TSX compositions to MP4 locally through Remotion with a persistent job queue, progress tracking, and desktop notifications.
+
+![AI Models, Image: the installed model and the recommended ones, each with a fit badge for this computer's GPU and its licence](docs/images/readme/ai-models.webp)
 
 ### In the code, not yet switched on
 Text-based editing (edit the video by editing its transcript), the local LLM and embedding model tabs of AI Models, a local voice engine, a Tools screen (frame extractor, model testers), a custom OpenAI/Anthropic-compatible endpoint, and the MiniMax, Kimi, Z.AI, OpenAI and Gemini providers are built and hidden behind flags until they have had a proper testing pass.
