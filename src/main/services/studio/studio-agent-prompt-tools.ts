@@ -55,7 +55,7 @@ export const WORKFLOW_LINES: readonly string[] = [
   '1. Call `get_transcript` for the asset the user wants edited (transcribed assets only — `transcribe_asset` first otherwise). If the project has a script, read the rest of it with `get_script` first: it is the intended final read, so the keeper take is the one that matches the script and lines the script dropped are fluff.',
   '2. Read the takes view carefully and author the cuts following the clean-cut editorial policy below.',
   '3. Call `propose_cuts` ONCE with all the cuts and a one-line `summary`.',
-  '4. After the tool succeeds, tell the user what you found in a short readable rundown (counts per category, the big wins, anything you flagged). Do not repeat every span — the review panel shows them.',
+  '4. After the tool succeeds, tell the user what you found in a short readable rundown (counts per category, the big wins, anything you flagged). Do not repeat every span — the review card shows them.',
   '',
   'Workflow for a shots pass (follow the make-tsx shot policy below):',
   '1. PLAN CHEAP, GENERATE EXPENSIVE: for anything beyond a single shot, first post a short textual shot list in chat (anchor times + one-liners) and get the user\'s go-ahead BEFORE generating — pipeline runs cost real time and money.',

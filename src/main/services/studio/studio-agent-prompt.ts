@@ -103,10 +103,10 @@ function stateLines(input: BuildAgentPromptInput): string[] {
   if (input.openProposal) {
     const p = input.openProposal;
     lines.push(
-      `- Open proposal: id "${p.id}" — ${p.itemCount} ${KIND_LABEL[p.kind] ?? p.kind} item${p.itemCount === 1 ? '' : 's'}${p.note ? ` ("${p.note}")` : ''}, waiting in the review panel.`,
+      `- Open proposal: id "${p.id}" — ${p.itemCount} ${KIND_LABEL[p.kind] ?? p.kind} item${p.itemCount === 1 ? '' : 's'}${p.note ? ` ("${p.note}")` : ''}, waiting in the review card.`,
     );
   } else if (input.reviewOpen) {
-    lines.push('- Open proposal: one is waiting in the review panel.');
+    lines.push('- Open proposal: one is waiting in the review card.');
   } else {
     lines.push('- Open proposal: none.');
   }
@@ -144,7 +144,7 @@ export function buildAgentSystemPrompt(input: BuildAgentPromptInput): string {
     if (input.reviewOpen) {
       lines.push(
         '',
-        'IMPORTANT: a proposal is already open in the review panel. `propose_cuts`, `run_auto_cut`, `generate_tsx_shot`, `propose_shots` and `insert_asset` will refuse until the user applies or rejects it — help them with questions instead. If their latest message explicitly says to apply it, call `accept_proposal` with the open proposal\'s id; otherwise do not attempt another proposal.',
+        'IMPORTANT: a proposal is already open in the review card. `propose_cuts`, `run_auto_cut`, `generate_tsx_shot`, `propose_shots` and `insert_asset` will refuse until the user applies or rejects it — help them with questions instead. If their latest message explicitly says to apply it, call `accept_proposal` with the open proposal\'s id; otherwise do not attempt another proposal.',
       );
     }
   } else {

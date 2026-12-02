@@ -1,4 +1,4 @@
-// W3 `insert_asset`: build the ONE-clip insert proposal the review panel
+// W3 `insert_asset`: build the ONE-clip insert proposal the review card
 // shows. Pure — the tool resolves assets and imports; this file turns a
 // validated request into a StudioProposal and resolves "at the Nth time the
 // speaker says X" against the footage transcript. Placement stays

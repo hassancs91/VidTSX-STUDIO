@@ -1,5 +1,5 @@
 // insert_asset (W3): place ONE media clip — b-roll, an overlay, or audio —
-// as a one-item insert proposal for the review panel. With apply=true (the
+// as a one-item insert proposal for the review card. With apply=true (the
 // user's latest message explicitly asked for this exact placement) the same
 // proposal is applied at once through the renderer, still as one undo step
 // and still shown as a card: "small explicit asks apply directly, undoable".
@@ -74,7 +74,7 @@ export function buildInsertTools(ctx: StudioToolContext): StudioTool[] {
     async (args) => {
       emitTool(ctx, 'insert_asset', `${args.lane} ${atChip(args.at)}`);
       if (reviewBlocked(ctx)) {
-        return text('A proposal is already open in the review panel. Ask the user to apply or reject it first (or call accept_proposal if they already said to apply it).', true);
+        return text('A proposal is already open in the review card. Ask the user to apply or reject it first (or call accept_proposal if they already said to apply it).', true);
       }
       try {
         const assetId = await resolveAssetRef(ctx, args.assetId);
@@ -148,7 +148,7 @@ export function buildInsertTools(ctx: StudioToolContext): StudioTool[] {
 
         if (!args.apply) {
           return text(
-            `Insert proposed (id "${proposal.id}"): ${proposal.agentNote}. It is in the review panel — the user applies it there, or says so and you call accept_proposal.`,
+            `Insert proposed (id "${proposal.id}"): ${proposal.agentNote}. It is in the review card — the user applies it there, or says so and you call accept_proposal.`,
           );
         }
         const result = await agentActions.request(
@@ -158,7 +158,7 @@ export function buildInsertTools(ctx: StudioToolContext): StudioTool[] {
           ctx.signal,
         );
         if (!result.success) {
-          return text(`The insert was proposed but could not be applied: ${result.error ?? 'unknown error'}. It stays in the review panel.`, true);
+          return text(`The insert was proposed but could not be applied: ${result.error ?? 'unknown error'}. It stays in the review card.`, true);
         }
         noteAppliedKeeps(state, result.sourceKeeps);
         return text(`${result.message ?? 'Applied.'} (One undo step — Ctrl+Z reverts it.)`);

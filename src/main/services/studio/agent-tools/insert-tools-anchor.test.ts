@@ -33,7 +33,7 @@ interface ToolLike {
 
 const E3V_ID = 'ed2cde25-2bfe-4005-a544-adced7e5299c';
 const WHOOSH_ID = 'whoosh-soft';
-const TAIL = 'It is in the review panel — the user applies it there, or says so and you call accept_proposal.';
+const TAIL = 'It is in the review card — the user applies it there, or says so and you call accept_proposal.';
 
 const ASSETS: StudioAgentAssetInfo[] = [
   {
@@ -206,7 +206,7 @@ describe('insert_asset — the guards before `at` (characterization)', () => {
     const a = await insertTool(open.ctx).handler({ assetId: WHOOSH_ID, lane: 'audio', at: 3 }, {});
     expect(a.isError).toBe(true);
     expect(a.content[0].text).toBe(
-      'A proposal is already open in the review panel. Ask the user to apply or reject it first (or call accept_proposal if they already said to apply it).',
+      'A proposal is already open in the review card. Ask the user to apply or reject it first (or call accept_proposal if they already said to apply it).',
     );
 
     const b = await insertTool(makeCtx().ctx).handler({ assetId: WHOOSH_ID, lane: 'broll', at: 3 }, {});

@@ -32,7 +32,7 @@ interface ToolLike {
 
 const E3V_ID = 'ed2cde25-2bfe-4005-a544-adced7e5299c';
 const WHOOSH_ID = 'whoosh-soft';
-const TAIL = 'It is in the review panel — the user applies it there, or says so and you call accept_proposal.';
+const TAIL = 'It is in the review card — the user applies it there, or says so and you call accept_proposal.';
 
 const ASSETS: StudioAgentAssetInfo[] = [
   { id: E3V_ID, name: 'e3v-clip.mp4', kind: 'video', path: 'C:/media/e3v-clip.mp4', durationSeconds: 8 },

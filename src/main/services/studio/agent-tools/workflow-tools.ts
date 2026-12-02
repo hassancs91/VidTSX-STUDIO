@@ -133,7 +133,7 @@ export function buildWorkflowTools(ctx: StudioToolContext): StudioTool[] {
 
   const runAutoCut = tool(
     'run_auto_cut',
-    'Run the mechanical Auto Cut (silence/pause removal from the audio envelope) on one transcribed asset — the same pass as the toolbar button, producing the same cut-plan proposal in the review panel. Not an editorial pass: for retakes/fillers use get_transcript + propose_cuts. One proposal can be open at a time.',
+    'Run the mechanical Auto Cut (silence/pause removal from the audio envelope) on one transcribed asset — the same pass as the toolbar button, producing the same cut-plan proposal in the review card. Not an editorial pass: for retakes/fillers use get_transcript + propose_cuts. One proposal can be open at a time.',
     {
       assetId: z.string().describe('Asset id from the project inventory (must be transcribed)'),
       style: z
@@ -146,7 +146,7 @@ export function buildWorkflowTools(ctx: StudioToolContext): StudioTool[] {
       if (!asset) return text(`Unknown asset id ${args.assetId}. Use an id from the project inventory.`, true);
       emitTool(ctx, 'run_auto_cut', `${asset.name} (${args.style ?? 'project style'})`);
       if (reviewBlocked(ctx)) {
-        return text('A proposal is already open in the review panel. Ask the user to apply or reject it first (or call accept_proposal if they already said to apply it).', true);
+        return text('A proposal is already open in the review card. Ask the user to apply or reject it first (or call accept_proposal if they already said to apply it).', true);
       }
       try {
         const cut = await resolveProjectCutStyle(req.projectId, args.style ? { callStyle: args.style } : {});
@@ -172,7 +172,7 @@ export function buildWorkflowTools(ctx: StudioToolContext): StudioTool[] {
             (plan.qa ? `${formatCutQaLine(plan.qa)}. ` : '') +
             formatQaUncheckedForAgent(proposal.items) +
             (await cutRunLine(ctx, 'auto-cut', { current: proposal })) +
-            'It is in the review panel — tell the user briefly and let them review, or call accept_proposal ONLY if their latest message already said to apply it.',
+            'It is in the review card — tell the user briefly and let them review, or call accept_proposal ONLY if their latest message already said to apply it.',
         );
       } catch (err) {
         return text(`Auto Cut failed: ${errorText(err)}`, true);

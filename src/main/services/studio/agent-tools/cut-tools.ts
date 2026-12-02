@@ -1,5 +1,5 @@
 // propose_cuts — the editorial pass: agent-authored source spans, snapped to
-// the real audio, landing in the review panel as a cut-plan proposal.
+// the real audio, landing in the review card as a cut-plan proposal.
 
 import { tool } from '@anthropic-ai/claude-agent-sdk';
 import { z } from 'zod';
@@ -20,7 +20,7 @@ export function buildCutTools(ctx: StudioToolContext): StudioTool[] {
 
   const proposeCuts = tool(
     'propose_cuts',
-    'Submit editorial cuts for one asset as source-time spans (seconds). Spans are snapped to the real audio and land in the review panel where the user accepts or vetoes each cut. Call at most once per pass, with ALL the cuts.',
+    'Submit editorial cuts for one asset as source-time spans (seconds). Spans are snapped to the real audio and land in the review card where the user accepts or vetoes each cut. Call at most once per pass, with ALL the cuts.',
     {
       assetId: z.string().describe('Asset id from the project inventory'),
       cuts: z
@@ -38,7 +38,7 @@ export function buildCutTools(ctx: StudioToolContext): StudioTool[] {
     async (args) => {
       emitTool(ctx, 'propose_cuts', `${args.cuts.length} cut${args.cuts.length === 1 ? '' : 's'}`);
       if (reviewBlocked(ctx)) {
-        return text('A cut proposal is already open in the review panel. Ask the user to apply or reject it first, then try again.', true);
+        return text('A cut proposal is already open in the review card. Ask the user to apply or reject it first, then try again.', true);
       }
       const asset = req.assets.find((a) => a.id === args.assetId);
       if (!asset) {
@@ -100,7 +100,7 @@ export function buildCutTools(ctx: StudioToolContext): StudioTool[] {
           `${snapped.qa ? `${formatCutQaLine(snapped.qa)}. ` : ''}` +
           formatQaUncheckedForAgent(proposal.items) +
           (await cutRunLine(ctx, 'editorial', { current: proposal })) +
-          'It is now in the review panel — summarize your findings for the user and let them review. Do not call propose_cuts again.',
+          'It is now in the review card — summarize your findings for the user and let them review. Do not call propose_cuts again.',
       );
     },
   );

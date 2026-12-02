@@ -78,7 +78,7 @@ export function buildDeliveryTools(ctx: StudioToolContext): StudioTool[] {
         return text(
           req.openProposal || state.proposalId
             ? `"${args.proposalId}" is not the open proposal (open: ${state.proposalId ?? req.openProposal?.id}).`
-            : 'No proposal is open in the review panel.',
+            : 'No proposal is open in the review card.',
           true,
         );
       }
