@@ -599,6 +599,8 @@ export interface StudioAgentChatMessage {
   toolCalls?: Array<{ tool: string; detail?: string; args?: string; result?: string; isError?: boolean }>;
   /** Set when the turn produced a proposal. */
   proposalNote?: string;
+  /** That proposal's id: the chat shows its review card inline (1.5 sitting). */
+  proposalId?: string;
   error?: boolean;
 }
 

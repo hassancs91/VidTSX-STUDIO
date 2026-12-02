@@ -19,12 +19,13 @@ import { usePresetProposals } from '../hooks/usePresetProposals';
 import { MemoryDialog } from '@renderer/components/memory/MemoryDialog';
 import { ModelPickerChip } from '@renderer/components/ModelPickerChip';
 import { useProviderPicker } from '@renderer/hooks/useProviderPicker';
-import type { StudioAgentSettings, StudioMediaAsset } from '../types';
+import type { StudioAgentSettings, StudioMediaAsset, StudioProposal } from '../types';
 import { assetName } from '../services/agent-chat-format';
 import { MemoryProposalCard } from './MemoryProposalCard';
 import { StylePromotionCard } from './StylePromotionCard';
 import { VocabularyProposalCard } from './VocabularyProposalCard';
 import { PresetUpdateCard } from './PresetUpdateCard';
+import { AgentReviewCard } from './AgentReviewCard';
 import { FloatingMenu } from './timeline/FloatingMenu';
 import { agentChatExportFileName, formatAgentChatMarkdown } from '../services/agent-chat-export';
 import { useAgentDraft } from '../hooks/useAgentDraft';
@@ -81,11 +82,22 @@ interface Props {
   onSettingsChange: (patch: Partial<StudioAgentSettings>) => void;
   /** The project's media — names the joins on the learn card's cut block. */
   assets?: StudioMediaAsset[];
+  /** Review cards inside the chat (1.5 sitting): the project's proposals and
+   *  the same apply / reject the Inspector's review sections dispatch. */
+  review?: ReviewActions;
+}
+
+export interface ReviewActions {
+  proposals: StudioProposal[];
+  onApply: (proposal: StudioProposal) => void;
+  onReject: (proposal: StudioProposal) => void;
+  /** Opens the full review (per-item vetoes, preview) in the Inspector. */
+  onDetails: () => void;
 }
 
 /** The Assistant tab: chat with the editing agent. Cut proposals it creates
  *  land on the timeline + Inspector review flow — never applied directly. */
-export function AgentPanel({ projectId, projectName, agent, settings, onSettingsChange, assets }: Props) {
+export function AgentPanel({ projectId, projectName, agent, settings, onSettingsChange, assets, review }: Props) {
   // The draft outlives this panel (item 4): the right panel unmounts it on
   // every tab switch, so the text is kept per project in sessionStorage.
   const { draft, setDraft, clear: clearDraft } = useAgentDraft(projectId);
@@ -159,7 +171,7 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
         presetUpdates.proposals.length === 0 ? (
           <EmptyState />
         ) : (
-          messages.map((m) => <MessageRow key={m.id} message={m} />)
+          messages.map((m) => <MessageRow key={m.id} message={m} review={review} />)
         )}
         {memoryProposals.proposals.map((p) => (
           <MemoryProposalCard
@@ -350,7 +362,10 @@ function EmptyState() {
   );
 }
 
-function MessageRow({ message }: { message: AgentChatMessage }) {
+function MessageRow({ message, review }: { message: AgentChatMessage; review?: ReviewActions }) {
+  const proposal = message.proposalId
+    ? review?.proposals.find((p) => p.id === message.proposalId)
+    : undefined;
   if (message.role === 'user') {
     return (
       <div className="flex justify-end">
@@ -373,7 +388,14 @@ function MessageRow({ message }: { message: AgentChatMessage }) {
           </span>
         </div>
       ))}
-      {message.proposalNote && (
+      {proposal && review ? (
+        <AgentReviewCard
+          proposal={proposal}
+          onApply={() => review.onApply(proposal)}
+          onReject={() => review.onReject(proposal)}
+          onDetails={review.onDetails}
+        />
+      ) : message.proposalNote && (
         <div className="flex items-center gap-1.5 rounded-[7px] bg-accent-blue/[0.08] px-2 py-1 text-[10px] text-accent-blue">
           <Scissors size={11} strokeWidth={1.75} className="shrink-0" />
           <span>{message.proposalNote}</span>

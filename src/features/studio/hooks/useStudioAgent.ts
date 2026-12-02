@@ -183,7 +183,7 @@ export function useStudioAgent(options: UseStudioAgentOptions) {
       } else if (event.kind === 'proposal') {
         optionsRef.current.onProposal(event.proposal);
         const proposalNote = proposalNoteFor(event.proposal);
-        patchPending((msg) => ({ ...msg, proposalNote }));
+        patchPending((msg) => ({ ...msg, proposalNote, proposalId: event.proposal.id }));
       } else if (event.kind === 'assets-imported') {
         optionsRef.current.onImportedAssets(event.assets);
       } else if (event.kind === 'action') {
