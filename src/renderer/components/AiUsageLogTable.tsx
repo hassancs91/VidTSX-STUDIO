@@ -1,5 +1,6 @@
 import { Button } from '@shared/components';
 import type { AiUsageEntry } from '../../shared/types/ai-usage';
+import { usageCostLabel } from './ai-usage-cost';
 
 interface AiUsageLogTableProps {
   entries: AiUsageEntry[];
@@ -20,7 +21,7 @@ function formatDuration(ms: number): string {
   return Math.round(ms) + 'ms';
 }
 
-const GRID_COLS = '120px 80px 1fr 70px 70px 80px 120px';
+const GRID_COLS = '120px 80px 1fr 70px 70px 70px 80px 120px';
 
 export function AiUsageLogTable({ entries, total, hasMore, onLoadMore }: AiUsageLogTableProps) {
   return (
@@ -35,6 +36,7 @@ export function AiUsageLogTable({ entries, total, hasMore, onLoadMore }: AiUsage
         <span>Model</span>
         <span className="text-right">In Tokens</span>
         <span className="text-right">Out Tokens</span>
+        <span className="text-right">Cost</span>
         <span className="text-right">Duration</span>
         <span>Source</span>
       </div>
@@ -57,6 +59,7 @@ export function AiUsageLogTable({ entries, total, hasMore, onLoadMore }: AiUsage
             <span className="text-text-muted font-mono text-[10px] truncate">{entry.model}</span>
             <span className="text-text-muted text-right">{entry.inputTokens.toLocaleString()}</span>
             <span className="text-text-muted text-right">{entry.outputTokens.toLocaleString()}</span>
+            <span className="text-text-secondary text-right" data-usage-cost>{usageCostLabel(entry.provider, entry.costUsd)}</span>
             <span className="text-text-dim text-right">{formatDuration(entry.durationMs)}</span>
             <span>
               <span className="inline-block max-w-full px-[5px] py-[1px] rounded-[5px] border border-border-hover text-[9px] font-medium text-text-secondary truncate align-middle">
