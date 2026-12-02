@@ -38,9 +38,17 @@ export function AgentReviewCard({ proposal, onApply, onReject, onDetails }: Prop
         </div>
       ) : (
         <div className="flex items-center gap-1.5">
-          <Button variant="primary" size="sm" disabled={acceptedCount(proposal) === 0} onClick={onApply}>
-            {text.applyLabel}
-          </Button>
+          {acceptedCount(proposal) === 0 ? (
+            // Nothing ticked (e.g. a suggestion that arrives unticked): ticking
+            // happens in the full review, so the main button goes there.
+            <Button variant="primary" size="sm" onClick={onDetails}>
+              {proposal.kind === 'cut-plan' ? 'Choose cuts…' : 'Choose…'}
+            </Button>
+          ) : (
+            <Button variant="primary" size="sm" onClick={onApply}>
+              {text.applyLabel}
+            </Button>
+          )}
           <Button variant="secondary" size="sm" onClick={onReject}>
             Reject
           </Button>
