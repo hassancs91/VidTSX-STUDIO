@@ -17,6 +17,7 @@ const h = vi.hoisted(() => {
     meta: { family: 'sdxl', defaults: {}, capabilities: { txt2img: true, img2img: true } },
   };
   const imageLocalEngine = {
+    tryResolve: () => null,
     initialize: vi.fn((_resolver: unknown, cliPath: string) => {
       state.cliPath = cliPath;
     }),

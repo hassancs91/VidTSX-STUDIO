@@ -41,7 +41,9 @@ export const SD_MODEL_CATALOG: LicensedProfile<SdModelMeta>[] = [
     sha256: '63c37ad4560a340467ecfdca5bf3d04026932ac75c2eaa7969802cc6b3c4f5be',
     meta: {
       family: 'sd15',
-      defaults: { width: 512, height: 512, steps: 4, cfgScale: 7.0, sampler: 'lcm' },
+      // Not an LCM model: 4 LCM steps gave a flat noise field (RL-1, 1.5 test run).
+      // A small distilled SD 1.5, sampled like one.
+      defaults: { width: 512, height: 512, steps: 20, cfgScale: 7.0, sampler: 'euler_a' },
       capabilities: { txt2img: true, img2img: false, reference: false },
     },
   },

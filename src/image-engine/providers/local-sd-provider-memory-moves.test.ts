@@ -12,6 +12,7 @@ vi.mock('../../local-image-engine', () => ({
   FAMILY_PARAM_SCHEMAS: {},
   imageLocalEngine: {
     isSdCliAvailable: () => true,
+    tryResolve: () => null,
     enqueueAwait: engine.enqueueAwait,
     cancel: engine.cancel,
   },

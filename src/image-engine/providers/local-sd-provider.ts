@@ -31,6 +31,24 @@ function snap64(value: number): number {
   return Math.max(64, Math.round(value / 64) * 64);
 }
 
+/**
+ * The asked size, brought down to the model's own pixel budget (RL-2). The
+ * Images screen asks every provider for 1024-based sizes; an SD 1.5 model is
+ * trained at 512², and at four times its pixels it draws repeated, broken
+ * pictures and needs four times the memory. Same shape, never enlarged: a
+ * model whose own size is 1024² gets exactly what was asked.
+ */
+export function fitToNativeSize(
+  width: number,
+  height: number,
+  native?: { width: number; height: number },
+): { width: number; height: number } {
+  if (!native) return { width: snap64(width), height: snap64(height) };
+  const scale = Math.sqrt((native.width * native.height) / (width * height));
+  if (!(scale < 1)) return { width: snap64(width), height: snap64(height) };
+  return { width: snap64(width * scale), height: snap64(height * scale) };
+}
+
 /** Strip an optional data-URI prefix, leaving raw base64. */
 function rawBase64(data: string): string {
   const comma = data.indexOf(',');
@@ -50,15 +68,20 @@ export function toSdRequest(
   modelId: string,
   index: number,
   sourceImagePath?: string,
+  native?: { width: number; height: number },
 ): SdGenerationRequest {
   const p = request.params ?? {};
+  const size =
+    request.width !== undefined && request.height !== undefined
+      ? fitToNativeSize(request.width, request.height, native)
+      : undefined;
   return {
     operation: request.operation === 'image-to-image' ? 'img2img' : 'txt2img',
     prompt: request.prompt,
     negativePrompt: p.negativePrompt,
     modelId,
-    width: request.width !== undefined ? snap64(request.width) : undefined,
-    height: request.height !== undefined ? snap64(request.height) : undefined,
+    width: size?.width ?? (request.width !== undefined ? snap64(request.width) : undefined),
+    height: size?.height ?? (request.height !== undefined ? snap64(request.height) : undefined),
     steps: p.steps,
     cfgScale: p.cfgScale,
     sampler: p.sampler,
@@ -198,7 +221,8 @@ export class LocalSdImageProvider implements ImageProvider {
           throw new ImageEngineError('Image generation cancelled', this.id);
         }
 
-        const asked = toSdRequest(request, modelId, i, sourceImagePath);
+        const native = imageLocalEngine.tryResolve(modelId)?.defaults;
+        const asked = toSdRequest(request, modelId, i, sourceImagePath, native);
         const sdRequest = this.prepare ? await this.prepare(asked) : asked;
         // X60: what the preparer switched on, named once for the caller's notice.
         for (const move of autoMemoryMoves(asked, sdRequest)) {

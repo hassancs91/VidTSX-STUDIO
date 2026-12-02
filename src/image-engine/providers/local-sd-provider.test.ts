@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 // its temp dir; the mapper under test never touches it.
 vi.mock('electron', () => ({ app: { getPath: () => '/tmp' } }));
 
-import { toSdRequest } from './local-sd-provider';
+import { fitToNativeSize, toSdRequest } from './local-sd-provider';
 
 describe('toSdRequest (request ⊕ override → sd-cli request)', () => {
   it('maps every param field onto the sd-cli request shape', () => {
@@ -69,5 +69,30 @@ describe('toSdRequest (request ⊕ override → sd-cli request)', () => {
     );
     expect(sd.operation).toBe('img2img');
     expect(sd.sourceImagePath).toBe('/tmp/src.png');
+  });
+});
+
+// RL-2 (release 1.5 test run): the Images screen asks for 1024-based sizes; an
+// SD 1.5 model (512² native) drew noise and repeats at 1024².
+describe('fitToNativeSize', () => {
+  const sd15 = { width: 512, height: 512 };
+  const sdxl = { width: 1024, height: 1024 };
+
+  it('brings a 1024-based request down to an SD 1.5 model pixel budget, keeping the shape', () => {
+    expect(fitToNativeSize(1024, 1024, sd15)).toEqual({ width: 512, height: 512 });
+    const wide = fitToNativeSize(1344, 768, sd15);
+    expect(wide).toEqual({ width: 704, height: 384 });
+    expect(wide.width % 64).toBe(0);
+  });
+
+  it('leaves a request alone when the model is trained at that size, and never enlarges', () => {
+    expect(fitToNativeSize(1024, 1024, sdxl)).toEqual({ width: 1024, height: 1024 });
+    expect(fitToNativeSize(512, 512, sdxl)).toEqual({ width: 512, height: 512 });
+    expect(fitToNativeSize(1000, 1000)).toEqual({ width: 1024, height: 1024 });
+  });
+
+  it('toSdRequest applies it when the model size is known', () => {
+    const sd = toSdRequest({ operation: 'text-to-image', prompt: 'x', width: 1024, height: 1024 }, 'm', 0, undefined, sd15);
+    expect([sd.width, sd.height]).toEqual([512, 512]);
   });
 });
