@@ -26,6 +26,7 @@ import { AgentChat } from '@renderer/components/agents/AgentChat';
 import { BrandSelect } from '@renderer/components/agents/BrandSelect';
 import { MemoryProposalCard } from '@renderer/components/agents/MemoryProposalCard';
 import { SessionList } from './SessionList';
+import { AgentNeeds } from './AgentNeeds';
 import { StarterFlow } from './StarterFlow';
 import { ArtifactStage } from './stage/ArtifactStage';
 import { deepLinkToApply } from '../services/deep-link';
@@ -214,6 +215,9 @@ export function AgentWorkspace({ agent, onBack, openSession }: Props) {
         <Bot size={14} strokeWidth={1.5} className="text-text-secondary" />
         <span className="text-[13px] font-semibold text-text-primary">{agent.manifest.name}</span>
         <span className="font-mono text-[10px] text-text-dim">{agent.manifest.version}</span>
+        <span className="ml-2 min-w-0">
+          <AgentNeeds needs={agent.needs} variant="header" />
+        </span>
       </div>
 
       {!providers.loaded ? (

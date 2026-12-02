@@ -2,7 +2,12 @@
 // (agents plan §1.7). Pure functions: the dialogs and the card call them, and
 // they are the only place either rule is written down.
 
-import type { AgentManifest, InstalledAgent } from '@shared/types/agents';
+import type {
+  AgentManifest,
+  AgentNeedStatus,
+  AgentProviderNeed,
+  InstalledAgent,
+} from '@shared/types/agents';
 import type { AgentCapability, TrustTag } from '../types';
 
 const UNVERIFIED_NOTICE =
@@ -80,4 +85,27 @@ export function capabilitiesFor(manifest: AgentManifest): AgentCapability[] {
     capabilities.push({ id: 'memory', label: 'Proposes things to remember (you approve each)' });
   }
   return capabilities;
+}
+
+const NEED_LABELS: Record<AgentProviderNeed, string> = {
+  'image-provider': 'image provider',
+  'video-provider': 'video provider',
+  'audio-provider': 'audio provider',
+  'agent-provider': 'AI provider that can run tools',
+};
+
+/** "image provider", "video provider", … — the words the card and header use. */
+export function needLabel(need: AgentProviderNeed): string {
+  return NEED_LABELS[need];
+}
+
+/** The needs that are not set up yet, as one sentence; null when all are met. */
+export function unmetNeedsSentence(needs: AgentNeedStatus[] | undefined): string | null {
+  const unmet = (needs ?? [])
+    .filter((n) => !n.met)
+    .map((n) => needLabel(n.need))
+    .map((label) => `${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label}`);
+  if (unmet.length === 0) return null;
+  const list = unmet.length === 1 ? unmet[0] : `${unmet.slice(0, -1).join(', ')} and ${unmet[unmet.length - 1]}`;
+  return `Needs ${list}. Add one in AI → Providers.`;
 }

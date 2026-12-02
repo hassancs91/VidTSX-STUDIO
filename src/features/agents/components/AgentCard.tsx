@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Bot, Download, Info, MoreVertical, Trash2 } from 'lucide-react';
 import type { InstalledAgent } from '@shared/types/agents';
 import { trustTagFor } from '../services/manifest-summary';
+import { AgentNeeds } from './AgentNeeds';
 import { TrustBadge } from './TrustBadge';
 
 // The description as the mockup draws it: two lines in a fixed 28 px block, so
@@ -50,6 +51,7 @@ export function AgentCard({ agent, onOpen, onDetails, onCheckUpdate, onRemove }:
             <span className="font-mono text-[10px] text-text-dim shrink-0">{manifest.version}</span>
           </div>
           <div className={DESCRIPTION_CLASS}>{manifest.description}</div>
+          <AgentNeeds needs={agent.needs} variant="card" />
           <div className="flex items-center gap-1 mt-1.5 flex-wrap">
             <TrustBadge tag={tag} builtIn={origin === 'builtin'} />
             {origin === 'user' && (

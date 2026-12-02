@@ -39,6 +39,9 @@ import { buildAgentPackageDeps } from '../services/agents/agent-package-context'
 import { openAgentPackage } from '../services/agents/agent-package';
 import { installAgentPackage, removeAgent } from '../services/agents/agent-store';
 import { checkAgentUpdate } from '../services/agents/agent-updates';
+import { agentNeedsFor } from '../services/agents/agent-needs';
+import { resolveToolCapabilities } from '../services/agents/tool-support';
+import { getTool, type ToolCapabilities } from '../services/agents/tools/registry';
 import { agentService } from '../services/agents/agent-service';
 import {
   cleanTitle,
@@ -81,10 +84,33 @@ async function withIconUrl(agent: InstalledAgent): Promise<InstalledAgent> {
   }
 }
 
+/**
+ * RFA-2: what the agent's tools need, against what is configured now. Read
+ * once per request; a failure only costs the line on the card.
+ */
+async function currentCapabilities(): Promise<ToolCapabilities | null> {
+  try {
+    return await resolveToolCapabilities();
+  } catch (err) {
+    log.warn('Could not read provider capabilities for agent needs', {
+      error: err instanceof Error ? err.message : String(err),
+    });
+    return null;
+  }
+}
+
+function withNeeds(agent: InstalledAgent, capabilities: ToolCapabilities | null): InstalledAgent {
+  if (!capabilities) return agent;
+  return { ...agent, needs: agentNeedsFor(agent.manifest.tools, getTool, capabilities) };
+}
+
 export async function handleAgentsList(): Promise<AgentsListResponse> {
   try {
-    const agents = await agentService.listAgents();
-    return { success: true, agents: await Promise.all(agents.map(withIconUrl)) };
+    const [agents, capabilities] = await Promise.all([agentService.listAgents(), currentCapabilities()]);
+    return {
+      success: true,
+      agents: await Promise.all(agents.map((a) => withIconUrl(withNeeds(a, capabilities)))),
+    };
   } catch (err) {
     return fail(err, 'Failed to list agents');
   }
@@ -104,7 +130,7 @@ export async function handleAgentsInspect(
     if (data.agentId) {
       const agent = await agentService.findAgent(data.agentId);
       return agent
-        ? { success: true, agent: await withIconUrl(agent) }
+        ? { success: true, agent: await withIconUrl(withNeeds(agent, await currentCapabilities())) }
         : { success: false, error: 'That agent is not installed.' };
     }
 

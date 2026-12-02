@@ -83,6 +83,15 @@ export interface AgentUpdateInfo {
   compatible: boolean;
 }
 
+/** A provider one of the agent's tools runs on (mirrors main's `AgentToolNeed`). */
+export type AgentProviderNeed = 'image-provider' | 'video-provider' | 'audio-provider' | 'agent-provider';
+
+/** One provider the agent's tools need, and whether it is set up right now. */
+export interface AgentNeedStatus {
+  need: AgentProviderNeed;
+  met: boolean;
+}
+
 /** An agent as the app found it on disk. */
 export interface InstalledAgent {
   manifest: AgentManifest;
@@ -100,6 +109,12 @@ export interface InstalledAgent {
    * the package ships no icon, or when the preview server could not start.
    */
   iconUrl?: string;
+  /**
+   * The providers its tools need (RFA-2), read off the manifest's tool list
+   * against what is configured when the list was asked for. Filled in by the
+   * IPC layer; absent when it could not be worked out.
+   */
+  needs?: AgentNeedStatus[];
 }
 
 // ---------------------------------------------------------------------------

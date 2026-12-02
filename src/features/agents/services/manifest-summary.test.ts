@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { AgentManifest, AgentSignatureStatus, InstalledAgent } from '@shared/types/agents';
-import { capabilitiesFor, trustTagFor } from './manifest-summary';
+import { capabilitiesFor, needLabel, trustTagFor, unmetNeedsSentence } from './manifest-summary';
 
 function manifest(overrides: Partial<AgentManifest> = {}): AgentManifest {
   return {
@@ -88,5 +88,36 @@ describe('capabilitiesFor', () => {
 
   it('is empty for a chat-only agent', () => {
     expect(capabilitiesFor(manifest())).toEqual([]);
+  });
+});
+
+describe('unmetNeedsSentence (RFA-2)', () => {
+  it('is null when nothing is needed or everything is set up', () => {
+    expect(unmetNeedsSentence(undefined)).toBeNull();
+    expect(unmetNeedsSentence([])).toBeNull();
+    expect(unmetNeedsSentence([{ need: 'image-provider', met: true }])).toBeNull();
+  });
+
+  it('names one missing provider with its article', () => {
+    expect(
+      unmetNeedsSentence([
+        { need: 'image-provider', met: false },
+        { need: 'video-provider', met: true },
+      ]),
+    ).toBe('Needs an image provider. Add one in AI → Providers.');
+  });
+
+  it('joins several missing providers', () => {
+    expect(
+      unmetNeedsSentence([
+        { need: 'video-provider', met: false },
+        { need: 'image-provider', met: false },
+        { need: 'audio-provider', met: false },
+      ]),
+    ).toBe('Needs a video provider, an image provider and an audio provider. Add one in AI → Providers.');
+  });
+
+  it('labels every need in plain words', () => {
+    expect(needLabel('agent-provider')).toBe('AI provider that can run tools');
   });
 });
