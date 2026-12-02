@@ -95,7 +95,10 @@ export interface AiUsageAgentTotal {
   inputTokens: number;
   outputTokens: number;
   cacheReadInputTokens: number;
+  /** Billed dollars: rows on a subscription plan count $0 (RT-1). */
   costUsd: number;
+  /** Rows that cost money; 0 means every request ran on a plan or locally. */
+  billedRequests?: number;
 }
 
 /** Versioned storage format */

@@ -67,7 +67,9 @@ export function AiUsageByAgent({ agents, selected, onSelect }: AiUsageByAgentPro
             <span className="text-text-dim text-right">
               {formatTokens(agent.cacheReadInputTokens)}
             </span>
-            <span className="text-text-muted text-right">${agent.costUsd.toFixed(2)}</span>
+            <span className="text-text-muted text-right" data-agent-cost>
+              {agent.billedRequests === 0 ? 'on plan' : `$${agent.costUsd.toFixed(2)}`}
+            </span>
           </button>
         );
       })}
