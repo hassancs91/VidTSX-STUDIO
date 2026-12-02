@@ -16,7 +16,7 @@ vi.mock('./download-state', () => ({
   flushDownloadState: async () => {},
 }));
 
-import { enqueueDownload, onDownloadProgress, restoreDownloads } from './download-engine';
+import { enqueueDownload, initDownloadEngine, onDownloadProgress, restoreDownloads } from './download-engine';
 
 const FILE_BODY = 'x'.repeat(64 * 1024);
 
@@ -24,6 +24,7 @@ let server: http.Server;
 let baseUrl: string;
 let tmpDir: string;
 let rangeRequests: string[] = [];
+let flakyRequests = 0;
 
 beforeAll(async () => {
   tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'download-engine-test-'));
@@ -38,6 +39,24 @@ beforeAll(async () => {
     const range = req.headers.range;
     if (range) rangeRequests.push(range);
     const total = FILE_BODY.length;
+
+    // A flaky host for the RDL-1 test: every answer sends 8 KB more than the
+    // range asked from, then drops the connection, until the file is whole.
+    if (req.url?.startsWith('/flaky/')) {
+      flakyRequests++;
+      const start = range ? parseInt(range.replace('bytes=', '').split('-')[0], 10) : 0;
+      const end = Math.min(start + 8 * 1024, total);
+      res.writeHead(range ? 206 : 200, {
+        ...(range ? { 'Content-Range': `bytes ${start}-${total - 1}/${total}` } : {}),
+        'Content-Length': String(total - start),
+      });
+      if (end >= total) {
+        res.end(FILE_BODY.slice(start));
+        return;
+      }
+      res.write(FILE_BODY.slice(start, end), () => setTimeout(() => res.socket?.destroy(), 20));
+      return;
+    }
 
     if (range) {
       const start = parseInt(range.replace('bytes=', '').split('-')[0], 10);
@@ -238,5 +257,21 @@ describe('mirror fallback', () => {
         destPath,
       }),
     ).rejects.toThrow(/HTTP error: 404/);
+  });
+});
+
+describe('retries on a flaky link (RDL-1)', () => {
+  it('keeps retrying while each attempt gets further, past the retry limit', async () => {
+    initDownloadEngine({ retryBaseDelayMs: 1, maxRetries: 3 });
+    flakyRequests = 0;
+    const destPath = path.join(tmpDir, 'flaky.bin');
+    try {
+      // 64 KB in 8 KB pieces = 7 cuts, more than maxRetries.
+      await enqueueDownload({ id: 'test-flaky', url: `${baseUrl}/flaky/flaky.bin`, destPath });
+    } finally {
+      initDownloadEngine();
+    }
+    expect(await fs.readFile(destPath, 'utf8')).toBe(FILE_BODY);
+    expect(flakyRequests).toBe(8);
   });
 });

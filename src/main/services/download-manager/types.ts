@@ -95,6 +95,12 @@ export interface DownloadTask {
   } | null;
   /** Retry timeout handle */
   retryTimer: ReturnType<typeof setTimeout> | null;
+  /**
+   * The most bytes any attempt has reached (RDL-1). An error after an attempt
+   * went past it resets the retry count, so a long download on a flaky link
+   * is not failed for cuts it survived. Runtime only, never persisted.
+   */
+  bestBytes?: number;
 }
 
 /** Engine configuration */
