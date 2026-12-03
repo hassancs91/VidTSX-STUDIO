@@ -1,5 +1,6 @@
 import { app, shell } from 'electron';
-import type { AppGetInfoResponse, AppGetIsDevResponse, AppOpenExternalRequest, AppOpenExternalResponse } from '../../shared/ipc/types';
+import type { AppGetInfoResponse, AppGetIsDevResponse, AppOpenExternalRequest, AppOpenExternalResponse, AppPendingPackageKindResponse } from '../../shared/ipc/types';
+import { pendingPackageKind } from '../services/packages/pending-open';
 
 export async function handleAppGetInfo(): Promise<AppGetInfoResponse> {
   return {
@@ -10,6 +11,14 @@ export async function handleAppGetInfo(): Promise<AppGetInfoResponse> {
 
 export async function handleAppGetIsDev(): Promise<AppGetIsDevResponse> {
   return { isDev: !app.isPackaged };
+}
+
+export async function handleAppPendingPackageKind(): Promise<AppPendingPackageKindResponse> {
+  try {
+    return { kind: pendingPackageKind() };
+  } catch {
+    return { kind: null };
+  }
 }
 
 export async function handleAppOpenExternal(

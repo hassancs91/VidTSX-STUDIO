@@ -163,6 +163,7 @@ export interface ElectronAPI {
 
   // App shell
   appGetInfo: () => Promise<import('../../shared/ipc/types').AppGetInfoResponse>;
+  appPendingPackageKind: () => Promise<import('../../shared/ipc/types').AppPendingPackageKindResponse>;
   appOpenExternal: (data: import('../../shared/ipc/types').AppOpenExternalRequest) => Promise<import('../../shared/ipc/types').AppOpenExternalResponse>;
 
   // Shared provider API keys (BYOK)

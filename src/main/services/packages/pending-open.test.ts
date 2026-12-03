@@ -7,6 +7,7 @@ import {
   hasPendingPackage,
   packageFromArgv,
   packageKindFor,
+  pendingPackageKind,
   setPendingPackage,
   takePendingPackage,
 } from './pending-open';
@@ -101,6 +102,15 @@ describe('packageFromArgv', () => {
 });
 
 describe('the pending slot', () => {
+  it('pendingPackageKind peeks without claiming (V2-F: the renderer asks on mount)', () => {
+    expect(pendingPackageKind()).toBeNull();
+    setPendingPackage({ kind: 'flow', filePath: 'C:\dl\reel.vidtsxflow' });
+    expect(pendingPackageKind()).toBe('flow');
+    expect(pendingPackageKind()).toBe('flow');
+    expect(takePendingPackage('flow')).toBe('C:\dl\reel.vidtsxflow');
+    expect(pendingPackageKind()).toBeNull();
+  });
+
   it('claims once — a second reader gets nothing', () => {
     setPendingPackage({ kind: 'project', filePath: 'C:\\videos\\promo.vidtsx' });
     expect(hasPendingPackage()).toBe(true);

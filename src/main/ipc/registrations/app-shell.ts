@@ -4,6 +4,7 @@ import {
   handleAppGetInfo,
   handleAppGetIsDev,
   handleAppOpenExternal,
+  handleAppPendingPackageKind,
 } from '../app-handlers';
 import {
   handleContextMenuShow,
@@ -21,6 +22,7 @@ export function registerAppShellIpc(): void {
   ipcMain.handle(IPC.APP_GET_INFO, handleAppGetInfo);
   ipcMain.handle(IPC.APP_OPEN_EXTERNAL, handleAppOpenExternal);
   ipcMain.handle(IPC.APP_GET_IS_DEV, handleAppGetIsDev);
+  ipcMain.handle(IPC.APP_PENDING_PACKAGE_KIND, handleAppPendingPackageKind);
   ipcMain.handle(IPC.CONTEXT_MENU_SHOW, handleContextMenuShow);
   ipcMain.handle(IPC.CLIPBOARD_READ_TEXT, handleClipboardReadText);
   ipcMain.handle(IPC.SCREENSHOT_COPY, handleScreenshotCopy);

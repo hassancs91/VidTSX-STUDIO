@@ -3,6 +3,7 @@ export const IPC = {
   APP_GET_INFO: 'app:get-info',
   APP_OPEN_EXTERNAL: 'app:open-external',
   APP_GET_IS_DEV: 'app:get-is-dev',
+  APP_PENDING_PACKAGE_KIND: 'app:package:pending-kind',
 
   // Auto-update operations
   UPDATER_GET_STATE: 'updater:get-state',

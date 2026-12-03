@@ -41,6 +41,15 @@ const screens: Record<string, React.ComponentType> = {
   'ai-models': AiModelsScreen,
 };
 
+/** The screen that claims each kind of double-clicked package. */
+const PENDING_KIND_SCREEN: Record<string, string> = {
+  project: 'studio',
+  pack: 'studio',
+  agent: 'agents',
+  flow: 'flows',
+  template: 'creator',
+};
+
 function AppContent({ activeScreen, setActiveScreen }: {
   activeScreen: string;
   setActiveScreen: (screen: string) => void;
@@ -100,6 +109,25 @@ function AppContent({ activeScreen, setActiveScreen }: {
     return window.api.onTemplatesPackageOpenFile(() => {
       if (isFeatureEnabled('creator')) setActiveScreen('creator');
     });
+  }, [setActiveScreen]);
+
+  // The nudges above can be lost on a cold start: main sends them on
+  // `ready-to-show`, and on a slow machine that can come before these
+  // listeners exist (V2-F, 1.5.1 test run). So ask once now as well; the
+  // target screen still claims the path itself.
+  useEffect(() => {
+    let cancelled = false;
+    const ask = async () => {
+      try {
+        const { kind } = await window.api.appPendingPackageKind();
+        const screen = kind ? PENDING_KIND_SCREEN[kind] : null;
+        if (!cancelled && screen && isFeatureEnabled(screen)) setActiveScreen(screen);
+      } catch {
+        // Nothing to do: the nudge path still works when it arrives.
+      }
+    };
+    void ask();
+    return () => { cancelled = true; };
   }, [setActiveScreen]);
 
   const resolvedActive = (isFeatureEnabled(activeScreen) ? activeScreen : DEFAULT_SCREEN);

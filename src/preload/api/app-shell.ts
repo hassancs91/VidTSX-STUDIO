@@ -5,6 +5,7 @@ import type {
   AppGetIsDevResponse,
   AppOpenExternalRequest,
   AppOpenExternalResponse,
+  AppPendingPackageKindResponse,
   ClipboardReadTextResponse,
   ContextMenuShowRequest,
   ContextMenuShowResponse,
@@ -29,6 +30,8 @@ export const appShellApi = {
     ipcRenderer.invoke(IPC.APP_OPEN_EXTERNAL, data),
   appGetIsDev: (): Promise<AppGetIsDevResponse> =>
     ipcRenderer.invoke(IPC.APP_GET_IS_DEV),
+  appPendingPackageKind: (): Promise<AppPendingPackageKindResponse> =>
+    ipcRenderer.invoke(IPC.APP_PENDING_PACKAGE_KIND),
 
   // ─── Dialog operations ───
   // Dialog operations

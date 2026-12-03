@@ -95,6 +95,15 @@ export function hasPendingPackage(kind?: PendingPackageKind): boolean {
   return kind === undefined || pending.kind === kind;
 }
 
+/**
+ * The kind waiting, without claiming it. The renderer asks this once it is up
+ * (V2-F, 1.5.1 test run): on a slow machine the `ready-to-show` nudge can go
+ * out before the window's listeners exist, so the nudge alone may be lost.
+ */
+export function pendingPackageKind(): PendingPackageKind | null {
+  return pending?.kind ?? null;
+}
+
 /** Test-only: drop whatever is parked, whichever kind it is. */
 export function clearPendingPackage(): void {
   pending = null;
