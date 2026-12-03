@@ -2,7 +2,7 @@
 
 **VidTSX Studio is a free app that edits your talking-head videos with an AI assistant and makes motion graphics, images and video clips, all on your own computer with your own AI keys.**
 
-**[⬇ Download for Windows](https://github.com/hassancs91/VidTSX-STUDIO/releases/latest)** &nbsp;·&nbsp; [All releases](https://github.com/hassancs91/VidTSX-STUDIO/releases) &nbsp;·&nbsp; [What's new in 1.5](docs/release-notes/1.5.1.md)
+**[⬇ Download for Windows](https://github.com/hassancs91/VidTSX-STUDIO/releases/latest)** &nbsp;·&nbsp; [All releases](https://github.com/hassancs91/VidTSX-STUDIO/releases) &nbsp;·&nbsp; [What's new in 1.5](docs/release-notes/1.5.1.md) &nbsp;·&nbsp; [💬 Join the Discord](https://discord.gg/7Pbt6mWSyD)
 
 ![The Studio editor: a talking-head clip with word-synced captions and a TSX shot on the video, the timeline below, and the editing assistant's summary in the chat on the right](docs/images/readme/studio.webp)
 
@@ -140,20 +140,6 @@ renders with has its own license: free for individuals and companies of up to
 licenses the *user* of the software, so this applies to you as the person
 rendering videos, not just to us as developers.
 
-<!-- lwh-footer -->
-
 ---
 
-## 📘 The free book
-
-This repo is one thing I built with AI. The book is the system underneath it.
-
-**[Vibe Engineering Blocks](https://learnwithhasan.com/blocks/?utm_source=github&utm_medium=readme&utm_campaign=VidTSX-STUDIO&utm_content=footer)** is my free 74-page book.
-47 building blocks for shipping real apps with AI. One block per page, each with the exact
-prompt to hand your AI.
-
-Built by **[Hasan Aboul Hasan](https://learnwithhasan.com/?utm_source=github&utm_medium=readme&utm_campaign=VidTSX-STUDIO&utm_content=footer)**. I build real products with AI and
-write down exactly how.
-[Guides](https://learnwithhasan.com/guides/?utm_source=github&utm_medium=readme&utm_campaign=VidTSX-STUDIO&utm_content=footer) &nbsp;·&nbsp;
-[YouTube](https://www.youtube.com/@HasanAboulHasan) &nbsp;·&nbsp;
-[Community](https://learnwithhasan.com/community/?utm_source=github&utm_medium=readme&utm_campaign=VidTSX-STUDIO&utm_content=footer)
+Built by [Hasan Aboul Hasan](https://learnwithhasan.com).
