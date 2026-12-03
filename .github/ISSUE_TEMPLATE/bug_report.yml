@@ -64,4 +64,3 @@ body:
         Press Win + R, paste `%APPDATA%\VidTSX Studio\logs` and press Enter.
         Drag today's log file here, or paste the lines around the problem.
         Have a quick look first that it holds nothing private.
-      render: text
