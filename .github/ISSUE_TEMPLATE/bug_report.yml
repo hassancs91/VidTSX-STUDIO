@@ -1,0 +1,67 @@
+name: Bug report
+description: Something in VidTSX Studio doesn't work as it should.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing VidTSX Studio. A few details help us find the problem quickly.
+        Please don't paste API keys or anything private.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown on Home, top right ("VidTSX Studio v1.5.2").
+      placeholder: "1.5.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Install or update
+        - Studio (video editor)
+        - TSX Creator
+        - Agents
+        - Flows
+        - Images
+        - Videos
+        - Transcribe
+        - 3D
+        - Assets
+        - AI Models (downloads, local models, keys)
+        - Queue (rendering)
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to make it happen again
+      placeholder: |
+        1. Open Studio
+        2. Import a 4K clip
+        3. ...
+  - type: input
+    id: computer
+    attributes:
+      label: Your computer
+      description: Windows version, graphics card and RAM (AI Models › System shows them).
+      placeholder: "Windows 11, RTX 4060 8 GB, 32 GB RAM"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log file
+      description: |
+        Press Win + R, paste `%APPDATA%\VidTSX Studio\logs` and press Enter.
+        Drag today's log file here, or paste the lines around the problem.
+        Have a quick look first that it holds nothing private.
+      render: text
