@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { ArrowUpCircle } from 'lucide-react';
-import { useToast } from '@renderer/contexts/ToastContext';
+import { requestUpdateInstall } from '@renderer/services/update-install-request';
 import type { HomeUpdate } from '@shared/ipc/types';
 import { greetingFor } from '../services/home-format';
 
@@ -22,19 +22,15 @@ const GREETING_WORD_CLASS = 'bg-spectrum bg-clip-text text-transparent';
  *  right. The chip only appears when an update is staged and ready — the
  *  status bar's own chip owns the toast, so this one is quiet. */
 export function HomeHeader({ version, update }: Props) {
-  const { showToast } = useToast();
   const greeting = greetingFor(new Date().getHours());
   // Same words, two spans: "Good" plain, the rest in the spectrum.
   const split = greeting.indexOf(' ');
   const lead = split < 0 ? '' : greeting.slice(0, split + 1);
   const word = split < 0 ? greeting : greeting.slice(split + 1);
 
-  const install = useCallback(async () => {
-    const res = await window.api.updaterInstall();
-    if (res && !res.success && res.reason === 'busy') {
-      showToast(`Can't restart yet — ${res.blockers?.join(', ') ?? 'work in progress'}.`, 'info');
-    }
-  }, [showToast]);
+  const install = useCallback(() => {
+    requestUpdateInstall(update?.readyVersion ?? null);
+  }, [update?.readyVersion]);
 
   return (
     <div className="flex items-end justify-between gap-4" data-home-header>
@@ -51,7 +47,7 @@ export function HomeHeader({ version, update }: Props) {
         )}
         {update?.readyVersion && (
           <button
-            onClick={() => void install()}
+            onClick={install}
             data-home-update-chip
             title={`Restart to install version ${update.readyVersion}`}
             className="flex items-center gap-1.5 px-2.5 h-[24px] rounded-[8px] bg-app-surface text-text-primary hover:bg-app-hover transition-colors"

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Button, ProgressBar } from '@shared/components';
+import { requestUpdateInstall } from '../../services/update-install-request';
 import { useUpdater } from '../../hooks/useUpdater';
 
 function formatBytes(bytes: number): string {
@@ -35,12 +36,10 @@ export function UpdateSection() {
     check,
     download,
     cancel,
-    install,
     setAutoDownload,
     setChannel,
   } = useUpdater();
   const [notesOpen, setNotesOpen] = useState(false);
-  const [installMessage, setInstallMessage] = useState<string | null>(null);
 
   if (!state) {
     return (
@@ -50,12 +49,10 @@ export function UpdateSection() {
     );
   }
 
-  const handleInstall = async () => {
-    setInstallMessage(null);
-    const response = await install();
-    if (response && !response.success && response.reason === 'busy') {
-      setInstallMessage(`Can't restart yet — ${response.blockers?.join(', ') ?? 'work in progress'}.`);
-    }
+  // UpdateInstallConfirm warns that the app closes for a few minutes, then
+  // installs (and answers a "busy" gate with the reason).
+  const handleInstall = () => {
+    requestUpdateInstall(state.availableVersion ?? null);
   };
 
   const openReleases = () => {
@@ -175,7 +172,7 @@ export function UpdateSection() {
                   <div className="flex items-center gap-2">
                     <Button
                       variant="primary"
-                      onClick={() => { void handleInstall(); }}
+                      onClick={handleInstall}
                       disabled={blocked || state.installing}
                     >
                       {state.installing ? 'Preparing…' : 'Restart & install'}
@@ -188,9 +185,6 @@ export function UpdateSection() {
                     <div className="text-[10px] text-text-dim italic">
                       Waiting on: {state.blockers.join(', ')}
                     </div>
-                  )}
-                  {installMessage && (
-                    <div className="text-[10px] text-accent-red">{installMessage}</div>
                   )}
                 </div>
               )}

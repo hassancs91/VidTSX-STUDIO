@@ -3,6 +3,7 @@ import { Sidebar } from "./components/Sidebar";
 import { StatusBar } from "./components/StatusBar";
 import { CaptureChip } from "./components/CaptureChip";
 import { CrashReportingPrompt } from "./components/CrashReportingPrompt";
+import { UpdateInstallConfirm } from "./components/UpdateInstallConfirm";
 import { HomeScreen } from "@features/home";
 import { WorkspaceScreen, SelectedFileProvider } from "@features/workspace";
 import { TranscriptionScreen } from "@features/transcription";
@@ -170,6 +171,7 @@ function AppContent({ activeScreen, setActiveScreen }: {
       <StatusBar />
       <CaptureChip />
       <CrashReportingPrompt />
+      <UpdateInstallConfirm />
     </div>
   );
 }

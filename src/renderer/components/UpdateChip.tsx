@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { ArrowUpCircle } from 'lucide-react';
 import { useUpdater } from '../hooks/useUpdater';
 import { useToast } from '../contexts/ToastContext';
+import { requestUpdateInstall } from '../services/update-install-request';
 
 /**
  * Status-bar update indicator. Deliberately quiet: it renders nothing at all
@@ -11,7 +12,7 @@ import { useToast } from '../contexts/ToastContext';
  * They surface only in Settings → Updates, where the user asked.
  */
 export function UpdateChip() {
-  const { state, blocked, install, skipVersion } = useUpdater();
+  const { state, blocked, skipVersion } = useUpdater();
   const { showToast } = useToast();
   const announcedVersion = useRef<string | null>(null);
 
@@ -25,13 +26,11 @@ export function UpdateChip() {
 
   // The gate is polled every 30s, so a render can start between the chip
   // appearing and the click landing. Answer with the reason instead of nothing.
+  // UpdateInstallConfirm says the app closes for a few minutes, then installs
+  // (and answers a "busy" gate with the reason).
   const handleInstall = useCallback(async () => {
-    const response = await install();
-    if (response && !response.success && response.reason === 'busy') {
-      const reasons = response.blockers?.join(', ') ?? 'work in progress';
-      showToast(`Can't restart yet — ${reasons}.`, 'info');
-    }
-  }, [install, showToast]);
+    requestUpdateInstall(version);
+  }, [version]);
 
   const handleLater = useCallback(() => {
     if (!version) return;
