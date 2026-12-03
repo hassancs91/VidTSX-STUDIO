@@ -1,10 +1,43 @@
-# VidTSX Studio
+<h1 align="center">VidTSX Studio</h1>
 
-**VidTSX Studio is a free app that edits your talking-head videos with an AI assistant and makes motion graphics, images and video clips, all on your own computer with your own AI keys.**
+<p align="center">
+  <b>A free app that edits your talking-head videos with an AI assistant and makes motion graphics, images and video clips, all on your own computer with your own AI keys.</b>
+</p>
 
-**[⬇ Download for Windows](https://github.com/hassancs91/VidTSX-STUDIO/releases/latest)** &nbsp;·&nbsp; [All releases](https://github.com/hassancs91/VidTSX-STUDIO/releases) &nbsp;·&nbsp; [What's new in 1.5](docs/release-notes/1.5.1.md) &nbsp;·&nbsp; [💬 Join the Discord](https://discord.gg/7Pbt6mWSyD)
+<p align="center">
+  <a href="https://github.com/hassancs91/VidTSX-STUDIO/releases/latest"><b>⬇ Download for Windows</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://discord.gg/7Pbt6mWSyD">💬 Join the Discord</a>
+  &nbsp;·&nbsp;
+  <a href="docs/release-notes/1.5.1.md">What's new in 1.5</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/hassancs91/VidTSX-STUDIO/releases">All releases</a>
+</p>
 
-![The Studio editor: a talking-head clip with word-synced captions and a TSX shot on the video, the timeline below, and the editing assistant's summary in the chat on the right](docs/images/readme/studio.webp)
+<p align="center">
+  <img src="docs/images/readme/studio-assistant.gif" width="100%" alt="The Studio assistant at work: one prompt, then it trims the clip, places two TSX shots on the timeline, adds a music bed and a whoosh, turns on captions, queues the export, and the finished edit plays">
+</p>
+
+<p align="center"><sub>One prompt: <i>"Edit this video end to end."</i> The assistant trims the clip, builds and places two TSX shots, adds music and a whoosh from the library, turns on word-synced captions and queues the export. A real run, sped up.</sub></p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/images.webp" alt="Images: a grid of twelve generated pictures, from a neon Tokyo alley to an astronaut in sunflowers, with the prompt and model on the left"></td>
+    <td width="50%"><img src="docs/images/readme/videos.webp" alt="Videos: a generated clip of a rainy neon Tokyo alley playing, with its prompt and model below"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Images</b>: local models or your own cloud keys</td>
+    <td align="center"><b>Videos</b>: text or image to clip, priced before you run it</td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/readme/tsx-creator.webp" alt="TSX Creator in Templates mode: the App Launch Teaser template with a form on the left and the live preview of an animated laptop mockup"></td>
+    <td width="50%"><img src="docs/images/readme/assets.webp" alt="Assets: the shared library with generated pictures in a b-roll folder and the details of the selected one"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>TSX Creator</b>: motion graphics from a prompt or a template</td>
+    <td align="center"><b>Assets</b>: one library the assistant and agents search</td>
+  </tr>
+</table>
 
 No account and no middleman servers. Bring your own API keys, or use the local models and the Claude subscription you already have. There is no telemetry by default; the one exception is [opt-in crash reporting](#crash-reporting-opt-in), which stays off until you turn it on. Your keys stay on your computer, encrypted with the Windows keystore (DPAPI) when available, and go only to the provider you choose.
 
@@ -26,6 +59,8 @@ An AI-assisted video editor for talking-head footage, long or short, horizontal 
 - An editing **assistant** in the project: "Edit this video end to end" transcribes, cuts, proposes TSX shots and b-roll, turns captions on and queues the export. Every change arrives as a card in the chat that you accept or reject, and its shots land on the timeline as they finish.
 - **Brands** (colours, fonts, vocabulary the transcriber is primed with), **editing presets** (a playbook per kind of video that learns from how you cut), word-synced **captions**, per-clip **transitions and filters** with packs you import by double-click or by dropping the file on the panel, and a `.vidtsx` project package for moving an edit between machines.
 - Export with the Standard engine (every frame rendered through Remotion, exactly as previewed) or the Fast engine, which copies untouched footage straight from the source files and renders only the edited parts.
+
+![The finished edit in Studio: the assistant's "$700–$1000" stat shot on the video with the word-synced caption under it, the Course title and Savings stat shots on the timeline above the clip, the music bed below, and the assistant's summary in the chat](docs/images/readme/studio-result.webp)
 
 ### 🪄 TSX Creator
 Describe a video and get a working Remotion TSX composition with live preview.
