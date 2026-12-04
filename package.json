@@ -23,10 +23,17 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:links": "cross-env CHECK_LINKS=1 vitest run .links.test",
-    "check:types": "node scripts/check-types.mjs"
+    "check:types": "node scripts/check-types.mjs",
+    "check": "node scripts/check/run-check.mjs",
+    "check:deps": "node scripts/check/audit-deps.mjs",
+    "check:secrets": "node scripts/check/scan-secrets.mjs",
+    "check:smoke": "node scripts/check/smoke.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@rollup/rollup-win32-x64-msvc": "^4.59.0",
+    "@secretlint/core": "13.1.0",
+    "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
     "@tailwindcss/vite": "^4.2.1",
     "@types/archiver": "7.0.0",
     "@types/better-sqlite3": "^7.6.13",
