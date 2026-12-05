@@ -22,7 +22,10 @@ put the text encoder on the CPU (`--clip-on-cpu`).
 | T02, fresh profile, catalogue download | **273.5 s (4.6 min)** | not sampled | not sampled | clean run |
 
 The laptop was busy with other sessions during T04 (CPU 100 %, GPU 64-76 %),
-so no third laptop run was made; the card uses T02's clean run.
+so no third laptop run was made. T02's run recorded no GPU, RAM or sd-cli
+build and predates the app's 6 GB plan (encoder on the CPU + tiled decode), so
+the card no longer shows a laptop time (T80, Hasan's decision 2026-12-05; model
+runs are made on the Vagon machine only).
 
 ## GPU machine (Vagon "Planet")
 
@@ -61,9 +64,11 @@ decode is what makes the CUDA run peak: with the encoder on the CPU it reaches
   or above every measured peak (within 1.1 GiB; `memory-estimate-moss.test.ts`).
   Resulting moves: 6 GB card = encoder on the CPU + tiled decode; 8 GB =
   encoder on the CPU; 12 GB = tiled decode; 16 GB = nothing moved.
-- **Card:** "~4.6 min per 1024² image on a 6 GB laptop GPU, ~6 min on a 16 GB
-  T4", and the Tested chip (2026-12-05) on the Q4 entry.
+- **Card:** "~5.5 min per 1024² image on a 16 GB T4; 6 GB cards are slower"
+  (T4 run c), and the Tested chip (2026-12-05) on the Q4 entry. No laptop time
+  is shown (T80, Hasan's decision 2026-12-05).
 - **"Needs 12 GB" label:** not applied. The plan's rule is "more than 10
-  minutes on the laptop"; the clean laptop run took 4.6 minutes (T01's 13.1
-  minutes was taken under other sessions' load).
+  minutes on the laptop"; no laptop time is on the card now, so the rule has
+  no card figure to act on. T02's clean laptop run took 4.6 minutes (T01's
+  13.1 minutes was taken under other sessions' load).
 - **Recommended:** no, it stays under All models (about 5-6 minutes per image).

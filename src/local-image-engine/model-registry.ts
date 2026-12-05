@@ -475,7 +475,9 @@ export const SD_MODEL_CATALOG: LicensedProfile<SdModelMeta>[] = [
     downloadUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF/resolve/main/MOSS-Image-SFT-Q4_0.gguf',
     sha256: 'b59d2461fa431d670471f74ab54fd90a0bfb36799fd3ffbec1cf103568a883b8',
     // Measured (T04, docs/release-1.6/moss-image-measurements.md), default settings.
-    hint: '~4.6 min per 1024² image on a 6 GB laptop GPU, ~6 min on a 16 GB T4',
+    // Only the T4 time is shown: the laptop run had no memory record and predates
+    // the 6 GB plan, so the card says 6 GB cards are slower instead (T80, Hasan).
+    hint: '~5.5 min per 1024² image on a 16 GB T4; 6 GB cards are slower',
     verifiedOn: '2026-12-05',
     meta: {
       family: 'moss',
