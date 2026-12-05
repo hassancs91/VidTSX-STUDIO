@@ -1,30 +1,6 @@
 {
   "ignore": [
     {
-      "id": "GHSA-858h-whjf-mvg5",
-      "package": "simple-git",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (simple-git, transitive); fix tracked in T47"
-    },
-    {
-      "id": "GHSA-g4wm-2vf7-vfgr",
-      "package": "simple-git",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (simple-git, transitive); fix tracked in T47"
-    },
-    {
-      "id": "GHSA-hffm-xvc3-vprc",
-      "package": "simple-git",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (simple-git, transitive); fix tracked in T47"
-    },
-    {
-      "id": "GHSA-x6jw-m9v5-85vh",
-      "package": "simple-git",
-      "severity": "critical",
-      "reason": "pre-existing on main 33dcc9d7 (simple-git, transitive); fix tracked in T47"
-    },
-    {
       "id": "GHSA-23hp-3jrh-7fpw",
       "package": "tar",
       "severity": "critical",
