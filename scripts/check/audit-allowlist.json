@@ -109,12 +109,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fix tracked in T48"
     },
     {
-      "id": "GHSA-7g7r-gx96-252g",
-      "package": "app-builder-lib",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (app-builder-lib, transitive); fix tracked in T52"
-    },
-    {
       "id": "GHSA-27r3-jxmh-p828",
       "package": "body-parser",
       "severity": "high",
