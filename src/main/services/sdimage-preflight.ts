@@ -30,6 +30,7 @@ import { sdMemoryInputForProfile } from '../../local-image-engine/profile-memory
 import { planLoras, withLoraTags } from '../../local-image-engine/lora-args';
 import { getLastScan, scanImageLibrary } from './sdimage-library';
 import { FAMILY_REQUIREMENTS } from '../../local-image-engine/family-presets';
+import { fitSizeBytes } from '../../local-image-engine/fit-size';
 import { SD_MODEL_CATALOG, type SdModelProfile } from '../../local-image-engine/model-registry';
 import { getPreflightHardware, type PreflightHardware } from './system-info';
 
@@ -38,11 +39,14 @@ function familyFloor(family: SdModelFamily): number | undefined {
   return FAMILY_REQUIREMENTS[family]?.minVramGB;
 }
 
-/** Requirement for a catalog profile: per-profile override → family floor, plus its size. */
+/**
+ * Requirement for a catalog profile: per-profile override → family floor, plus
+ * its size (with the text encoders for a family that counts them, T02).
+ */
 export function requirementForProfile(profile: SdModelProfile): FitRequirement {
   return {
     minVramGB: profile.requirements?.minVramGB ?? familyFloor(profile.meta.family),
-    sizeBytes: profile.sizeBytes,
+    sizeBytes: fitSizeBytes(profile.sizeBytes, profile.meta),
   };
 }
 
@@ -52,12 +56,12 @@ export function requirementForProfile(profile: SdModelProfile): FitRequirement {
  */
 export function requirementForInstalled(installed: InstalledModel<SdModelMeta>): FitRequirement {
   if (installed.origin === 'custom') {
-    return { sizeBytes: installed.sizeBytes };
+    return { sizeBytes: fitSizeBytes(installed.sizeBytes, installed.meta) };
   }
   const profile = SD_MODEL_CATALOG.find((p) => p.id === installed.id);
   return {
     minVramGB: profile?.requirements?.minVramGB ?? familyFloor(installed.meta.family),
-    sizeBytes: installed.sizeBytes,
+    sizeBytes: fitSizeBytes(installed.sizeBytes, installed.meta),
   };
 }
 

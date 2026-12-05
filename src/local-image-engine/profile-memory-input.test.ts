@@ -79,11 +79,11 @@ describe('sdMemoryInputForProfile over the shipped image catalogue', () => {
     expect(ungraded).toEqual(['flux2-klein-4b-q4', 'flux2-klein-4b-q8', 'flux2-klein-9b-q4']);
   });
 
-  it('a graded card counts every companion that is not a LoRA', () => {
+  it('a graded card counts every companion that is not a LoRA or a tokenizer', () => {
     for (const p of SD_MODEL_CATALOG) {
       const input = sdMemoryInputForProfile(p);
       if (!input) continue;
-      const expected = p.meta.allInOne ? 0 : (p.meta.companions ?? []).filter((c) => c.kind !== 'lora').length;
+      const expected = p.meta.allInOne ? 0 : (p.meta.companions ?? []).filter((c) => c.kind !== 'lora' && c.kind !== 'tokenizer').length;
       expect(input.companions.length, p.id).toBe(expected);
       expect(input.model.sizeBytes, p.id).toBeGreaterThan(0);
       expect(input.width * input.height, p.id).toBeGreaterThan(0);

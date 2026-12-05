@@ -5,6 +5,7 @@ import {
   FLUX2_4B_COMPANIONS,
   FLUX2_9B_COMPANIONS,
   FLUX2_COMPANIONS,
+  MOSS_COMPANIONS,
 } from './family-presets';
 import type { CompanionRequirement } from './types';
 
@@ -181,6 +182,7 @@ describe.skipIf(!RUN_SWEEP)('catalog link sweep (CHECK_LINKS)', () => {
         ['FLUX2_4B_COMPANIONS', FLUX2_4B_COMPANIONS],
         ['FLUX2_9B_COMPANIONS', FLUX2_9B_COMPANIONS],
         ['FLUX2_COMPANIONS', FLUX2_COMPANIONS],
+        ['MOSS_COMPANIONS', MOSS_COMPANIONS],
       ];
       // Dedupe by downloadUrl (a shared t5xxl appears in several sets).
       const unique = new Map<string, { label: string; sizeBytes?: number }>();
@@ -217,6 +219,7 @@ describe.skipIf(!RUN_SWEEP)('catalog link sweep (CHECK_LINKS)', () => {
         ['FLUX2_4B_COMPANIONS', FLUX2_4B_COMPANIONS],
         ['FLUX2_9B_COMPANIONS', FLUX2_9B_COMPANIONS],
         ['FLUX2_COMPANIONS', FLUX2_COMPANIONS],
+        ['MOSS_COMPANIONS', MOSS_COMPANIONS],
       ];
       const unique = new Map<string, string>();
       for (const [setName, companions] of companionSets) {

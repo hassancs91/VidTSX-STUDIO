@@ -42,9 +42,9 @@ describe('image catalogue: licence coverage (L1)', () => {
   // X70: the link, the licence, the size and the hash are those of the Comfy-Org
   // copy (Apache-2.0 tag), not of black-forest-labs/FLUX.2-dev (non-commercial tag).
   it('the FLUX.2 VAE companion carries the licence of the repo it links', () => {
-    const vaes = SD_MODEL_CATALOG.flatMap((p) => companionsOf(p.meta)).filter((c) =>
-      c.fileNames.includes('flux2-vae.safetensors'),
-    );
+    const vaes = SD_MODEL_CATALOG.filter((p) => p.meta.family === 'flux2')
+      .flatMap((p) => companionsOf(p.meta))
+      .filter((c) => c.fileNames.includes('flux2-vae.safetensors'));
     expect(vaes.length).toBeGreaterThan(0);
     for (const vae of vaes) {
       expect(vae.licence).toEqual({
@@ -58,6 +58,28 @@ describe('image catalogue: licence coverage (L1)', () => {
       expect(vae.sha256).toBe('868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3');
       expect(vae.downloadUrl).toBeUndefined();
     }
+  });
+});
+
+// T02: MOSS-Image downloads the same VAE bytes from the repo it names
+// (Comfy-Org/MOSS-Image, Apache-2.0), with that repo's link.
+describe('MOSS-Image licences (T02)', () => {
+  const moss = SD_MODEL_CATALOG.filter((p) => p.meta.family === 'moss');
+
+  it('the model and every companion are Apache-2.0', () => {
+    expect(moss.length).toBe(2);
+    for (const p of moss) {
+      expect(p.licence.id).toBe('apache-2.0');
+      expect(p.licence.level).toBe('permissive');
+      expect(companionsOf(p.meta).map((c) => c.licence?.id)).toEqual(['apache-2.0', 'apache-2.0', 'apache-2.0']);
+    }
+  });
+
+  it('the VAE links Comfy-Org/MOSS-Image and keeps the FLUX.2 VAE hash', () => {
+    const vae = companionsOf(moss[0].meta).find((c) => c.kind === 'vae');
+    expect(vae?.sourceUrl).toBe('https://huggingface.co/Comfy-Org/MOSS-Image');
+    expect(vae?.downloadUrl).toBe('https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae.safetensors');
+    expect(vae?.sha256).toBe('868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3');
   });
 });
 

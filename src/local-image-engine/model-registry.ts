@@ -6,6 +6,7 @@ import {
   FLUX1_COMPANIONS,
   FLUX2_4B_COMPANIONS,
   FLUX2_9B_COMPANIONS,
+  MOSS_COMPANIONS,
 } from './family-presets';
 
 /**
@@ -453,6 +454,52 @@ export const SD_MODEL_CATALOG: LicensedProfile<SdModelMeta>[] = [
       capabilities: { txt2img: true, img2img: true, reference: false },
       useDiffusionModelFlag: true,
       companions: FLUX2_9B_COMPANIONS,
+    },
+  },
+
+  // ═══════════════════════════════════════════════════════════════════
+  // MOSS-Image SFT (release 1.5.3): --diffusion-model + --llm Qwen3.5 9B +
+  // FLUX.2 VAE + --tokenizer. Sizes and hashes: Hugging Face API, 2026-12-05.
+  // Q4 is the default size; neither is "recommended" until T04's measurement.
+  // ═══════════════════════════════════════════════════════════════════
+
+  {
+    id: 'moss-image-sft-q4',
+    licence: LICENCES.apache2,
+    category: 'image',
+    name: 'MOSS-Image SFT Q4 (GGUF)',
+    sizeBytes: 3_327_400_800,
+    sizeLabel: '3.3 GB',
+    matchFileNames: ['MOSS-Image-SFT-Q4_0.gguf'],
+    sourceUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF',
+    downloadUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF/resolve/main/MOSS-Image-SFT-Q4_0.gguf',
+    sha256: 'b59d2461fa431d670471f74ab54fd90a0bfb36799fd3ffbec1cf103568a883b8',
+    meta: {
+      family: 'moss',
+      defaults: { width: 1024, height: 1024, steps: 50, cfgScale: 3.0, sampler: 'euler' },
+      capabilities: { txt2img: true, img2img: false, reference: false },
+      useDiffusionModelFlag: true,
+      companions: MOSS_COMPANIONS,
+    },
+  },
+
+  {
+    id: 'moss-image-sft-q8',
+    licence: LICENCES.apache2,
+    category: 'image',
+    name: 'MOSS-Image SFT Q8 (GGUF)',
+    sizeBytes: 5_705_571_168,
+    sizeLabel: '5.7 GB',
+    matchFileNames: ['MOSS-Image-SFT-Q8_0.gguf'],
+    sourceUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF',
+    downloadUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF/resolve/main/MOSS-Image-SFT-Q8_0.gguf',
+    sha256: '740040af6492ae5f951d5b7a8cb56927c1a02e64696f4bd4bd124bb798ce5635',
+    meta: {
+      family: 'moss',
+      defaults: { width: 1024, height: 1024, steps: 50, cfgScale: 3.0, sampler: 'euler' },
+      capabilities: { txt2img: true, img2img: false, reference: false },
+      useDiffusionModelFlag: true,
+      companions: MOSS_COMPANIONS,
     },
   },
 

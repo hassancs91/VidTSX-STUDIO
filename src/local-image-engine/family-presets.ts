@@ -135,12 +135,30 @@ export const FLUX2_COMPANIONS: CompanionRequirement[] = [
  * The tokenizer is saved as `tokenizer_qwen3.5.json` (upstream's name) so it
  * can't be mistaken for another model's `tokenizer.json`.
  */
+// Links, sizes and hashes from the Hugging Face API (?blobs=true, 2026-12-05);
+// all three repos are Apache-2.0 and not gated.
 const MOSS_LLM: CompanionRequirement = {
   kind: 'llm',
   fileNames: ['Qwen3.5-9B-Q4_K_M.gguf'],
   sourceUrl: 'https://huggingface.co/unsloth/Qwen3.5-9B-GGUF',
   licence: LICENCES.apache2,
   sizeLabel: '5.7 GB',
+  downloadUrl: 'https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/main/Qwen3.5-9B-Q4_K_M.gguf',
+  sha256: '03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8',
+  sizeBytes: 5_680_522_464,
+};
+
+/**
+ * The FLUX.2 VAE from Comfy-Org/MOSS-Image (same bytes and sha256 as
+ * {@link FLUX2_VAE}). It downloads as `flux2-vae.safetensors`, a name FLUX.2
+ * Klein also accepts, so one copy serves both families. FLUX2_VAE itself stays
+ * link-only (X70); this entry carries the link of the repo it names.
+ */
+const MOSS_VAE: CompanionRequirement = {
+  ...FLUX2_VAE,
+  fileNames: ['flux2-vae.safetensors', 'flux2_ae.safetensors'],
+  sourceUrl: 'https://huggingface.co/Comfy-Org/MOSS-Image',
+  downloadUrl: 'https://huggingface.co/Comfy-Org/MOSS-Image/resolve/main/vae/flux2-vae.safetensors',
 };
 
 const MOSS_TOKENIZER: CompanionRequirement = {
@@ -149,9 +167,12 @@ const MOSS_TOKENIZER: CompanionRequirement = {
   sourceUrl: 'https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base/tree/main/tokenizer',
   licence: LICENCES.apache2,
   sizeLabel: '20 MB',
+  downloadUrl: 'https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base/resolve/main/tokenizer/tokenizer.json',
+  sha256: '06b9509352d2af50381ab2247e083b80d32d5c0aba91c272ca9ff729b6a0e523',
+  sizeBytes: 19_989_325,
 };
 
-export const MOSS_COMPANIONS: CompanionRequirement[] = [MOSS_LLM, FLUX2_VAE, MOSS_TOKENIZER];
+export const MOSS_COMPANIONS: CompanionRequirement[] = [MOSS_LLM, MOSS_VAE, MOSS_TOKENIZER];
 
 // ─── Family presets ────────────────────────────────────────────────────
 
@@ -274,7 +295,18 @@ export const FAMILY_PARAM_SCHEMAS: Record<SdModelFamily, ImageParamSchema> = {
  * needs more VRAM than its file implies. Custom imports without a per-model
  * requirement inherit their family's floor.
  */
-export const FAMILY_REQUIREMENTS: Record<SdModelFamily, { minVramGB: number; minRamGB: number }> = {
+/**
+ * `countEncoders`: the fit check grades the main file PLUS the declared text
+ * encoder sizes (T02). Set where the encoder is bigger than the model, so a
+ * main-file-only verdict would read "Fits" on a card the run does not fit.
+ */
+export interface FamilyRequirement {
+  minVramGB: number;
+  minRamGB: number;
+  countEncoders?: boolean;
+}
+
+export const FAMILY_REQUIREMENTS: Record<SdModelFamily, FamilyRequirement> = {
   sd15: { minVramGB: 2, minRamGB: 4 },
   sdxl: { minVramGB: 4, minRamGB: 8 },
   // SD3.x bundles a large T5 text encoder in the all-in-one checkpoint.
@@ -285,5 +317,5 @@ export const FAMILY_REQUIREMENTS: Record<SdModelFamily, { minVramGB: number; min
   flux2: { minVramGB: 5, minRamGB: 12 },
   // MOSS-Image: Qwen3.5 9B encoder (5.7 GB) + 5B transformer. Provisional until
   // the measurement (T04) sets it; T01's laptop run is the first data point.
-  moss: { minVramGB: 6, minRamGB: 16 },
+  moss: { minVramGB: 6, minRamGB: 16, countEncoders: true },
 };

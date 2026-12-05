@@ -13,7 +13,7 @@ import type { SdModelProfile } from './model-registry';
 /**
  * `null` when a size the estimate needs is not declared (the main file, or a
  * text encoder / VAE companion): the card then keeps its ungraded verdict
- * rather than a guess. LoRA files are not part of the memory plan (X28).
+ * rather than a guess. LoRA and tokenizer files are not part of the memory plan.
  */
 export function sdMemoryInputForProfile(profile: SdModelProfile): SdMemoryInput | null {
   const { meta } = profile;
@@ -22,7 +22,8 @@ export function sdMemoryInputForProfile(profile: SdModelProfile): SdMemoryInput 
   const companions: SdMemoryInput['companions'] = [];
   if (!meta.allInOne) {
     for (const companion of meta.companions ?? []) {
-      if (companion.kind === 'lora') continue;
+      // LoRAs are not in the memory plan (X28); a tokenizer is not weights.
+      if (companion.kind === 'lora' || companion.kind === 'tokenizer') continue;
       const fileName = companion.fileNames[0];
       if (!fileName || !companion.sizeBytes) return null;
       companions.push({ kind: companion.kind, fileName, sizeBytes: companion.sizeBytes });
