@@ -1,12 +1,6 @@
 {
   "ignore": [
     {
-      "id": "GHSA-jqcg-44mw-7w3h",
-      "package": "proxy-addr",
-      "severity": "critical",
-      "reason": "pre-existing on main 33dcc9d7 (proxy-addr, transitive); fix tracked in T46"
-    },
-    {
       "id": "GHSA-858h-whjf-mvg5",
       "package": "simple-git",
       "severity": "high",

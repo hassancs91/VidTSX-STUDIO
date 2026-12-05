@@ -62,7 +62,8 @@
     "d3-transition": "^3.0.1",
     "d3-zoom": "^3.0.0",
     "cross-spawn": "7.1.2",
-    "protobufjs": "7.6.6"
+    "protobufjs": "7.6.6",
+    "proxy-addr": "2.0.8"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.286",
