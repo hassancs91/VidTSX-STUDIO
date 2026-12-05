@@ -35,14 +35,59 @@ export function seriousAdvisories(report) {
 }
 
 /**
- * @param {{ id: string }[]} findings
- * @param {{ id: string, reason: string }[]} allowlist
+ * Checks the allowlist file's entries: each needs an advisory id, the package it
+ * was accepted for, and a reason. Throws with the offending entry otherwise.
+ * @param {unknown} list the `ignore` array of audit-allowlist.json
+ * @returns {{ id: string, package: string, reason: string }[]}
+ */
+export function validateAllowlist(list) {
+  if (!Array.isArray(list)) throw new Error('audit-allowlist.json: "ignore" must be an array');
+  list.forEach((entry, i) => {
+    const e = /** @type {Record<string, unknown>} */ (entry ?? {});
+    for (const field of ['id', 'package', 'reason']) {
+      if (typeof e[field] !== 'string' || e[field] === '') {
+        throw new Error(`audit-allowlist.json: entry ${i} (${String(e.id ?? '?')}) has no "${field}"`);
+      }
+    }
+  });
+  return /** @type {{ id: string, package: string, reason: string }[]} */ (list);
+}
+
+/**
+ * An allowlist entry covers a finding only when both the advisory id and the
+ * package match. An entry without a package matches by id alone (kept for the
+ * pure tests; the real file is checked by validateAllowlist, which requires it).
+ * @param {{ id: string, pkg?: string }} finding
+ * @param {{ id: string, package?: string }} entry
+ */
+function covers(entry, finding) {
+  return entry.id === finding.id && (entry.package === undefined || entry.package === finding.pkg);
+}
+
+/**
+ * @param {{ id: string, pkg?: string }[]} findings
+ * @param {{ id: string, package?: string, reason: string }[]} allowlist
  */
 export function splitByAllowlist(findings, allowlist) {
-  const allowed = new Set(allowlist.map((a) => a.id));
+  const isAllowed = (f) => allowlist.some((a) => covers(a, f));
   return {
-    blocking: findings.filter((f) => !allowed.has(f.id)),
-    ignored: findings.filter((f) => allowed.has(f.id)),
-    stale: allowlist.filter((a) => !findings.some((f) => f.id === a.id)),
+    blocking: findings.filter((f) => !isAllowed(f)),
+    ignored: findings.filter((f) => isAllowed(f)),
+    stale: allowlist.filter((a) => !findings.some((f) => covers(a, f))),
   };
+}
+
+/**
+ * The lines that make the dependency scan fail: every blocking finding, and
+ * every stale allowlist entry (an accepted risk must not outlive the finding).
+ * @param {{ blocking: { id: string, pkg?: string, severity: string, title: string }[], stale: { id: string, package?: string }[] }} split
+ * @returns {string[]}
+ */
+export function scanFailures(split) {
+  return [
+    ...split.blocking.map((f) => `FOUND    ${f.severity.padEnd(8)} ${f.id}  ${f.pkg ?? ''}  ${f.title}`),
+    ...split.stale.map(
+      (s) => `STALE    allowlist entry ${s.id} (${s.package ?? 'any package'}) no longer matches a finding; remove it from scripts/check/audit-allowlist.json`,
+    ),
+  ];
 }
