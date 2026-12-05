@@ -109,12 +109,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fix tracked in T48"
     },
     {
-      "id": "GHSA-p2f4-r6v6-j797",
-      "package": "builder-util-runtime",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (builder-util-runtime, transitive); fix tracked in T56"
-    },
-    {
       "id": "GHSA-36jr-mh4h-2g58",
       "package": "d3-color",
       "severity": "high",

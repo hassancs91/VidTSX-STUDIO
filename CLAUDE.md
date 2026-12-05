@@ -162,9 +162,8 @@ For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (ta
 The two scans in `npm run check` ignore only what is listed here; nothing else is ignored.
 
 - **Secret scan** (`scripts/check/secret-allowlist.json`): no findings in the tracked files or HEAD's history on 2026-12-04 (main 33dcc9d7), so nothing is ignored.
-- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 61 high/critical advisories in 20 packages, all already on main 33dcc9d7 before this work. Each package has a fix task (T44 to T74 in `docs/release-1.6/tasks/`); remove a package's ids here and in the allowlist when its task lands.
+- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 60 high/critical advisories in 19 packages, all already on main 33dcc9d7 before this work. Each package has a fix task (T44 to T74 in `docs/release-1.6/tasks/`); remove a package's ids here and in the allowlist when its task lands.
   - `tar` (18 incl. critical): GHSA-23hp-3jrh-7fpw, GHSA-3wwj-8j6r-q339, GHSA-4pf9-5fpx-xmr6, GHSA-7c32-79xj-j3jp, GHSA-8x88-c5mf-7j5w, GHSA-9hmx-4f52-v64x, GHSA-ffhw-4r4q-5cwv, GHSA-gvrf-jx37-rjv5, GHSA-hqgx-p3r3-2cfg, GHSA-jmj2-9c5q-vw73, GHSA-mhqm-9wj8-w7r4, GHSA-mpg7-vg3p-wc3m, GHSA-ph3c-p786-j4rp, GHSA-qv2w-fc3h-pm27, GHSA-r292-9mhp-454m, GHSA-rgjp-p5j7-w36x, GHSA-wpwg-r92p-fjjh, GHSA-xm6h-2993-3ch9. Reason: pre-existing on main 33dcc9d7 (tar, direct); fix tracked in T48.
-  - `builder-util-runtime` (1 high): GHSA-p2f4-r6v6-j797. Reason: pre-existing on main 33dcc9d7 (builder-util-runtime, transitive); fix tracked in T56.
   - `d3-color` (1 high): GHSA-36jr-mh4h-2g58. Reason: pre-existing on main 33dcc9d7 (d3-color, transitive); fix tracked in T57.
   - `dompurify` (1 high): GHSA-hrxw-jjj6-2g2j. Reason: pre-existing on main 33dcc9d7 (dompurify, transitive); fix tracked in T58.
   - `electron` (8 high): GHSA-9f4c-93c8-jc8g, GHSA-9qh4-3jw8-366w, GHSA-gr2m-v5gq-v685, GHSA-h7rp-cf8h-j98x, GHSA-hq2x-r82h-9wj4, GHSA-j84w-jfhq-vhvj, GHSA-jr5w-w6x2-84p9, GHSA-v3j7-r9gq-3gjw. Reason: pre-existing on main 33dcc9d7 (electron, direct); fix tracked in T59.
