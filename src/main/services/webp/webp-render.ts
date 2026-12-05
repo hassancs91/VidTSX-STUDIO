@@ -83,6 +83,7 @@ export async function renderAnimatedWebp(
     defaultVideoImageFormat: null,
     defaultPixelFormat: null,
     defaultProResProfile: null,
+    defaultSampleRate: null,
   };
 
   try {

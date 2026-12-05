@@ -17,8 +17,10 @@ type Metadata = NonNullable<ManagerValue['currentCompositionMetadata']>;
  * - TimelineContext: the frame (what `<Freeze>` overrides, the same way);
  * - SequenceContext: zeroed offsets, so the shot's own Sequences start from
  *   its frame 0, plus its width / height / length;
- * - CompositionManager: `currentCompositionMetadata` is what `useVideoConfig()`
- *   merges last, so it carries the shot's fps.
+ * - CompositionManager: `currentCompositionMetadata` carries the shot's fps.
+ *   Since Remotion 4.0.5xx `useVideoConfig()` reads a VideoContext that
+ *   `Internals.VideoProvider` resolves ONCE from the manager, so a second
+ *   VideoProvider sits inside the overridden manager to re-resolve it.
  *
  * The picture is laid out at the shot's design size and scaled to the frame.
  * Must sit INSIDE the clip's trim Sequence: the frame it reads there is
@@ -45,6 +47,12 @@ export function ShotTimebase({ spec, children }: { spec: ShotTimebaseSpec; child
             cumulatedFrom: 0,
             relativeFrom: 0,
             parentFrom: 0,
+            // The shot is a clock root: no inherited origin, pre-roll, trim or rate
+            // (its frame already includes the clip's trim offset).
+            absoluteFrom: 0,
+            cumulatedNegativeFrom: 0,
+            trimBefore: 0,
+            playbackRate: 1,
             durationInFrames: spec.durationInFrames,
             width: spec.width,
             height: spec.height,
@@ -69,6 +77,7 @@ export function ShotTimebase({ spec, children }: { spec: ShotTimebaseSpec; child
   const box = shotBoxLayout(spec, width, height);
   return (
     <Internals.CompositionManager.Provider value={managerValue}>
+      <Internals.VideoProvider>
       <Internals.TimelineContext.Provider value={timelineValue}>
         <Internals.SequenceContext.Provider value={sequenceValue}>
           <div
@@ -87,6 +96,7 @@ export function ShotTimebase({ spec, children }: { spec: ShotTimebaseSpec; child
           </div>
         </Internals.SequenceContext.Provider>
       </Internals.TimelineContext.Provider>
+      </Internals.VideoProvider>
     </Internals.CompositionManager.Provider>
   );
 }

@@ -189,6 +189,7 @@ asarUnpack:
   - "**/node_modules/@react-three/drei/**"
   - "**/node_modules/@react-three/fiber/**"
   - "**/node_modules/@react-three/postprocessing/**"
+  - "**/node_modules/@remotion/effects/**"
   - "**/node_modules/@remotion/fonts/**"
   - "**/node_modules/@remotion/gif/**"
   - "**/node_modules/@remotion/google-fonts/**"

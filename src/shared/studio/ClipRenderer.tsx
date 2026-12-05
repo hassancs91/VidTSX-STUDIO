@@ -258,7 +258,9 @@ export function ClipRenderer({ clip, components, captionComponent, filterDefinit
       const shot = <ShotComponent {...clip.tsx?.props} />;
       return (
         <AbsoluteFill style={style}>
-          <Sequence from={-offset} layout="absolute-fill">
+          {/* An explicit length: since Remotion 4.0.5xx a Sequence without one reports the
+              COMPOSITION's length to useVideoConfig(), not what is left of the clip. */}
+          <Sequence from={-offset} durationInFrames={Math.max(1, clip.durationInFrames + offset)} layout="absolute-fill">
             {timebase ? <ShotTimebase spec={timebase}>{shot}</ShotTimebase> : shot}
           </Sequence>
         </AbsoluteFill>

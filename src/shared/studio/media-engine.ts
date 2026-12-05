@@ -12,7 +12,7 @@
 //                  at 59.9 fps, so seeking, not decoding, is the cost.
 //
 // EXPERIMENTAL AND OFF BY DEFAULT. This exists to be measured, not shipped:
-// @remotion/media at our 4.0.435 pin describes itself as "Experimental
+// @remotion/media (still at our 4.0.548 pin) describes itself as "Experimental
 // WebCodecs-based media tags". Shipping it is a separate decision that
 // PREVIEW_ARCHITECTURE.md §D3 costs out (it implies a Remotion train bump and
 // re-vendoring resources/vendor/).

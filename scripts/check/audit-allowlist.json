@@ -115,18 +115,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
     },
     {
-      "id": "GHSA-7pqw-9j4j-h8q3",
-      "package": "extract-zip",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (extract-zip, transitive); fix tracked in T60"
-    },
-    {
-      "id": "GHSA-jmr9-qjv8-65gv",
-      "package": "extract-zip",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (extract-zip, transitive); fix tracked in T60"
-    },
-    {
       "id": "GHSA-4c8g-83qw-93j6",
       "package": "fast-uri",
       "severity": "high",
