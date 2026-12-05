@@ -10,6 +10,7 @@ import { DownloadCell } from './DownloadCell';
 import { FamilyBadge } from './FamilyBadge';
 import { LicenceLine } from './LicenceLine';
 import { FitBadge } from './FitBadge';
+import { FitRefusalNote } from './FitRefusalNote';
 import { ROW_BUTTON } from './row-button';
 
 function formatBytes(bytes: number): string {
@@ -93,6 +94,9 @@ function InstalledRow({
   const [confirming, setConfirming] = useState(false);
   const companions = missingCompanions(model.issues);
   const downloading = download !== undefined;
+  // T81: under a hard floor the row says so instead of "Ready", and offers no "Use".
+  const refused = Boolean(model.fit?.refused);
+  const usable = model.ready && !refused;
 
   return (
     <div className="px-3 py-2 border-b border-border last:border-b-0">
@@ -107,6 +111,7 @@ function InstalledRow({
           <div className="text-[9px] text-text-dim font-mono truncate">
             {formatBytes(model.sizeBytes)} · {usageLabel(model.lastUsedAt, model.useCount)}
           </div>
+          <FitRefusalNote fit={model.fit} />
           <LicenceLine licence={licence} onOpenExternal={onOpenExternal} />
         </div>
 
@@ -120,16 +125,16 @@ function InstalledRow({
         ) : (
           <>
             {/* Status */}
-            <span className={`text-[10px] whitespace-nowrap ${model.ready ? 'text-accent-green' : 'text-accent-amber'}`}>
-              {model.ready ? 'Ready' : `Needs ${companions.length} file${companions.length === 1 ? '' : 's'}`}
+            <span className={`text-[10px] whitespace-nowrap ${refused ? 'text-accent-red' : model.ready ? 'text-accent-green' : 'text-accent-amber'}`}>
+              {refused ? "Can't run here" : model.ready ? 'Ready' : `Needs ${companions.length} file${companions.length === 1 ? '' : 's'}`}
             </span>
 
             {/* Actions */}
             <div className="flex items-center gap-1.5">
-              {companions.length > 0 && onDownloadCompanions && (
+              {companions.length > 0 && onDownloadCompanions && !refused && (
                 <button data-download-companions={model.id} onClick={() => onDownloadCompanions(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.main}`} title="Download the missing files so this model is ready to use">Download files</button>
               )}
-              {model.ready && !active && onUse && (
+              {usable && !active && onUse && (
                 <button onClick={() => onUse(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.main}`} title="Set as active model">Use</button>
               )}
               {onParams && model.paramSchema && (

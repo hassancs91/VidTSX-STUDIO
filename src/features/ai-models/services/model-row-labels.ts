@@ -5,6 +5,11 @@ export interface FitBadgeView {
   tone: 'success' | 'warn' | 'error';
   /** The badge's tooltip: the full, actionable reason. */
   title: string;
+  /**
+   * Set when a hard floor refuses this machine (T81): the reason, shown as
+   * visible text on the row (a tooltip alone never reaches keyboard or touch users).
+   */
+  detail?: string;
 }
 
 /** The fields of a `missing-companion` issue the row reads. */
@@ -49,6 +54,9 @@ export function fitBadgeView(fit: FitResult | undefined): FitBadgeView | null {
   if (!fit) return null;
   const style = LEVEL_STYLES[fit.level];
   if (!style) return null;
+  if (fit.refused) {
+    return { label: "Can't run here", tone: 'error', title: fit.reason, detail: fit.reason };
+  }
 
   if (fit.run && !fit.run.fits && fit.level !== 'wont-fit') {
     return { label: 'May not fit', tone: 'warn', title: fit.reason };

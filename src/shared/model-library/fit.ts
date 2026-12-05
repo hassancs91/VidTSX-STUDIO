@@ -69,6 +69,11 @@ export interface FitResult {
   neededVramGB: number;
   /** The plan of the whole run (image models; X-I1a). Additive: older readers ignore it. */
   run?: FitRunPlan;
+  /**
+   * True when a measured hard floor refused this machine (T04): Generate is
+   * refused and `reason` names what is missing. Screens show it as text (T81).
+   */
+  refused?: boolean;
 }
 
 /** sd.cpp keeps weights resident in VRAM; add runtime/activation overhead on top of the file size. */

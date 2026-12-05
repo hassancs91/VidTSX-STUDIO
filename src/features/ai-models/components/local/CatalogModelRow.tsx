@@ -5,6 +5,7 @@ import { DownloadCell } from '../DownloadCell';
 import { FamilyBadge } from '../FamilyBadge';
 import { ROW_BUTTON } from '../row-button';
 import { FitBadge } from '../FitBadge';
+import { FitRefusalNote } from '../FitRefusalNote';
 import { LicenceLine } from '../LicenceLine';
 import { sourcePageAsksFirst } from '../../services/licence-gate';
 import { TierChip } from './TierChip';
@@ -36,6 +37,8 @@ export function CatalogModelRow({ row, download, onDownload, onPause, onResume, 
   // A link-only entry gets its file from that page, so its licence is asked first (X94).
   const openSource = (url: string) =>
     onOpenSource && sourcePageAsksFirst(row) ? onOpenSource(row.id, url) : onOpenExternal?.(url);
+  // T81: a machine under a hard floor is not offered a download it can't run.
+  const refused = Boolean(row.fit?.refused);
   return (
     <div className="flex items-center gap-2 border-b border-border px-3 py-2 last:border-b-0" data-catalog-row={row.id}>
       <div className="min-w-0 flex-1">
@@ -54,6 +57,7 @@ export function CatalogModelRow({ row, download, onDownload, onPause, onResume, 
           {row.sizeLabel}
           {row.hint ? ` · ${row.hint}` : ''}
         </div>
+        <FitRefusalNote fit={row.fit} />
         <LicenceLine licence={row.licence} onOpenExternal={onOpenExternal} />
       </div>
 
@@ -64,7 +68,7 @@ export function CatalogModelRow({ row, download, onDownload, onPause, onResume, 
           onResume={() => onResume(row.id)}
           onCancel={() => onCancel(row.id)}
         />
-      ) : (
+      ) : refused ? null : (
         <div className="flex shrink-0 items-center gap-1.5">
           {sourceUrl && onOpenExternal && (
             <button

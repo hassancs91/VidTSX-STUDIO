@@ -65,6 +65,7 @@ export function applyHardFloor(fit: FitResult, floor: HardFloor | null, hardware
     ...fit,
     level: 'wont-fit',
     canOffload: false,
+    refused: true,
     reason: `${floor.label} can't run on this computer: it needs ${missing.join(' and ')}.`,
   };
 }

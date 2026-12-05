@@ -20,7 +20,7 @@ describe('fit badge of a hard-floor refusal (T81)', () => {
     expect(fitBadgeView(refused)?.tone).toBe('error');
   });
 
-  it.fails('shows the "can\'t run on this computer" reason as visible text, not only as a tooltip', () => {
+  it('shows the "can\'t run on this computer" reason as visible text, not only as a tooltip', () => {
     const view = fitBadgeView(refused) as unknown as Record<string, unknown>;
     expect(view.detail).toBe(refused.reason);
   });

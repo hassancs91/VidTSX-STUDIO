@@ -3,6 +3,7 @@ import { statfsSync } from 'fs';
 import { execFile } from 'child_process';
 import { app } from 'electron';
 import { parseCudaVersion } from './nvidia-smi-cuda';
+import { parseFakeHardware } from './hardware-test-override';
 import type { SystemInfoGetResponse } from '../../shared/ipc/types';
 
 // ─── GPU / CUDA detection via nvidia-smi ──────────────────────────
@@ -62,6 +63,11 @@ let preflightCache: PreflightHardware | null = null;
  */
 export async function getPreflightHardware(): Promise<PreflightHardware> {
   if (preflightCache) return preflightCache;
+  const fake = parseFakeHardware(process.env.VIDTSX_FAKE_HARDWARE, app.isPackaged);
+  if (fake) {
+    preflightCache = { vramGB: fake.vramGB, ramGB: fake.ramGB ?? os.totalmem() / (1024 * 1024 * 1024) };
+    return preflightCache;
+  }
   const gpu = await detectGpu();
   const vramGB = gpu && gpu.vramTotalMB > 0 ? gpu.vramTotalMB / 1024 : null;
   const ramGB = os.totalmem() / (1024 * 1024 * 1024);
