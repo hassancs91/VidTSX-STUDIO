@@ -22,7 +22,8 @@ import type {
 import type { InstalledModel } from '../../shared/model-library/types';
 import type { SdModelFamily, SdModelMeta } from '../../local-image-engine/types';
 import { SD_MODEL_CATALOG } from '../../local-image-engine/model-registry';
-import { FAMILY_PARAM_SCHEMAS, SD_FAMILIES } from '../../local-image-engine/family-presets';
+import { FAMILY_PARAM_SCHEMAS } from '../../local-image-engine/family-param-schemas';
+import { SD_FAMILIES } from '../../local-image-engine/family-presets';
 import {
   configureImageModel,
   getImageModelsDir,

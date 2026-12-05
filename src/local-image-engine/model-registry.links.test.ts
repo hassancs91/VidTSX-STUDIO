@@ -6,7 +6,7 @@ import {
   FLUX2_9B_COMPANIONS,
   FLUX2_COMPANIONS,
   MOSS_COMPANIONS,
-} from './family-presets';
+} from './family-companions';
 import type { CompanionRequirement } from './types';
 
 /**

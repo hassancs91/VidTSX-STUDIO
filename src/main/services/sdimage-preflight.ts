@@ -30,7 +30,7 @@ import { estimateSdMemory } from '../../local-image-engine/memory-estimate';
 import { sdMemoryInputForProfile } from '../../local-image-engine/profile-memory-input';
 import { planLoras, withLoraTags } from '../../local-image-engine/lora-args';
 import { getLastScan, scanImageLibrary } from './sdimage-library';
-import { FAMILY_REQUIREMENTS } from '../../local-image-engine/family-presets';
+import { FAMILY_REQUIREMENTS } from '../../local-image-engine/family-requirements';
 import { fitSizeBytes } from '../../local-image-engine/fit-size';
 import { SD_MODEL_CATALOG, type SdModelProfile } from '../../local-image-engine/model-registry';
 import { getPreflightHardware, type PreflightHardware } from './system-info';

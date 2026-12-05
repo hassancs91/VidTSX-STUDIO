@@ -7,7 +7,7 @@ import {
   FLUX2_4B_COMPANIONS,
   FLUX2_9B_COMPANIONS,
   MOSS_COMPANIONS,
-} from './family-presets';
+} from './family-companions';
 
 /**
  * Curated catalog of SD/Flux model profiles (design §3.1). A profile is

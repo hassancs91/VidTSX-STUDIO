@@ -6,7 +6,7 @@
  * "Fits" on a card the run does not fit. The VAE, a tokenizer and LoRAs are not
  * counted: the whole-run badge (memory-estimate) already prices the VAE.
  */
-import { FAMILY_REQUIREMENTS } from './family-presets';
+import { FAMILY_REQUIREMENTS } from './family-requirements';
 import type { CompanionRequirement, SdModelMeta } from './types';
 
 const ENCODER_KINDS: ReadonlySet<CompanionRequirement['kind']> = new Set(['clip_l', 't5xxl', 'llm']);
