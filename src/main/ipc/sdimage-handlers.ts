@@ -29,6 +29,8 @@ import { imageLocalEngine } from '../../local-image-engine';
 import { SD_MODEL_CATALOG } from '../../local-image-engine/model-registry';
 import { checkGenerationPrompt } from '../../moderation-engine/generation-gate';
 import { ModerationBlockedError } from '../../shared/content-safety';
+import { validateImagePrompts } from '../services/image-prompt-validation';
+import { logEngine } from '../../logging/log-engine';
 import { checkImageBase64 } from '../services/content-safety/image-safety';
 import { recordBlocked } from '../services/content-safety/blocked-counters';
 import { isSdCliInstalled } from '../services/sdimage-models';
@@ -42,6 +44,8 @@ import { applySdParamOverride } from '../services/image-model-params';
 import { LOCAL_IMAGE_PROVIDER_ID } from '../services/image-init';
 import { downloadProfileModel, downloadModelCompanions } from '../services/sdimage-download';
 import { getSdImageSettings, saveSdImageSettings } from '../services/settings';
+
+const log = logEngine.createLogger('SdImageHandlers');
 
 export async function handleSdImageStatus(
   _event: IpcMainInvokeEvent,
@@ -180,6 +184,13 @@ export async function handleSdImageGenerate(
   data: SdImageGenerateRequest,
 ): Promise<SdImageGenerateResponse> {
   try {
+    // T76: type + size before anything else; sd-cli takes the prompts on its command line.
+    const promptError = validateImagePrompts(data?.prompt, data?.negativePrompt);
+    if (promptError) {
+      log.warn('Local image generation refused: bad prompt', { error: promptError });
+      return { success: false, error: promptError };
+    }
+
     // Content Safety Gate A — the positive prompt only. The negative prompt
     // is deliberately unchecked: naming unsafe content there EXCLUDES it.
     const safety = checkGenerationPrompt(data.prompt);

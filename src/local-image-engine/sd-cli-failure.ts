@@ -11,6 +11,8 @@ export type SdCliFailureCode =
   | 'unsupported-model'
   | 'missing-dll'
   | 'cancelled'
+  | 'prompt-too-long'
+  | 'spawn-failed'
   | 'unknown';
 
 export interface SdCliFailure {
@@ -135,5 +137,31 @@ export function classifySdCliFailure(
     code: 'unknown',
     message: `Image generation failed (sd-cli exit code ${exitCode}).`,
     hint: 'See details for the sd-cli output.',
+  };
+}
+
+/**
+ * Classify an error `spawn` threw synchronously (before any process existed),
+ * e.g. ENAMETOOLONG when the prompt pushes the command line past Windows'
+ * 32,767-character limit. Returns a plain message; the raw text goes to the log.
+ */
+export function classifySpawnThrow(err: unknown): SdCliFailure {
+  const code = typeof err === 'object' && err !== null && 'code' in err
+    ? String((err as { code: unknown }).code)
+    : '';
+  const message = err instanceof Error ? err.message : String(err);
+  if (code === 'ENAMETOOLONG' || /ENAMETOOLONG/.test(message)) {
+    return {
+      code: 'prompt-too-long',
+      message: 'The prompt is too long for the local image engine. Shorten the prompt (or negative prompt) and try again.',
+    };
+  }
+  if (code === 'ENOENT' || code === 'EACCES') {
+    return classifySdCliFailure(null, `sd-cli process error: ${code}`);
+  }
+  return {
+    code: 'spawn-failed',
+    message: "The local image engine couldn't start.",
+    hint: "Try again. If it keeps failing, use 'Set up' on the AI page's Image tab to reinstall the engine.",
   };
 }

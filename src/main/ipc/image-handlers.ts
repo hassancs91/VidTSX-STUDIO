@@ -18,6 +18,7 @@ import { agyCliService } from '../services/agy-cli';
 import { codexCliService } from '../services/codex-cli';
 import { aiUsageService } from '../services/ai-usage';
 import { ModerationBlockedError } from '../../shared/content-safety';
+import { validateImagePrompts } from '../services/image-prompt-validation';
 import type {
   ImageProvidersGetResponse,
   ImageProvidersSaveRequest,
@@ -252,6 +253,15 @@ export async function handleImageGenerate(
   _event: IpcMainInvokeEvent,
   data: ImageGenerateRequest
 ): Promise<ImageGenerateResponse> {
+  // T76: refuse a bad prompt before any engine (or the sd-cli command line) sees it.
+  const promptError = validateImagePrompts(data?.prompt, data?.params?.negativePrompt);
+  if (promptError) {
+    log.warn('Image generation refused: bad prompt', {
+      promptChars: typeof data?.prompt === 'string' ? data.prompt.length : typeof data?.prompt,
+      error: promptError,
+    });
+    return { success: false, error: promptError };
+  }
   const ctrl = data.callId ? new AbortController() : undefined;
   if (data.callId && ctrl) {
     // If an old controller is still registered for this callId (caller reusing

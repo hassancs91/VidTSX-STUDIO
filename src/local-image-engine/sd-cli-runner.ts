@@ -5,8 +5,11 @@ import type {
   SdGenerationProgress,
   ResolvedSdModel,
 } from './types';
-import { classifySdCliFailure, SdCliError } from './sd-cli-failure';
+import { classifySdCliFailure, classifySpawnThrow, SdCliError } from './sd-cli-failure';
 import { parseSdCliStep } from './sd-cli-progress';
+import { logEngine } from '../logging/log-engine';
+
+const log = logEngine.createLogger('SdCliRunner');
 
 export interface SdCliRunOptions {
   sdCliBinaryPath: string;
@@ -158,10 +161,25 @@ export function runSdCli(options: SdCliRunOptions): Promise<SdCliRunResult> {
     options.onArgs?.(args);
     let fullOutput = '';
 
-    const proc = spawn(options.sdCliBinaryPath, args, {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      windowsHide: true,
-    });
+    let proc: ChildProcess;
+    try {
+      proc = spawn(options.sdCliBinaryPath, args, {
+        stdio: ['pipe', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
+    } catch (err) {
+      // T76: spawn throws synchronously (no 'error' event) for an over-long
+      // command line (ENAMETOOLONG) and a few other argument faults.
+      const raw = err instanceof Error ? err.message : String(err);
+      const commandLineChars = args.reduce((n, a) => n + a.length + 1, options.sdCliBinaryPath.length);
+      log.error('sd-cli spawn threw before the process started', {
+        requestId: options.requestId,
+        error: raw.slice(0, 300),
+        commandLineChars,
+      });
+      reject(new SdCliError(classifySpawnThrow(err), raw.slice(0, 300)));
+      return;
+    }
 
     activeProcess = proc;
 

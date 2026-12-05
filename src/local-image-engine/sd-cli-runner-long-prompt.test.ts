@@ -40,7 +40,7 @@ async function runWithPrompt(prompt: string): Promise<unknown> {
 }
 
 describe('sd-cli runner: an over-long prompt (T76)', () => {
-  it.fails.runIf(process.platform === 'win32')(
+  it.runIf(process.platform === 'win32')(
     'fails with a plain message, not the raw "spawn ENAMETOOLONG"',
     async () => {
       const err = await runWithPrompt('a red lighthouse on a rocky coast, '.repeat(1200)); // ~42,000 chars
