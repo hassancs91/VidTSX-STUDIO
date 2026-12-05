@@ -109,12 +109,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fix tracked in T48"
     },
     {
-      "id": "GHSA-27r3-jxmh-p828",
-      "package": "body-parser",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (body-parser, transitive); fix tracked in T53"
-    },
-    {
       "id": "GHSA-3jxr-9vmj-r5cp",
       "package": "brace-expansion",
       "severity": "high",
