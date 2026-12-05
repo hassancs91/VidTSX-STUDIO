@@ -109,18 +109,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fix tracked in T48"
     },
     {
-      "id": "GHSA-73wf-gq98-2v4g",
-      "package": "browserslist",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (browserslist, transitive); fix tracked in T55"
-    },
-    {
-      "id": "GHSA-c83g-rgw3-j3cx",
-      "package": "browserslist",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (browserslist, transitive); fix tracked in T55"
-    },
-    {
       "id": "GHSA-p2f4-r6v6-j797",
       "package": "builder-util-runtime",
       "severity": "high",
