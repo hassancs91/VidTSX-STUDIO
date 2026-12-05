@@ -175,12 +175,6 @@
       "reason": "pre-existing on main 33dcc9d7 (fast-uri, transitive); fix tracked in T61"
     },
     {
-      "id": "GHSA-hmw2-7cc7-3qxx",
-      "package": "form-data",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (form-data, transitive); fix tracked in T62"
-    },
-    {
       "id": "GHSA-2883-xcg3-v3hh",
       "package": "js-yaml",
       "severity": "high",
@@ -223,18 +217,6 @@
       "reason": "pre-existing on main 33dcc9d7 (nanoid, transitive); fix tracked in T65"
     },
     {
-      "id": "GHSA-37ch-88jc-xwx2",
-      "package": "path-to-regexp",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (path-to-regexp, transitive); fix tracked in T66"
-    },
-    {
-      "id": "GHSA-rhx6-c78j-4q9w",
-      "package": "path-to-regexp",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (path-to-regexp, transitive); fix tracked in T66"
-    },
-    {
       "id": "GHSA-c2c7-rcm5-vvqj",
       "package": "picomatch",
       "severity": "high",
@@ -275,12 +257,6 @@
       "package": "source-map-js",
       "severity": "high",
       "reason": "pre-existing on main 33dcc9d7 (source-map-js, transitive); fix tracked in T70"
-    },
-    {
-      "id": "GHSA-ph9p-34f9-6g65",
-      "package": "tmp",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (tmp, transitive); fix tracked in T71"
     },
     {
       "id": "GHSA-587h-7wmj-h5pm",

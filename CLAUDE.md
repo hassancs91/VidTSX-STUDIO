@@ -162,20 +162,17 @@ For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (ta
 The two scans in `npm run check` ignore only what is listed here; nothing else is ignored.
 
 - **Secret scan** (`scripts/check/secret-allowlist.json`): no findings in the tracked files or HEAD's history on 2026-12-04 (main 33dcc9d7), so nothing is ignored.
-- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 51 high/critical advisories in 16 packages, all already on main 33dcc9d7 before this work except tar's GHSA-9239-v992-p74f (see the tar line). Each package has a fix task (T44 to T74 in `docs/release-1.6/tasks/`); remove a package's ids here and in the allowlist when its task lands.
+- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 47 high/critical advisories in 13 packages, all already on main 33dcc9d7 before this work except tar's GHSA-9239-v992-p74f (see the tar line). Each package has a fix task (T44 to T74 in `docs/release-1.6/tasks/`); remove a package's ids here and in the allowlist when its task lands.
   - `tar` (19 incl. critical): GHSA-23hp-3jrh-7fpw, GHSA-3wwj-8j6r-q339, GHSA-4pf9-5fpx-xmr6, GHSA-7c32-79xj-j3jp, GHSA-8x88-c5mf-7j5w, GHSA-9239-v992-p74f, GHSA-9hmx-4f52-v64x, GHSA-ffhw-4r4q-5cwv, GHSA-gvrf-jx37-rjv5, GHSA-hqgx-p3r3-2cfg, GHSA-jmj2-9c5q-vw73, GHSA-mhqm-9wj8-w7r4, GHSA-mpg7-vg3p-wc3m, GHSA-ph3c-p786-j4rp, GHSA-qv2w-fc3h-pm27, GHSA-r292-9mhp-454m, GHSA-rgjp-p5j7-w36x, GHSA-wpwg-r92p-fjjh, GHSA-xm6h-2993-3ch9. Reason: pre-existing on main 33dcc9d7 (tar, direct), plus GHSA-9239-v992-p74f published after T00. Every one is fixed only in tar 8, an API rewrite that breaks the archive extractor and the build tools; Hasan kept tar on 7.5.13 for 1.5.3 (2026-12-05). Port tracked in T75.
   - `extract-zip` (2 high): GHSA-7pqw-9j4j-h8q3, GHSA-jmr9-qjv8-65gv. Reason: pre-existing on main 33dcc9d7 (extract-zip, transitive); fix tracked in T60.
   - `fast-uri` (8 high): GHSA-4c8g-83qw-93j6, GHSA-7p8r-x3mc-p8w7, GHSA-f65p-4m7j-42xc, GHSA-jqff-g426-hqxp, GHSA-q3j6-qgpj-74h6, GHSA-qw65-cvwx-89v3, GHSA-v2hh-gcrm-f6hx, GHSA-v39h-62p7-jpjc. Reason: pre-existing on main 33dcc9d7 (fast-uri, transitive); fix tracked in T61.
-  - `form-data` (1 high): GHSA-hmw2-7cc7-3qxx. Reason: pre-existing on main 33dcc9d7 (form-data, transitive); fix tracked in T62.
   - `js-yaml` (3 high): GHSA-2883-xcg3-v3hh, GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj. Reason: pre-existing on main 33dcc9d7 (js-yaml, transitive); fix tracked in T63.
   - `lodash` (1 high): GHSA-r5fr-rjxr-66jc. Reason: pre-existing on main 33dcc9d7 (lodash, transitive); fix tracked in T64.
   - `nanoid` (3 high): GHSA-28wg-ghj8-5hjv, GHSA-2v37-7h3g-55p8, GHSA-xwg4-73v4-xw9w. Reason: pre-existing on main 33dcc9d7 (nanoid, transitive); fix tracked in T65.
-  - `path-to-regexp` (2 high): GHSA-37ch-88jc-xwx2, GHSA-rhx6-c78j-4q9w. Reason: pre-existing on main 33dcc9d7 (path-to-regexp, transitive); fix tracked in T66.
   - `picomatch` (1 high): GHSA-c2c7-rcm5-vvqj. Reason: pre-existing on main 33dcc9d7 (picomatch, transitive); fix tracked in T67.
   - `postcss` (2 high): GHSA-6g55-p6wh-862q, GHSA-r28c-9q8g-f849. Reason: pre-existing on main 33dcc9d7 (postcss, transitive); fix tracked in T68.
   - `sharp` (3 high): GHSA-f88m-g3jw-g9cj, GHSA-rgj7-g3m4-5g8c, GHSA-wq5f-xc86-pv6w. Reason: pre-existing on main 33dcc9d7 (sharp, transitive); fix tracked in T69.
   - `source-map-js` (1 high): GHSA-68fv-2mgg-jv7q. Reason: pre-existing on main 33dcc9d7 (source-map-js, transitive); fix tracked in T70.
-  - `tmp` (1 high): GHSA-ph9p-34f9-6g65. Reason: pre-existing on main 33dcc9d7 (tmp, transitive); fix tracked in T71.
   - `vite` (1 high): GHSA-587h-7wmj-h5pm. Reason: pre-existing on main 33dcc9d7 (vite, direct); fix tracked in T72.
   - `ws` (2 high): GHSA-37g9-w4hg-h9qr, GHSA-96hv-2xvq-fx4p. Reason: pre-existing on main 33dcc9d7 (ws, transitive); fix tracked in T73.
   - `zod` (1 high): GHSA-mrhx-c7xc-m3w5. Reason: pre-existing on main 33dcc9d7 (zod, direct); fix tracked in T74.
