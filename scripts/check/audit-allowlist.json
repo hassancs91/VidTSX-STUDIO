@@ -1,42 +1,6 @@
 {
   "ignore": [
     {
-      "id": "GHSA-66ff-xgx4-vchm",
-      "package": "protobufjs",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (protobufjs, transitive); fix tracked in T45"
-    },
-    {
-      "id": "GHSA-685m-2w69-288q",
-      "package": "protobufjs",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (protobufjs, transitive); fix tracked in T45"
-    },
-    {
-      "id": "GHSA-75px-5xx7-5xc7",
-      "package": "protobufjs",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (protobufjs, transitive); fix tracked in T45"
-    },
-    {
-      "id": "GHSA-jvwf-75h9-cwgg",
-      "package": "protobufjs",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (protobufjs, transitive); fix tracked in T45"
-    },
-    {
-      "id": "GHSA-wcpc-wj8m-hjx6",
-      "package": "protobufjs",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (protobufjs, transitive); fix tracked in T45"
-    },
-    {
-      "id": "GHSA-xq3m-2v4x-88gg",
-      "package": "protobufjs",
-      "severity": "critical",
-      "reason": "pre-existing on main 33dcc9d7 (protobufjs, transitive); fix tracked in T45"
-    },
-    {
       "id": "GHSA-jqcg-44mw-7w3h",
       "package": "proxy-addr",
       "severity": "critical",
