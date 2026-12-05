@@ -115,24 +115,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
     },
     {
-      "id": "GHSA-f88m-g3jw-g9cj",
-      "package": "sharp",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (sharp, transitive); fix tracked in T69"
-    },
-    {
-      "id": "GHSA-rgj7-g3m4-5g8c",
-      "package": "sharp",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (sharp, transitive); fix tracked in T69"
-    },
-    {
-      "id": "GHSA-wq5f-xc86-pv6w",
-      "package": "sharp",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (sharp, transitive); fix tracked in T69"
-    },
-    {
       "id": "GHSA-587h-7wmj-h5pm",
       "package": "vite",
       "severity": "high",
