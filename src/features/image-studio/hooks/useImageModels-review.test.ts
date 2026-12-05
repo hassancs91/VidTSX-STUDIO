@@ -26,6 +26,8 @@ vi.mock('react', async (importOriginal) => ({
 }));
 
 import { useImageModels } from './useImageModels';
+import { modelsForMode, noModelsLabel } from '../services/models-for-mode';
+import type { ImageModelInfoIpc } from '../../../shared/ipc/types';
 
 function installWindow() {
   const target = new EventTarget();
@@ -53,7 +55,7 @@ describe('Image Studio model picker follows the library (T82)', () => {
 
   // The fix may choose another signal (a main-process push, for example); the
   // point that must hold: a library change reloads the picker without a restart.
-  it.fails('reloads when the image model library changes', async () => {
+  it('reloads when the image model library changes', async () => {
     const { win, imageModelsGet } = installWindow();
     useImageModels();
     effects.forEach((e) => e());
@@ -62,8 +64,16 @@ describe('Image Studio model picker follows the library (T82)', () => {
     expect(imageModelsGet).toHaveBeenCalledTimes(2);
   });
 
-  it.fails('Edit mode offers only models that support image-to-image', () => {
+  // Behavioural replacement of the source check (T82): ControlPanel feeds its
+  // picker from modelsForMode(models, mode).
+  it('Edit mode offers only models that support image-to-image', () => {
+    const moss = { id: 'moss', name: 'MOSS-Image', supportedOperations: ['text-to-image'] } as unknown as ImageModelInfoIpc;
+    const sd15 = { id: 'sd15', name: 'SD 1.5', supportedOperations: ['text-to-image', 'image-to-image'] } as unknown as ImageModelInfoIpc;
+    expect(modelsForMode([moss, sd15], 'edit').map((m) => m.id)).toEqual(['sd15']);
+    expect(modelsForMode([moss, sd15], 'generate').map((m) => m.id)).toEqual(['moss', 'sd15']);
+    expect(modelsForMode([moss], 'edit')).toEqual([]);
+    expect(noModelsLabel('edit')).toMatch(/edit/i);
     const src = readFileSync(join(__dirname, '..', 'components', 'ControlPanel.tsx'), 'utf-8');
-    expect(src).toMatch(/supportedOperations[\s\S]{0,80}image-to-image/);
+    expect(src).toMatch(/modelsForMode\(models, mode\)/);
   });
 });

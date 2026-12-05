@@ -69,13 +69,19 @@ export function useActiveImageProvider() {
     load();
   }, [load]);
 
-  // Refresh when provider config changes elsewhere (e.g. Settings screen).
+  // Refresh when provider config changes elsewhere (e.g. Settings screen), or
+  // when the local model library changes (T82: "Local" is listed only while it
+  // has a ready model, so a rescan or a finished download can add or remove it).
   useEffect(() => {
     const handler = () => {
       load();
     };
     window.addEventListener('vidtsx:image-providers-changed', handler);
-    return () => window.removeEventListener('vidtsx:image-providers-changed', handler);
+    window.addEventListener('vidtsx:image-models-changed', handler);
+    return () => {
+      window.removeEventListener('vidtsx:image-providers-changed', handler);
+      window.removeEventListener('vidtsx:image-models-changed', handler);
+    };
   }, [load]);
 
   const switchProvider = useCallback(async (providerId: string) => {

@@ -1,8 +1,9 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Button } from '@shared/components';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { NativeSelect } from '@renderer/components/NativeSelect';
 import { shouldAnnounceModelSwitch } from '../services/model-switch';
+import { modelsForMode, noModelsLabel } from '../services/models-for-mode';
 import { imageCostHint } from '../services/cost-hint';
 import type { GenerationSettings, AspectRatioPreset, ImageMode } from '../types';
 import { ASPECT_RATIO_KEYS } from '../services/aspect-ratios';
@@ -73,6 +74,8 @@ export function ControlPanel({
 }: ControlPanelProps) {
   const { showToast } = useToast();
   const [mode, setMode] = useState<ImageMode>('generate');
+  // T82: Edit lists only image-to-image models; the other modes keep the full list.
+  const modeModels = useMemo(() => modelsForMode(models, mode), [models, mode]);
   const [pendingBulkImport, setPendingBulkImport] = useState<{ prompts: string[]; aspectRatio?: AspectRatioPreset } | null>(null);
 
   // Listen for bulk-import events from other screens (e.g. Thumbnail Generator)
@@ -118,18 +121,18 @@ export function ControlPanel({
 
   // Reset model when models list changes (e.g., after provider switch)
   useEffect(() => {
-    if (models.length > 0 && !models.find((m) => m.id === model)) {
-      setModel(models[0].id);
+    if (modeModels.length > 0 && !modeModels.find((m) => m.id === model)) {
+      setModel(modeModels[0].id);
       const announce = shouldAnnounceModelSwitch({
-        modelIds: models.map((m) => m.id),
+        modelIds: modeModels.map((m) => m.id),
         pickedId: model,
         userSwitchedAt: userSwitchedProviderAt.current,
         now: Date.now(),
       });
       userSwitchedProviderAt.current = null;
-      if (announce) showToast(`Model switched to ${models[0].name}`, 'info');
+      if (announce) showToast(`Model switched to ${modeModels[0].name}`, 'info');
     }
-  }, [models]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [modeModels]); // eslint-disable-line react-hooks/exhaustive-deps
   const [numImages, setNumImages] = useState(1);
   const [contentPreset, setContentPreset] = useState<string | undefined>();
   const [stylePreset, setStylePreset] = useState<string | undefined>();
@@ -208,7 +211,7 @@ export function ControlPanel({
     if (newMode === 'generate') onInputImagesChange([]);
   };
 
-  const canGenerate = prompt.trim() && !isGenerating && (
+  const canGenerate = prompt.trim() && !isGenerating && (mode !== 'edit' || modeModels.length > 0) && (
     mode === 'generate' ||
     (mode === 'edit' && inputImages.length > 0) ||
     (mode === 'reference' && inputImages.length > 0)
@@ -377,12 +380,12 @@ export function ControlPanel({
                 onChange={(e) => selectModel(e.target.value)}
                 disabled={modelsLoading}
               >
-                {models.length > 0 ? models.map((m) => (
+                {modeModels.length > 0 ? modeModels.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.credits ? `${m.name} · ${m.credits} cr` : m.name}
                   </option>
                 )) : (
-                  <option value="" disabled>No models available</option>
+                  <option value="" disabled>{noModelsLabel(mode)}</option>
                 )}
               </NativeSelect>
             </div>
@@ -427,7 +430,7 @@ export function ControlPanel({
 
             {/* Advanced (schema-driven per-model parameters) */}
             <AdvancedParamsSection
-              model={models.find((m) => m.id === model)}
+              model={modeModels.find((m) => m.id === model)}
               values={params}
               onChange={setParams}
               disabled={isGenerating}

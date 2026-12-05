@@ -69,6 +69,9 @@ export function useImageLibrary() {
     const result = await window.api.modelsScan({ category: 'image' });
     setScan(result);
     if (result.error && result.error !== 'unsupported-category') setError({ message: result.error });
+    // T82: every library change (rescan, download or "Download files" done,
+    // import, delete, folder change) ends here; Image Studio's picker reloads on it.
+    window.dispatchEvent(new CustomEvent('vidtsx:image-models-changed'));
   }, []);
 
   const load = useCallback(async () => {
