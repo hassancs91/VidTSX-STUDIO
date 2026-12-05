@@ -162,8 +162,7 @@ For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (ta
 The two scans in `npm run check` ignore only what is listed here; nothing else is ignored.
 
 - **Secret scan** (`scripts/check/secret-allowlist.json`): no findings in the tracked files or HEAD's history on 2026-12-04 (main 33dcc9d7), so nothing is ignored.
-- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 103 high/critical advisories in 31 packages, all already on main 33dcc9d7 before this work. Each package has a fix task (T44 to T74 in `docs/release-1.6/tasks/`); remove a package's ids here and in the allowlist when its task lands.
-  - `cross-spawn` (2 incl. critical): GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh. Reason: pre-existing on main 33dcc9d7 (cross-spawn, transitive); fix tracked in T44.
+- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 101 high/critical advisories in 30 packages, all already on main 33dcc9d7 before this work. Each package has a fix task (T44 to T74 in `docs/release-1.6/tasks/`); remove a package's ids here and in the allowlist when its task lands.
   - `protobufjs` (6 incl. critical): GHSA-66ff-xgx4-vchm, GHSA-685m-2w69-288q, GHSA-75px-5xx7-5xc7, GHSA-jvwf-75h9-cwgg, GHSA-wcpc-wj8m-hjx6, GHSA-xq3m-2v4x-88gg. Reason: pre-existing on main 33dcc9d7 (protobufjs, transitive); fix tracked in T45.
   - `proxy-addr` (1 incl. critical): GHSA-jqcg-44mw-7w3h. Reason: pre-existing on main 33dcc9d7 (proxy-addr, transitive); fix tracked in T46.
   - `simple-git` (4 incl. critical): GHSA-858h-whjf-mvg5, GHSA-g4wm-2vf7-vfgr, GHSA-hffm-xvc3-vprc, GHSA-x6jw-m9v5-85vh. Reason: pre-existing on main 33dcc9d7 (simple-git, transitive); fix tracked in T47.

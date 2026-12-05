@@ -1,18 +1,6 @@
 {
   "ignore": [
     {
-      "id": "GHSA-ghv9-86vm-4v8m",
-      "package": "cross-spawn",
-      "severity": "critical",
-      "reason": "pre-existing on main 33dcc9d7 (cross-spawn, transitive); fix tracked in T44"
-    },
-    {
-      "id": "GHSA-m6qr-m48x-3xhh",
-      "package": "cross-spawn",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (cross-spawn, transitive); fix tracked in T44"
-    },
-    {
       "id": "GHSA-66ff-xgx4-vchm",
       "package": "protobufjs",
       "severity": "high",
