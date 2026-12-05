@@ -73,7 +73,7 @@
     "@dimforge/rapier3d-compat": "0.21.0",
     "@google/genai": "1.48.0",
     "@huggingface/transformers": "^4.0.1",
-    "@modelcontextprotocol/sdk": "1.31.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@monaco-editor/react": "4.7.0",
     "@node-llama-cpp/win-x64": "^3.18.1",
     "@node-llama-cpp/win-x64-cuda": "^3.18.1",

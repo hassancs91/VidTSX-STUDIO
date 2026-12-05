@@ -109,18 +109,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fix tracked in T48"
     },
     {
-      "id": "GHSA-22jm-h49p-29qw",
-      "package": "@modelcontextprotocol/sdk",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (@modelcontextprotocol/sdk, direct); fix tracked in T49"
-    },
-    {
-      "id": "GHSA-46jr-4wx8-v453",
-      "package": "@modelcontextprotocol/sdk",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (@modelcontextprotocol/sdk, direct); fix tracked in T49"
-    },
-    {
       "id": "GHSA-27p8-2357-5qqv",
       "package": "@xmldom/xmldom",
       "severity": "high",
