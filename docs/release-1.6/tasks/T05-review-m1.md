@@ -19,8 +19,19 @@ MOSS-Image against plan step 0 and decision D1. Try: a companion file deleted af
 - Screens (partial): built app on its own profile, AI > Image > All models at 1440x900 and 960x600: MOSS Q4 card "12 GB GPU · CPU offload · Tested", the measured-time hint and Licence Apache-2.0 readable, no horizontal overflow. The app sets no minimum window size.
 - Findings (fix tasks): T76 medium, T77 low-medium, T80 low, T78 low, T79 low. Separation and Structured logs hold for the new code (fit-floor is pure in shared; refusals are logged by handleImageGenerate's log.warn). Modularity does not (T79); the rules box fails on Error handling / Input validation (T76).
 
+## Review (worker 12, 2026-12-05) — partial
+- No model was run and nothing was downloaded (user instruction mid-review: model tests go to the Vagon GPU machine). A FLUX.2 Klein download started by mistake was cancelled at 5 %; the app's cancel removed its partial file. No model file was deleted.
+- Real app (built out/ of 896bff2e, own profile and port, models folder of hard links to the existing MOSS and SD 1.5 files): AI Models > Image at 1440x900 and 960x600 — MOSS row "CPU offload", Ready; with the tokenizer moved aside, "Needs 1 file · Download files" and "Missing tokenizer: tokenizer_qwen3.5.json · Get" are clear; empty folder shows "No models installed yet" with what to do. Image Studio with MOSS selected: Advanced shows MOSS's schema (CFG hint "tuned for 3.0", steps 50), no overflow at either size. Reference mode refuses local models in the provider; Edit mode offers MOSS (T82).
+- Refused state: read in code (`applyHardFloor` → `fitBadgeView`): only "Too big" with the reason in a hover tooltip, Download still live (T81). Not opened in the app: this laptop meets the floors and there is no hardware override.
+- Upgrade checks without models: @modelcontextprotocol/sdk 1.32.2 deduped and inside the agent SDK's peer range; an in-process `createSdkMcpServer` tool listed, called and rejected a bad argument over the MCP client. @sentry/electron 7.16.0 on Electron 42.11.18: `init` before ready and an event delivered to a local endpoint. App start log on Electron 42: no errors.
+- Findings: T81 low-medium, T82 low. Pre-existing, not this milestone's code (not filed): `modelsSetFolder` accepts a file or a missing path (and a non-string silently resets to the default) and the screen then shows the empty state instead of an error.
+
 ## Not yet reviewed
-- Live MOSS-Image probes on the dev laptop's GPU (no MOSS, SD 1.5 or FLUX.2 Klein files are on disk; needs ~9.4 GB + small downloads): a companion deleted after download, a truncated model/tokenizer file in the app, a prompt of several thousand characters through the Qwen3.5 encoder, a non-square size, cancel mid-generation, a second model generating right after.
+- A packaged build (electron-builder 26.18 + Electron 42): not built (long build; electron-builder may fetch tools, and downloads were stopped).
+
+## Not yet reviewed — needs the Vagon GPU machine
+- MOSS-Image live probes: a companion deleted after download, a truncated model/tokenizer file in the app, a prompt of several thousand characters through the Qwen3.5 encoder, a non-square size, cancel mid-generation, a second model generating right after.
 - One SD 1.5 image and one FLUX.2 Klein image after the upgrades (Electron 42, sharp 0.35 override).
-- Screens: Image Studio with a MOSS model selected (params, no img2img/reference), the missing-files and refused ("can't run on this computer") states in the real app; empty/loading/error states of the catalogue.
-- Upgrade regressions outside the smoke test not yet exercised: library search embeddings (transformers + sharp 0.35 in the app), local LLM (node-llama-cpp) and sherpa-onnx STT/TTS on Electron 42, Sentry init, agents' MCP SDK 1.32.2, a packaged build (electron-builder 26.18 + Electron 42).
+- Generate with a companion missing (preflight refusal message on screen) and the "can't run on this computer" refusal at Generate on a card under 6 GB.
+- Edit mode with MOSS selected and a source image (the refusal runs after the Content Safety image classifier).
+- Model-running upgrade regressions: library search embeddings (transformers + sharp 0.35 in the app), local LLM (node-llama-cpp) and sherpa-onnx STT/TTS on Electron 42.

@@ -11,18 +11,18 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 - **M4, The app's own renders and the tray:** flow and media renders appear in the same queue; close the window and the render carries on in the tray.
 - **M5, The door:** turn it on in Settings; a script and a Claude Code session submit renders, follow progress, cancel and download.
 - **M6, Own-command jobs and release 1.6.0:** a repo's own render command runs through the box after one approval. Ends with a whole-app review and the 1.6.0 release.
-- **deps, Dependency fixes:** one task per package with serious advisories that T00's scan found on main 33dcc9d7 (allowlisted for now). Not tied to a release milestone.
+- **deps, Dependency fixes:** one task per package with serious advisories that T00's scan found on main 33dcc9d7 (allowlisted for now). Hasan 2026-12-05: fix before 1.5.3, so T44-T74 now sit in M1 and T05 waits on them.
 
 ## Tasks
 
 | ID  | Title                                                    | Milestone | Type   | Depends on                        | Status | Note               |
 |-----|----------------------------------------------------------|-----------|--------|-----------------------------------|--------|--------------------|
 | T00 | Set up the safety net                                    | M0        | build  | none                              | done   |                    |
-| T01 | MOSS-Image generates an image from files on disk         | M1        | build  | T00                               | todo   |                    |
-| T02 | MOSS-Image is in the catalogue with a one-click download | M1        | build  | T01                               | todo   |                    |
-| T03 | Start the GPU test machine                               | M1        | you    | none                              | skipped | start when T04 is next |
-| T04 | Measure MOSS-Image and set its limits                    | M1        | build  | T02, T03                          | todo   |                    |
-| T05 | Review milestone 1                                       | M1        | review | T01, T02, T04                     | todo   |                    |
+| T01 | MOSS-Image generates an image from files on disk         | M1        | build  | T00                               | done   |                    |
+| T02 | MOSS-Image is in the catalogue with a one-click download | M1        | build  | T01                               | done   |                    |
+| T03 | Start the GPU test machine                               | M1        | you    | none                              | done   | Planet T4, 2026-12-05 |
+| T04 | Measure MOSS-Image and set its limits                    | M1        | build  | T02, T03                          | done   | T4 + laptop measured |
+| T05 | Review milestone 1                                       | M1        | review | T01, T02, T04, T44-T74            | in-progress |                    |
 | T06 | Give the go for release 1.5.3                            | M1        | you    | T05                               | todo   |                    |
 | T07 | Release 1.5.3                                            | M1        | build  | T06                               | todo   |                    |
 | T08 | A TSX Creator render runs from the main-process queue    | M2        | build  | T07                               | todo   |                    |
@@ -61,34 +61,42 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T41 | Review the whole app against the plan                    | M6        | review | T40                               | todo   |                    |
 | T42 | Give the go for release 1.6.0                            | M6        | you    | T41                               | todo   |                    |
 | T43 | Release 1.6.0                                            | M6        | build  | T42                               | todo   |                    |
-| T44 | Fix the critical advisories in cross-spawn               | deps      | build  | T00                               | todo   | from T00 scan      |
-| T45 | Fix the critical advisories in protobufjs                | deps      | build  | T00                               | todo   | from T00 scan      |
-| T46 | Fix the critical advisories in proxy-addr                | deps      | build  | T00                               | todo   | from T00 scan      |
-| T47 | Fix the critical advisories in simple-git                | deps      | build  | T00                               | todo   | from T00 scan      |
-| T48 | Fix the critical advisories in tar                       | deps      | build  | T00                               | todo   | from T00 scan      |
-| T49 | Fix the high advisories in @modelcontextprotocol/sdk     | deps      | build  | T00                               | todo   | from T00 scan      |
-| T50 | Fix the high advisories in @xmldom/xmldom                | deps      | build  | T00                               | todo   | from T00 scan      |
-| T51 | Fix the high advisories in adm-zip                       | deps      | build  | T00                               | todo   | from T00 scan      |
-| T52 | Fix the high advisories in app-builder-lib               | deps      | build  | T00                               | todo   | from T00 scan      |
-| T53 | Fix the high advisories in body-parser                   | deps      | build  | T00                               | todo   | from T00 scan      |
-| T54 | Fix the high advisories in brace-expansion               | deps      | build  | T00                               | todo   | from T00 scan      |
-| T55 | Fix the high advisories in browserslist                  | deps      | build  | T00                               | todo   | from T00 scan      |
-| T56 | Fix the high advisories in builder-util-runtime          | deps      | build  | T00                               | todo   | from T00 scan      |
-| T57 | Fix the high advisories in d3-color                      | deps      | build  | T00                               | todo   | from T00 scan      |
-| T58 | Fix the high advisories in dompurify                     | deps      | build  | T00                               | todo   | from T00 scan      |
-| T59 | Fix the high advisories in electron                      | deps      | build  | T00                               | todo   | from T00 scan      |
-| T60 | Fix the high advisories in extract-zip                   | deps      | build  | T00                               | todo   | from T00 scan      |
-| T61 | Fix the high advisories in fast-uri                      | deps      | build  | T00                               | todo   | from T00 scan      |
-| T62 | Fix the high advisories in form-data                     | deps      | build  | T00                               | todo   | from T00 scan      |
-| T63 | Fix the high advisories in js-yaml                       | deps      | build  | T00                               | todo   | from T00 scan      |
-| T64 | Fix the high advisories in lodash                        | deps      | build  | T00                               | todo   | from T00 scan      |
-| T65 | Fix the high advisories in nanoid                        | deps      | build  | T00                               | todo   | from T00 scan      |
-| T66 | Fix the high advisories in path-to-regexp                | deps      | build  | T00                               | todo   | from T00 scan      |
-| T67 | Fix the high advisories in picomatch                     | deps      | build  | T00                               | todo   | from T00 scan      |
-| T68 | Fix the high advisories in postcss                       | deps      | build  | T00                               | todo   | from T00 scan      |
-| T69 | Fix the high advisories in sharp                         | deps      | build  | T00                               | todo   | from T00 scan      |
-| T70 | Fix the high advisories in source-map-js                 | deps      | build  | T00                               | todo   | from T00 scan      |
-| T71 | Fix the high advisories in tmp                           | deps      | build  | T00                               | todo   | from T00 scan      |
-| T72 | Fix the high advisories in vite                          | deps      | build  | T00                               | todo   | from T00 scan      |
-| T73 | Fix the high advisories in ws                            | deps      | build  | T00                               | todo   | from T00 scan      |
-| T74 | Fix the high advisories in zod                           | deps      | build  | T00                               | todo   | from T00 scan      |
+| T44 | Fix the critical advisories in cross-spawn               | M1        | build  | T00                               | done   | from T00 scan      |
+| T45 | Fix the critical advisories in protobufjs                | M1        | build  | T00                               | done   | from T00 scan |
+| T46 | Fix the critical advisories in proxy-addr                | M1        | build  | T00                               | done   | from T00 scan |
+| T47 | Fix the critical advisories in simple-git                | M1        | build  | T00                               | done   | from T00 scan |
+| T48 | Fix the critical advisories in tar                       | M1        | build  | T00                               | done   | allowlisted per Hasan (b35fba16), check PASS; tar 8 port = T75 |
+| T49 | Fix the high advisories in @modelcontextprotocol/sdk     | M1        | build  | T00                               | done   | from T00 scan |
+| T50 | Fix the high advisories in @xmldom/xmldom                | M1        | build  | T00                               | done   | from T00 scan |
+| T51 | Fix the high advisories in adm-zip                       | M1        | build  | T00                               | done   | from T00 scan |
+| T52 | Fix the high advisories in app-builder-lib               | M1        | build  | T00                               | done   | from T00 scan |
+| T53 | Fix the high advisories in body-parser                   | M1        | build  | T00                               | done   | from T00 scan |
+| T54 | Fix the high advisories in brace-expansion               | M1        | build  | T00                               | done   | from T00 scan |
+| T55 | Fix the high advisories in browserslist                  | M1        | build  | T00                               | done   | from T00 scan |
+| T56 | Fix the high advisories in builder-util-runtime          | M1        | build  | T00                               | done   | from T00 scan |
+| T57 | Fix the high advisories in d3-color                      | M1        | build  | T00                               | done   | from T00 scan |
+| T58 | Fix the high advisories in dompurify                     | M1        | build  | T00                               | done   | from T00 scan |
+| T59 | Fix the high advisories in electron                      | M1        | build  | T00                               | done   | electron 42.11.18 (dcd8b2e6); app pass by worker 7 |
+| T60 | Fix the high advisories in extract-zip                   | M1        | build  | T00                               | done   | Remotion 4.0.548, check + live render PASS |
+| T61 | Fix the high advisories in fast-uri                      | M1        | build  | T00                               | done   | from T00 scan      |
+| T62 | Fix the high advisories in form-data                     | M1        | build  | T00                               | done   | fixed by T52/T53; ids dropped 00332412 |
+| T63 | Fix the high advisories in js-yaml                       | M1        | build  | T00                               | done   | from T00 scan      |
+| T64 | Fix the high advisories in lodash                        | M1        | build  | T00                               | done   | from T00 scan      |
+| T65 | Fix the high advisories in nanoid                        | M1        | build  | T00                               | done   | from T00 scan      |
+| T66 | Fix the high advisories in path-to-regexp                | M1        | build  | T00                               | done   | fixed by T52/T53; ids dropped 00332412 |
+| T67 | Fix the high advisories in picomatch                     | M1        | build  | T00                               | done   | from T00 scan      |
+| T68 | Fix the high advisories in postcss                       | M1        | build  | T00                               | done   | from T00 scan      |
+| T69 | Fix the high advisories in sharp                         | M1        | build  | T00                               | done   | from T00 scan      |
+| T70 | Fix the high advisories in source-map-js                 | M1        | build  | T00                               | done   | from T00 scan      |
+| T71 | Fix the high advisories in tmp                           | M1        | build  | T00                               | done   | fixed by T52/T53; ids dropped 00332412 |
+| T72 | Fix the high advisories in vite                          | M1        | build  | T00                               | done   | from T00 scan      |
+| T73 | Fix the high advisories in ws                            | M1        | build  | T00                               | done   | from T00 scan      |
+| T74 | Fix the high advisories in zod                           | M1        | build  | T00                               | done   | from T00 scan      |
+| T75 | Port the archive code to tar 8                           | later     | build  | T48                               | todo   | outside this run; Hasan 2026-12-05 |
+| T76 | An over-long prompt shows a raw Node error               | M1        | fix    | T05                               | todo   | review T05, medium |
+| T77 | MOSS-Image's hard floors refuse the wrong machines       | M1        | fix    | T05                               | todo   | review T05, low-medium |
+| T78 | The dependency allowlist ignores the package             | M1        | fix    | T05                               | todo   | review T05, low |
+| T79 | family-presets.ts grew past 300 lines with four jobs     | M1        | fix    | T05                               | todo   | review T05, low |
+| T80 | Laptop time on the MOSS card: no memory record, old plan | M1        | fix    | T05                               | todo   | review T05, low |
+| T81 | MOSS card hides why it is refused, still offers download | M1        | fix    | T05                               | todo   | review T05, low-medium |
+| T82 | Image Studio model picker out of step with the library   | M1        | fix    | T05                               | todo   | review T05, low |
