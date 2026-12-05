@@ -133,12 +133,6 @@
       "reason": "pre-existing on main 33dcc9d7 (sharp, transitive); fix tracked in T69"
     },
     {
-      "id": "GHSA-68fv-2mgg-jv7q",
-      "package": "source-map-js",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (source-map-js, transitive); fix tracked in T70"
-    },
-    {
       "id": "GHSA-587h-7wmj-h5pm",
       "package": "vite",
       "severity": "high",
