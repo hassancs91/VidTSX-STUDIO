@@ -310,6 +310,8 @@ export interface FamilyRequirement {
    * is missing, instead of offering an offload that cannot work.
    */
   hardFloorLabel?: string;
+  /** With a hard floor: the card size from which the RAM floor is waived (see `HardFloor`). */
+  ramFloorWaivedAtVramGB?: number;
 }
 
 export const FAMILY_REQUIREMENTS: Record<SdModelFamily, FamilyRequirement> = {
@@ -324,6 +326,8 @@ export const FAMILY_REQUIREMENTS: Record<SdModelFamily, FamilyRequirement> = {
   // MOSS-Image: Qwen3.5 9B encoder (5.7 GB) + 5B transformer. Measured floors
   // (T04, docs/release-1.6/moss-image-measurements.md): the 6 GB laptop runs it
   // (text encoder on the CPU, ~3.0 GiB GPU); with the encoder on the CPU or the
-  // weights offloaded, sd-cli itself holds 5.5-9.7 GB of RAM, so 16 GB.
-  moss: { minVramGB: 6, minRamGB: 16, countEncoders: true, hardFloorLabel: 'MOSS-Image' },
+  // weights offloaded, sd-cli itself holds 5.5-9.7 GB of RAM, so 16 GB. From a
+  // 12 GB card the plan keeps the encoder on the GPU (1.08 GB of RAM on the
+  // T4), so the RAM floor is waived there (T77).
+  moss: { minVramGB: 6, minRamGB: 16, countEncoders: true, hardFloorLabel: 'MOSS-Image', ramFloorWaivedAtVramGB: 12 },
 };

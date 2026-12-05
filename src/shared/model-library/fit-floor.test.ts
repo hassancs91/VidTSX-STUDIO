@@ -47,3 +47,37 @@ describe('applyHardFloor', () => {
     expect(fit.neededVramGB).toBe(10.5);
   });
 });
+
+describe('floor rules from the T04 measurements (T77)', () => {
+  const MOSS: HardFloor = { label: 'MOSS-Image', minVramGB: 6, minRamGB: 16, ramFloorWaivedAtVramGB: 12 };
+
+  it('a 16 GB or 12 GB card on 8 GB of RAM is not refused (nothing moves off the GPU)', () => {
+    expect(missingForFloor(MOSS, { vramGB: 16, ramGB: 8 })).toEqual([]);
+    expect(missingForFloor(MOSS, { vramGB: 12, ramGB: 7.8 })).toEqual([]);
+  });
+
+  it('a 6 GB or 8 GB card on 8 GB of RAM is still refused on RAM', () => {
+    expect(missingForFloor(MOSS, { vramGB: 6, ramGB: 8 })).toEqual([
+      'at least 16 GB of system memory (this computer has 8 GB)',
+    ]);
+    expect(missingForFloor(MOSS, { vramGB: 8, ramGB: 8 })).toHaveLength(1);
+  });
+
+  it('a 5 GB card is refused with the GPU message; 5.8-6.0 GB is not', () => {
+    expect(missingForFloor(MOSS, { vramGB: 5, ramGB: 32 })).toEqual([
+      'a graphics card with at least 6 GB of memory (yours has 5 GB)',
+    ]);
+    expect(missingForFloor(MOSS, { vramGB: 5.8, ramGB: 32 })).toEqual([]);
+    expect(missingForFloor(MOSS, { vramGB: 6.0, ramGB: 32 })).toEqual([]);
+  });
+
+  it('unknown GPU keeps the RAM floor', () => {
+    expect(missingForFloor(MOSS, { vramGB: null, ramGB: 8 })).toHaveLength(1);
+  });
+
+  it('Generate on a refused machine names what is missing', () => {
+    const fit = applyHardFloor(OFFLOAD, MOSS, { vramGB: 4, ramGB: 8 });
+    expect(fit.level).toBe('wont-fit');
+    expect(fit.reason).toMatch(/graphics card with at least 6 GB.*16 GB of system memory/);
+  });
+});

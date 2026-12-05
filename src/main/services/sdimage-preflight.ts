@@ -48,7 +48,12 @@ function familyFloor(family: SdModelFamily): number | undefined {
 export function hardFloorFor(family: SdModelFamily): HardFloor | null {
   const req = FAMILY_REQUIREMENTS[family];
   if (!req?.hardFloorLabel) return null;
-  return { label: req.hardFloorLabel, minVramGB: req.minVramGB, minRamGB: req.minRamGB };
+  return {
+    label: req.hardFloorLabel,
+    minVramGB: req.minVramGB,
+    minRamGB: req.minRamGB,
+    ...(req.ramFloorWaivedAtVramGB !== undefined ? { ramFloorWaivedAtVramGB: req.ramFloorWaivedAtVramGB } : {}),
+  };
 }
 
 /**

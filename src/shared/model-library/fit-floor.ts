@@ -13,13 +13,25 @@ export interface HardFloor {
   label: string;
   minVramGB: number;
   minRamGB: number;
+  /**
+   * A card with at least this much memory runs with nothing moved off the GPU,
+   * so the RAM floor (which exists for what lands in RAM) does not apply (T77).
+   * Default: `minRamGB` (a card that big holds everything the RAM floor counts).
+   */
+  ramFloorWaivedAtVramGB?: number;
 }
 
 /**
- * Detected memory may sit this far under a floor and still meet it: a nominal
- * 16 GB machine reports ~15.8 GiB, a 6 GB card 6.0 (same slack as fit.ts).
+ * Detected system memory may sit this far under a floor and still meet it: a
+ * nominal 16 GB machine reports ~15.8 GiB, an 8 GB one ~7.8 (same slack as fit.ts).
  */
-const FLOOR_SLACK_GB = 1;
+const RAM_SLACK_GB = 1;
+
+/**
+ * Graphics memory gets only a rounding slack (T77): a 6 GB card reports
+ * 5.8-6.0, while a 5 GB card must not pass a measured 6 GB minimum.
+ */
+const VRAM_SLACK_GB = 0.25;
 
 function round1(n: number): number {
   return Math.round(n * 10) / 10;
@@ -30,10 +42,12 @@ export function missingForFloor(floor: HardFloor, hardware: FitHardware): string
   const missing: string[] = [];
   const vram = hardware.vramGB ?? null;
   const ram = hardware.ramGB ?? null;
-  if (vram !== null && vram > 0 && vram + FLOOR_SLACK_GB < floor.minVramGB) {
+  if (vram !== null && vram > 0 && vram + VRAM_SLACK_GB < floor.minVramGB) {
     missing.push(`a graphics card with at least ${floor.minVramGB} GB of memory (yours has ${round1(vram)} GB)`);
   }
-  if (ram !== null && ram > 0 && ram + FLOOR_SLACK_GB < floor.minRamGB) {
+  const waivedAt = floor.ramFloorWaivedAtVramGB ?? floor.minRamGB;
+  const ramFloorWaived = vram !== null && vram + VRAM_SLACK_GB >= waivedAt;
+  if (!ramFloorWaived && ram !== null && ram > 0 && ram + RAM_SLACK_GB < floor.minRamGB) {
     missing.push(`at least ${floor.minRamGB} GB of system memory (this computer has ${round1(ram)} GB)`);
   }
   return missing;

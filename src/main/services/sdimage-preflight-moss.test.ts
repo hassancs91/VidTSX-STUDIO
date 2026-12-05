@@ -101,8 +101,13 @@ describe('MOSS-Image Q4 card fit at the measured floors (T04)', () => {
     expect(fit.run?.textEncoderOnCpu).toBe(false);
   });
 
-  it('a big GPU with 8 GB of system memory is refused for the RAM', () => {
+  it('a big GPU with 8 GB of system memory is not refused: nothing moves to RAM (T77)', () => {
     const fit = profileImageFit(Q4, hw(16, 7.8));
+    expect(fit.level).toBe('ok');
+  });
+
+  it('a 6 GB GPU with 8 GB of system memory is refused for the RAM', () => {
+    const fit = profileImageFit(Q4, hw(6, 7.8));
     expect(fit.level).toBe('wont-fit');
     expect(fit.reason).toContain('at least 16 GB of system memory (this computer has 7.8 GB)');
   });
@@ -152,9 +157,15 @@ describe('Generate for MOSS-Image (T04)', () => {
     );
   });
 
-  it('with 8 GB of RAM is refused naming the system memory', async () => {
+  it('with 8 GB of RAM on an 8 GB card is refused naming the system memory', async () => {
+    hwState.vramGB = 8;
     hwState.ramGB = 7.8;
     await expect(applySdGenerationPreflight(REQ)).rejects.toThrow('at least 16 GB of system memory');
+  });
+
+  it('with 8 GB of RAM on the T4 (15 GB) runs: the RAM floor is waived from 12 GB (T77)', async () => {
+    hwState.ramGB = 7.8;
+    await expect(applySdGenerationPreflight(REQ)).resolves.toBeTruthy();
   });
 
   it('a custom import of the MOSS family gets the same floor', async () => {

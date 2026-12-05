@@ -15,11 +15,11 @@ import { missingForFloor, type HardFloor } from './fit-floor';
 const MOSS_FLOOR: HardFloor = { label: 'MOSS-Image', minVramGB: 6, minRamGB: 16 };
 
 describe('MOSS-Image hard floor (T77)', () => {
-  it.fails('does not refuse a 16 GB card on 8 GB of RAM (the all-on-GPU plan measured ~1 GB of RAM)', () => {
+  it('does not refuse a 16 GB card on 8 GB of RAM (the all-on-GPU plan measured ~1 GB of RAM)', () => {
     expect(missingForFloor(MOSS_FLOOR, { vramGB: 16, ramGB: 8 })).toEqual([]);
   });
 
-  it.fails('refuses a 5 GB card under the measured 6 GB GPU floor', () => {
+  it('refuses a 5 GB card under the measured 6 GB GPU floor', () => {
     expect(missingForFloor(MOSS_FLOOR, { vramGB: 5, ramGB: 32 })).toHaveLength(1);
   });
 });
