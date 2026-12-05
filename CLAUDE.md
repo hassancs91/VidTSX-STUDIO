@@ -162,9 +162,8 @@ For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (ta
 The two scans in `npm run check` ignore only what is listed here; nothing else is ignored.
 
 - **Secret scan** (`scripts/check/secret-allowlist.json`): no findings in the tracked files or HEAD's history on 2026-12-04 (main 33dcc9d7), so nothing is ignored.
-- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 75 high/critical advisories in 25 packages, all already on main 33dcc9d7 before this work. Each package has a fix task (T44 to T74 in `docs/release-1.6/tasks/`); remove a package's ids here and in the allowlist when its task lands.
+- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 70 high/critical advisories in 24 packages, all already on main 33dcc9d7 before this work. Each package has a fix task (T44 to T74 in `docs/release-1.6/tasks/`); remove a package's ids here and in the allowlist when its task lands.
   - `tar` (18 incl. critical): GHSA-23hp-3jrh-7fpw, GHSA-3wwj-8j6r-q339, GHSA-4pf9-5fpx-xmr6, GHSA-7c32-79xj-j3jp, GHSA-8x88-c5mf-7j5w, GHSA-9hmx-4f52-v64x, GHSA-ffhw-4r4q-5cwv, GHSA-gvrf-jx37-rjv5, GHSA-hqgx-p3r3-2cfg, GHSA-jmj2-9c5q-vw73, GHSA-mhqm-9wj8-w7r4, GHSA-mpg7-vg3p-wc3m, GHSA-ph3c-p786-j4rp, GHSA-qv2w-fc3h-pm27, GHSA-r292-9mhp-454m, GHSA-rgjp-p5j7-w36x, GHSA-wpwg-r92p-fjjh, GHSA-xm6h-2993-3ch9. Reason: pre-existing on main 33dcc9d7 (tar, direct); fix tracked in T48.
-  - `adm-zip` (5 high): GHSA-7q85-xj36-vmfc, GHSA-8238-w5pm-2374, GHSA-j5f4-cc29-5x44, GHSA-rcw4-f5rp-g42v, GHSA-xcpc-8h2w-3j85. Reason: pre-existing on main 33dcc9d7 (adm-zip, transitive); fix tracked in T51.
   - `app-builder-lib` (1 high): GHSA-7g7r-gx96-252g. Reason: pre-existing on main 33dcc9d7 (app-builder-lib, transitive); fix tracked in T52.
   - `body-parser` (1 high): GHSA-27r3-jxmh-p828. Reason: pre-existing on main 33dcc9d7 (body-parser, transitive); fix tracked in T53.
   - `brace-expansion` (5 high): GHSA-3jxr-9vmj-r5cp, GHSA-6j4f-fj2g-mc7p, GHSA-mh99-v99m-4gvg, GHSA-qhr7-859c-m2p7, GHSA-rgw5-rvv9-x895. Reason: pre-existing on main 33dcc9d7 (brace-expansion, transitive); fix tracked in T54.
