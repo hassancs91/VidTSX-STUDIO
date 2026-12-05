@@ -109,36 +109,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fix tracked in T48"
     },
     {
-      "id": "GHSA-3jxr-9vmj-r5cp",
-      "package": "brace-expansion",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (brace-expansion, transitive); fix tracked in T54"
-    },
-    {
-      "id": "GHSA-6j4f-fj2g-mc7p",
-      "package": "brace-expansion",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (brace-expansion, transitive); fix tracked in T54"
-    },
-    {
-      "id": "GHSA-mh99-v99m-4gvg",
-      "package": "brace-expansion",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (brace-expansion, transitive); fix tracked in T54"
-    },
-    {
-      "id": "GHSA-qhr7-859c-m2p7",
-      "package": "brace-expansion",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (brace-expansion, transitive); fix tracked in T54"
-    },
-    {
-      "id": "GHSA-rgw5-rvv9-x895",
-      "package": "brace-expansion",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (brace-expansion, transitive); fix tracked in T54"
-    },
-    {
       "id": "GHSA-73wf-gq98-2v4g",
       "package": "browserslist",
       "severity": "high",
