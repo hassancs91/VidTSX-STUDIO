@@ -109,54 +109,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fix tracked in T48"
     },
     {
-      "id": "GHSA-9f4c-93c8-jc8g",
-      "package": "electron",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (electron, direct); fix tracked in T59"
-    },
-    {
-      "id": "GHSA-9qh4-3jw8-366w",
-      "package": "electron",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (electron, direct); fix tracked in T59"
-    },
-    {
-      "id": "GHSA-gr2m-v5gq-v685",
-      "package": "electron",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (electron, direct); fix tracked in T59"
-    },
-    {
-      "id": "GHSA-h7rp-cf8h-j98x",
-      "package": "electron",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (electron, direct); fix tracked in T59"
-    },
-    {
-      "id": "GHSA-hq2x-r82h-9wj4",
-      "package": "electron",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (electron, direct); fix tracked in T59"
-    },
-    {
-      "id": "GHSA-j84w-jfhq-vhvj",
-      "package": "electron",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (electron, direct); fix tracked in T59"
-    },
-    {
-      "id": "GHSA-jr5w-w6x2-84p9",
-      "package": "electron",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (electron, direct); fix tracked in T59"
-    },
-    {
-      "id": "GHSA-v3j7-r9gq-3gjw",
-      "package": "electron",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (electron, direct); fix tracked in T59"
-    },
-    {
       "id": "GHSA-7pqw-9j4j-h8q3",
       "package": "extract-zip",
       "severity": "high",
