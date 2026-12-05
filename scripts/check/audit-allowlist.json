@@ -109,12 +109,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fix tracked in T48"
     },
     {
-      "id": "GHSA-hrxw-jjj6-2g2j",
-      "package": "dompurify",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (dompurify, transitive); fix tracked in T58"
-    },
-    {
       "id": "GHSA-9f4c-93c8-jc8g",
       "package": "electron",
       "severity": "high",
