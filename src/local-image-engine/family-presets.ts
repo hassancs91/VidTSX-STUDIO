@@ -126,6 +126,33 @@ export const FLUX2_COMPANIONS: CompanionRequirement[] = [
   FLUX2_VAE,
 ];
 
+/**
+ * MOSS-Image (release 1.5.3): a 5B diffusion transformer with the Qwen3.5 9B
+ * LLM text encoder, the FLUX.2 VAE (byte-identical to {@link FLUX2_VAE}, same
+ * sha256 in Comfy-Org/MOSS-Image) and an external `tokenizer.json`, because
+ * Qwen3.5's vocabulary differs from the tokenizer embedded in the GGUF
+ * (stable-diffusion.cpp docs/models/moss_image.md at the pinned 532d2c1).
+ * The tokenizer is saved as `tokenizer_qwen3.5.json` (upstream's name) so it
+ * can't be mistaken for another model's `tokenizer.json`.
+ */
+const MOSS_LLM: CompanionRequirement = {
+  kind: 'llm',
+  fileNames: ['Qwen3.5-9B-Q4_K_M.gguf'],
+  sourceUrl: 'https://huggingface.co/unsloth/Qwen3.5-9B-GGUF',
+  licence: LICENCES.apache2,
+  sizeLabel: '5.7 GB',
+};
+
+const MOSS_TOKENIZER: CompanionRequirement = {
+  kind: 'tokenizer',
+  fileNames: ['tokenizer_qwen3.5.json', 'tokenizer.json'],
+  sourceUrl: 'https://huggingface.co/OpenMOSS-Team/MOSS-Image-Base/tree/main/tokenizer',
+  licence: LICENCES.apache2,
+  sizeLabel: '20 MB',
+};
+
+export const MOSS_COMPANIONS: CompanionRequirement[] = [MOSS_LLM, FLUX2_VAE, MOSS_TOKENIZER];
+
 // ─── Family presets ────────────────────────────────────────────────────
 
 export const FAMILY_PRESETS: Record<SdModelFamily, SdModelMeta> = {
@@ -158,10 +185,18 @@ export const FAMILY_PRESETS: Record<SdModelFamily, SdModelMeta> = {
     useDiffusionModelFlag: true,
     companions: FLUX2_COMPANIONS,
   },
+  // Text-to-image only (D1): editing needs an engine newer than the pin.
+  moss: {
+    family: 'moss',
+    defaults: { width: 1024, height: 1024, steps: 50, cfgScale: 3.0, sampler: 'euler' },
+    capabilities: { txt2img: true, img2img: false, reference: false },
+    useDiffusionModelFlag: true,
+    companions: MOSS_COMPANIONS,
+  },
 };
 
 /** The families a user may pick for a custom import (all of them). */
-export const SD_FAMILIES: SdModelFamily[] = ['sd15', 'sdxl', 'sd3', 'flux1', 'flux2'];
+export const SD_FAMILIES: SdModelFamily[] = ['sd15', 'sdxl', 'sd3', 'flux1', 'flux2', 'moss'];
 
 // ─── Per-family generation parameter schema (W2c) ──────────────────────
 
@@ -218,6 +253,12 @@ export const FAMILY_PARAM_SCHEMAS: Record<SdModelFamily, ImageParamSchema> = {
       f.key === 'cfgScale' ? { ...f, hint: 'FLUX runs guidance-distilled; keep 1.0.' } : f,
     ),
   },
+  moss: {
+    ...SD_SCHEMA,
+    fields: SD_FIELDS.map((f) =>
+      f.key === 'cfgScale' ? { ...f, hint: 'MOSS-Image is tuned for 3.0.' } : f,
+    ),
+  },
 };
 
 // ─── Per-family hardware floors (VRAM/RAM preflight) ───────────────────
@@ -242,4 +283,7 @@ export const FAMILY_REQUIREMENTS: Record<SdModelFamily, { minVramGB: number; min
   flux1: { minVramGB: 6, minRamGB: 16 },
   // FLUX.2 loads a Qwen3 LLM text encoder + VAE alongside the transformer.
   flux2: { minVramGB: 5, minRamGB: 12 },
+  // MOSS-Image: Qwen3.5 9B encoder (5.7 GB) + 5B transformer. Provisional until
+  // the measurement (T04) sets it; T01's laptop run is the first data point.
+  moss: { minVramGB: 6, minRamGB: 16 },
 };

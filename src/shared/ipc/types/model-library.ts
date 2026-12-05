@@ -6,7 +6,7 @@ import type { ImageModelParams, ImageParamSchema } from '../../presets/image-mod
 
 /** Config a user picks in the Set-up dialog for a custom/unrecognized model. */
 export interface ModelSetupConfig {
-  /** Category-specific family key (image: sd15/sdxl/sd3/flux1/flux2). */
+  /** Category-specific family key (image: sd15/sdxl/sd3/flux1/flux2/moss). */
   family: string;
   name?: string;
   allInOne?: boolean;

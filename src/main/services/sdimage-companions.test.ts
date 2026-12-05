@@ -97,3 +97,43 @@ describe('resolveCompanions (families without companions)', () => {
     expect(issues).toEqual([]);
   });
 });
+
+describe('resolveCompanions (moss)', () => {
+  const meta = FAMILY_PRESETS.moss;
+
+  it('is ready with the encoder, the VAE and the tokenizer in the models folder', async () => {
+    await touch(root, 'Qwen3.5-9B-Q4_K_M.gguf');
+    await touch(root, 'flux2-vae.safetensors');
+    await touch(root, 'tokenizer_qwen3.5.json');
+
+    const { companionPaths, issues } = resolveCompanions(meta, modelDir, root);
+
+    expect(issues).toEqual([]);
+    expect(companionPaths).toEqual({
+      llm: path.join(root, 'Qwen3.5-9B-Q4_K_M.gguf'),
+      vae: path.join(root, 'flux2-vae.safetensors'),
+      tokenizer: path.join(root, 'tokenizer_qwen3.5.json'),
+    });
+  });
+
+  it('names the missing tokenizer, so the model is not ready', async () => {
+    await touch(root, 'Qwen3.5-9B-Q4_K_M.gguf');
+    await touch(root, 'flux2_ae.safetensors');
+
+    const { companionPaths, issues } = resolveCompanions(meta, modelDir, root);
+
+    expect(companionPaths.tokenizer).toBeUndefined();
+    expect(issues).toHaveLength(1);
+    expect(issues[0]).toMatchObject({ code: 'missing-companion', kind: 'tokenizer' });
+    expect(issues[0].expectedNames).toContain('tokenizer_qwen3.5.json');
+  });
+
+  it('lists all three when none is on disk', () => {
+    const { issues } = resolveCompanions(meta, modelDir, root);
+    expect(issues.map((i) => i.kind).sort()).toEqual(['llm', 'tokenizer', 'vae']);
+  });
+
+  it('maps the tokenizer file name to its kind for the scanner', () => {
+    expect(buildCompanionFileKinds()['tokenizer_qwen3.5.json']).toBe('tokenizer');
+  });
+});

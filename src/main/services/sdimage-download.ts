@@ -53,6 +53,7 @@ const COMPANION_LABELS: Record<CompanionRequirement['kind'], string> = {
   t5xxl: 'Text encoder',
   vae: 'VAE',
   llm: 'LLM encoder',
+  tokenizer: 'Tokenizer',
   lora: 'LoRA',
 };
 

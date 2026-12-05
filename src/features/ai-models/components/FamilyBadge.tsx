@@ -6,6 +6,7 @@ const FAMILY_LABELS: Record<string, string> = {
   sd3: 'SD 3.x',
   flux1: 'FLUX.1',
   flux2: 'FLUX.2',
+  moss: 'MOSS-Image',
   wan21: 'Wan 2.1',
   wan22: 'Wan 2.2',
   ltx: 'LTX-2.3',

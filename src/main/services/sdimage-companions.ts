@@ -48,6 +48,7 @@ const KIND_TO_PATH_KEY: Record<Exclude<CompanionKind, 'lora'>, keyof ResolvedSdM
   llm: 'llm',
   clip_l: 'clipL',
   t5xxl: 't5xxl',
+  tokenizer: 'tokenizer',
 };
 
 /** Distinct search directories: the model's own dir, then the models root. */

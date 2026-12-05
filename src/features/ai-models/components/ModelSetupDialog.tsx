@@ -7,6 +7,7 @@ const FAMILIES: { id: string; label: string; note: string }[] = [
   { id: 'sd3', label: 'SD 3.x', note: '1024px · 28 steps · euler' },
   { id: 'flux1', label: 'FLUX.1', note: 'needs clip_l + t5xxl + VAE' },
   { id: 'flux2', label: 'FLUX.2', note: 'needs LLM encoder + VAE' },
+  { id: 'moss', label: 'MOSS-Image', note: 'needs Qwen3.5 9B + VAE + tokenizer' },
 ];
 
 export interface ModelSetupResult {

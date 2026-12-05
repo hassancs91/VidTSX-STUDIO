@@ -4,8 +4,9 @@ import type { ModelLicence } from '@shared/model-library/licence';
  * `flux` split into `flux1` / `flux2` (D5): the two generations need different
  * sd-cli invocations (FLUX.1 → clip_l + t5xxl + vae; FLUX.2 → llm + vae), which
  * drives required companions, preflight errors, and get-this-file links.
+ * `moss` (MOSS-Image, release 1.5.3) → llm (Qwen3.5 9B) + vae (FLUX.2) + tokenizer.
  */
-export type SdModelFamily = 'sd15' | 'sdxl' | 'sd3' | 'flux1' | 'flux2';
+export type SdModelFamily = 'sd15' | 'sdxl' | 'sd3' | 'flux1' | 'flux2' | 'moss';
 
 export interface SdGenerationDefaults {
   width: number;
@@ -26,7 +27,8 @@ export interface SdModelCapabilities {
 
 /** A companion file a model needs at generation time (Flux text encoders / VAE). */
 export interface CompanionRequirement {
-  kind: 'vae' | 'llm' | 'clip_l' | 't5xxl' | 'lora';
+  /** `tokenizer`: an external `tokenizer.json` handed to `--tokenizer` (MOSS-Image). */
+  kind: 'vae' | 'llm' | 'clip_l' | 't5xxl' | 'tokenizer' | 'lora';
   /** `lora` only: the strength written into the prompt tag (default 1.0). */
   strength?: number;
   /** Accepted canonical filenames, e.g. ['ae.safetensors']. First is the preferred name. */
@@ -83,6 +85,7 @@ export interface ResolvedSdModel {
     llm?: string;
     clipL?: string;
     t5xxl?: string;
+    tokenizer?: string;
   };
   /** The model's own LoRAs (its `lora` companions, e.g. a few-step LoRA). Absent = none. */
   loras?: ResolvedLoras;

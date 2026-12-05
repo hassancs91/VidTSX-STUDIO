@@ -120,6 +120,9 @@ export function buildArgs(
     if (companionPaths.vae && !request.vaePath) {
       args.push('--vae', companionPaths.vae);
     }
+    if (companionPaths.tokenizer) {
+      args.push('--tokenizer', companionPaths.tokenizer);
+    }
   }
 
   return args;
