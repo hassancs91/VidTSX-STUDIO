@@ -115,24 +115,6 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
     },
     {
-      "id": "GHSA-28wg-ghj8-5hjv",
-      "package": "nanoid",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (nanoid, transitive); fix tracked in T65"
-    },
-    {
-      "id": "GHSA-2v37-7h3g-55p8",
-      "package": "nanoid",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (nanoid, transitive); fix tracked in T65"
-    },
-    {
-      "id": "GHSA-xwg4-73v4-xw9w",
-      "package": "nanoid",
-      "severity": "high",
-      "reason": "pre-existing on main 33dcc9d7 (nanoid, transitive); fix tracked in T65"
-    },
-    {
       "id": "GHSA-c2c7-rcm5-vvqj",
       "package": "picomatch",
       "severity": "high",
