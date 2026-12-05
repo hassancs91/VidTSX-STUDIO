@@ -262,6 +262,7 @@ export async function handleModelsScan(
         ...licenceFieldsFor(p),
         tier: hardwareTierFor(estimateNeededVramGB(requirement)),
         ...(p.verifiedOn ? { verifiedOn: p.verifiedOn } : {}),
+        ...(p.hint ? { hint: p.hint } : {}),
       };
     });
 

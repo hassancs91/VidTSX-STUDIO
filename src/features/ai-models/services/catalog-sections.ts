@@ -67,6 +67,7 @@ export function profileToCatalogRow(profile: ProfileModelIpc): CatalogRowData {
     ...(profile.tier ? { tier: profile.tier } : {}),
     ...(profile.fit ? { fit: profile.fit } : {}),
     ...(profile.verifiedOn ? { verifiedOn: profile.verifiedOn } : {}),
+    ...(profile.hint ? { hint: profile.hint } : {}),
     ...(profile.licence ? { licence: profile.licence } : {}),
   };
 }

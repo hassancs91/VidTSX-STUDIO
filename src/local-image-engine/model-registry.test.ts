@@ -132,6 +132,15 @@ describe('MOSS-Image SFT in the catalogue (T02)', () => {
     }
   });
 
+  it('the Q4 card carries the measured time and the Tested date (T04); Q8 was not measured', () => {
+    const q4 = moss.find((p) => p.id === 'moss-image-sft-q4');
+    const q8 = moss.find((p) => p.id === 'moss-image-sft-q8');
+    expect(q4?.hint).toMatch(/min per 1024² image on a 6 GB laptop GPU, .* min on a 16 GB T4/);
+    expect(q4?.verifiedOn).toBe('2026-12-05');
+    expect(q8?.hint).toBeUndefined();
+    expect(q8?.verifiedOn).toBeUndefined();
+  });
+
   it('a profile without a download link is refused: no MOSS entry is link-only', () => {
     expect(moss.every((p) => typeof p.downloadUrl === 'string')).toBe(true);
     expect(moss.find((p) => p.id === 'moss-image-sft-q2')).toBeUndefined();

@@ -1,0 +1,69 @@
+# MOSS-Image SFT: measurements (T04, plan step 0 gate)
+
+Measured 2026-12-05. One 1024×1024 image at the family defaults: 50 steps,
+CFG 3, `euler`, seed 42, prompt "a red lighthouse on a rocky coast at dusk,
+photo". Model `MOSS-Image-SFT-Q4_0.gguf` with `Qwen3.5-9B-Q4_K_M.gguf`
+(`--llm`), `flux2-vae.safetensors` and the Qwen3.5 tokenizer. Engine: the
+pinned sd-cli `master-1106-532d2c1`. Q8_0 was not measured. Every run below
+produced a correct picture.
+
+"GPU" = peak `nvidia-smi` memory.used during the run minus the card's use
+before it (sampled once a second). "RAM" = peak working set of `sd-cli.exe`.
+
+## 6 GB laptop
+
+RTX A3000 Laptop (6 GB), i7-11800H, 64 GB RAM, Windows 11. sd-cli through the app
+(`window.api.imageGenerate`; Vulkan build for T01, T02 did not record its build); the planner
+put the text encoder on the CPU (`--clip-on-cpu`).
+
+| Run | Time | GPU | RAM | Notes |
+|-----|------|-----|-----|-------|
+| T01, custom import | 787.5 s (13.1 min) | 3,006 MiB (5,460 peak, 2,454 used by other programs) | 9.70 GB | other sessions were loading the laptop |
+| T02, fresh profile, catalogue download | **273.5 s (4.6 min)** | not sampled | not sampled | clean run |
+
+The laptop was busy with other sessions during T04 (CPU 100 %, GPU 64-76 %),
+so no third laptop run was made; the card uses T02's clean run.
+
+## GPU machine (Vagon "Planet")
+
+Tesla T4 (15,360 MiB, driver 616.92), Xeon Platinum 8259CL 4 vCPU, 16 GB RAM,
+Windows Server 2025. CUDA 12 build of sd-cli (the build the app installs for
+an NVIDIA card), started with the app's exact argv (copied from the app's own
+"sd-cli argv" log line) at normal priority, models on the persistent C: disk.
+
+| Run | Flags | Time | GPU | RAM |
+|-----|-------|------|-----|-----|
+| a | none (the app's plan for this card) | 376.2 s (first read of the files from disk) | 11,385 MiB | 1.08 GB |
+| c | none, again | **330.4 s (5.5 min)** | 11,360 MiB | 1.08 GB |
+| b | `--clip-on-cpu` | 419.7 s | 6,618 MiB | 5.53 GB |
+| d | `--offload-to-cpu --max-vram -1` (the plan's gate setting) | 348.4 s | 4,733 MiB | 8.88 GB |
+| e | `--clip-on-cpu --vae-tiling` | 365.8 s | 4,139 MiB | 5.54 GB |
+
+Sampling is ~6.3-6.6 s per step on the T4 (~350 s of each run); the encoder
+takes ~7 s on the GPU and ~45 s on the 4 CPU cores; the decode 4-6 s.
+
+sd-cli's own buffer log (CUDA): MOSS weights 3,174 MiB + sampling compute
+587 MiB; Qwen3.5 weights 4,611 MiB + 8 MiB compute; FLUX.2 VAE 95 MiB +
+**2,816 MiB decode compute** (176 MiB with `--vae-tiling`). The whole-image
+decode is what makes the CUDA run peak: with the encoder on the CPU it reaches
+6.6 GiB, more than a 6 GB card has. The Vulkan build on the laptop peaked at
+~3.0 GiB in all.
+
+## What the app does with these numbers
+
+- **Floors:** 6 GB GPU and 16 GB RAM (`FAMILY_REQUIREMENTS.moss`), now hard for
+  this family: below either one the card reads "can't run" and Generate is
+  refused with "MOSS-Image can't run on this computer: it needs …" naming the
+  graphics card and/or the system memory. Why 16 GB: with the encoder on the
+  CPU or the weights offloaded, sd-cli alone holds 5.5-9.7 GB.
+- **Memory plan:** MOSS now has a measured compute profile (`memory-estimate.ts`:
+  sampling 1.0 GiB/MP, decode 3.5 GiB/MP, tiled decode 0.5 GiB). The plan is at
+  or above every measured peak (within 1.1 GiB; `memory-estimate-moss.test.ts`).
+  Resulting moves: 6 GB card = encoder on the CPU + tiled decode; 8 GB =
+  encoder on the CPU; 12 GB = tiled decode; 16 GB = nothing moved.
+- **Card:** "~4.6 min per 1024² image on a 6 GB laptop GPU, ~6 min on a 16 GB
+  T4", and the Tested chip (2026-12-05) on the Q4 entry.
+- **"Needs 12 GB" label:** not applied. The plan's rule is "more than 10
+  minutes on the laptop"; the clean laptop run took 4.6 minutes (T01's 13.1
+  minutes was taken under other sessions' load).
+- **Recommended:** no, it stays under All models (about 5-6 minutes per image).

@@ -53,9 +53,23 @@ export interface SdComputeProfile {
  * - sdxl tiled: unmeasured; a 256² tile at the decode rate is ~0.7 GiB,
  *   doubled for tile overlap/blend buffers → 1.5 GiB.
  */
+/**
+ * MOSS-Image (T04, docs/release-1.6/moss-image-measurements.md): CUDA 12
+ * sd-cli on the T4, Q4_0 at 1024². sd-cli's own buffer log: MOSS sampling
+ * compute 587 MiB, Qwen3.5 encode 8 MiB, FLUX.2 VAE decode 2,816 MiB. On top,
+ * nvidia-smi shows ~0.45 GiB of context while sampling and ~0.8 GiB more at the
+ * decode, so sampling = 1.0 GiB/MP and decode = 3.5 GiB/MP. Planned vs measured:
+ * all on the GPU 12.2 vs 11.3 GiB; text encoder on the CPU 6.9 vs 6.7 GiB.
+ * Tiled decode (`--vae-tiling`, 49 tiles of 256²): 176 MiB of buffer, run
+ * peak = the sampling stage → 0.5 GiB, and the decode took 6 s. (The Vulkan build's decode is far smaller: the 6 GB
+ * laptop peaked at ~3.0 GiB in all; the CUDA figures are the safe side.)
+ */
+const MOSS_COMPUTE: SdComputeProfile = { samplingGiBPerMP: 1, decodeGiBPerMP: 3.5, encodeGiB: 0, tiledDecodeGiB: 0.5 };
+
 export const SD_COMPUTE_PROFILES: Partial<Record<SdModelFamily, SdComputeProfile>> = {
   flux1: { samplingGiBPerMP: 4, decodeGiBPerMP: 10.5, encodeGiB: 0.5 },
   sdxl: { samplingGiBPerMP: 2, decodeGiBPerMP: 11.75, encodeGiB: 0, tiledDecodeGiB: 1.5 },
+  moss: MOSS_COMPUTE,
 };
 
 export interface SdMemoryFile {

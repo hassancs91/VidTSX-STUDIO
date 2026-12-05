@@ -304,6 +304,12 @@ export interface FamilyRequirement {
   minVramGB: number;
   minRamGB: number;
   countEncoders?: boolean;
+  /**
+   * Set (to the model name the message uses) where the floors are MEASURED
+   * minimums (T04): below them Generate is refused with a message naming what
+   * is missing, instead of offering an offload that cannot work.
+   */
+  hardFloorLabel?: string;
 }
 
 export const FAMILY_REQUIREMENTS: Record<SdModelFamily, FamilyRequirement> = {
@@ -315,7 +321,9 @@ export const FAMILY_REQUIREMENTS: Record<SdModelFamily, FamilyRequirement> = {
   flux1: { minVramGB: 6, minRamGB: 16 },
   // FLUX.2 loads a Qwen3 LLM text encoder + VAE alongside the transformer.
   flux2: { minVramGB: 5, minRamGB: 12 },
-  // MOSS-Image: Qwen3.5 9B encoder (5.7 GB) + 5B transformer. Provisional until
-  // the measurement (T04) sets it; T01's laptop run is the first data point.
-  moss: { minVramGB: 6, minRamGB: 16, countEncoders: true },
+  // MOSS-Image: Qwen3.5 9B encoder (5.7 GB) + 5B transformer. Measured floors
+  // (T04, docs/release-1.6/moss-image-measurements.md): the 6 GB laptop runs it
+  // (text encoder on the CPU, ~3.0 GiB GPU); with the encoder on the CPU or the
+  // weights offloaded, sd-cli itself holds 5.5-9.7 GB of RAM, so 16 GB.
+  moss: { minVramGB: 6, minRamGB: 16, countEncoders: true, hardFloorLabel: 'MOSS-Image' },
 };

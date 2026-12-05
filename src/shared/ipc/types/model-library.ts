@@ -56,6 +56,8 @@ export interface ProfileModelIpc {
   tier?: HardwareTier;
   /** ISO date a release pass generated real output from this entry (the "Tested" chip). */
   verifiedOn?: string;
+  /** Second-line copy after the size (a measured fact, e.g. time per image). */
+  hint?: string;
 }
 
 export interface CompanionFileIpc {

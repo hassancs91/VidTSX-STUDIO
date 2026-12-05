@@ -15,6 +15,7 @@
 import { stat } from 'fs/promises';
 import { evaluateFit, type FitRequirement, type FitResult } from '@shared/model-library/fit';
 import { gradeFitWithOffloadPlan } from '@shared/model-library/fit-offload';
+import { applyHardFloor, type HardFloor } from '@shared/model-library/fit-floor';
 import { autoMemoryMoves, type AutoMemoryMove } from '@shared/model-library/auto-memory-moves';
 import type { InstalledModel } from '@shared/model-library/types';
 import { ModelLibraryError } from '@shared/model-library/types';
@@ -37,6 +38,17 @@ import { getPreflightHardware, type PreflightHardware } from './system-info';
 /** Family-level VRAM floor (a per-profile `requirements.minVramGB` overrides it). */
 function familyFloor(family: SdModelFamily): number | undefined {
   return FAMILY_REQUIREMENTS[family]?.minVramGB;
+}
+
+/**
+ * The measured floor of a family that refuses below it (T04), or null. It
+ * applies to catalogue models AND custom imports of that family: the engine
+ * needs the same memory whatever the file came from.
+ */
+export function hardFloorFor(family: SdModelFamily): HardFloor | null {
+  const req = FAMILY_REQUIREMENTS[family];
+  if (!req?.hardFloorLabel) return null;
+  return { label: req.hardFloorLabel, minVramGB: req.minVramGB, minRamGB: req.minRamGB };
 }
 
 /**
@@ -73,7 +85,7 @@ export function fitFor(requirement: FitRequirement, hardware: PreflightHardware)
 /** Grade one installed model against the (cached) detected hardware. */
 export async function evaluateInstalledFit(installed: InstalledModel<SdModelMeta>): Promise<FitResult> {
   const hardware = await getPreflightHardware();
-  return fitFor(requirementForInstalled(installed), hardware);
+  return applyHardFloor(fitFor(requirementForInstalled(installed), hardware), hardFloorFor(installed.meta.family), hardware);
 }
 
 /** The request a badge is graded on: the model's own default size, no user choice. */
@@ -91,7 +103,11 @@ export async function installedImageFit(
   installed: InstalledModel<SdModelMeta>,
   hardware: PreflightHardware,
 ): Promise<FitResult> {
-  const base = fitFor(requirementForInstalled(installed), hardware);
+  const base = applyHardFloor(
+    fitFor(requirementForInstalled(installed), hardware),
+    hardFloorFor(installed.meta.family),
+    hardware,
+  );
   try {
     const resolved = imageLocalEngine.tryResolve(installed.id);
     if (!resolved) return base;
@@ -110,7 +126,7 @@ export async function installedImageFit(
  * main-file verdict.
  */
 export function profileImageFit(profile: SdModelProfile, hardware: PreflightHardware): FitResult {
-  const base = fitFor(requirementForProfile(profile), hardware);
+  const base = applyHardFloor(fitFor(requirementForProfile(profile), hardware), hardFloorFor(profile.meta.family), hardware);
   const input = sdMemoryInputForProfile(profile);
   return input ? gradeFitWithOffloadPlan(base, estimateSdMemory(input), hardware.vramGB) : base;
 }

@@ -99,6 +99,11 @@ export interface ModelProfileEnvelope<TMeta> {
    * only when set.
    */
   verifiedOn?: string;
+  /**
+   * Second-line copy on the catalogue card, after the size: a MEASURED fact
+   * such as the time one image took on named hardware (T04). Never a guess.
+   */
+  hint?: string;
   /** Category-specific payload (e.g. SdModelMeta, SherpaModelMeta, LlmModelMeta). */
   meta: TMeta;
 }

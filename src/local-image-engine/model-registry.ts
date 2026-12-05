@@ -460,7 +460,7 @@ export const SD_MODEL_CATALOG: LicensedProfile<SdModelMeta>[] = [
   // ═══════════════════════════════════════════════════════════════════
   // MOSS-Image SFT (release 1.5.3): --diffusion-model + --llm Qwen3.5 9B +
   // FLUX.2 VAE + --tokenizer. Sizes and hashes: Hugging Face API, 2026-12-05.
-  // Q4 is the default size; neither is "recommended" until T04's measurement.
+  // Q4 is the default size. Not "recommended" (T04: ~5-6 min per image).
   // ═══════════════════════════════════════════════════════════════════
 
   {
@@ -474,6 +474,9 @@ export const SD_MODEL_CATALOG: LicensedProfile<SdModelMeta>[] = [
     sourceUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF',
     downloadUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF/resolve/main/MOSS-Image-SFT-Q4_0.gguf',
     sha256: 'b59d2461fa431d670471f74ab54fd90a0bfb36799fd3ffbec1cf103568a883b8',
+    // Measured (T04, docs/release-1.6/moss-image-measurements.md), default settings.
+    hint: '~4.6 min per 1024² image on a 6 GB laptop GPU, ~6 min on a 16 GB T4',
+    verifiedOn: '2026-12-05',
     meta: {
       family: 'moss',
       defaults: { width: 1024, height: 1024, steps: 50, cfgScale: 3.0, sampler: 'euler' },
