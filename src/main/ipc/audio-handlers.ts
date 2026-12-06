@@ -78,6 +78,8 @@ import type {
 } from '../../shared/ipc/types';
 import { audioEngine } from '../../audio-engine';
 import { AUDIO_MODEL_CATALOG } from '../../audio-engine/model-registry';
+import { TtsTextError } from '../../audio-engine/tts-text-guard';
+import { LOCAL_MODEL_MESSAGES, engineDetail, validModelId } from '../services/local-model-messages';
 import type { TtsSherpaConfig } from '../../audio-engine/types';
 import {
   isModelDownloaded,
@@ -212,19 +214,36 @@ export async function handleAudioModelDelete(
   }
 }
 
+/**
+ * T88: a voice-model load is checked before the engine touches the loaded model:
+ * an unknown or not-downloaded model is refused with a plain message (and logged).
+ */
+function voiceLoadRefusal(what: string, modelId: unknown): { success: false; error: string } | null {
+  if (!validModelId(modelId) || !AUDIO_MODEL_CATALOG.some((m) => m.id === modelId)) {
+    log.warn(`Refused ${what} model load: unknown model`, { modelId: typeof modelId === 'string' ? modelId.slice(0, 200) : null });
+    return { success: false, error: LOCAL_MODEL_MESSAGES.unknownModel };
+  }
+  if (!isModelDownloaded(modelId)) {
+    log.warn(`Refused ${what} model load: not downloaded`, { modelId });
+    return { success: false, error: LOCAL_MODEL_MESSAGES.notDownloaded };
+  }
+  return null;
+}
+
 export async function handleAudioSttLoadModel(
   _event: IpcMainInvokeEvent,
   data: AudioSttLoadModelRequest,
 ): Promise<AudioSttLoadModelResponse> {
+  const refused = voiceLoadRefusal('speech-to-text', data?.modelId);
+  if (refused) return refused;
   try {
     const modelPath = getModelDir(data.modelId);
     audioEngine.loadSttModel(data.modelId, modelPath);
+    log.info('Speech-to-text model loaded', { modelId: data.modelId });
     return { success: true };
   } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Failed to load STT model',
-    };
+    log.warn('Speech-to-text model load failed', { modelId: data.modelId, error: engineDetail(err) });
+    return { success: false, error: LOCAL_MODEL_MESSAGES.loadFailed };
   }
 }
 
@@ -249,10 +268,14 @@ export async function handleAudioSttTranscribe(
     const result = await audioEngine.transcribeFile(wavPath, sendProgress);
     return { success: true, result };
   } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Transcription failed',
-    };
+    const detail = engineDetail(err);
+    log.warn('Transcription failed', { modelId: audioEngine.getActiveSttModelId(), error: detail });
+    const error = detail === 'No STT model loaded'
+      ? LOCAL_MODEL_MESSAGES.noVoiceModel
+      : /failed to read|ENOENT|no such file|ffmpeg/i.test(detail)
+        ? LOCAL_MODEL_MESSAGES.audioUnreadable
+        : LOCAL_MODEL_MESSAGES.transcribeFailed;
+    return { success: false, error };
   } finally {
     if (tempWav) await fs.unlink(tempWav).catch(() => {});
   }
@@ -316,15 +339,16 @@ export async function handleAudioTtsLoadModel(
   _event: IpcMainInvokeEvent,
   data: AudioTtsLoadModelRequest,
 ): Promise<AudioTtsLoadModelResponse> {
+  const refused = voiceLoadRefusal('voice', data?.modelId);
+  if (refused) return refused;
   try {
     const modelPath = getModelDir(data.modelId);
     audioEngine.loadTtsModel(data.modelId, modelPath);
+    log.info('Voice model loaded', { modelId: data.modelId });
     return { success: true };
   } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Failed to load TTS model',
-    };
+    log.warn('Voice model load failed', { modelId: data.modelId, error: engineDetail(err) });
+    return { success: false, error: LOCAL_MODEL_MESSAGES.loadFailed };
   }
 }
 
@@ -345,10 +369,14 @@ export async function handleAudioTtsGenerate(
       durationSeconds: result.durationSeconds,
     };
   } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'TTS generation failed',
-    };
+    // T86: text the voice can't read is refused with a plain message (and logged).
+    if (err instanceof TtsTextError) {
+      log.warn('Text-to-speech refused', { code: err.code, modelId: audioEngine.getActiveTtsModelId(), textLength: data.text?.length ?? 0 });
+      return { success: false, error: err.message };
+    }
+    log.error('Text-to-speech failed', { modelId: audioEngine.getActiveTtsModelId(), error: err instanceof Error ? err.message : String(err) });
+    const noVoice = err instanceof Error && err.message === 'No TTS model loaded';
+    return { success: false, error: noVoice ? 'No voice is loaded. Load a voice model first.' : 'Speech generation failed. Try again, or pick another voice.' };
   }
 }
 

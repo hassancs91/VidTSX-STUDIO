@@ -32,6 +32,7 @@ async function loadLlamaCpp(): Promise<LlamaModule | null> {
 class LlmLocalEngine {
   private modelsBasePath = '';
   private activeModelId: string | null = null;
+  private activeModelPath: string | null = null;
 
   // node-llama-cpp instances (one model at a time)
   private llamaInstance: Awaited<ReturnType<LlamaModule['getLlama']>> | null = null;
@@ -135,9 +136,33 @@ class LlmLocalEngine {
       throw new Error(`Unknown model: ${modelId}`);
     }
 
-    // Unload current model first
+    // Unload current model first (two models rarely fit in VRAM side by side).
+    // T88: if the new one fails to load, the one that was working is loaded again.
+    const previous = this.activeModelId && this.activeModelPath
+      ? { id: this.activeModelId, path: this.activeModelPath }
+      : null;
     await this.unloadModel();
+    try {
+      await this.loadInto(mod, modelFilePath, modelDef.contextLength);
+    } catch (err) {
+      await this.unloadModel().catch(() => undefined);
+      const previousDef = previous ? this.getModelInfo(previous.id) : undefined;
+      if (previous && previousDef) {
+        try {
+          await this.loadInto(mod, previous.path, previousDef.contextLength);
+          this.activeModelId = previous.id;
+          this.activeModelPath = previous.path;
+        } catch {
+          await this.unloadModel().catch(() => undefined);
+        }
+      }
+      throw err;
+    }
+    this.activeModelId = modelId;
+    this.activeModelPath = modelFilePath;
+  }
 
+  private async loadInto(mod: LlamaModule, modelFilePath: string, contextLength: number): Promise<void> {
     // Create Llama instance (auto-detects best GPU backend)
     this.llamaInstance = await mod.getLlama({ gpu: 'auto' });
 
@@ -147,12 +172,10 @@ class LlmLocalEngine {
     });
 
     // Create context with reasonable KV cache size (cap at 4096 to save memory)
-    const contextSize = Math.min(modelDef.contextLength, 4096);
+    const contextSize = Math.min(contextLength, 4096);
     this.modelContext = await (this.loadedModel as { createContext: (opts: { contextSize: number }) => Promise<unknown> }).createContext({
       contextSize,
     });
-
-    this.activeModelId = modelId;
   }
 
   async unloadModel(): Promise<void> {
@@ -180,6 +203,7 @@ class LlmLocalEngine {
     }
 
     this.activeModelId = null;
+    this.activeModelPath = null;
   }
 
   async generateCompletion(

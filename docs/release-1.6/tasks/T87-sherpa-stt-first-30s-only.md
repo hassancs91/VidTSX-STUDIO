@@ -10,6 +10,11 @@ Found by review T05 (worker 16, 2026-12-06, real app on the Vagon T4). With "Whi
 Offline Whisper models transcribe the whole file: the audio is cut into pieces of at most 30 s (ideally at silences, or using sherpa's VAD), each piece is decoded, and the text and segment times are joined with the right offsets. A progress event per piece is a bonus.
 
 ## Done when
-- [ ] A test: segment times from the second and later pieces carry their piece's offset
-- [ ] Needs the Vagon GPU machine: the 590 s file gives text across the whole talk
-- [ ] The expected-failure mark on "a 120 s file reaches the recognizer in pieces of at most 30 s" (`src/audio-engine/audio-engine-review.test.ts`) is removed, and the test passes.
+- [x] A test: segment times from the second and later pieces carry their piece's offset
+- [x] The expected-failure mark on "a 120 s file reaches the recognizer in pieces of at most 30 s" (`src/audio-engine/audio-engine-review.test.ts`) is removed, and the test passes.
+
+## Fix (worker 17, 2026-12-06)
+`src/audio-engine/stt-chunks.ts` cuts the audio into pieces of at most 30 s, each cut at the quietest 20 ms frame in the last 5 s of the window; `transcribeWithOfflineRecognizer` decodes each piece, joins the text, and shifts each piece's segments by its start. Progress reports "Decoding part N of M". Applies to every offline model (harmless for the non-Whisper ones).
+
+## Re-check on the Vagon GPU machine
+- Transcribe the 590 s file with sherpa offline Whisper (tiny.en): the text must cover the whole talk and segment times must run to the end.

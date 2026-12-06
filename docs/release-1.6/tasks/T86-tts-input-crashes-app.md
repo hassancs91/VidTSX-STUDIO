@@ -12,6 +12,11 @@ Found by review T05 (worker 16, 2026-12-06, real app on the Vagon T4, sherpa-onn
 No text can crash the app. Empty or whitespace-only text, and text the chosen voice cannot say (none of its characters are in the voice's tokens or lexicon), are refused with a plain message such as "This voice can't read this text. Pick a voice for its language." and logged at warn. Running TTS outside the main process (as the e5 and content-safety engines already do) is an acceptable way to get there, as long as the user sees a plain message.
 
 ## Done when
-- [ ] A test: text the voice cannot say is refused with a plain message before sherpa is called
-- [ ] Needs the Vagon GPU machine: in the real app, empty text and Arabic text to the English voice each answer a plain message and the app stays up
-- [ ] The expected-failure mark on "empty or whitespace-only text is refused with a plain error before sherpa is called" (`src/audio-engine/audio-engine-review.test.ts`) is removed, and the test passes.
+- [x] A test: text the voice cannot say is refused with a plain message before sherpa is called
+- [x] The expected-failure mark on "empty or whitespace-only text is refused with a plain error before sherpa is called" (`src/audio-engine/audio-engine-review.test.ts`) is removed, and the test passes.
+
+## Fix (worker 17, 2026-12-06)
+`src/audio-engine/tts-text-guard.ts` checks the text before sherpa: empty or whitespace-only text is refused ("There is no text to read..."), and a lexicon voice needs at least one lexicon word or one of its punctuation tokens, a character voice one of its characters ("This voice can't read this text. Pick a voice for its language."). The vocabulary is read from the voice's tokens.txt / lexicon.txt at load; espeak-ng voices (data dir) get only the empty-text check, since espeak phonemizes any text. `handleAudioTtsGenerate` logs a refusal at warn and any other failure at error, with a plain message on screen.
+
+## Re-check on the Vagon GPU machine
+- In the real app, `audioTtsGenerate` with empty text and with Arabic text to "VITS LJSpeech (EN)" each answer a plain message, the app stays up, and the log has a "Text-to-speech refused" warn line. Also try an English word the lexicon lacks.
