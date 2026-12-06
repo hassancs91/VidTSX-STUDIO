@@ -16,5 +16,8 @@ So 8,000 characters cost about 1.4× per step and 1.36× in total. Image Studio 
 The hint's estimate matches the measured slowdown (about 1.4× at 8,000 characters, linear from 1× at a short prompt), or the hint drops the number. The measurements doc keeps both runs and says which one the factor uses.
 
 ## Done when
-- [ ] The expected-failure marks on "the factor for 8,000 characters is near the measured 1.4×" and "the hint does not promise about 5× for 8,000 characters" (`src/features/image-studio/services/long-prompt-hint-review.test.ts`) are removed, and the tests pass.
-- [ ] `long-prompt-hint.test.ts` no longer pins 28 / 5.5.
+- [x] The expected-failure marks on "the factor for 8,000 characters is near the measured 1.4×" and "the hint does not promise about 5× for 8,000 characters" (`src/features/image-studio/services/long-prompt-hint-review.test.ts`) are removed, and the tests pass.
+- [x] `long-prompt-hint.test.ts` no longer pins 28 / 5.5.
+
+## Fix (worker 19, 2026-12-06)
+`promptSlowdownFactor` now uses worker 18's re-timed T4 run: 1× for a short prompt rising linearly to 8.85 / 6.5 s per step ≈ 1.36× at 8,000 characters. The hint rounds to one decimal ("Expect about 1.4× the usual time" at 8,000 characters, "about 1.1×" at 1,500). The measurements doc keeps both runs and says the factor uses worker 18's. `long-prompt-hint.test.ts` pins the new ratio (and 1× for an empty prompt); both review tests pass as normal tests. No GPU re-check needed: the number is the T4 measurement itself.

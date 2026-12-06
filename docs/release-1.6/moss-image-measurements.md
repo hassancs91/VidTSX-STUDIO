@@ -106,4 +106,6 @@ standard user, normal priority), the 15 GB card's own plan (nothing moved),
 An 8,000-character prompt costs about 1.4× per step (1.36× in total), not the
 ≈ 5× of worker 15's single run (383 s at 12 steps, 2026-12-06 morning), which
 did not reproduce. The first short run on a cold file cache took 137 s at 12
-steps. The hint in Image Studio still says "about 5×" (T91).
+steps. Since T91 (worker 19) the Image Studio hint uses this run (the 8.85 s / 6.5 s
+per-step ratio, linear from 1× at a short prompt: "about 1.4×" at 8,000 characters);
+worker 15's ≈ 5× run is kept above for the record only.
