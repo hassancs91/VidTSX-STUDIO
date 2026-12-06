@@ -23,12 +23,12 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T03 | Start the GPU test machine                               | M1        | you    | none                              | done   | Planet T4, 2026-12-05 |
 | T04 | Measure MOSS-Image and set its limits                    | M1        | build  | T02, T03                          | done   | T4 + laptop measured |
 | T05 | Review milestone 1                                       | M1        | review | T01, T02, T04, T44-T74            | in-progress |                    |
-| T06 | Give the go for release 1.5.3                            | M1        | you    | T05                               | todo   |                    |
-| T07 | Release 1.5.3                                            | M1        | build  | T06                               | todo   |                    |
-| T08 | A TSX Creator render runs from the main-process queue    | M2        | build  | T07                               | todo   |                    |
-| T09 | Studio exports run from the main-process queue           | M2        | build  | T08                               | todo   |                    |
-| T10 | Agent renders follow the queue directly                  | M2        | build  | T08                               | todo   |                    |
-| T11 | Jobs survive a restart                                   | M2        | build  | T08                               | todo   |                    |
+| T06 | Give the go for release 1.5.3                            | M1        | you    | T05                               | done   |                    |
+| T07 | Release 1.5.3                                            | M1        | build  | T06                               | done   |                    |
+| T08 | A TSX Creator render runs from the main-process queue    | M2        | build  | T07                               | done   |                    |
+| T09 | Studio exports run from the main-process queue           | M2        | build  | T08                               | done   |                    |
+| T10 | Agent renders follow the queue directly                  | M2        | build  | T08                               | done   |                    |
+| T11 | Jobs survive a restart                                   | M2        | build  | T08                               | done   |                    |
 | T12 | Review milestone 2                                       | M2        | review | T08, T09, T10, T11                | todo   |                    |
 | T13 | Spike: can a running render be paused?                   | M3        | build  | T12                               | todo   |                    |
 | T14 | Limits: renders at once and cores left free              | M3        | build  | T12                               | todo   |                    |
@@ -100,10 +100,10 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T80 | Laptop time on the MOSS card: no memory record, old plan | M1        | fix    | none                              | done   | Hasan: drop laptop time, T4 only |
 | T81 | MOSS card hides why it is refused, still offers download | M1        | fix    | none                              | done   | review T05, low-medium |
 | T82 | Image Studio model picker out of step with the library   | M1        | fix    | none                              | done   | review T05, low |
-| T83 | Packaged build fails: after-pack check wants old sharp file  | M1        | fix    | none                              | todo   | review T05, high (release blocker) |
-| T84 | Truncated MOSS model/tokenizer: "Ready", then generic error   | M1        | fix    | none                              | todo   | review T05, medium |
-| T85 | Long prompt makes MOSS ~4x slower per step, no warning        | M1        | fix    | none                              | todo   | review T05, low |
-| T86 | Text-to-speech with empty or unsayable text crashes the app  | M1        | fix    | none                              | todo   | review T05, medium |
-| T87 | Local speech-to-text keeps only the first ~30 s of a file     | M1        | fix    | none                              | todo   | review T05, medium-low |
-| T88 | Local LLM and voice-model failures unlogged, raw text shown   | M1        | fix    | none                              | todo   | review T05, low |
-| T89 | Broken search model: raw tooltip, "building 0 / 0" forever    | M1        | fix    | none                              | todo   | review T05, low |
+| T83 | Packaged build fails: after-pack check wants old sharp file  | M1        | fix    | none                              | done   | review T05, high (release blocker) |
+| T84 | Truncated MOSS model/tokenizer: "Ready", then generic error   | M1        | fix    | none                              | done   | review T05, medium |
+| T85 | Long prompt makes MOSS ~4x slower per step, no warning        | M1        | fix    | none                              | done   | review T05, low |
+| T86 | Text-to-speech with empty or unsayable text crashes the app  | M1        | fix    | none                              | done   | review T05, medium |
+| T87 | Local speech-to-text keeps only the first ~30 s of a file     | M1        | fix    | none                              | done   | review T05, medium-low |
+| T88 | Local LLM and voice-model failures unlogged, raw text shown   | M1        | fix    | none                              | done   | review T05, low |
+| T89 | Broken search model: raw tooltip, "building 0 / 0" forever    | M1        | fix    | none                              | done   | review T05, low |

@@ -17,6 +17,7 @@ import { LOOK } from './prism-look';
 import type { ImageModelParams } from '../../../shared/presets/image-model-params';
 import type { ImageModelInfoIpc, ContentPresetSetting, StylePresetSetting } from '../../../shared/ipc/types';
 import type { ImageStudioEntry } from '../../../shared/ipc/types';
+import { longPromptHint } from '../services/long-prompt-hint';
 
 const NUM_OPTIONS = [1, 2, 3, 4] as const;
 
@@ -211,6 +212,8 @@ export function ControlPanel({
     if (newMode === 'generate') onInputImagesChange([]);
   };
 
+  // T85: a long prompt makes some local models (MOSS-Image) much slower; say so before Generate.
+  const promptHint = longPromptHint(prompt, modeModels.find((m) => m.id === model)?.slowWithLongPrompt);
   const canGenerate = prompt.trim() && !isGenerating && (mode !== 'edit' || modeModels.length > 0) && (
     mode === 'generate' ||
     (mode === 'edit' && inputImages.length > 0) ||
@@ -300,6 +303,9 @@ export function ControlPanel({
                 onChange={(e) => setPrompt(e.target.value)}
                 onKeyDown={handleKeyDown}
               />
+              {promptHint && (
+                <div role="status" data-long-prompt-hint className="mt-1 text-[10px] text-accent-amber">{promptHint}</div>
+              )}
             </div>
 
             {/* Style presets */}

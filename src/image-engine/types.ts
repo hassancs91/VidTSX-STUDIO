@@ -62,6 +62,8 @@ export interface ImageModelInfo {
   paramSchema?: ImageParamSchema;
   /** The model's own defaults for those parameters (placeholders in the forms). */
   paramDefaults?: ImageModelParams;
+  /** T85: time per step grows with the prompt (local MOSS-Image); Image Studio warns on a long prompt. */
+  slowWithLongPrompt?: boolean;
 }
 
 /** Provider configuration stored in user settings */

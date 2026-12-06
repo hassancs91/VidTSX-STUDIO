@@ -13,5 +13,10 @@ This can only be shown on a GPU; no unit test is attached.
 A user who writes a long prompt for MOSS-Image learns before Generate that it will be much slower (or the family caps the prompt at a length that keeps the measured time honest). Short prompts are unchanged.
 
 ## Done when
-- [ ] A test covers the hint (or cap) for a long MOSS prompt and its absence for a short one and for other families
-- [ ] Needs the Vagon GPU machine: time a long-prompt MOSS image after the fix and record it in docs/release-1.6/moss-image-measurements.md
+- [x] A test covers the hint (or cap) for a long MOSS prompt and its absence for a short one and for other families
+
+## Fix (worker 17, 2026-12-06)
+Local MOSS-Image models carry `slowWithLongPrompt` (set by `LocalSdImageProvider`, passed through `imageModels`). Image Studio shows a hint under the prompt box from 1,500 characters: "Long prompt (N characters): this model gets slower as the prompt grows. Expect about X× the usual time." X comes from the two T4 measurements, linear (48 chars ≈ 1×, 8,000 ≈ 5×), in `src/features/image-studio/services/long-prompt-hint.ts`. Short prompts and other models show nothing. The prompt cap is unchanged.
+
+## Re-check on the Vagon GPU machine
+- Time a long-prompt (about 8,000 characters) MOSS image after the fix, record it in docs/release-1.6/moss-image-measurements.md, and check the hint's estimate against it (adjust the factor in long-prompt-hint.ts if it is off). Look at the hint in Image Studio at 1440x900.

@@ -240,6 +240,7 @@ export async function handleImageModelsGet(
         credits: m.credits,
         paramSchema: m.paramSchema,
         paramDefaults: m.paramDefaults,
+        ...(m.slowWithLongPrompt ? { slowWithLongPrompt: true } : {}),
         params: providerId ? resolveImageModelParams(providerId, m.id) : undefined,
       })),
     };

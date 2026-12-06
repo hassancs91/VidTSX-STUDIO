@@ -37,6 +37,8 @@ export interface ImageModelInfoIpc {
   paramDefaults?: ImageModelParams;
   /** The user's saved override for this provider/model, if any. */
   params?: ImageModelParams;
+  /** T85: time per step grows with the prompt (local MOSS-Image); Image Studio warns on a long prompt. */
+  slowWithLongPrompt?: boolean;
 }
 
 export interface ImageProvidersGetResponse {
