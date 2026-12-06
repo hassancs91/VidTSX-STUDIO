@@ -93,10 +93,13 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T73 | Fix the high advisories in ws                            | M1        | build  | T00                               | done   | from T00 scan      |
 | T74 | Fix the high advisories in zod                           | M1        | build  | T00                               | done   | from T00 scan      |
 | T75 | Port the archive code to tar 8                           | later     | build  | T48                               | todo   | outside this run; Hasan 2026-12-05 |
-| T76 | An over-long prompt shows a raw Node error               | M1        | fix    | T05                               | todo   | review T05, medium |
-| T77 | MOSS-Image's hard floors refuse the wrong machines       | M1        | fix    | T05                               | todo   | review T05, low-medium |
-| T78 | The dependency allowlist ignores the package             | M1        | fix    | T05                               | todo   | review T05, low |
-| T79 | family-presets.ts grew past 300 lines with four jobs     | M1        | fix    | T05                               | todo   | review T05, low |
-| T80 | Laptop time on the MOSS card: no memory record, old plan | M1        | fix    | T05                               | todo   | review T05, low |
-| T81 | MOSS card hides why it is refused, still offers download | M1        | fix    | T05                               | todo   | review T05, low-medium |
-| T82 | Image Studio model picker out of step with the library   | M1        | fix    | T05                               | todo   | review T05, low |
+| T76 | An over-long prompt shows a raw Node error               | M1        | fix    | none                              | done   | review T05, medium |
+| T77 | MOSS-Image's hard floors refuse the wrong machines       | M1        | fix    | none                              | done   | review T05, low-medium |
+| T78 | The dependency allowlist ignores the package             | M1        | fix    | none                              | done   | review T05, low |
+| T79 | family-presets.ts grew past 300 lines with four jobs     | M1        | fix    | none                              | done   | review T05, low |
+| T80 | Laptop time on the MOSS card: no memory record, old plan | M1        | fix    | none                              | done   | Hasan: drop laptop time, T4 only |
+| T81 | MOSS card hides why it is refused, still offers download | M1        | fix    | none                              | done   | review T05, low-medium |
+| T82 | Image Studio model picker out of step with the library   | M1        | fix    | none                              | done   | review T05, low |
+| T83 | Packaged build fails: after-pack check wants old sharp file  | M1        | fix    | none                              | todo   | review T05, high (release blocker) |
+| T84 | Truncated MOSS model/tokenizer: "Ready", then generic error   | M1        | fix    | none                              | todo   | review T05, medium |
+| T85 | Long prompt makes MOSS ~4x slower per step, no warning        | M1        | fix    | none                              | todo   | review T05, low |

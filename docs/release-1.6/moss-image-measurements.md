@@ -72,3 +72,21 @@ decode is what makes the CUDA run peak: with the encoder on the CPU it reaches
   no card figure to act on. T02's clean laptop run took 4.6 minutes (T01's
   13.1 minutes was taken under other sessions' load).
 - **Recommended:** no, it stays under All models (about 5-6 minutes per image).
+
+## 12 GB plan, RAM (review T05, worker 15, 2026-12-06)
+
+T77 waived the 16 GB RAM floor from a 12 GB card. Measured on the same T4 with
+the app itself choosing the plan for a 12 GB card (`VIDTSX_FAKE_HARDWARE=12,8`,
+dev app, models on C:): the planner added `--vae-tiling` only (encoder and
+weights on the GPU). One 1024×1024 image at the defaults (50 steps, CFG 3,
+seed 42), sampled every 0.5 s:
+
+| Time | GPU (above idle) | sd-cli peak working set | sd-cli peak private commit | System free memory drop |
+|------|------------------|-------------------------|----------------------------|-------------------------|
+| 366 s | 8,661 MiB | **1,029 MB** | 9,597 MB | ≤ 1.06 GB |
+
+Resident RAM stays near 1 GB, so the waiver holds for physical memory. sd-cli
+does commit ~9.6 GB of private memory it never touches (page file peak use on
+the VM: 173 MB of a system-managed 23 GB file); a machine with 8 GB of RAM and
+a small fixed page file was not tested. For comparison the 15 GB card's own plan
+(nothing moved) committed up to 12.5 GB with the same ~1.0 GB working set.
