@@ -73,7 +73,37 @@ const CORRUPT_PATTERNS = [
   /load tensors from model loader failed/i,
   /failed to load model/i,
   /init model loader from file failed/i,
+  // The pinned sd-cli (master-1106-532d2c1) on a truncated model / tokenizer (review T05).
+  /extends beyond its model file/i,
+  /get sd version from file failed/i,
+  /failed to load tokenizer/i,
 ];
+
+/** Which file sd-cli says it could not load, in the words a user reads. */
+const BROKEN_FILE_PATTERNS: { pattern: RegExp; role: string }[] = [
+  { pattern: /failed to load tokenizer '([^']+)'/i, role: 'tokenizer' },
+  { pattern: /loading (?:diffusion )?model from '([^']+)' failed/i, role: 'model' },
+  { pattern: /loading (?:vae|taesd) from '([^']+)' failed/i, role: 'VAE' },
+  { pattern: /loading (?:llm|clip_l|clip_g|t5xxl|text encoder)[^']* from '([^']+)' failed/i, role: 'text encoder' },
+];
+
+function brokenFileIn(output: string): { role: string; fileName: string } | null {
+  for (const { pattern, role } of BROKEN_FILE_PATTERNS) {
+    const match = pattern.exec(output);
+    if (match) return { role, fileName: match[1].split(/[\\/]/).pop() ?? match[1] };
+  }
+  return null;
+}
+
+/** The longest sd-cli output tail written to the log with a failure. */
+export const SD_CLI_LOG_TAIL_CHARS = 4000;
+
+/** Log fields for a failed generation: the classified code and sd-cli's output tail. */
+export function sdCliFailureLogFields(err: unknown): { code?: string; outputTail?: string } {
+  if (!(err instanceof SdCliError)) return {};
+  const tail = err.details.length > SD_CLI_LOG_TAIL_CHARS ? err.details.slice(-SD_CLI_LOG_TAIL_CHARS) : err.details;
+  return { code: err.code, outputTail: tail };
+}
 
 function matchesAny(output: string, patterns: RegExp[]): boolean {
   return patterns.some((p) => p.test(output));
@@ -112,6 +142,14 @@ export function classifySdCliFailure(
   }
 
   if (matchesAny(output, CORRUPT_PATTERNS)) {
+    const broken = brokenFileIn(output);
+    if (broken) {
+      return {
+        code: 'corrupt-model',
+        message: `The ${broken.role} file "${broken.fileName}" looks incomplete or corrupt.`,
+        hint: "Download it again from the AI page's Image tab (Rescan first if the row still says Ready).",
+      };
+    }
     return {
       code: 'corrupt-model',
       message: 'This model file looks incomplete or corrupt. Delete it and re-download.',

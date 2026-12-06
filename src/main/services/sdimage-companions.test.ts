@@ -1,7 +1,10 @@
 import { promises as fs } from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// These tests write one-byte stand-ins for multi-GB files; the cut-off-file check
+// (T84, model-file-integrity.test.ts) is switched off here so they test presence only.
+vi.mock('./model-file-integrity', () => ({ incompleteFileIssue: () => null }));
 import { buildCompanionFileKinds, resolveCompanions } from './sdimage-companions';
 import { FAMILY_PRESETS } from '../../local-image-engine/family-presets';
 

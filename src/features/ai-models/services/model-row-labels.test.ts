@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FitResult, FitRunPlan } from '@shared/model-library/fit';
-import { fitBadgeView, missingCompanionRow } from './model-row-labels';
+import { fitBadgeView, incompleteFileRow, installedStatusLabel, missingCompanionRow } from './model-row-labels';
 
 const RUN: FitRunPlan = {
   fullVramGB: 9.5,
@@ -86,5 +86,20 @@ describe('missingCompanionRow', () => {
   it('falls back to the kind when no file name is expected', () => {
     const row = missingCompanionRow({ kind: 'lora', expectedNames: [], searchedDirs: [] });
     expect(row).toEqual({ key: 'lora', label: 'LoRA', fileName: '', folder: undefined });
+  });
+});
+
+describe('incompleteFileRow / installedStatusLabel (T84)', () => {
+  it('names the cut-off file and how much of it is there', () => {
+    const row = incompleteFileRow({ kind: 'tokenizer', fileName: 'tokenizer_qwen3.5.json', expectedBytes: 19_989_325, actualBytes: 1_000_000 });
+    expect(row.label).toBe('tokenizer');
+    expect(row.fileName).toBe('tokenizer_qwen3.5.json');
+    expect(row.detail).toBe('1 MB of 20 MB. The download was cut short: download it again.');
+  });
+
+  it('says Incomplete, not Ready or "Needs N files", for a cut-off file', () => {
+    expect(installedStatusLabel(false, 1, 0)).toBe('Incomplete');
+    expect(installedStatusLabel(false, 0, 2)).toBe('Needs 2 files');
+    expect(installedStatusLabel(true, 0, 0)).toBe('Ready');
   });
 });

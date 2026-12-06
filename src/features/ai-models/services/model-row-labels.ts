@@ -76,3 +76,41 @@ export function missingCompanionRow(issue: MissingCompanionInput): MissingCompan
     folder: isLora ? issue.searchedDirs[0] : undefined,
   };
 }
+
+/** The fields of an `incomplete-file` issue the row reads (T84). */
+export interface IncompleteFileInput {
+  kind: string;
+  fileName: string;
+  expectedBytes: number;
+  actualBytes: number;
+}
+
+const INCOMPLETE_LABELS: Record<string, string> = {
+  model: 'model file',
+  vae: 'VAE',
+  llm: 'text encoder',
+  clip_l: 'text encoder',
+  t5xxl: 'text encoder',
+  tokenizer: 'tokenizer',
+};
+
+function megabytes(bytes: number): string {
+  return `${Math.round(bytes / 1_000_000).toLocaleString('en-US')} MB`;
+}
+
+/** One "Incomplete …" line under an installed model: which file, how much of it is there. */
+export function incompleteFileRow(issue: IncompleteFileInput): { key: string; label: string; fileName: string; detail: string } {
+  return {
+    key: `incomplete-${issue.fileName}`,
+    label: INCOMPLETE_LABELS[issue.kind] ?? issue.kind,
+    fileName: issue.fileName,
+    detail: `${megabytes(issue.actualBytes)} of ${megabytes(issue.expectedBytes)}. The download was cut short: download it again.`,
+  };
+}
+
+/** The row's status word: Ready, Incomplete (a cut-off file) or "Needs N files". */
+export function installedStatusLabel(ready: boolean, incompleteCount: number, missingCount: number): string {
+  if (ready) return 'Ready';
+  if (incompleteCount > 0) return 'Incomplete';
+  return `Needs ${missingCount} file${missingCount === 1 ? '' : 's'}`;
+}

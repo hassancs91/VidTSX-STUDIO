@@ -21,6 +21,9 @@ vi.mock('./sdimage-library', () => ({
   getLastScan: h.getLastScan,
   scanImageLibrary: h.scanImageLibrary,
 }));
+// These tests write one-byte stand-ins for multi-GB files; the cut-off-file check
+// (T84, model-file-integrity.test.ts) is switched off here so they test presence only.
+vi.mock('./model-file-integrity', () => ({ incompleteFileIssue: () => null }));
 vi.mock('./licence-acks', () => ({ getAcceptedLicenceIds: vi.fn().mockResolvedValue([]) }));
 
 import { SD_MODEL_CATALOG } from '../../local-image-engine/model-registry';

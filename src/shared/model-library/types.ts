@@ -160,7 +160,8 @@ export type ModelIssueCode =
   | 'missing-runtime'
   | 'unrecognized'
   | 'missing-file'
-  | 'unreadable-sidecar';
+  | 'unreadable-sidecar'
+  | 'incomplete-file';
 
 /** A problem found with an installed model; surfaced in the UI, never thrown. */
 export type ModelIssue =
@@ -174,7 +175,19 @@ export type ModelIssue =
   | { code: 'missing-runtime'; runtime: RuntimeId }
   | { code: 'unrecognized' }
   | { code: 'missing-file'; filePath: string }
-  | { code: 'unreadable-sidecar'; filePath: string; reason?: string };
+  | { code: 'unreadable-sidecar'; filePath: string; reason?: string }
+  /**
+   * A catalogue file shorter than its known size (a cut-off download, T84).
+   * `kind` is `model` for the model file itself, else the companion kind.
+   */
+  | {
+      code: 'incomplete-file';
+      kind: string;
+      fileName: string;
+      filePath: string;
+      expectedBytes: number;
+      actualBytes: number;
+    };
 
 /** Error codes for operations that legitimately fail (thrown as ModelLibraryError). */
 export type ModelLibraryErrorCode =

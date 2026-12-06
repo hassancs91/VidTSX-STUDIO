@@ -166,7 +166,7 @@ export async function downloadProfileModel(
 }
 
 /**
- * Fetch only the missing companions for an already-installed model — the
+ * Fetch only the missing (or cut-off) companions for an already-installed model — the
  * "Download files" action on a "Needs N files" row. Works for profile and custom
  * imports (reads companions from the scanned model's meta). No-op when nothing is
  * missing or directly downloadable.
@@ -187,6 +187,19 @@ export async function downloadModelCompanions(
 
   const modelsDir = await getImageModelsDir();
   const files = companionFiles(installed.meta, modelsDir);
+  // T84: a cut-off catalogue model file is fetched again over itself ("Download again").
+  const cutModel = installed.issues?.some((i) => i.code === 'incomplete-file' && i.kind === 'model');
+  if (cutModel && profile?.downloadUrl) {
+    files.unshift({
+      url: profile.downloadUrl,
+      fileName: path.basename(installed.filePath),
+      dir: path.dirname(installed.filePath),
+      label: 'Model',
+      taskId: `sdimage-model-${profile.id}`,
+      required: true,
+      ...(profile.sha256 ? { sha256: profile.sha256 } : {}),
+    });
+  }
   if (files.length === 0) return;
 
   await runDownloadSet(files, modelsDir, modelId, onProgress);

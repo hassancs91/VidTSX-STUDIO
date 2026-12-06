@@ -5,7 +5,7 @@ import { Panel, StatusBadge } from '@shared/components';
 import type { InstalledModelIpc, UnrecognizedFileIpc } from '@shared/ipc/types';
 import type { ModelIssue } from '@shared/model-library/types';
 import type { ModelDownloadStatus } from '../hooks/useImageLibrary';
-import { missingCompanionRow } from '../services/model-row-labels';
+import { incompleteFileRow, installedStatusLabel, missingCompanionRow } from '../services/model-row-labels';
 import { DownloadCell } from './DownloadCell';
 import { FamilyBadge } from './FamilyBadge';
 import { LicenceLine } from './LicenceLine';
@@ -24,6 +24,10 @@ function usageLabel(lastUsedAt: string | null, useCount: number): string {
   const date = new Date(lastUsedAt);
   const day = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString();
   return `Used ${useCount}× · ${day}`;
+}
+
+function incompleteFiles(issues: ModelIssue[]): Extract<ModelIssue, { code: 'incomplete-file' }>[] {
+  return issues.filter((i): i is Extract<ModelIssue, { code: 'incomplete-file' }> => i.code === 'incomplete-file');
 }
 
 function missingCompanions(issues: ModelIssue[]): Extract<ModelIssue, { code: 'missing-companion' }>[] {
@@ -93,6 +97,7 @@ function InstalledRow({
 }) {
   const [confirming, setConfirming] = useState(false);
   const companions = missingCompanions(model.issues);
+  const incomplete = incompleteFiles(model.issues);
   const downloading = download !== undefined;
   // T81: under a hard floor the row says so instead of "Ready", and offers no "Use".
   const refused = Boolean(model.fit?.refused);
@@ -126,13 +131,13 @@ function InstalledRow({
           <>
             {/* Status */}
             <span className={`text-[10px] whitespace-nowrap ${refused ? 'text-accent-red' : model.ready ? 'text-accent-green' : 'text-accent-amber'}`}>
-              {refused ? "Can't run here" : model.ready ? 'Ready' : `Needs ${companions.length} file${companions.length === 1 ? '' : 's'}`}
+              {refused ? "Can't run here" : installedStatusLabel(model.ready, incomplete.length, companions.length)}
             </span>
 
             {/* Actions */}
             <div className="flex items-center gap-1.5">
-              {companions.length > 0 && onDownloadCompanions && !refused && (
-                <button data-download-companions={model.id} onClick={() => onDownloadCompanions(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.main}`} title="Download the missing files so this model is ready to use">Download files</button>
+              {(companions.length > 0 || incomplete.length > 0) && onDownloadCompanions && !refused && (
+                <button data-download-companions={model.id} onClick={() => onDownloadCompanions(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.main}`} title="Download the missing or incomplete files so this model is ready to use">{incomplete.length > 0 ? 'Download again' : 'Download files'}</button>
               )}
               {usable && !active && onUse && (
                 <button onClick={() => onUse(model.id)} className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.main}`} title="Set as active model">Use</button>
@@ -166,6 +171,13 @@ function InstalledRow({
           {error}
         </div>
       )}
+
+      {/* Cut-off files (T84) — hidden while downloading */}
+      {!downloading && incomplete.map((issue) => incompleteFileRow(issue)).map((row) => (
+        <div key={row.key} data-incomplete-file={row.fileName} className="mt-1.5 pl-1 text-[10px] text-text-dim break-words">
+          <span className="text-accent-amber">Incomplete {row.label}:</span> <span className="font-mono">{row.fileName}</span> · {row.detail}
+        </div>
+      ))}
 
       {/* Missing companion detail — hidden while downloading */}
       {!downloading && companions.length > 0 && (

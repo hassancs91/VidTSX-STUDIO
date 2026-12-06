@@ -38,7 +38,8 @@ import { SD_MODEL_CATALOG, type SdModelProfile } from '../../local-image-engine/
 import { FAMILY_PRESETS, SD_FAMILIES } from '../../local-image-engine/family-presets';
 import { getImageModelsFolder } from './settings';
 import { buildCompanionFileKinds, resolveCompanions } from './sdimage-companions';
-import { companionPlaceHint } from './lora-companions';
+import { incompleteFileIssue, incompleteFileMessage } from './model-file-integrity';
+import { companionPlaceHint, type MissingCompanionIssue } from './lora-companions';
 import { isSdCliInstalled } from './sdimage-models';
 
 const IMAGE_EXTENSIONS = ['.safetensors', '.gguf', '.ckpt'];
@@ -125,7 +126,10 @@ function buildInstalledFromProfile(
   file: ScannedFile,
   root: string,
 ): InstalledModel<SdModelMeta> {
-  const { issues } = resolveCompanions(profile.meta, path.dirname(file.absolutePath), root);
+  const { issues: companionIssues, incomplete: cutCompanions } = resolveCompanions(profile.meta, path.dirname(file.absolutePath), root);
+  // T84: a model file cut short of its catalogue size is not Ready.
+  const incomplete = incompleteFileIssue('model', file.absolutePath, profile.sizeBytes, profile.matchFileNames?.[0] ?? file.fileName);
+  const issues = [...(incomplete ? [incomplete] : []), ...cutCompanions, ...companionIssues];
   return {
     id: profile.id,
     category: 'image',
@@ -144,7 +148,8 @@ function buildInstalledFromSidecar(
   root: string,
 ): InstalledModel<SdModelMeta> {
   const meta = metaForCustom(sidecar);
-  const { issues } = resolveCompanions(meta, path.dirname(file.absolutePath), root);
+  const { issues: missing, incomplete } = resolveCompanions(meta, path.dirname(file.absolutePath), root);
+  const issues = [...incomplete, ...missing];
   const name = typeof sidecar.name === 'string' && sidecar.name.length > 0 ? sidecar.name : file.fileName;
   return {
     id: customIdFor(file.fileName),
@@ -212,10 +217,16 @@ export function resolveInstalledModel(
   }
 
   const meta = installed.meta;
-  const { companionPaths, loras, issues } = resolveCompanions(meta, path.dirname(installed.filePath), modelsRoot);
+  const { companionPaths, loras, issues, incomplete: cutCompanions } = resolveCompanions(meta, path.dirname(installed.filePath), modelsRoot);
 
-  if (issues.length > 0) {
-    const issue = issues[0];
+  // T84: a cut-off model (found by the scan) or companion names the file and the fix.
+  const incomplete = installed.issues.find((i) => i.code === 'incomplete-file' && i.kind === 'model')
+    ?? cutCompanions[0];
+  if (incomplete?.code === 'incomplete-file') {
+    throw new ModelLibraryError('missing-file', incompleteFileMessage(installed.name, incomplete));
+  }
+  const issue: MissingCompanionIssue | undefined = issues[0];
+  if (issue) {
     throw new ModelLibraryError(
       'missing-companion',
       `${installed.name} needs "${issue.expectedNames[0]}" (${issue.kind}). ` +

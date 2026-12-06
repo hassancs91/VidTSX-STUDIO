@@ -3,8 +3,9 @@
 // MOSS-Image model and a truncated tokenizer. Neither matches the corrupt-file
 // patterns (written for older sd.cpp messages), so the user saw only
 // "Image generation failed (sd-cli exit code 1). See details for the sd-cli output."
+// Fixed by T84: the patterns know these messages and name the broken file.
 import { describe, expect, it } from 'vitest';
-import { classifySdCliFailure } from './sd-cli-failure';
+import { SD_CLI_LOG_TAIL_CHARS, SdCliError, classifySdCliFailure, sdCliFailureLogFields } from './sd-cli-failure';
 
 const TRUNCATED_MODEL_PINNED = `
 [I] loading diffusion model from 'C:\\m\\image\\MOSS-Image-SFT-Q4_0.gguf' --- diffusion_engine.cpp:697
@@ -21,20 +22,29 @@ const TRUNCATED_TOKENIZER_PINNED = `
 `;
 
 describe('pinned sd-cli corrupt-file output (review T05)', () => {
-  // Expected failure until T84.
-  it.fails('a truncated model file is classified as corrupt-model', () => {
+  it('a truncated model file is classified as corrupt-model', () => {
     expect(classifySdCliFailure(1, TRUNCATED_MODEL_PINNED).code).toBe('corrupt-model');
   });
 
-  // Expected failure until T84: the message must also say which file (the tokenizer) is broken.
-  it.fails('a truncated tokenizer is classified as a corrupt file and named', () => {
+  // The message also says which file (the tokenizer) is broken.
+  it('a truncated tokenizer is classified as a corrupt file and named', () => {
     const failure = classifySdCliFailure(1, TRUNCATED_TOKENIZER_PINNED);
     expect(failure.code).toBe('corrupt-model');
     expect(`${failure.message} ${failure.hint ?? ''}`).toMatch(/tokenizer/i);
   });
 
-  it('today both fall through to the generic exit-code message (the failure is for the right reason)', () => {
-    expect(classifySdCliFailure(1, TRUNCATED_MODEL_PINNED).code).toBe('unknown');
-    expect(classifySdCliFailure(1, TRUNCATED_TOKENIZER_PINNED).code).toBe('unknown');
+  it('names the truncated model file', () => {
+    expect(classifySdCliFailure(1, TRUNCATED_MODEL_PINNED).message).toContain('MOSS-Image-SFT-Q4_0.gguf');
+  });
+
+  it('keeps sd-cli output out of the message, but the log fields carry its tail', () => {
+    const failure = classifySdCliFailure(1, TRUNCATED_TOKENIZER_PINNED);
+    expect(failure.message).not.toContain('json.exception');
+    const err = new SdCliError(failure, 'x'.repeat(SD_CLI_LOG_TAIL_CHARS) + TRUNCATED_TOKENIZER_PINNED);
+    const fields = sdCliFailureLogFields(err);
+    expect(fields.code).toBe('corrupt-model');
+    expect(fields.outputTail).toContain('json.exception.parse_error.101');
+    expect(fields.outputTail?.length).toBe(SD_CLI_LOG_TAIL_CHARS);
+    expect(sdCliFailureLogFields(new Error('plain'))).toEqual({});
   });
 });

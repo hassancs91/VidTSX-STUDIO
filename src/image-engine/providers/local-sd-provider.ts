@@ -14,6 +14,7 @@ import type {
 import { ImageEngineError } from '../types';
 import type { SdGenerationRequest } from '../../local-image-engine';
 import { FAMILY_PARAM_SCHEMAS, imageLocalEngine } from '../../local-image-engine';
+import { sdCliFailureLogFields } from '../../local-image-engine/sd-cli-failure';
 import { logEngine } from '../../logging/log-engine';
 import { autoMemoryMoves, type AutoMemoryMove } from '@shared/model-library/auto-memory-moves';
 
@@ -160,6 +161,7 @@ export class LocalSdImageProvider implements ImageProvider {
           endpoints: {},
           paramSchema: FAMILY_PARAM_SCHEMAS[m.meta.family],
           paramDefaults: { ...m.meta.defaults },
+          ...(m.meta.family === 'moss' ? { slowWithLongPrompt: true } : {}),
         };
       });
   }
@@ -248,7 +250,8 @@ export class LocalSdImageProvider implements ImageProvider {
     } catch (err) {
       if (err instanceof ImageEngineError) throw err;
       const message = err instanceof Error ? err.message : 'Local image generation failed';
-      log.warn('Generation failed', { modelId, error: message });
+      // T84: the log keeps sd-cli's own output tail; the screen gets only the plain message.
+      log.warn('Generation failed', { modelId, error: message, ...sdCliFailureLogFields(err) });
       throw new ImageEngineError(message, this.id, undefined, err);
     } finally {
       if (sourceImagePath) {
