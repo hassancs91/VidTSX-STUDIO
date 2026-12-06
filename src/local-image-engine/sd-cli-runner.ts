@@ -172,9 +172,8 @@ export function runSdCli(options: SdCliRunOptions): Promise<SdCliRunResult> {
       // command line (ENAMETOOLONG) and a few other argument faults.
       const raw = err instanceof Error ? err.message : String(err);
       const commandLineChars = args.reduce((n, a) => n + a.length + 1, options.sdCliBinaryPath.length);
-      log.error('sd-cli spawn threw before the process started', {
+      log.error('sd-cli spawn threw before the process started', err, {
         requestId: options.requestId,
-        error: raw.slice(0, 300),
         commandLineChars,
       });
       reject(new SdCliError(classifySpawnThrow(err), raw.slice(0, 300)));

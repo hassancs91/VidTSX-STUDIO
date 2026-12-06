@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IpcMainInvokeEvent } from 'electron';
 
-const h = vi.hoisted(() => ({ generateSpeech: vi.fn(), loadTtsModel: vi.fn(), loadSttModel: vi.fn(), warn: vi.fn(), error: vi.fn() }));
+const h = vi.hoisted(() => ({ generateSpeech: vi.fn(), loadTtsModel: vi.fn(), loadSttModel: vi.fn(), warn: vi.fn(), error: vi.fn(), downloaded: false }));
 
 vi.mock('electron', () => ({ app: { getPath: () => 'X:/temp' } }));
 vi.mock('../utils/paths', () => ({ getRemotionBinariesDir: () => 'X:/bin' }));
@@ -19,7 +19,7 @@ vi.mock('../services/audio-models', () => ({
   setAiModelsFolderPath: vi.fn(),
   getAudioModelsDir: () => 'X:/models/audio',
   getModelDir: () => 'X:/models/audio/x',
-  isModelDownloaded: () => false,
+  isModelDownloaded: () => h.downloaded,
   getDownloadedModelIds: () => [],
   deleteModel: vi.fn(),
   audioModelsService: {},
@@ -36,7 +36,10 @@ import { handleAudioSttLoadModel, handleAudioTtsGenerate, handleAudioTtsLoadMode
 
 const event = {} as IpcMainInvokeEvent;
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.downloaded = false;
+});
 
 describe('handleAudioTtsGenerate', () => {
   it('answers the audio for text the voice can read', async () => {
@@ -61,7 +64,11 @@ describe('handleAudioTtsGenerate', () => {
     const res = await handleAudioTtsGenerate(event, { text: 'hello' });
     expect(res.success).toBe(false);
     expect(res.error).toBe('Speech generation failed. Try again, or pick another voice.');
-    expect(h.error.mock.calls[0][1]).toMatchObject({ error: 'C:\\models\\tts\\vits.onnx: onnxruntime error 6' });
+    // T92: logEngine's error(message, error?, context?) — the error itself, then the model id as context
+    const [message, error, context] = h.error.mock.calls[0];
+    expect(message).toBe('Text-to-speech failed');
+    expect((error as Error).message).toBe('C:\\models\\tts\\vits.onnx: onnxruntime error 6');
+    expect(context).toEqual({ modelId: 'sherpa-tts-vits-ljs-en' });
   });
 });
 
@@ -78,5 +85,39 @@ describe('voice-model loads (T88)', () => {
     const res = await handleAudioSttLoadModel(event, { modelId: '../../etc' });
     expect(res).toEqual({ success: false, error: 'Unknown model. Pick a model from the list.' });
     expect(h.loadSttModel).not.toHaveBeenCalled();
+  });
+});
+
+// T92: packaged builds leave sherpa-onnx out; a good downloaded voice must not be called broken.
+describe('voice loads without the voice engine (T92)', () => {
+  const ENGINE_MISSING = "Local voice models aren't available in this version of VidTSX. Your downloaded files are fine: keep them.";
+
+  it('a downloaded voice answers "not available in this version", never delete-and-download', async () => {
+    h.downloaded = true;
+    h.loadTtsModel.mockImplementation(() => {
+      throw new Error('sherpa-onnx-node is not available');
+    });
+    const res = await handleAudioTtsLoadModel(event, { modelId: 'sherpa-tts-vits-ljs-en' });
+    expect(res).toEqual({ success: false, error: ENGINE_MISSING });
+    expect(res.error).not.toMatch(/delete/i);
+    expect(h.warn).toHaveBeenCalledWith('Voice model load failed', { modelId: 'sherpa-tts-vits-ljs-en', error: 'sherpa-onnx-node is not available' });
+  });
+
+  it('the same for a speech-to-text model', async () => {
+    h.downloaded = true;
+    h.loadSttModel.mockImplementation(() => {
+      throw new Error('sherpa-onnx-node is not available');
+    });
+    const res = await handleAudioSttLoadModel(event, { modelId: 'sherpa-stt-whisper-tiny-en' });
+    expect(res).toEqual({ success: false, error: ENGINE_MISSING });
+  });
+
+  it('a damaged voice file still gets the delete-and-download advice', async () => {
+    h.downloaded = true;
+    h.loadTtsModel.mockImplementation(() => {
+      throw new Error('Load model from C:/m/vits.onnx failed: Protobuf parsing failed.');
+    });
+    const res = await handleAudioTtsLoadModel(event, { modelId: 'sherpa-tts-vits-ljs-en' });
+    expect(res.error).toContain('delete it and download it again');
   });
 });

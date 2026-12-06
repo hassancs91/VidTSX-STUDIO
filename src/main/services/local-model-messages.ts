@@ -11,7 +11,15 @@ export const LOCAL_MODEL_MESSAGES = {
   audioUnreadable: "This audio file couldn't be read. Check that it exists and is a sound or video file.",
   transcribeFailed: 'Transcription failed. Try again, or pick another model.',
   generateFailed: 'The local model stopped with an error. Try again, or load the model again.',
+  // T92: packaged builds leave the engines out (electron-builder.yml); the file itself is fine.
+  voiceEngineMissing: "Local voice models aren't available in this version of VidTSX. Your downloaded files are fine: keep them.",
+  llmEngineMissing: "Local language models aren't available in this version of VidTSX. Your downloaded files are fine: keep them.",
 } as const;
+
+/** T92: the engine's own "not in this build" errors (sherpa-onnx-node / node-llama-cpp could not be loaded). */
+export function isEngineMissing(err: unknown): boolean {
+  return /^(sherpa-onnx-node|node-llama-cpp) (is )?not available$/.test(engineDetail(err));
+}
 
 /** The engine's own text, for the log only. */
 export function engineDetail(err: unknown): string {

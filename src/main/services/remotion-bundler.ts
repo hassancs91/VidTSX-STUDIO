@@ -327,11 +327,13 @@ export async function bundleComposition(
         await fs.rm(outDir, { recursive: true, force: true }).catch(() => {});
         throw bundleError;
       }
-      log.error('Programmatic bundling failed', {
-        error: bundleError instanceof Error ? bundleError.message : String(bundleError),
-        stack: bundleError instanceof Error ? bundleError.stack : undefined,
-        cause: bundleError instanceof Error ? (bundleError as Error & { cause?: unknown }).cause : undefined,
-      });
+      log.error(
+        'Programmatic bundling failed',
+        bundleError,
+        bundleError instanceof Error && (bundleError as Error & { cause?: unknown }).cause !== undefined
+          ? { cause: String((bundleError as Error & { cause?: unknown }).cause) }
+          : undefined,
+      );
       // CLI fallback can't work in packaged builds — npx and a `remotion` binary
       // aren't reliably on user PATH, and node_modules sits inside app.asar.
       // Re-throw so the real error surfaces to the UI instead of being masked by
@@ -379,7 +381,7 @@ export async function bundleComposition(
   } catch (err) {
     const error = err instanceof Error ? err.message : 'Unknown bundling error';
     if (options?.signal?.aborted) log.info('Bundle cancelled');
-    else log.error('Bundle error', error);
+    else log.error('Bundle error', err);
     return {
       success: false,
       error: formatBundleError(error),

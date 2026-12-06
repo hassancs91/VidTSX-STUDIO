@@ -74,3 +74,15 @@ describe('handleLocalLlmLoadModel failures (review T05 -> T88)', () => {
     expect(h.info).toHaveBeenCalledWith('Local LLM model loaded', { modelId: 'qwen2.5-0.5b-q8' });
   });
 });
+
+// T92: packaged builds leave node-llama-cpp out; a good downloaded model must not be called broken.
+describe('a local LLM load without the engine (T92)', () => {
+  it('answers "not available in this version", never delete-and-download', async () => {
+    h.loadModel.mockRejectedValue(new Error('node-llama-cpp is not available'));
+    const res = await handleLocalLlmLoadModel(event, { modelId: 'gemma-3-1b-it-q8' });
+    expect(res).toEqual({
+      success: false,
+      error: "Local language models aren't available in this version of VidTSX. Your downloaded files are fine: keep them.",
+    });
+  });
+});

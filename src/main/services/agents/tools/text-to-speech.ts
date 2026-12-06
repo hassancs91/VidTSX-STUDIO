@@ -12,6 +12,7 @@ import type { TtsRequest, TtsResult } from '../../../../audio-engine/types';
 import type { AgentToolDef, AgentToolResult } from './types';
 import { toolText } from './types';
 import { indexLibraryOutput, reserveLibraryOutput } from './port-media';
+import { LOCAL_MODEL_MESSAGES, isEngineMissing } from '../../local-model-messages';
 
 // The engine, the model folder and the settings are imported on first use:
 // `audio-models.ts` resolves `app.getPath('userData')` at load, and the tool
@@ -122,6 +123,8 @@ export const textToSpeechTool: AgentToolDef<TextToSpeechArgs> = {
         },
       };
     } catch (err) {
+      // T92: a build without the voice engine is not a broken voice file.
+      if (isEngineMissing(err)) return toolText(LOCAL_MODEL_MESSAGES.voiceEngineMissing, true);
       return toolText(`Speech generation failed: ${err instanceof Error ? err.message : String(err)}`, true);
     }
   },

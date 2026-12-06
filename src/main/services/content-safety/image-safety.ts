@@ -48,9 +48,7 @@ async function ensureModelLoaded(): Promise<SafetyModelConfig> {
     })().catch((err: unknown) => {
       const error = err instanceof Error ? err : new Error(String(err));
       loadFailure = error;
-      log.error('Classifier load failed — visual generation is blocked (fail-closed)', {
-        error: error.message,
-      });
+      log.error('Classifier load failed — visual generation is blocked (fail-closed)', error);
       throw error;
     });
   }

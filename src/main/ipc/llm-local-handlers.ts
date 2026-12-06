@@ -33,7 +33,7 @@ import {
 } from '../services/llm-local-models';
 import { getLocalLlmSettings, saveLocalLlmSettings } from '../services/settings';
 import { aiUsageService } from '../services/ai-usage';
-import { LOCAL_MODEL_MESSAGES, engineDetail, validModelId } from '../services/local-model-messages';
+import { LOCAL_MODEL_MESSAGES, engineDetail, isEngineMissing, validModelId } from '../services/local-model-messages';
 import { logEngine } from '../../logging/log-engine';
 
 const log = logEngine.createLogger('LocalLlmHandlers');
@@ -133,7 +133,7 @@ export async function handleLocalLlmLoadModel(
     return { success: true };
   } catch (err) {
     log.warn('Local LLM load failed', { modelId: data.modelId, error: engineDetail(err) });
-    return { success: false, error: LOCAL_MODEL_MESSAGES.loadFailed };
+    return { success: false, error: isEngineMissing(err) ? LOCAL_MODEL_MESSAGES.llmEngineMissing : LOCAL_MODEL_MESSAGES.loadFailed };
   }
 }
 

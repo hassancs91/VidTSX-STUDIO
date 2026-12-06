@@ -79,7 +79,7 @@ import type {
 import { audioEngine } from '../../audio-engine';
 import { AUDIO_MODEL_CATALOG } from '../../audio-engine/model-registry';
 import { TtsTextError } from '../../audio-engine/tts-text-guard';
-import { LOCAL_MODEL_MESSAGES, engineDetail, validModelId } from '../services/local-model-messages';
+import { LOCAL_MODEL_MESSAGES, engineDetail, isEngineMissing, validModelId } from '../services/local-model-messages';
 import type { TtsSherpaConfig } from '../../audio-engine/types';
 import {
   isModelDownloaded,
@@ -243,7 +243,7 @@ export async function handleAudioSttLoadModel(
     return { success: true };
   } catch (err) {
     log.warn('Speech-to-text model load failed', { modelId: data.modelId, error: engineDetail(err) });
-    return { success: false, error: LOCAL_MODEL_MESSAGES.loadFailed };
+    return { success: false, error: isEngineMissing(err) ? LOCAL_MODEL_MESSAGES.voiceEngineMissing : LOCAL_MODEL_MESSAGES.loadFailed };
   }
 }
 
@@ -348,7 +348,7 @@ export async function handleAudioTtsLoadModel(
     return { success: true };
   } catch (err) {
     log.warn('Voice model load failed', { modelId: data.modelId, error: engineDetail(err) });
-    return { success: false, error: LOCAL_MODEL_MESSAGES.loadFailed };
+    return { success: false, error: isEngineMissing(err) ? LOCAL_MODEL_MESSAGES.voiceEngineMissing : LOCAL_MODEL_MESSAGES.loadFailed };
   }
 }
 
@@ -374,7 +374,7 @@ export async function handleAudioTtsGenerate(
       log.warn('Text-to-speech refused', { code: err.code, modelId: audioEngine.getActiveTtsModelId(), textLength: data.text?.length ?? 0 });
       return { success: false, error: err.message };
     }
-    log.error('Text-to-speech failed', { modelId: audioEngine.getActiveTtsModelId(), error: err instanceof Error ? err.message : String(err) });
+    log.error('Text-to-speech failed', err, { modelId: audioEngine.getActiveTtsModelId() });
     const noVoice = err instanceof Error && err.message === 'No TTS model loaded';
     return { success: false, error: noVoice ? 'No voice is loaded. Load a voice model first.' : 'Speech generation failed. Try again, or pick another voice.' };
   }

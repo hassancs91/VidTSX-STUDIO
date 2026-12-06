@@ -34,7 +34,7 @@ const event = {} as IpcMainInvokeEvent;
 beforeEach(() => vi.clearAllMocks());
 
 describe('Text-to-speech failure log line (T92)', () => {
-  it.fails('passes the engine error as the error argument and the model id as context', async () => {
+  it('passes the engine error as the error argument and the model id as context', async () => {
     const boom = new Error('onnxruntime error 6');
     h.generateSpeech.mockImplementation(() => { throw boom; });
     await handleAudioTtsGenerate(event, { text: 'hello' });

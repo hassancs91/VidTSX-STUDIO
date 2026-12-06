@@ -27,7 +27,7 @@ export { nodeProjectFs, type ProjectFs } from './project-file';
 export interface ProjectWriterLog {
   info(message: string, context?: Record<string, unknown>): void;
   warn(message: string, context?: Record<string, unknown>): void;
-  error(message: string, context?: Record<string, unknown>): void;
+  error(message: string, error?: unknown, context?: Record<string, unknown>): void;
 }
 
 export interface ProjectWriterOptions {
@@ -139,11 +139,10 @@ export function createProjectWriter(options: ProjectWriterOptions = {}): Project
         const gone = (err as NodeJS.ErrnoException).code === 'ENOENT'; // the project folder itself
         if (gone || elapsed >= giveUpAfterMs) {
           pending.delete(id);
-          log.error('Gave up on a handed-off project save — project.json.tmp is kept for recovery on the next open', {
+          log.error('Gave up on a handed-off project save — project.json.tmp is kept for recovery on the next open', err, {
             id,
             attempts: entry.attempts,
             afterMs: elapsed,
-            error: errorText(err),
           });
           return;
         }

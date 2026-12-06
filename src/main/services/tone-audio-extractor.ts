@@ -222,7 +222,7 @@ export async function extractToneAudio(params: ToneExtractionParams): Promise<To
     return { success: true, wavPath, cleanup };
   } catch (err) {
     const error = err instanceof Error ? err.message : String(err);
-    log.error('Tone audio extraction failed', { error });
+    log.error('Tone audio extraction failed', err);
     return { success: false, error, cleanup: noop };
   } finally {
     win.destroy();

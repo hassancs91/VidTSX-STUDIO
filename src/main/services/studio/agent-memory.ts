@@ -150,10 +150,7 @@ async function readFileOrEmpty(): Promise<StudioMemory[]> {
     // A corrupt file must not eat the user's memories on the next save —
     // set it aside and start empty.
     const backupPath = `${filePath}.corrupt`;
-    log.error('memory.json unreadable — moving aside and starting empty', {
-      backupPath,
-      error: err instanceof Error ? err.message : String(err),
-    });
+    log.error('memory.json unreadable — moving aside and starting empty', err, { backupPath });
     try {
       await fs.rename(filePath, backupPath);
     } catch {
