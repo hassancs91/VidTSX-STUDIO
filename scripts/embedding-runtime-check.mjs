@@ -15,7 +15,11 @@ export const REQUIRED_IN_ASAR = [
   'node_modules/@huggingface/transformers/dist/transformers.node.mjs',
   'node_modules/onnxruntime-common/package.json',
   'node_modules/sharp/package.json',
-  'node_modules/sharp/lib/index.js',
+  // sharp 0.35 ships its code in dist/ (lib/ holds only types): the ESM entry is what
+  // transformers' `import sharp from "sharp"` loads, the CJS one is package.json `main`.
+  // A test (packaging-sharp-review.test.ts) pins these to the installed sharp's own fields.
+  'node_modules/sharp/dist/index.mjs',
+  'node_modules/sharp/dist/index.cjs',
 ];
 
 /** Packages that must never ship (never loaded at runtime). */
