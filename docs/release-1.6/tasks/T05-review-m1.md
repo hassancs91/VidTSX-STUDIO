@@ -34,9 +34,16 @@ MOSS-Image against plan step 0 and decision D1. Try: a companion file deleted af
 - Screens were seen at the VM window's 1184x761 only (not 1440x900 / smallest).
 - Not filed (outside this milestone): Klein's "Download files" answers success while downloading nothing (encoder is link-only, X70); the version still reads 1.5.2 (bump belongs to the release step); test files left on the VM in `C:/vidtsx/r15/trunc` (truncated copies) and the VM worktree `C:/vidtsx/r153`.
 
+## Review (worker 16, 2026-12-06) — partial, on the Vagon GPU machine
+- Same VM build as worker 15 (release-1.5.3 @117f7ab4, unpackaged, own profile C:/vidtsx/r15, as the standard user, CDP over the SSH tunnel). The LLM and voice-engine screens are env-gated off in this build (VITE_FF_AI_LLM / VITE_FF_AI_AUDIO_ENGINE / VITE_FF_TOOLS), so they were driven through the same IPC calls those screens make; library search through the real Assets screen. Downloads on the VM only: SmolLM2 360M Q8 (386 MB, 5 s), Whisper Tiny EN and VITS LJSpeech (sherpa). No model file deleted; truncated test copies kept in C:/vidtsx/r16/trunc, the real e5 model restored (118,308,185 bytes) and re-verified.
+- **Local LLM (node-llama-cpp on Electron 42) holds:** GPU found (Vulkan, Tesla T4); load 2.3 s; chat "capital of France" → "Paris"; generate 111 tokens at 35 tok/s warm; works alongside sherpa and the e5 worker. Failure cases: missing file, truncated GGUF, unknown id each refused without a crash, but unlogged and with raw text (T88).
+- **sherpa-onnx STT/TTS holds for normal input:** STT on the model's test WAVs matches the reference text (1.7 s for ~17 s of speech); TTS 4.8 s clip in 2.7 s, transcribed back correctly; m4a input converted. Failures: empty text or Arabic text to the English voice crashes the whole app (T86); a 590 s file keeps only ~30 s of text (T87); not-downloaded model → "Please check your config!", nothing logged (T88).
+- **Library search vector build in the app holds:** Assets › Refresh indexed 51 seeded files, vectors 51/51 in ~2 s, meaning queries hit (owl-hoot and page-flip at rank 1, glass-crack rank 4, shutter rank 5) with the Smart marker; a new file added after sherpa was loaded in the main process got its vector (52/52) and was found first — the onnxruntime DLL split still works on Electron 42. Failure case: truncated e5 model → search falls back to words (Basic), but the tooltip shows raw engine text and the status says "building 0 / 0" forever (T89).
+- Screens: Assets (search results) at 1440x900 and 960x600 — no overflow, readable, Smart marker visible. Not looked at: the hidden LLM/voice screens.
+- Rules: Error handling fails (T86, T88, T89); Input validation fails for TTS text (T86); Structured logs: library search logs failures at warn with detail, local LLM and voice engine log none (T88).
+
 ## Not yet reviewed
 - A packaged installer: blocked by T83 (only the `win-unpacked` folder was smoke-tested).
 
 ## Not yet reviewed — needs the Vagon GPU machine
-- Model-running upgrade regressions not yet run: local LLM (node-llama-cpp) and sherpa-onnx STT/TTS on Electron 42; library search's vector build in the app (only the embedding service was run).
-- Re-checks for T83 (installer) and T84 once fixed.
+- Re-checks for T83 (installer) and T84 once fixed (and T86/T87 once fixed).

@@ -103,3 +103,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T83 | Packaged build fails: after-pack check wants old sharp file  | M1        | fix    | none                              | todo   | review T05, high (release blocker) |
 | T84 | Truncated MOSS model/tokenizer: "Ready", then generic error   | M1        | fix    | none                              | todo   | review T05, medium |
 | T85 | Long prompt makes MOSS ~4x slower per step, no warning        | M1        | fix    | none                              | todo   | review T05, low |
+| T86 | Text-to-speech with empty or unsayable text crashes the app  | M1        | fix    | none                              | todo   | review T05, medium |
+| T87 | Local speech-to-text keeps only the first ~30 s of a file     | M1        | fix    | none                              | todo   | review T05, medium-low |
+| T88 | Local LLM and voice-model failures unlogged, raw text shown   | M1        | fix    | none                              | todo   | review T05, low |
+| T89 | Broken search model: raw tooltip, "building 0 / 0" forever    | M1        | fix    | none                              | todo   | review T05, low |

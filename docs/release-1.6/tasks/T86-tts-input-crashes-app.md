@@ -1,0 +1,17 @@
+# T86: Text-to-speech with empty or unsayable text crashes the whole app
+
+Milestone: M1 · Type: fix · Depends on: none · Seriousness: medium (the whole app dies with no message and no log line; latent in release builds today because the voice-engine screens are hidden, but the agent and flow `text_to_speech` tool reaches it as soon as a voice model is on disk)
+
+## What is wrong
+Found by review T05 (worker 16, 2026-12-06, real app on the Vagon T4, sherpa-onnx 1.12.35 on Electron 42, voice "VITS LJSpeech (EN)").
+1. `audioTtsGenerate` with `text: ''` killed the main process: every window gone, nothing in the app log, only a Windows Error Reporting entry for electron.exe. Reproduced twice.
+2. `audioTtsGenerate` with Arabic text (`مرحبا`) to the English voice did the same. Punctuation only (`...`) did not crash (0.6 s of audio).
+3. `handleAudioTtsGenerate` and `AudioEngine.generateSpeech` pass the text to sherpa unchecked. The agent tool (`src/main/services/agents/tools/text-to-speech.ts`) refuses empty text, but not text the voice has no letters for, so an agent or flow given non-English text takes the app down.
+
+## What a fix must achieve
+No text can crash the app. Empty or whitespace-only text, and text the chosen voice cannot say (none of its characters are in the voice's tokens or lexicon), are refused with a plain message such as "This voice can't read this text. Pick a voice for its language." and logged at warn. Running TTS outside the main process (as the e5 and content-safety engines already do) is an acceptable way to get there, as long as the user sees a plain message.
+
+## Done when
+- [ ] A test: text the voice cannot say is refused with a plain message before sherpa is called
+- [ ] Needs the Vagon GPU machine: in the real app, empty text and Arabic text to the English voice each answer a plain message and the app stays up
+- [ ] The expected-failure mark on "empty or whitespace-only text is refused with a plain error before sherpa is called" (`src/audio-engine/audio-engine-review.test.ts`) is removed, and the test passes.
