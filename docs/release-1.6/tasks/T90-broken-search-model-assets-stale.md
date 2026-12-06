@@ -11,6 +11,12 @@ Found by review T05 (worker 18, 2026-12-06, installed app on the Vagon T4, 20 MB
 Marking the model broken pushes the new status to the renderer. The Assets screen shows a chip (or a line) while the model is broken, whose text says Smart search is off because the search model is damaged and to download it again (AI Models), on a fresh start as well as on an open screen.
 
 ## Done when
-- [ ] The Assets screen shows the damaged-model hint after a restart (test on the hint view)
-- [ ] The expected-failure marks on "the failed build pushes a status event that says the model is broken" and "a search that first hits the load failure pushes the broken status" (`src/main/services/library-search/search-runtime-broken-push-review.test.ts`) are removed, and the tests pass.
-- [ ] The expected-failure mark on "shows a chip (words only) when the search model is broken" (`src/features/asset-library/services/search-feedback-broken-review.test.ts`) is removed, and the test passes.
+- [x] The Assets screen shows the damaged-model hint after a restart (test on the hint view)
+- [x] The expected-failure marks on "the failed build pushes a status event that says the model is broken" and "a search that first hits the load failure pushes the broken status" (`src/main/services/library-search/search-runtime-broken-push-review.test.ts`) are removed, and the tests pass.
+- [x] The expected-failure mark on "shows a chip (words only) when the search model is broken" (`src/features/asset-library/services/search-feedback-broken-review.test.ts`) is removed, and the test passes.
+
+## Fix (worker 19, 2026-12-06)
+- Main: `LibrarySearchRuntime.markBroken()` (used by both the failed build/sync and the first search that hits the load failure) pushes one `status` event the first time the (library, model) is marked broken; a broken status always reports `building: false` (the run that found the damage is still ending when the push is read). Repeated polls and searches push nothing more.
+- Assets: `searchMarkerView` shows the chip while `modelBroken` is set, in any mode (so on a fresh start, where the mode is Basic, too): the muted "Basic" chip, whose tooltip (now also its aria-label) reads "Library search: Basic (the search model is damaged — download it again) — words only · smart search is off until the search model is downloaded again (AI Models)".
+- Tests: both runtime review tests and the chip review test pass as normal tests; new "pushes the broken status once, not building" and "the damaged-model hint on Assets after a restart" (`search-feedback.test.ts`).
+- Not checked in the running app: the laptop has no damaged model and models are not to be touched here. Re-check on the Vagon machine when convenient (Hasan: can wait): with the 20 MB truncated e5 copy, an Assets screen that is open when the damage is found switches to the muted "Basic" chip with the damaged-model tooltip, and after a restart the chip is there.

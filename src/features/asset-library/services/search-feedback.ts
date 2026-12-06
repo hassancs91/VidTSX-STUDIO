@@ -13,15 +13,19 @@ export interface SearchMarkerView {
 }
 
 /**
- * The chip by the search box. No chip in Basic mode (or before the status is read). In a Smart
- * mode the chip reads "Smart" until the answer for the current search says it ran words only;
- * then it reads "Basic".
+ * The chip by the search box. No chip in Basic mode (or before the status is read), except
+ * while the search model is damaged (T90): then the chip reads "Basic" in the muted tone and its
+ * tooltip says why and to download the model again — on a fresh start too, where the mode is
+ * already Basic. In a Smart mode the chip reads "Smart" until the answer for the current search
+ * says it ran words only; then it reads "Basic".
  */
 export function searchMarkerView(
-  status: Pick<LibrarySearchStatus, 'mode'> | null,
+  status: Pick<LibrarySearchStatus, 'mode' | 'modelBroken'> | null,
   result: Pick<LibrarySearchResult, 'ran'> | null
 ): SearchMarkerView | null {
-  if (!status || status.mode === 'basic') return null;
+  if (!status) return null;
+  if (status.modelBroken === true) return { label: 'Basic', degraded: true };
+  if (status.mode === 'basic') return null;
   const degraded = result !== null && result.ran === 'basic';
   return { label: degraded ? 'Basic' : 'Smart', degraded };
 }

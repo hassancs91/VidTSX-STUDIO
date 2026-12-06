@@ -42,7 +42,7 @@ beforeEach(() => {
 });
 
 describe('a damaged search model reaches an open Assets screen (T90)', () => {
-  it.fails('the failed build pushes a status event that says the model is broken', async () => {
+  it('the failed build pushes a status event that says the model is broken', async () => {
     const rt = make();
     rt.status(); // the screen's first read: Smart, building — starts the build that fails
     await settle();
@@ -50,10 +50,25 @@ describe('a damaged search model reaches an open Assets screen (T90)', () => {
     expect(pushed.at(-1)?.status.modelBroken).toBe(true);
   });
 
-  it.fails('a search that first hits the load failure pushes the broken status', async () => {
+  it('a search that first hits the load failure pushes the broken status', async () => {
     const rt = make();
     await rt.search({ query: 'owl' });
     const pushed = events.filter((e): e is Extract<LibrarySearchEvent, { type: 'status' }> => e.type === 'status');
     expect(pushed.at(-1)?.status.modelBroken).toBe(true);
+  });
+});
+
+describe('the broken-status push, once (T90 fix)', () => {
+  it('pushes the broken status once, not building, however often the screen asks', async () => {
+    const rt = make();
+    rt.status();
+    await settle();
+    await rt.search({ query: 'owl' });
+    rt.status();
+    await settle();
+    const pushed = events.filter((e): e is Extract<LibrarySearchEvent, { type: 'status' }> => e.type === 'status');
+    expect(pushed).toHaveLength(1);
+    expect(pushed[0].status.mode).toBe('basic');
+    expect(pushed[0].status.vectors.building).toBe(false);
   });
 });

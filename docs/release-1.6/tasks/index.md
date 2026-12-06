@@ -107,6 +107,6 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T87 | Local speech-to-text keeps only the first ~30 s of a file     | M1        | fix    | none                              | done   | review T05, medium-low |
 | T88 | Local LLM and voice-model failures unlogged, raw text shown   | M1        | fix    | none                              | done   | review T05, low |
 | T89 | Broken search model: raw tooltip, "building 0 / 0" forever    | M1        | fix    | none                              | done   | review T05, low |
-| T90 | Damaged search model never reaches the Assets screen        | M1        | fix    | none                              | todo   | review T05, low |
+| T90 | Damaged search model never reaches the Assets screen        | M1        | fix    | none                              | done   | review T05, low |
 | T91 | Long-prompt hint says 5x slower; the T4 measures ~1.4x        | M1        | fix    | none                              | done   | review T05, low |
 | T92 | TTS failure logs [object Object]; missing engine = "broken file" | M1     | fix    | none                              | todo   | review T05, low |

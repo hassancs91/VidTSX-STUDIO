@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LibrarySearchMode } from '@shared/types/library-search';
+import { searchMarkerTitle } from '@shared/library-search-text';
 import { emptyGridMessage, searchMarkerView } from './search-feedback';
 
 const status = (mode: LibrarySearchMode) => ({ mode });
@@ -44,5 +45,30 @@ describe('emptyGridMessage — the text of an empty Assets grid (X-L2a)', () => 
     expect(message.title).toBe('No files match.');
     expect(message.title).not.toContain('yet');
     expect(message.kind === 'no-match' ? message.hint : '').toBe('Try other words or clear the filter.');
+  });
+});
+
+describe('the damaged-model hint on Assets after a restart (T90)', () => {
+  // A fresh start with a damaged model: main answers mode Basic + modelBroken.
+  const restarted = {
+    mode: 'basic' as const,
+    choice: 'auto' as const,
+    modelId: 'multilingual-e5-small',
+    modelDownloaded: true,
+    modelBytes: 135_392_016,
+    modelBroken: true,
+    vectors: { ready: 0, total: 0, building: false },
+  };
+
+  it('shows the muted "Basic" chip, whose tooltip says the model is damaged and to download it again', () => {
+    expect(searchMarkerView(restarted, null)).toEqual({ label: 'Basic', degraded: true });
+    const title = searchMarkerTitle(restarted, null);
+    expect(title).toContain('the search model is damaged');
+    expect(title).toContain('downloaded again (AI Models)');
+    expect(title).not.toContain('building');
+  });
+
+  it('keeps the chip after a words-only search answer', () => {
+    expect(searchMarkerView(restarted, { ran: 'basic' })).toEqual({ label: 'Basic', degraded: true });
   });
 });

@@ -102,8 +102,8 @@ export class LibrarySearchRuntime {
       enabled: () => this.smartOn(),
       debounceMs: deps.syncDebounceMs,
       onError: (err) => {
-        if (isModelLoadFailure(err)) this.broken = this.keyOf(this.deps.readSettings().modelId);
         deps.onError?.(err);
+        if (isModelLoadFailure(err)) this.markBroken();
       },
     });
   }
@@ -122,7 +122,8 @@ export class LibrarySearchRuntime {
       modelId: s.modelId,
       modelDownloaded,
       modelBytes: this.deps.modelBytes(s.modelId) ?? 0,
-      vectors: { ready: known?.ready ?? 0, total: known?.total ?? 0, building: this.isBuilding() },
+      // a broken model builds nothing (the run that found the damage is ending as this is read)
+      vectors: { ready: known?.ready ?? 0, total: known?.total ?? 0, building: !broken && this.isBuilding() },
     };
   }
 
@@ -140,8 +141,8 @@ export class LibrarySearchRuntime {
       ...(request.rerank === true && !removing && this.reranker ? { reranker: this.reranker } : {}),
     });
     if (!broken && result.ran === 'basic' && result.degraded && isModelLoadFailure(result.degraded)) {
-      this.broken = this.keyOf(this.deps.readSettings().modelId);
       this.deps.onError?.(new Error(result.degraded));
+      this.markBroken();
     }
     if (!removing && !this.isBroken() && result.vectors && result.vectors.ready < result.vectors.total && !this.isBuilding()) this.buildInBackground();
     return this.isBroken() && result.degraded ? { ...result, degraded: 'search model damaged' } : result;
@@ -177,6 +178,14 @@ export class LibrarySearchRuntime {
     if (root !== this.deps.libraryRoot()) return;
     this.indexGeneration += 1;
     this.sync.schedule();
+  }
+
+  /** T89 + T90: marks the current (library, model) broken and, the first time, tells an open Assets screen. */
+  private markBroken(): void {
+    const key = this.keyOf(this.deps.readSettings().modelId);
+    if (this.broken === key) return;
+    this.broken = key;
+    this.pushStatus();
   }
 
   private pushStatus(): LibrarySearchStatus {
