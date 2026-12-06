@@ -12,5 +12,11 @@ Found by review T05 (worker 16, 2026-12-06, real app on the Vagon T4). The multi
 A model that fails to load is reported as broken: the status says so (not "building"), the marker's tooltip says in plain words that smart search is off because the search model is damaged and should be downloaded again, and builds are not retried until the model changes. The log keeps the engine's detail once.
 
 ## Done when
-- [ ] A test: after a model-load failure, status no longer reports building and a second status call does not start another build
-- [ ] The expected-failure mark on "the tooltip carries no raw engine text or file path" (`src/shared/library-search-text-review.test.ts`) is removed, and the test passes.
+- [x] A test: after a model-load failure, status no longer reports building and a second status call does not start another build
+- [x] The expected-failure mark on "the tooltip carries no raw engine text or file path" (`src/shared/library-search-text-review.test.ts`) is removed, and the test passes.
+
+## Fix (worker 17, 2026-12-06)
+`LibrarySearchRuntime` marks the (library, model) broken when a build or a search fails with an onnxruntime model-load error (`isModelLoadFailure`). While broken, status answers `mode: basic`, `modelBroken: true`, never building, and starts no build (status polls, searches and index writes alike); searches run words only with the plain reason "search model damaged" and never ask the engine. A download (or delete) of the model lifts the mark. The tooltip and the Settings label say in plain words that the search model is damaged and to download it again; any other engine text in `degraded` is replaced by a plain reason (`plainDegradedReason`).
+
+## Re-check on the Vagon GPU machine
+- With the 20 MB truncated e5 copy: the Assets marker tooltip says the search model is damaged and to download it again, status reports `modelBroken: true` and is not "building", the log has one warn line in a minute of polling, and downloading the model again brings Smart back.

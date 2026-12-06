@@ -59,4 +59,6 @@ export interface LibrarySearchStatus {
   modelDownloaded: boolean;
   modelBytes: number;
   vectors: { ready: number; total: number; building: boolean };
+  /** T89: the search model failed to load (a damaged file): Smart is off until the model changes. */
+  modelBroken?: boolean;
 }

@@ -60,6 +60,19 @@ export interface LibrarySearchRuntimeDeps {
   onError?: (err: unknown) => void;
 }
 
+/** T89: an engine failure that means the model file itself is damaged (onnxruntime could not load it). */
+export function isModelLoadFailure(err: unknown): boolean {
+  const text = err instanceof Error ? err.message : String(err);
+  return /load model from|protobuf parsing failed|invalid_protobuf|invalid model|model file/i.test(text);
+}
+
+/** T89: while the search model is known to be damaged, Smart answers Basic without asking the engine. */
+const MODEL_BROKEN: SemanticRanker = {
+  rank: async () => {
+    throw new Error('search model damaged');
+  },
+};
+
 /** LS-r5: while the search model's files are being deleted, Smart answers Basic — and the engine child is never asked. */
 const MODEL_BEING_REMOVED: SemanticRanker = {
   rank: async () => {
@@ -77,6 +90,8 @@ export class LibrarySearchRuntime {
   private readonly reranker: LibraryReranker | null;
   /** Bumped by every index write of the current library — part of the rerank cache key (LS-r7). */
   private indexGeneration = 0;
+  /** T89: the (root, model) key whose model failed to load; no build is retried for it until the model changes. */
+  private broken: string | null = null;
 
   constructor(private readonly deps: LibrarySearchRuntimeDeps) {
     this.engine = deps.createEngine((state) => this.vectorsChanged(state));
@@ -86,17 +101,22 @@ export class LibrarySearchRuntime {
       loadEntries: deps.loadEntries,
       enabled: () => this.smartOn(),
       debounceMs: deps.syncDebounceMs,
-      onError: deps.onError,
+      onError: (err) => {
+        if (isModelLoadFailure(err)) this.broken = this.keyOf(this.deps.readSettings().modelId);
+        deps.onError?.(err);
+      },
     });
   }
 
   status(): LibrarySearchStatus {
     const s = this.deps.readSettings();
     const modelDownloaded = this.deps.isModelDownloaded(s.modelId);
-    const mode = resolveSearchMode(s.choice, modelDownloaded).run;
+    const broken = this.isBroken();
+    const mode = broken ? 'basic' : resolveSearchMode(s.choice, modelDownloaded).run;
     const known = this.vectors && this.vectors.key === this.keyOf(s.modelId) ? this.vectors : null;
     if (!known && mode !== 'basic' && !this.isBuilding() && !this.isRemoving()) this.buildInBackground();
     return {
+      ...(broken ? { modelBroken: true } : {}),
       mode,
       choice: s.choice,
       modelId: s.modelId,
@@ -108,18 +128,23 @@ export class LibrarySearchRuntime {
 
   async search(request: LibrarySearchRequest): Promise<LibrarySearchResult> {
     const removing = this.isRemoving();
+    const broken = this.isBroken();
     const result = await searchLibrary(request, {
       loadEntries: this.deps.loadEntries,
       settings: () => {
         const s = this.deps.readSettings();
         return { choice: s.choice, modelId: s.modelId, modelDownloaded: this.deps.isModelDownloaded(s.modelId) };
       },
-      semantic: removing ? MODEL_BEING_REMOVED : this.engine,
+      semantic: removing ? MODEL_BEING_REMOVED : broken ? MODEL_BROKEN : this.engine,
       // only the Assets box's settled query asks; `searchLibrary` applies it only under the smart-rerank choice
       ...(request.rerank === true && !removing && this.reranker ? { reranker: this.reranker } : {}),
     });
-    if (!removing && result.vectors && result.vectors.ready < result.vectors.total && !this.isBuilding()) this.buildInBackground();
-    return result;
+    if (!broken && result.ran === 'basic' && result.degraded && isModelLoadFailure(result.degraded)) {
+      this.broken = this.keyOf(this.deps.readSettings().modelId);
+      this.deps.onError?.(new Error(result.degraded));
+    }
+    if (!removing && !this.isBroken() && result.vectors && result.vectors.ready < result.vectors.total && !this.isBuilding()) this.buildInBackground();
+    return this.isBroken() && result.degraded ? { ...result, degraded: 'search model damaged' } : result;
   }
 
   /** Stores the patch (an unknown model id is refused), pushes and returns the new status. */
@@ -135,6 +160,7 @@ export class LibrarySearchRuntime {
   modelChanged(change: EmbeddingModelChange): void {
     if (change.change !== 'downloaded' && change.modelId === this.removing) this.removing = null;
     if (change.modelId !== this.deps.readSettings().modelId) return;
+    this.broken = null; // a new download (or a delete) of the model: try it again
     if (change.change === 'downloaded' && this.smartOn()) this.buildInBackground();
     this.pushStatus();
   }
@@ -161,11 +187,15 @@ export class LibrarySearchRuntime {
 
   private smartOn(): boolean {
     const s = this.deps.readSettings();
-    return !this.isRemoving() && resolveSearchMode(s.choice, this.deps.isModelDownloaded(s.modelId)).run !== 'basic';
+    return !this.isRemoving() && !this.isBroken() && resolveSearchMode(s.choice, this.deps.isModelDownloaded(s.modelId)).run !== 'basic';
   }
 
   private isRemoving(): boolean {
     return this.removing !== null && this.removing === this.deps.readSettings().modelId;
+  }
+
+  private isBroken(): boolean {
+    return this.broken !== null && this.broken === this.keyOf(this.deps.readSettings().modelId);
   }
 
   private isBuilding(): boolean {
