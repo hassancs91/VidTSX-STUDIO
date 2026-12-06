@@ -20,3 +20,7 @@ No text can crash the app. Empty or whitespace-only text, and text the chosen vo
 
 ## Re-check on the Vagon GPU machine
 - In the real app, `audioTtsGenerate` with empty text and with Arabic text to "VITS LJSpeech (EN)" each answer a plain message, the app stays up, and the log has a "Text-to-speech refused" warn line. Also try an English word the lexicon lacks.
+
+## Re-check result (worker 18, 2026-12-06, Vagon T4)
+- PASS (dev app on the VM: sherpa-onnx is excluded from packaged builds by electron-builder.yml): VITS LJSpeech loaded; "" and "   " → "There is no text to read. Type some text and try again."; Arabic text and "Zyxqvt Brrmph" → "This voice can't read this text. Pick a voice for its language."; the app stayed up after each; "Hello Zyxqvt world" spoke the known words (0.8 s); a normal sentence spoke afterwards. Log: four "Text-to-speech refused" warn lines (codes empty-text / unsayable-text, text length, model id).
+- Finding: the other failure line, "Text-to-speech failed", logs `[object Object]` instead of its detail (seen in the installed app) — T92.

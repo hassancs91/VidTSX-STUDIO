@@ -18,3 +18,6 @@ Offline Whisper models transcribe the whole file: the audio is cut into pieces o
 
 ## Re-check on the Vagon GPU machine
 - Transcribe the 590 s file with sherpa offline Whisper (tiny.en): the text must cover the whole talk and segment times must run to the end.
+
+## Re-check result (worker 18, 2026-12-06, Vagon T4)
+- PASS (dev app on the VM): Whisper Tiny EN, speech-10min.m4a (589.7 s) → 83 segments, 785 words / 4,274 characters in 43 s; first segment at 0 s, last ends at 589.06 s, no gap over 5 s, every 30 s window has text (13-69 words).

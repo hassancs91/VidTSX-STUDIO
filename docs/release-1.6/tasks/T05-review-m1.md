@@ -42,8 +42,9 @@ MOSS-Image against plan step 0 and decision D1. Try: a companion file deleted af
 - Screens: Assets (search results) at 1440x900 and 960x600 — no overflow, readable, Smart marker visible. Not looked at: the hidden LLM/voice screens.
 - Rules: Error handling fails (T86, T88, T89); Input validation fails for TTS text (T86); Structured logs: library search logs failures at warn with detail, local LLM and voice engine log none (T88).
 
-## Not yet reviewed
-- A packaged installer: blocked by T83 (only the `win-unpacked` folder was smoke-tested).
-
-## Not yet reviewed — needs the Vagon GPU machine
-- Re-checks for T83 (installer) and T84 once fixed (and T86/T87 once fixed).
+## Review (worker 18, 2026-12-06) — on the Vagon GPU machine; closes the review
+- VM worktree moved to release-1.5.3 @ c0f1aaca (git bundle, nothing pushed); clean `npm ci` + `npm run build` + full `electron-builder --win --publish never`: after-pack check ok (sharp, transformers, onnxruntime), NSIS installer 423 MB built.
+- Installer: installed silently for a new standard account, launched the installed app on its own profile, Smart search once in the Assets screen (e5 downloaded in the app, 51/51 vectors, meaning queries hit, chip "Smart"). T83 holds.
+- Re-checks against real models: T84 PASS (installed app: Incomplete rows for a cut model and a cut tokenizer, "Download again" restores the tokenizer, Generate names the file, `outputTail` logged for a custom cut model); T86, T87, T88 PASS (dev app: sherpa-onnx and node-llama-cpp are not in packaged builds); T89 mostly PASS; T85's hint shows at 1440x900 and 960x600, but its 5× estimate is off (measured ≈ 1.4×).
+- Findings (fix tasks): T90 low (a damaged search model never reaches the Assets screen: stale "Smart … building 0 / 0" tooltip, no chip after a restart), T91 low (long-prompt hint says 5×, the T4 measures 1.4×), T92 low ("Text-to-speech failed" logs [object Object]; a voice engine missing from the build is reported as a broken file). Rules: Structured logs and Error handling fail for T92; Error handling for T90.
+- Not covered: the interactive installer pages, uninstall, the update path; the AI › Image rows at 1440x900 (seen at the VM window's 1184x761); the hidden LLM and voice screens (driven through their IPC calls).

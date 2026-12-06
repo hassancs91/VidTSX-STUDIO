@@ -21,3 +21,7 @@ New `src/main/services/local-model-messages.ts` holds the plain messages. `handl
 
 ## Re-check on the Vagon GPU machine
 - Load a truncated GGUF while a working model is loaded: the plain message shows, the log has a "Local LLM load failed" warn line, and the working model answers a chat afterwards. Load a voice model that is not downloaded: plain message, warn line, the loaded voice still speaks.
+
+## Re-check result (worker 18, 2026-12-06, Vagon T4)
+- PASS (dev app on the VM: node-llama-cpp is excluded from packaged builds): SmolLM2 360M loaded (Vulkan, Tesla T4), "Paris"; loading the 40 MB truncated qwen2.5-0.5b copy → "This model couldn't be loaded. The file may be incomplete: delete it and download it again.", status still smollm2, chat afterwards "Rome"; log: "Local LLM load failed" warn with model id + "Failed to load model". Not-downloaded voice (piper amy) → "This model isn't downloaded yet. Download it first.", warn "Refused voice model load: not downloaded", the loaded VITS voice still spoke; same for a not-downloaded STT model.
+- Finding (in T92): in the installed app, where the voice engine is not shipped, loading a downloaded voice says "The file may be incomplete: delete it and download it again" (log: "sherpa-onnx-node is not available") — advice that would make a user delete a good file.

@@ -20,3 +20,7 @@ Local MOSS-Image models carry `slowWithLongPrompt` (set by `LocalSdImageProvider
 
 ## Re-check on the Vagon GPU machine
 - Time a long-prompt (about 8,000 characters) MOSS image after the fix, record it in docs/release-1.6/moss-image-measurements.md, and check the hint's estimate against it (adjust the factor in long-prompt-hint.ts if it is off). Look at the hint in Image Studio at 1440x900.
+
+## Re-check result (worker 18, 2026-12-06, Vagon T4)
+- Hint PASS on screen: Image Studio, MOSS selected, 8,000-character prompt → "Long prompt (8,000 characters): this model gets slower as the prompt grows. Expect about 5× the usual time. Shorten the prompt to keep it fast." under the prompt box; readable at 1440x900 and 960x600, no overflow.
+- Estimate FAILS: re-timed in the installed app (warm cache, 1024², seed 42, nothing moved): 12 steps 90.1 s (80 characters) vs 120.5 s (8,000 characters, twice); 4 steps 38.2 s vs 49.7 s. Per step 6.5 s vs 8.85 s (≈ 1.4×), ≈ 336 s vs ≈ 457 s at 50 steps. Worker 15's 28 s per step did not reproduce. Recorded in docs/release-1.6/moss-image-measurements.md; new task T91.

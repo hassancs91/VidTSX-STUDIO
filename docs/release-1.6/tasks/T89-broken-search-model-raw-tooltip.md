@@ -20,3 +20,7 @@ A model that fails to load is reported as broken: the status says so (not "build
 
 ## Re-check on the Vagon GPU machine
 - With the 20 MB truncated e5 copy: the Assets marker tooltip says the search model is damaged and to download it again, status reports `modelBroken: true` and is not "building", the log has one warn line in a minute of polling, and downloading the model again brings Smart back.
+
+## Re-check result (worker 18, 2026-12-06, Vagon T4)
+- Mostly PASS, in the installed app (newuser18's own profile, 20 MB truncated e5 copy, real file moved aside to C:/vidtsx/r18/aside): status `mode: basic, modelBroken: true`, `building: false` over a minute of polling; searches run words only with `degraded: "search model damaged"`; one "Library search vector sync failed" warn line in total; the Settings window row reads "Now: Basic (the search model is damaged — download it again) · vectors no vectors yet"; `embeddingModelDownload` brought Smart back (51/51, chip "Smart").
+- Finding T90: the Assets screen that was open when the damage was found keeps the start-up status — tooltip "Library search: Smart (auto) — words + meaning · vectors building 0 / 0 · this search ran words only: the search model is damaged — download it again"; after a restart (or reload) the status is Basic, so the Assets chip is hidden and nothing on Assets says the model is damaged.

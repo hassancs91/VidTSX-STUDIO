@@ -23,3 +23,7 @@ Proof on the laptop (D:, 8 GB renderer heap): `npm run build` then `npx electron
 
 ## Re-check on the Vagon GPU machine
 - Build the full installer (`npx electron-builder --win --publish never` on a clean `npm ci`), install it on the clean machine, launch it, and run library search's Smart mode once (the sharp + onnxruntime path).
+
+## Re-check result (worker 18, 2026-12-06, Vagon T4)
+- PASS. release-1.5.3 @ c0f1aaca on the VM: clean `npm ci` + `npm run build` + `npx electron-builder --win --publish never` all exit 0; the log has "after-pack-check: ok, 137 builder-library packages unpacked" and "after-pack-check: ok, library-search embedding runtime ships (transformers + onnxruntime-node + sharp)". Installer VidTSX-Studio-Setup-1.5.2.exe (423 MB; version bump is the release step) installed silently (`/S`, ~4 min) for a NEW standard account (newuser18), launched from its Start-menu location on its own default profile: Home loads. Smart search once: multilingual-e5-small downloaded in the app (118 MB), 51 seeded sfx/music files indexed, vectors 51/51 in 4 s; on the Assets screen "night bird" → owl-hoot rank 1, "turning a book leaf" → page-flip rank 1, chip "Smart", no warn/error lines from search in the log.
+- Not covered: the interactive (non-silent) installer pages, uninstall, and the update path.
