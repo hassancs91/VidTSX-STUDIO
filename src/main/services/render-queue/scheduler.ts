@@ -4,6 +4,7 @@
 //
 // Pure apart from its deps, so every rule here is tested without Electron.
 
+import { plainRenderError } from './plain-render-error';
 import type { RenderPhase, RenderQueueJob } from '../../../shared/ipc/types';
 import type { RenderJobOutcome, RenderJobSink } from './run-render-job';
 import { isFinishedStatus } from './job-store';
@@ -233,13 +234,14 @@ export class RenderQueueScheduler {
       totalFrames,
       outputPath: outcome.outputPath ?? job.outputPath,
       fileSize: outcome.fileSize,
-      error: status === 'error' ? outcome.error || 'The render failed.' : job.error,
+      error: status === 'error' ? plainRenderError(outcome.error) : job.error,
       message: outcome.message,
       reportPath: outcome.reportPath,
       completedAt: job.completedAt ?? this.deps.now(),
     };
     this.deps.store.put(finished);
-    if (status === 'error') this.deps.log?.error('Render job failed', finished.error, { jobId: id });
+    // The row has the plain message; the log keeps the engine's whole text (T100).
+    if (status === 'error') this.deps.log?.error('Render job failed', outcome.error, { jobId: id, shown: finished.error });
     else this.deps.log?.info('Render job ended', { jobId: id, status });
     this.deps.emit.complete({
       jobId: id,

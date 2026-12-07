@@ -10,4 +10,4 @@ The scheduler stores `outcome.error` exactly as the engine (Remotion, the bundle
 The row shows a plain message (what failed and what to try); the full engine text, with any stack, goes to the log with the job id. Known engine errors keep their useful first line (for example "Could not find composition with ID ...").
 
 ## Done when
-- [ ] The expected-failure mark on "shows a plain message without the stack trace" (`src/main/services/render-queue/scheduler-error-text-review.test.ts`) is removed, and the test passes.
+- [x] The expected-failure mark on "shows a plain message without the stack trace" (`src/main/services/render-queue/scheduler-error-text-review.test.ts`) is removed, and the test passes.

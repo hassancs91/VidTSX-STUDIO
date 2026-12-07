@@ -15,7 +15,7 @@ function memoryStore(): JobStoreLike {
 const RAW = 'TypeError: Cannot read properties of undefined (reading \'map\')\n    at Shot (http://localhost:3100/bundle.js:120:17)\n    at renderWithHooks (http://localhost:3100/bundle.js:9:1)';
 
 describe('a failed render on the row (review T12)', () => {
-  it.fails('shows a plain message without the stack trace', async () => {
+  it('shows a plain message without the stack trace', async () => {
     const store = memoryStore();
     const queue = new RenderQueueScheduler({
       store,
