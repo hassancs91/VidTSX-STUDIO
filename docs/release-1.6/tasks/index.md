@@ -29,7 +29,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T09 | Studio exports run from the main-process queue           | M2        | build  | T08                               | done   |                    |
 | T10 | Agent renders follow the queue directly                  | M2        | build  | T08                               | done   |                    |
 | T11 | Jobs survive a restart                                   | M2        | build  | T08                               | done   |                    |
-| T12 | Review milestone 2                                       | M2        | review | T08, T09, T10, T11, T93           | todo   | waits on T93       |
+| T12 | Review milestone 2                                       | M2        | review | T08, T09, T10, T11                | done   | worker 26: T94-T103 |
 | T13 | Spike: can a running render be paused?                   | M3        | build  | T12                               | todo   |                    |
 | T14 | Limits: renders at once and cores left free              | M3        | build  | T12                               | todo   |                    |
 | T15 | Light jobs run beside a heavy render                     | M3        | build  | T14                               | todo   |                    |
@@ -110,4 +110,14 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T90 | Damaged search model never reaches the Assets screen        | M1        | fix    | none                              | done   | review T05, low |
 | T91 | Long-prompt hint says 5x slower; the T4 measures ~1.4x        | M1        | fix    | none                              | done   | review T05, low |
 | T92 | TTS failure logs [object Object]; missing engine = "broken file" | M1     | fix    | none                              | done   | review T05, low |
-| T93 | Decide on two new tar advisories (dependency scan red)  | M2        | you    | none                              | todo   | found by worker 21 |
+| T93 | Decide on two new tar advisories (dependency scan red)  | M2        | you    | none                              | skipped | needs Hasan a or b; scan red until then |
+| T94 | Agent render retried from the Queue screen is never filed | M2       | fix    | none                              | todo   | review T12, medium |
+| T95 | Damaged render-queue database stops the app from opening  | M2        | fix    | none                              | todo   | review T12, medium |
+| T96 | Two renders of one composition in one second share a file | M2        | fix    | none                              | todo   | review T12, medium |
+| T97 | Finished renders kept twice; "cleared" lives in the window | M2       | fix    | none                              | todo   | review T12, medium-low |
+| T98 | A normal quit during a render counts as a crash           | M2        | fix    | none                              | todo   | review T12, low |
+| T99 | Retry keeps restart count; double Retry shows job waiting | M2        | fix    | none                              | todo   | review T12, low |
+| T100 | Failed render shows the engine's raw error text on the row | M2      | fix    | none                              | todo   | review T12, low |
+| T101 | Queue listener that throws is swallowed with no log line  | M2       | fix    | none                              | todo   | review T12, low |
+| T102 | agent-service.ts grew to 472 lines with the render code   | M2       | fix    | none                              | todo   | review T12, low |
+| T103 | Main window has no minimum size                           | M2       | fix    | none                              | todo   | review T12, low |
