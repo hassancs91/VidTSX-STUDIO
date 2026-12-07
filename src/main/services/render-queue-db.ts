@@ -28,15 +28,28 @@ export function getDb(): Database.Database {
     // mkdir is best-effort; the Database constructor will surface a real failure.
   }
 
-  db = new Database(getDbPath());
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
-  db.pragma('synchronous = NORMAL');
+  const opened = new Database(getDbPath());
+  try {
+    opened.pragma('journal_mode = WAL');
+    opened.pragma('foreign_keys = ON');
+    opened.pragma('synchronous = NORMAL');
 
-  // Schema lives in migration files (render-queue/migrations); a 1.5.3 file
-  // carries no version and starts at migration 1, which is a no-op for it.
-  runMigrations(db);
+    // Schema lives in migration files (render-queue/migrations); a 1.5.3 file
+    // carries no version and starts at migration 1, which is a no-op for it.
+    runMigrations(opened);
+  } catch (err) {
+    // A damaged file (or a failed migration) is never kept half-open: the next
+    // call tries again, so "Try again" works once the file is put right (T95).
+    // The file itself is left where it is for the user to keep or remove.
+    try {
+      opened.close();
+    } catch {
+      // Already unusable; nothing more to release.
+    }
+    throw err;
+  }
 
+  db = opened;
   return db;
 }
 

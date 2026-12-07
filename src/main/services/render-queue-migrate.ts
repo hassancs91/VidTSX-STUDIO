@@ -72,6 +72,25 @@ export async function migrateRenderQueue(): Promise<void> {
   await importHistory(db);
 }
 
+/**
+ * The startup step: never lets a render-queue database that cannot be opened
+ * or migrated stop the app from opening (T95). The failure is logged with its
+ * detail; the Queue screen then shows its error state and submits are refused
+ * with a plain message, because every queue call reads the same database.
+ * Returns whether the queue database is usable.
+ */
+export async function migrateRenderQueueAtStartup(
+  migrate: () => Promise<void> = migrateRenderQueue,
+): Promise<boolean> {
+  try {
+    await migrate();
+    return true;
+  } catch (err) {
+    log.error('The render queue database could not be opened or migrated; the app opens without it', err);
+    return false;
+  }
+}
+
 async function importQueue(db: import('better-sqlite3').Database): Promise<void> {
   const filePath = legacyQueuePath();
 

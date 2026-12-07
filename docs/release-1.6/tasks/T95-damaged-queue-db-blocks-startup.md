@@ -11,5 +11,5 @@ Found by review T12 (worker 26, 2026-12-07), in the built app on an isolated pro
 A render-queue database that cannot be opened or migrated never stops the app from opening. The failure is logged with detail, the Queue screen shows its error state ("The render queue could not be read." with Try again), and submits are refused with a plain message. The damaged file is not deleted silently; if the fix sets it aside and starts a fresh one, the user is told.
 
 ## Done when
-- [ ] A test: a migration that throws leaves the app able to open and the failure logged
-- [ ] The expected-failure mark on "a damaged render-queue database still lets the app open, and the Queue screen says it could not be read" (`e2e/review-t12-queue-screen.spec.ts`) is removed, and the test passes.
+- [x] A test: a migration that throws leaves the app able to open and the failure logged
+- [x] The expected-failure mark on "a damaged render-queue database still lets the app open, and the Queue screen says it could not be read" (`e2e/review-t12-queue-screen.spec.ts`) is removed, and the test passes.

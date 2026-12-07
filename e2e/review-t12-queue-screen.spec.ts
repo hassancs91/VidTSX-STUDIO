@@ -61,7 +61,7 @@ test.fail('finished rows cleared in main leave the Queue screen too', async () =
   }
 });
 
-test.fail('a damaged render-queue database still lets the app open, and the Queue screen says it could not be read', async () => {
+test('a damaged render-queue database still lets the app open, and the Queue screen says it could not be read', async () => {
   test.setTimeout(300_000);
   const profile = mkdtempSync(join(tmpdir(), 'vidtsx-review-baddb-'));
   mkdirSync(join(profile, 'render-queue'), { recursive: true });

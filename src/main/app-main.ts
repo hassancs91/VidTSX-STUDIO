@@ -16,7 +16,7 @@ import { initLogging } from './services/log-init';
 import { migrateImageStudio } from './services/image-studio-migrate';
 import { migrateVideoStudio } from './services/video-studio-migrate';
 import { migrateTranscriptionProjects } from './services/transcription-projects-migrate';
-import { migrateRenderQueue } from './services/render-queue-migrate';
+import { migrateRenderQueueAtStartup } from './services/render-queue-migrate';
 import { migrateSettings, migrateProviderSettings } from './services/settings-migrate';
 import { migrateSensitiveSettings } from './services/settings-db';
 import { migrateAiUsage } from './services/ai-usage-migrate';
@@ -205,8 +205,9 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   // Migrate legacy per-project JSON files under transcription-projects/ into SQLite.
   await migrateTranscriptionProjects();
 
-  // Migrate legacy render-queue.json + render-history.json into SQLite.
-  await migrateRenderQueue();
+  // Migrate legacy render-queue.json + render-history.json into SQLite. A
+  // damaged queue database is logged and never stops the app opening (T95).
+  await migrateRenderQueueAtStartup();
 
   // Initialize flows projects DB (node-graph builder).
   await migrateFlowsProjects();
