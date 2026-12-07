@@ -1,35 +1,8 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Button } from '@shared/components';
 import { EmptyState } from '@renderer/components/EmptyState';
-import type { RenderCodec, RenderHistoryEntry, RenderQueueJob } from '@shared/ipc/types';
 import { useRenderQueue } from '../hooks/useRenderQueue';
-import { useRenderHistory } from '../hooks/useRenderHistory';
 import { RenderItem } from './RenderItem';
-
-const DISMISSED_STORAGE_KEY = 'render-queue:dismissed-output-paths';
-
-function normalizePath(p: string): string {
-  return p.replace(/\\/g, '/').toLowerCase();
-}
-
-function loadDismissed(): Set<string> {
-  try {
-    const raw = localStorage.getItem(DISMISSED_STORAGE_KEY);
-    if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? new Set<string>(parsed) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-function saveDismissed(set: Set<string>): void {
-  try {
-    localStorage.setItem(DISMISSED_STORAGE_KEY, JSON.stringify([...set]));
-  } catch {
-    // localStorage may be unavailable or full — dismissal stays in-memory only.
-  }
-}
 
 const PlayIcon = () => (
   <svg
@@ -46,77 +19,17 @@ const PlayIcon = () => (
   </svg>
 );
 
-function historyEntryToJob(entry: RenderHistoryEntry): RenderQueueJob {
-  const fileName =
-    entry.fileName ??
-    entry.outputPath.split(/[/\\]/).pop() ??
-    entry.outputPath;
-  return {
-    id: `history:${entry.outputPath}`,
-    fileName,
-    filePath: entry.filePath,
-    compositionId: '',
-    outputPath: entry.outputPath,
-    codec: (entry.codec as RenderCodec) ?? 'h264',
-    width: entry.width ?? 1920,
-    height: entry.height ?? 1080,
-    fps: 30,
-    scale: entry.scale ?? 1,
-    status: 'done',
-    progress: 100,
-    framesRendered: 0,
-    totalFrames: 0,
-    fileSize: entry.fileSize,
-    createdAt: entry.completedAt,
-    completedAt: entry.completedAt,
-  };
-}
-
 export function RenderScreen() {
   const { jobs, cancelJob, retryJob, clearCompleted, openFile, openFolder, loadState, notice, dismissNotice, reload: reloadQueue } =
     useRenderQueue();
-  const { entries, reload } = useRenderHistory();
-  const [dismissedPaths, setDismissedPaths] = useState<Set<string>>(() => loadDismissed());
-
-  const displayJobs = useMemo(() => {
-    const queueOutputs = new Set(
-      jobs.map((j) => j.outputPath).filter(Boolean)
-    );
-    const historyDerived = entries
-      .filter(
-        (e) =>
-          e.exists &&
-          e.outputPath &&
-          !queueOutputs.has(e.outputPath) &&
-          !dismissedPaths.has(normalizePath(e.outputPath))
-      )
-      .sort((a, b) => b.completedAt - a.completedAt)
-      .map(historyEntryToJob);
-    return [...jobs, ...historyDerived];
-  }, [jobs, entries, dismissedPaths]);
-
+  // Main's queue is the one record of what this screen lists (T97): a row
+  // cleared by any caller (this button, the tray, the door) is gone here too.
+  // Older finished renders stay in the Creator's Rendered tab (render history).
+  const displayJobs = jobs;
   const hasClearableJobs = useMemo(
-    () => displayJobs.some(
-      (j) => j.status === 'done' || j.status === 'error' || j.status === 'cancelled'
-    ),
-    [displayJobs]
+    () => displayJobs.some((j) => j.status === 'done' || j.status === 'error' || j.status === 'cancelled'),
+    [displayJobs],
   );
-
-  const handleClearCompleted = useCallback(() => {
-    const next = new Set(dismissedPaths);
-    for (const j of displayJobs) {
-      if (
-        (j.status === 'done' || j.status === 'error' || j.status === 'cancelled') &&
-        j.outputPath
-      ) {
-        next.add(normalizePath(j.outputPath));
-      }
-    }
-    setDismissedPaths(next);
-    saveDismissed(next);
-    clearCompleted();
-    setTimeout(reload, 50);
-  }, [displayJobs, dismissedPaths, clearCompleted, reload]);
 
   return (
     <div className="flex flex-col h-full">
@@ -129,7 +42,7 @@ export function RenderScreen() {
           Render queue
         </span>
         {hasClearableJobs && (
-          <Button variant="secondary" onClick={handleClearCompleted}>
+          <Button variant="secondary" onClick={clearCompleted}>
             Clear completed
           </Button>
         )}

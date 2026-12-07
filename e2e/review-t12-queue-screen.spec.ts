@@ -35,7 +35,7 @@ async function submit(page: Page, filePath: string, outputPath: string): Promise
   return res.job!.id;
 }
 
-test.fail('finished rows cleared in main leave the Queue screen too', async () => {
+test('finished rows cleared in main leave the Queue screen too', async () => {
   test.setTimeout(300_000);
   const profile = mkdtempSync(join(tmpdir(), 'vidtsx-review-clear-'));
   const tsx = join(profile, 'clear-short.tsx');

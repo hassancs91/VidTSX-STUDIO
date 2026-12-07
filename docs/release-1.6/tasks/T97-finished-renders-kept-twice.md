@@ -12,5 +12,5 @@ Found by review T12 (worker 26, 2026-12-07), in the built app.
 Main owns one record of what the Queue screen lists. Clearing finished rows through any caller removes them from every window and they stay removed after a restart; the window keeps no list of its own. Old history from 1.5.x either becomes queue rows once (a migration) or is shown in a clearly separate place.
 
 ## Done when
-- [ ] A test of the rule without the screen: after Clear finished, main's list for the Queue screen holds no finished render
-- [ ] The expected-failure mark on "finished rows cleared in main leave the Queue screen too" (`e2e/review-t12-queue-screen.spec.ts`) is removed, and the test passes.
+- [x] A test of the rule without the screen: after Clear finished, main's list for the Queue screen holds no finished render
+- [x] The expected-failure mark on "finished rows cleared in main leave the Queue screen too" (`e2e/review-t12-queue-screen.spec.ts`) is removed, and the test passes.
