@@ -120,4 +120,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T100 | Failed render shows the engine's raw error text on the row | M2      | fix    | none                              | done   | review T12, low; worker 27 |
 | T101 | Queue listener that throws is swallowed with no log line  | M2       | fix    | none                              | done   | review T12, low; worker 27 |
 | T102 | agent-service.ts grew to 472 lines with the render code   | M2       | fix    | none                              | done   | review T12, low; worker 27 |
-| T103 | Main window has no minimum size                           | M2       | fix    | none                              | todo   | review T12, low |
+| T103 | Main window has no minimum size                           | M2       | fix    | none                              | done   | review T12, low; worker 27 |

@@ -79,6 +79,8 @@ function TinySparkline({
 
 // ─── StatusBar ──────────���─────────────────────────────────────────
 
+// Below 1024 px wide the sparklines hide, so the bar fits the 800 px minimum
+// window (T103) with every number still shown.
 export function StatusBar() {
   const [version, setVersion] = useState<string>('');
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -104,7 +106,7 @@ export function StatusBar() {
 
   return (
     <div
-      className="h-12 bg-app-deep flex items-center px-3 gap-4"
+      className="h-12 bg-app-deep flex items-center px-3 gap-4 min-w-0 overflow-hidden"
       style={{ borderTop: '0.5px solid var(--color-border)' }}
     >
       <span className="text-text-dim font-mono" style={{ fontSize: '12px' }}>
@@ -129,7 +131,7 @@ export function StatusBar() {
       {current && (
         <div className="flex items-center gap-1.5">
           <span className="text-text-dim" style={{ fontSize: '11px' }}>CPU</span>
-          <TinySparkline data={cpuHistory} />
+          <span className="hidden lg:block"><TinySparkline data={cpuHistory} /></span>
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '34px', textAlign: 'right' }}>
             {current.cpuPercent}%
           </span>
@@ -140,7 +142,7 @@ export function StatusBar() {
       {current && (
         <div className="flex items-center gap-1.5">
           <span className="text-text-dim" style={{ fontSize: '11px' }}>RAM</span>
-          <TinySparkline data={ramHistory} />
+          <span className="hidden lg:block"><TinySparkline data={ramHistory} /></span>
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '34px', textAlign: 'right' }}>
             {ramPercent}%
           </span>
@@ -151,7 +153,7 @@ export function StatusBar() {
       {current && (
         <div className="flex items-center gap-1.5">
           <span className="text-text-dim" style={{ fontSize: '11px' }}>MEM</span>
-          <TinySparkline data={appRamHistory} max={Math.max(512, ...appRamHistory)} />
+          <span className="hidden lg:block"><TinySparkline data={appRamHistory} max={Math.max(512, ...appRamHistory)} /></span>
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '52px', textAlign: 'right' }}>
             {appRamMB} MB
           </span>
@@ -162,7 +164,7 @@ export function StatusBar() {
       {gpuAvailable && (
         <div className="flex items-center gap-1.5">
           <span className="text-text-dim" style={{ fontSize: '11px' }}>GPU</span>
-          <TinySparkline data={gpuHistory} />
+          <span className="hidden lg:block"><TinySparkline data={gpuHistory} /></span>
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '34px', textAlign: 'right' }}>
             {current!.gpu.usagePercent}%
           </span>

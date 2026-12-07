@@ -10,4 +10,4 @@ The main window reports a minimum size of 0×0 and can be dragged down to 200×2
 The main window has a minimum size at which every screen still works (no overflow, nothing cut off). 800×600 is the working default unless a screen needs more.
 
 ## Done when
-- [ ] The expected-failure mark on "the main window cannot be made smaller than 800 by 600" (`e2e/review-t12-queue-screen.spec.ts`) is removed, and the test passes.
+- [x] The expected-failure mark on "the main window cannot be made smaller than 800 by 600" (`e2e/review-t12-queue-screen.spec.ts`) is removed, and the test passes.

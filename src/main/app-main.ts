@@ -104,6 +104,9 @@ export function createMainWindow(): BrowserWindow {
     show: false,
     width: 1200,
     height: 800,
+    // Below this the screens are cut off (T103); every screen fits at 800x600.
+    minWidth: 800,
+    minHeight: 600,
     backgroundColor: '#1a1a1e',
     icon: iconPath,
     ...(isMac && {

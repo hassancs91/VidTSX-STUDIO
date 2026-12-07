@@ -80,7 +80,7 @@ test('a damaged render-queue database still lets the app open, and the Queue scr
 
 // 3. The main window has no minimum size (0 x 0): dragged down to 200 x 200,
 //    every screen is cut off. At 800 x 600 the Queue screen fits.
-test.fail('the main window cannot be made smaller than 800 by 600', async () => {
+test('the main window cannot be made smaller than 800 by 600', async () => {
   test.setTimeout(180_000);
   const profile = mkdtempSync(join(tmpdir(), 'vidtsx-review-minsize-'));
   const app = await launch(profile);
