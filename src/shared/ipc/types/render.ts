@@ -164,6 +164,68 @@ export interface RenderQueueJob {
   // time and avg FPS can be computed from actual render-start.
   startedAt?: number;
   completedAt?: number;
+  /** Who asked for it: the app today; outside callers later (PLAN step 5). */
+  source?: RenderJobSource;
+  /** 0 low, 1 normal, 2 high (PLAN step 2). */
+  priority?: number;
+  /** How many times the app closed while this job was rendering (PLAN step 1). */
+  restarts?: number;
+}
+
+export type RenderJobSource = 'app' | 'agent' | 'outside';
+
+/** What a window asks the main-process queue to render. Main picks the id
+ *  (unless an agent supplies its artifact's job id) and the default output path. */
+export interface RenderQueueSubmitRequest {
+  id?: string;
+  outputPath?: string;
+  filePath: string;
+  fileName: string;
+  bundleUrl?: string;
+  compositionId: string;
+  codec: RenderCodec;
+  width: number;
+  height: number;
+  fps: number;
+  crf?: number;
+  muted?: boolean;
+  scale?: number;
+  everyNthFrame?: number;
+  numberOfGifLoops?: number | null;
+  inputProps?: Record<string, unknown>;
+  transparent?: boolean;
+  cpuUsage?: string | null;
+  gpuBackend?: RenderGpuBackend;
+  hardwareAcceleration?: RenderHardwareAcceleration;
+  exportEngine?: ExportEngineId;
+  verifyAgainstEngine?: ExportEngineId;
+  exportSource?: import('../../studio/export-source').ExportSource;
+  source?: RenderJobSource;
+}
+
+export interface RenderQueueSubmitResponse {
+  success: boolean;
+  job?: RenderQueueJob;
+  error?: string;
+}
+
+export interface RenderQueueListResponse {
+  jobs: RenderQueueJob[];
+  error?: string;
+}
+
+export interface RenderQueueJobRequest {
+  id: string;
+}
+
+export interface RenderQueueActionResponse {
+  success: boolean;
+  error?: string;
+}
+
+/** Pushed to every window whenever a job is added, starts, ends or is cleared. */
+export interface RenderQueueChangedEvent {
+  jobs: RenderQueueJob[];
 }
 
 export interface RenderQueueSaveRequest {

@@ -7,71 +7,58 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const bundleComposition = vi.fn();
 const isCaptionComposition = vi.fn();
 
-vi.mock('electron', () => ({ shell: { openPath: vi.fn(), showItemInFolder: vi.fn() } }));
-vi.mock('../../logging/log-engine', () => ({
+vi.mock('../../../logging/log-engine', () => ({
   logEngine: { createLogger: () => ({ debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() }) },
 }));
-vi.mock('../services/remotion-renderer', () => ({
+vi.mock('../remotion-renderer', () => ({
   renderComposition: vi.fn(),
   cancelRender: vi.fn(),
   getActiveJobs: vi.fn(() => []),
 }));
-vi.mock('../services/render-queue-db', () => ({
-  listQueueJobs: vi.fn(),
-  saveQueueJobs: vi.fn(),
-  listHistoryEntries: vi.fn(),
-  appendHistoryEntry: vi.fn(),
-}));
-vi.mock('../services/remotion-bundler', () => ({
+vi.mock('../remotion-bundler', () => ({
   bundleComposition: (...args: unknown[]) => bundleComposition(...args),
   getBundlerPort: () => 3100,
 }));
-vi.mock('../services/tone-audio-extractor', () => ({
+vi.mock('../tone-audio-extractor', () => ({
   detectToneImport: () => false,
   extractToneAudio: vi.fn(),
 }));
-vi.mock('../services/caption-composition', () => ({
+vi.mock('../caption-composition', () => ({
   isCaptionComposition: (id: string) => isCaptionComposition(id),
   isBurnInComposition: () => false,
   extractStyleIdFromCompositionId: () => 'style',
   createCaptionEntry: async () => ({ entryPath: 'caption-entry.tsx', cleanup: async () => {} }),
 }));
-vi.mock('../services/thumbnail-generator', () => ({ generateThumbnail: vi.fn() }));
-vi.mock('../services/settings', () => ({
+vi.mock('../thumbnail-generator', () => ({ generateThumbnail: vi.fn() }));
+vi.mock('../settings', () => ({
   getOutputFolder: vi.fn(),
   getRenderTimeoutSeconds: vi.fn(async () => 600),
   getRenderDefaultCpuUsage: vi.fn(),
   getRenderDefaultGpuBackend: vi.fn(),
   getRenderDefaultHardwareAcceleration: vi.fn(),
 }));
-vi.mock('../services/studio/export-engines', () => ({
+vi.mock('../studio/export-engines', () => ({
   cancelStudioExport: vi.fn(() => false),
   readExportContext: vi.fn(),
   runStudioExport: vi.fn(),
 }));
-vi.mock('../services/tsx-builder/version-assets', () => ({
+vi.mock('../tsx-builder/version-assets', () => ({
   withVersionAssets: vi.fn(async (_p: string, _o: string | null, props: unknown) => props),
 }));
 
-import { handleRenderStart } from './render-handlers';
-import { IPC } from '../../shared/ipc/channels';
-import type { IpcMainInvokeEvent } from 'electron';
+import { runRenderJob, type RenderJobSink } from './run-render-job';
+import { renderComposition } from '../remotion-renderer';
 
-interface Sent {
-  channel: string;
-  payload: { phase?: string; percent?: number; success?: boolean };
-}
-
-function fakeEvent(sent: Sent[]): IpcMainInvokeEvent {
-  const sender = {
-    isDestroyed: () => false,
-    send: (channel: string, payload: Sent['payload']) => sent.push({ channel, payload }),
+function recordingSink(sent: Array<{ phase: string; percent: number }>): RenderJobSink {
+  return {
+    progress: (percent, phase) => sent.push({ phase, percent }),
+    encoderResolved: vi.fn(),
+    thumbnailReady: vi.fn(),
   };
-  return { sender } as unknown as IpcMainInvokeEvent;
 }
 
 async function bundlingPercents(compositionId: string): Promise<number[]> {
-  const sent: Sent[] = [];
+  const sent: Array<{ phase: string; percent: number }> = [];
   bundleComposition.mockImplementation(
     async (_entry: string, opts?: { onProgress?: (p: number) => void }) => {
       // What Remotion's bundle() emits: 0–100.
@@ -79,22 +66,22 @@ async function bundlingPercents(compositionId: string): Promise<number[]> {
       return { success: false, error: 'stop here' };
     },
   );
-  const res = await handleRenderStart(fakeEvent(sent), {
-    filePath: 'D:/nowhere/comp.tsx',
-    compositionId,
-    outputPath: 'D:/nowhere/out.mp4',
-    codec: 'h264',
-    width: 1920,
-    height: 1080,
-    fps: 30,
-  } as Parameters<typeof handleRenderStart>[1]);
-  expect(res.success).toBe(true);
-  await vi.waitFor(() => {
-    expect(sent.some((s) => s.channel === IPC.RENDER_COMPLETE)).toBe(true);
-  });
-  return sent
-    .filter((s) => s.channel === IPC.RENDER_PROGRESS && s.payload.phase === 'bundling')
-    .map((s) => s.payload.percent ?? -1);
+  const outcome = await runRenderJob(
+    'job-1',
+    {
+      filePath: 'D:/nowhere/comp.tsx',
+      compositionId,
+      outputPath: 'D:/nowhere/out.mp4',
+      codec: 'h264',
+      width: 1920,
+      height: 1080,
+      fps: 30,
+    },
+    recordingSink(sent),
+    () => false,
+  );
+  expect(outcome).toEqual({ success: false, error: 'stop here' });
+  return sent.filter((s) => s.phase === 'bundling').map((s) => s.percent);
 }
 
 describe('render bundling progress (Q1)', () => {
@@ -113,5 +100,18 @@ describe('render bundling progress (Q1)', () => {
     isCaptionComposition.mockReturnValue(true);
     const percents = await bundlingPercents('caption-style-overlay');
     expect(percents).toEqual([0, 0, 38, 51, 100]);
+  });
+
+  it('does not start the render of a job cancelled while it bundled', async () => {
+    isCaptionComposition.mockReturnValue(false);
+    bundleComposition.mockResolvedValue({ success: true, serveUrl: 'http://localhost:3100/b', compositions: [] });
+    const outcome = await runRenderJob(
+      'job-2',
+      { filePath: 'D:/nowhere/comp.tsx', compositionId: 'MyComp', outputPath: 'D:/o.mp4', codec: 'h264', width: 10, height: 10, fps: 30 },
+      recordingSink([]),
+      () => true,
+    );
+    expect(outcome).toEqual({ success: false, error: 'Cancelled' });
+    expect(renderComposition).not.toHaveBeenCalled();
   });
 });

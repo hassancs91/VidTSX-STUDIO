@@ -73,7 +73,8 @@ function historyEntryToJob(entry: RenderHistoryEntry): RenderQueueJob {
 }
 
 export function RenderScreen() {
-  const { jobs, cancelJob, retryJob, clearCompleted, openFile, openFolder } = useRenderQueue();
+  const { jobs, cancelJob, retryJob, clearCompleted, openFile, openFolder, loadState, notice, dismissNotice, reload: reloadQueue } =
+    useRenderQueue();
   const { entries, reload } = useRenderHistory();
   const [dismissedPaths, setDismissedPaths] = useState<Set<string>>(() => loadDismissed());
 
@@ -117,31 +118,6 @@ export function RenderScreen() {
     setTimeout(reload, 50);
   }, [displayJobs, dismissedPaths, clearCompleted, reload]);
 
-  if (displayJobs.length === 0) {
-    return (
-      <div className="flex flex-col h-full">
-        {/* Toolbar */}
-        <div
-          className="flex items-center justify-between h-[40px] px-3 bg-app-surface shrink-0"
-          style={{ borderBottom: '0.5px solid var(--color-border)' }}
-        >
-          <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">
-            Render queue
-          </span>
-        </div>
-
-        {/* Empty state */}
-        <div className="flex-1 flex items-center justify-center">
-          <EmptyState
-            icon={<PlayIcon />}
-            title="No renders yet"
-            description="Open a file and click Render to start"
-          />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="flex flex-col h-full">
       {/* Toolbar */}
@@ -159,19 +135,49 @@ export function RenderScreen() {
         )}
       </div>
 
-      {/* Job list */}
-      <div className="flex-1 overflow-auto bg-app-base flex flex-col gap-2 px-4 py-3">
-        {displayJobs.map((job) => (
-          <RenderItem
-            key={job.id}
-            job={job}
-            onCancel={cancelJob}
-            onRetry={retryJob}
-            onOpenFile={openFile}
-            onOpenFolder={openFolder}
-          />
-        ))}
-      </div>
+      {notice && (
+        <div
+          role="alert"
+          data-queue-notice
+          className="flex items-center justify-between gap-3 px-4 py-2 text-[12px] text-text-primary bg-app-surface"
+          style={{ borderBottom: '0.5px solid var(--color-border)' }}
+        >
+          <span>{notice}</span>
+          <Button variant="secondary" onClick={dismissNotice}>
+            Dismiss
+          </Button>
+        </div>
+      )}
+
+      {displayJobs.length === 0 ? (
+        <div className="flex-1 flex items-center justify-center" data-queue-state={loadState === 'ready' ? 'empty' : loadState}>
+          {loadState === 'loading' ? (
+            <p role="status" className="text-[12px] text-text-secondary">Loading the render queue…</p>
+          ) : loadState === 'error' ? (
+            <div role="alert" className="flex flex-col items-center gap-2">
+              <p className="text-[12px] text-text-primary">The render queue could not be read.</p>
+              <Button variant="secondary" onClick={reloadQueue}>
+                Try again
+              </Button>
+            </div>
+          ) : (
+            <EmptyState icon={<PlayIcon />} title="No renders yet" description="Open a file and click Render to start" />
+          )}
+        </div>
+      ) : (
+        <div className="flex-1 overflow-auto bg-app-base flex flex-col gap-2 px-4 py-3">
+          {displayJobs.map((job) => (
+            <RenderItem
+              key={job.id}
+              job={job}
+              onCancel={cancelJob}
+              onRetry={retryJob}
+              onOpenFile={openFile}
+              onOpenFolder={openFolder}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

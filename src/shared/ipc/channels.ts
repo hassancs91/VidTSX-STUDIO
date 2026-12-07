@@ -56,19 +56,19 @@ export const IPC = {
   TSX_VALIDATE: 'tsx:validate',
 
   // Render operations
-  RENDER_START: 'render:start',
-  RENDER_CANCEL: 'render:cancel',
   RENDER_PROGRESS: 'render:progress',
   RENDER_COMPLETE: 'render:complete',
-  RENDER_ENCODER_RESOLVED: 'render:encoder:resolved',
   RENDER_QUEUE_GET: 'render:queue:get',
-  RENDER_QUEUE_SAVE: 'render:queue:save',
-  RENDER_QUEUE_LOAD: 'render:queue:load',
+  RENDER_QUEUE_SUBMIT: 'render:queue:submit',
+  RENDER_QUEUE_LIST: 'render:queue:list',
+  RENDER_QUEUE_CANCEL: 'render:queue:cancel',
+  RENDER_QUEUE_RETRY: 'render:queue:retry',
+  RENDER_QUEUE_CLEAR_FINISHED: 'render:queue:clear-finished',
+  RENDER_QUEUE_CHANGED: 'render:queue:changed',
   RENDER_OPEN_FILE: 'render:open:file',
   RENDER_OPEN_FOLDER: 'render:open:folder',
   RENDER_GET_VIDEOS_DIR: 'render:get:videos:dir',
   RENDER_HISTORY_LOAD: 'render:history:load',
-  RENDER_HISTORY_APPEND: 'render:history:append',
 
   // Shared provider API keys (BYOK: fal / openrouter / assemblyai)
   PROVIDER_KEYS_GET: 'provider-keys:get',

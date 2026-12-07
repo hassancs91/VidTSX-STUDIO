@@ -125,6 +125,8 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
     <div
       className="flex flex-col shrink-0 rounded-[12px] border bg-app-surface"
       style={{ borderColor: 'var(--color-border)' }}
+      data-render-job={job.id}
+      data-render-status={job.status}
     >
       <div className="flex items-center gap-3 px-3 py-2.5">
         {/* Expand toggle */}

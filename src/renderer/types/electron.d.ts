@@ -29,25 +29,15 @@ import type {
   ScreenshotSaveResponse,
   ScreenshotSaveToPathRequest,
   ScreenshotSaveToPathResponse,
-  RenderStartRequest,
-  RenderStartResponse,
-  RenderCancelRequest,
-  RenderCancelResponse,
   RenderQueueGetResponse,
   RenderProgressEvent,
   RenderCompleteEvent,
-  RenderEncoderResolvedEvent,
-  RenderQueueSaveRequest,
-  RenderQueueSaveResponse,
-  RenderQueueLoadResponse,
   RenderOpenFileRequest,
   RenderOpenFileResponse,
   RenderOpenFolderRequest,
   RenderOpenFolderResponse,
   RenderGetVideosDirResponse,
   RenderHistoryLoadResponse,
-  RenderHistoryAppendRequest,
-  RenderHistoryAppendResponse,
   SettingsGetResponse,
   SettingsSetOutputFolderRequest,
   SettingsSetOutputFolderResponse,
@@ -147,19 +137,19 @@ export interface ElectronAPI {
   screenshotSaveToPath: (data: ScreenshotSaveToPathRequest) => Promise<ScreenshotSaveToPathResponse>;
 
   // Render operations
-  renderStart: (data: RenderStartRequest) => Promise<RenderStartResponse>;
-  renderCancel: (data: RenderCancelRequest) => Promise<RenderCancelResponse>;
   renderQueueGet: () => Promise<RenderQueueGetResponse>;
-  renderQueueSave: (data: RenderQueueSaveRequest) => Promise<RenderQueueSaveResponse>;
-  renderQueueLoad: () => Promise<RenderQueueLoadResponse>;
   renderOpenFile: (data: RenderOpenFileRequest) => Promise<RenderOpenFileResponse>;
   renderOpenFolder: (data: RenderOpenFolderRequest) => Promise<RenderOpenFolderResponse>;
   renderGetVideosDir: () => Promise<RenderGetVideosDirResponse>;
   renderHistoryLoad: () => Promise<RenderHistoryLoadResponse>;
-  renderHistoryAppend: (data: RenderHistoryAppendRequest) => Promise<RenderHistoryAppendResponse>;
   onRenderProgress: (callback: (data: RenderProgressEvent) => void) => () => void;
   onRenderComplete: (callback: (data: RenderCompleteEvent) => void) => () => void;
-  onRenderEncoderResolved: (callback: (data: RenderEncoderResolvedEvent) => void) => () => void;
+  renderQueueSubmit: (data: import('../../shared/ipc/types').RenderQueueSubmitRequest) => Promise<import('../../shared/ipc/types').RenderQueueSubmitResponse>;
+  renderQueueList: () => Promise<import('../../shared/ipc/types').RenderQueueListResponse>;
+  renderQueueCancel: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueRetry: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueClearFinished: () => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  onRenderQueueChanged: (callback: (data: import('../../shared/ipc/types').RenderQueueChangedEvent) => void) => () => void;
 
   // App shell
   appGetInfo: () => Promise<import('../../shared/ipc/types').AppGetInfoResponse>;

@@ -50,17 +50,23 @@ export function useAgentRenderBridge(
     async (request: AgentJobRequest) => {
       if (request.job !== 'render' || !request.tsxPath || !request.config) return;
       if (!sessionId) return;
-      await addJob({
-        id: request.jobId,
-        filePath: request.tsxPath,
-        fileName: `${request.outputName ?? request.config.id}.tsx`,
-        compositionId: request.config.id,
-        codec: 'h264',
-        width: request.config.width,
-        height: request.config.height,
-        fps: request.config.fps,
-        ...(request.outputPath ? { outputPath: request.outputPath } : {}),
-      });
+      // A refused submit leaves the artifact pending; the chat's own reconcile
+      // on open is the safety net (render-jobs.ts).
+      try {
+        await addJob({
+          id: request.jobId,
+          filePath: request.tsxPath,
+          fileName: `${request.outputName ?? request.config.id}.tsx`,
+          compositionId: request.config.id,
+          codec: 'h264',
+          width: request.config.width,
+          height: request.config.height,
+          fps: request.config.fps,
+          ...(request.outputPath ? { outputPath: request.outputPath } : {}),
+        });
+      } catch {
+        // Main logged why it refused; the artifact stays pending.
+      }
     },
     [addJob, sessionId],
   );

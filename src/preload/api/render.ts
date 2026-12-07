@@ -1,13 +1,8 @@
 import { ipcRenderer } from 'electron';
 import { IPC } from '../../shared/ipc/channels';
 import type {
-  RenderCancelRequest,
-  RenderCancelResponse,
   RenderCompleteEvent,
-  RenderEncoderResolvedEvent,
   RenderGetVideosDirResponse,
-  RenderHistoryAppendRequest,
-  RenderHistoryAppendResponse,
   RenderHistoryLoadResponse,
   RenderOpenFileRequest,
   RenderOpenFileResponse,
@@ -15,26 +10,19 @@ import type {
   RenderOpenFolderResponse,
   RenderProgressEvent,
   RenderQueueGetResponse,
-  RenderQueueLoadResponse,
-  RenderQueueSaveRequest,
-  RenderQueueSaveResponse,
-  RenderStartRequest,
-  RenderStartResponse,
+  RenderQueueActionResponse,
+  RenderQueueChangedEvent,
+  RenderQueueJobRequest,
+  RenderQueueListResponse,
+  RenderQueueSubmitRequest,
+  RenderQueueSubmitResponse,
 } from '../../shared/ipc/types';
 
 export const renderApi = {
   // ─── Render operations ───
   // Render operations
-  renderStart: (data: RenderStartRequest): Promise<RenderStartResponse> =>
-    ipcRenderer.invoke(IPC.RENDER_START, data),
-  renderCancel: (data: RenderCancelRequest): Promise<RenderCancelResponse> =>
-    ipcRenderer.invoke(IPC.RENDER_CANCEL, data),
   renderQueueGet: (): Promise<RenderQueueGetResponse> =>
     ipcRenderer.invoke(IPC.RENDER_QUEUE_GET, {}),
-  renderQueueSave: (data: RenderQueueSaveRequest): Promise<RenderQueueSaveResponse> =>
-    ipcRenderer.invoke(IPC.RENDER_QUEUE_SAVE, data),
-  renderQueueLoad: (): Promise<RenderQueueLoadResponse> =>
-    ipcRenderer.invoke(IPC.RENDER_QUEUE_LOAD),
   renderOpenFile: (data: RenderOpenFileRequest): Promise<RenderOpenFileResponse> =>
     ipcRenderer.invoke(IPC.RENDER_OPEN_FILE, data),
   renderOpenFolder: (data: RenderOpenFolderRequest): Promise<RenderOpenFolderResponse> =>
@@ -43,8 +31,22 @@ export const renderApi = {
     ipcRenderer.invoke(IPC.RENDER_GET_VIDEOS_DIR),
   renderHistoryLoad: (): Promise<RenderHistoryLoadResponse> =>
     ipcRenderer.invoke(IPC.RENDER_HISTORY_LOAD),
-  renderHistoryAppend: (data: RenderHistoryAppendRequest): Promise<RenderHistoryAppendResponse> =>
-    ipcRenderer.invoke(IPC.RENDER_HISTORY_APPEND, data),
+
+  // ─── The main-process queue ───
+  renderQueueSubmit: (data: RenderQueueSubmitRequest): Promise<RenderQueueSubmitResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_SUBMIT, data),
+  renderQueueList: (): Promise<RenderQueueListResponse> => ipcRenderer.invoke(IPC.RENDER_QUEUE_LIST),
+  renderQueueCancel: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_CANCEL, data),
+  renderQueueRetry: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_RETRY, data),
+  renderQueueClearFinished: (): Promise<RenderQueueActionResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_CLEAR_FINISHED),
+  onRenderQueueChanged: (callback: (data: RenderQueueChangedEvent) => void) => {
+    const handler = (_event: Electron.IpcRendererEvent, data: RenderQueueChangedEvent) => callback(data);
+    ipcRenderer.on(IPC.RENDER_QUEUE_CHANGED, handler);
+    return () => ipcRenderer.removeListener(IPC.RENDER_QUEUE_CHANGED, handler);
+  },
 
   // ─── Render event listeners ───
   // Render event listeners
@@ -57,10 +59,5 @@ export const renderApi = {
     const handler = (_event: Electron.IpcRendererEvent, data: RenderCompleteEvent) => callback(data);
     ipcRenderer.on(IPC.RENDER_COMPLETE, handler);
     return () => ipcRenderer.removeListener(IPC.RENDER_COMPLETE, handler);
-  },
-  onRenderEncoderResolved: (callback: (data: RenderEncoderResolvedEvent) => void) => {
-    const handler = (_event: Electron.IpcRendererEvent, data: RenderEncoderResolvedEvent) => callback(data);
-    ipcRenderer.on(IPC.RENDER_ENCODER_RESOLVED, handler);
-    return () => ipcRenderer.removeListener(IPC.RENDER_ENCODER_RESOLVED, handler);
   },
 };

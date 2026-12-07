@@ -317,6 +317,15 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   // Auto-update: first check is delayed 30s so it never competes with startup.
   initUpdater(win);
 
+  // The render queue lives in main (release-1.6 step 1): recover what the last
+  // run left and start waiting jobs, a few seconds in so the first render
+  // never competes with the window's first paint.
+  setTimeout(() => {
+    void import('./services/render-queue')
+      .then(({ startRenderQueue }) => startRenderQueue())
+      .catch((err) => logEngine.error('RenderQueue', 'Could not start the render queue', err));
+  }, 3000);
+
   const splashShownAt = splashHandle?.shownAt() ?? null;
   logEngine.info(
     'Startup',

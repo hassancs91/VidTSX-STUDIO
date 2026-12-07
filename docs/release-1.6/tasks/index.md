@@ -25,11 +25,11 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T05 | Review milestone 1                                       | M1        | review | T01, T02, T04, T44-T74            | done        |                    |
 | T06 | Give the go for release 1.5.3                            | M1        | you    | T05                               | done   |                    |
 | T07 | Release 1.5.3                                            | M1        | build  | T06                               | done   | pre-release; Latest waits on Hasan |
-| T08 | A TSX Creator render runs from the main-process queue    | M2        | build  | T07                               | todo   |                    |
+| T08 | A TSX Creator render runs from the main-process queue    | M2        | build  | T07                               | in-progress | code + tests in; app test left |
 | T09 | Studio exports run from the main-process queue           | M2        | build  | T08                               | todo   |                    |
 | T10 | Agent renders follow the queue directly                  | M2        | build  | T08                               | todo   |                    |
 | T11 | Jobs survive a restart                                   | M2        | build  | T08                               | todo   |                    |
-| T12 | Review milestone 2                                       | M2        | review | T08, T09, T10, T11                | todo   |                    |
+| T12 | Review milestone 2                                       | M2        | review | T08, T09, T10, T11, T93           | todo   | waits on T93       |
 | T13 | Spike: can a running render be paused?                   | M3        | build  | T12                               | todo   |                    |
 | T14 | Limits: renders at once and cores left free              | M3        | build  | T12                               | todo   |                    |
 | T15 | Light jobs run beside a heavy render                     | M3        | build  | T14                               | todo   |                    |
@@ -110,3 +110,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T90 | Damaged search model never reaches the Assets screen        | M1        | fix    | none                              | done   | review T05, low |
 | T91 | Long-prompt hint says 5x slower; the T4 measures ~1.4x        | M1        | fix    | none                              | done   | review T05, low |
 | T92 | TTS failure logs [object Object]; missing engine = "broken file" | M1     | fix    | none                              | done   | review T05, low |
+| T93 | Decide on two new tar advisories (dependency scan red)  | M2        | you    | none                              | todo   | found by worker 21 |
