@@ -244,10 +244,13 @@ export interface JobPayload {
   /**
    * Renders only: where the output will be, RELATIVE to the library root.
    * Known at submit time (§1.11 builds the folder from the session), so a
-   * session reopened after a restart can reconcile by asking whether that file
-   * exists — the render queue lives in the renderer and main cannot ask it.
+   * session reopened after its queue row was cleared can still reconcile by
+   * asking whether that file exists.
    */
   outputRelPath?: string;
+  /** Renders only: the composition rendered, so a repeated request for it while
+   *  this job is still open is answered with this job (release 1.6). */
+  compositionArtifactId?: string;
 }
 
 export type ArtifactPayload =

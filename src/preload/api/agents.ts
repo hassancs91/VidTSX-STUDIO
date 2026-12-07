@@ -8,8 +8,6 @@ import type {
   AgentArtifactResolveResponse,
   AgentInteractionReplyRequest,
   AgentInteractionReplyResponse,
-  AgentJobUpdateRequest,
-  AgentJobUpdateResponse,
   AgentMemoryProposalResolveRequest,
   AgentMemoryProposalResolveResponse,
   AgentMemoryProposalsGetRequest,
@@ -98,8 +96,6 @@ export const agentsApi = {
   ): Promise<AgentArtifactResolveResponse> => ipcRenderer.invoke(IPC.AGENT_ARTIFACT_RESOLVE, data),
   agentArtifactAction: (data: AgentArtifactActionRequest): Promise<AgentArtifactActionResponse> =>
     ipcRenderer.invoke(IPC.AGENT_ARTIFACT_ACTION, data),
-  agentJobUpdate: (data: AgentJobUpdateRequest): Promise<AgentJobUpdateResponse> =>
-    ipcRenderer.invoke(IPC.AGENT_JOB_UPDATE, data),
 
   // -- Memory proposals (1.10) --
   agentMemoryProposalsGet: (

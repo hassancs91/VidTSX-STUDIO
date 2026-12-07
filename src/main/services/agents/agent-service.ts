@@ -35,12 +35,10 @@ import {
   setPendingInteraction,
   type CreateAgentSessionInput,
 } from './agent-sessions';
-import {
-  applyRenderJobUpdate,
-  buildQueueRequest,
-  reconcileSessionRenderJobs,
-  type RenderJobUpdate,
-} from './render-jobs';
+import { applyRenderJobUpdate, buildQueueRequest, type RenderJobUpdate } from './render-jobs';
+import { openRenderJobFor, reconcileSessionRenderJobs } from './render-job-reconcile';
+import { RenderJobFollower, type RenderJobOwner } from './render-job-follow';
+import { appRenderQueuePort, toQueueSubmit, type RenderQueuePort } from './render-queue-port';
 import { reconcileSessionVideoJobs, watchVideoJobs } from './video-jobs';
 import { appendInteractionReply, appendToolCall } from './tool-call-log';
 import {
@@ -56,9 +54,6 @@ import { JobNoteQueue } from './job-notes';
 import { logEngine } from '../../../logging/log-engine';
 
 const log = logEngine.createLogger('AgentService');
-
-/** MP4 is the only codec an agent render asks for; the queue agrees (§1.5). */
-const RENDER_EXTENSION = '.mp4';
 
 export interface OpenedAgentSession {
   session: AgentSession;
@@ -88,6 +83,23 @@ let nextChatSeq = 0;
 const chatId = (): string => `m-${Date.now().toString(36)}-${(nextChatSeq += 1)}`;
 
 export class AgentService {
+  /** Agent renders, followed in the main-process queue (release 1.6). */
+  private readonly renders: RenderJobFollower;
+
+  constructor(private readonly renderQueue: RenderQueuePort = appRenderQueuePort) {
+    this.renders = new RenderJobFollower({
+      port: renderQueue,
+      apply: (owner, update) => this.applyRenderUpdate(owner, update),
+      onError: (jobId, err) =>
+        log.error('Could not record an agent render update', {
+          jobId,
+          error: err instanceof Error ? err.message : String(err),
+        }),
+    });
+  }
+
+  /** Send-to-queue requests in flight, so a double click makes one job. */
+  private readonly enqueuing = new Map<string, Promise<void>>();
   private readonly listeners = new Set<(event: AgentRunEvent) => void>();
   private readonly stores = new Map<string, AgentArtifactStore>();
   private readonly videoWatchers = new Map<string, () => void>();
@@ -197,7 +209,7 @@ export class AgentService {
       })) ?? ctx.session;
 
     await reconcileSessionVideoJobs(videoJobDeps(ctx, this.reporting));
-    await reconcileSessionRenderJobs(renderJobDeps(ctx, this.reporting));
+    await this.reconcileRenders(ctx);
     this.watchVideo(ctx);
 
     return {
@@ -336,45 +348,91 @@ export class AgentService {
 
   // ─── Jobs ───
 
-  /** The renderer's queue reported a state change for one render (§1.5). */
-  async applyJobUpdate(agentId: string, sessionId: string, update: RenderJobUpdate): Promise<void> {
-    const ctx = await this.context(agentId, sessionId);
+  /** One state change of an agent render, folded into its session. */
+  private async applyRenderUpdate(owner: RenderJobOwner, update: RenderJobUpdate): Promise<void> {
+    const ctx = await this.context(owner.agentId, owner.sessionId);
     await applyRenderJobUpdate(renderJobDeps(ctx, this.reporting), update);
   }
 
+  /** Session open: settle what the queue finished meanwhile, follow the rest. */
+  private async reconcileRenders(ctx: AgentSessionContext): Promise<void> {
+    const rows = await this.renderQueue.list();
+    const live = await reconcileSessionRenderJobs(renderJobDeps(ctx, this.reporting), rows);
+    for (const job of live) {
+      if (this.renders.isFollowing(job.payload.jobId)) continue;
+      await this.renders.follow(job.payload.jobId, {
+        agentId: ctx.session.agentId,
+        sessionId: ctx.session.id,
+        artifactId: job.id,
+      });
+    }
+  }
+
   /**
-   * Hand a submitted render to the renderer's queue. The runner cannot emit
-   * this itself: only the session knows the library folder the output belongs
-   * in, so `buildQueueRequest` completes it here and the event carries paths
-   * the queue can act on directly.
+   * Submit a render to the main-process queue and follow it there. Only the
+   * session knows the library folder the output belongs in, so
+   * `buildQueueRequest` completes the tool's half-request first. The
+   * `job-request` event only tells an open chat that the render was queued.
    */
   private async completeJobRequest(sessionId: string, request: AgentJobRequest): Promise<void> {
     const agentId = this.runningAgents.get(sessionId);
     if (!agentId) return;
     const ctx = await this.context(agentId, sessionId);
-    const completed = await buildQueueRequest(ctx, request);
-    if (!completed) return;
-    this.emit({ sessionId, kind: 'job-request', request: completed });
+    const deps = renderJobDeps(ctx, this.reporting);
+    try {
+      const completed = await buildQueueRequest(ctx, request);
+      const submit = completed ? toQueueSubmit(completed) : null;
+      if (!completed || !submit) throw new Error('The render request does not name a composition to render.');
+      await this.renderQueue.submit(submit);
+      this.emit({ sessionId, kind: 'job-request', request: completed });
+      await this.renders.follow(request.jobId, { agentId, sessionId, artifactId: request.artifactId });
+    } catch (err) {
+      log.error('Could not queue an agent render', {
+        sessionId,
+        jobId: request.jobId,
+        error: err instanceof Error ? err.message : String(err),
+      });
+      await applyRenderJobUpdate(deps, {
+        artifactId: request.artifactId,
+        status: 'failed',
+        error: 'The render could not be added to the queue. See the log for details.',
+      });
+    }
   }
 
   /**
    * "Send to render queue" from the action bar — the same flow the tool takes,
    * so a user-started render and an agent-started one produce the same
-   * artifacts and the same follow-up note.
+   * artifacts and the same follow-up note. A second request for a composition
+   * whose render is still open (a double click, a retry) is the same request.
    */
   async enqueueRender(agentId: string, sessionId: string, artifactId: string): Promise<void> {
+    const key = `${sessionKey(agentId, sessionId)}/${artifactId}`;
+    const inFlight = this.enqueuing.get(key);
+    if (inFlight) return inFlight;
+    const run = this.enqueueRenderOnce(agentId, sessionId, artifactId);
+    this.enqueuing.set(key, run);
+    try {
+      await run;
+    } finally {
+      this.enqueuing.delete(key);
+    }
+  }
+
+  private async enqueueRenderOnce(agentId: string, sessionId: string, artifactId: string): Promise<void> {
     const ctx = await this.context(agentId, sessionId);
     const composition = ctx.store.get(artifactId);
     if (!composition || composition.kind !== 'composition') {
       throw new Error('Only a composition can be sent to the render queue.');
     }
     this.runningAgents.set(sessionId, agentId);
+    if (openRenderJobFor(ctx.store.list(), composition.id)) return;
     const jobId = randomUUID();
     const job = await ctx.store.add(
       {
         kind: 'job',
         title: `Render — ${composition.title}`,
-        payload: { jobId, job: 'render', status: 'pending' },
+        payload: { jobId, job: 'render', status: 'pending', compositionArtifactId: composition.id },
       },
       { tool: 'render_composition', callId: 'action-bar' },
     );

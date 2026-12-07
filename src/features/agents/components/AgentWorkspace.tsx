@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Bot } from 'lucide-react';
-import type { AgentJobRequest, InstalledAgent } from '@shared/types/agents';
+import type { InstalledAgent } from '@shared/types/agents';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { getInteractionCard } from '@renderer/components/interactions/registry';
 import { MemoryDialog } from '@renderer/components/memory/MemoryDialog';
@@ -40,7 +40,6 @@ interface Props {
 
 export function AgentWorkspace({ agent, onBack, openSession }: Props) {
   const agentId = agent.manifest.id;
-  const enqueueRef = useRef<((request: AgentJobRequest) => Promise<void>) | null>(null);
   const { showToast } = useToast();
   const sessionStore = useAgentSessions(agentId);
   const { sessions, remove, rename, refresh } = sessionStore;
@@ -95,7 +94,6 @@ export function AgentWorkspace({ agent, onBack, openSession }: Props) {
     sessionId,
     ...(providers.providerId ? { providerId: providers.providerId } : {}),
     model: providers.model,
-    onJobRequest: (request) => void enqueueRef.current?.(request),
   });
 
   // W1: the choice sticks with the session — opening one restores the
@@ -108,10 +106,8 @@ export function AgentWorkspace({ agent, onBack, openSession }: Props) {
     if (openedSession.providerId) setProviderId(openedSession.providerId);
     setModel(openedSession.model ?? '');
   }, [openedSession?.id, openedSession?.providerId, openedSession?.model, setProviderId, setModel]);
-  // The bridge reads the run's artifacts and the run hands the bridge its job
-  // requests, so one of the two directions has to be late-bound.
-  const render = useAgentRenderBridge(agentId, sessionId, run.artifacts);
-  enqueueRef.current = render.enqueue;
+  // A viewer only: main submits and follows agent renders (release 1.6).
+  const render = useAgentRenderBridge();
   const viewer = useArtifactViewerData(agentId, sessionId, run.selected);
   const actions = useArtifactActions(agentId, sessionId);
   const previews = useInteractionPreviews(agentId, sessionId, run.pendingInteraction, run.artifacts);

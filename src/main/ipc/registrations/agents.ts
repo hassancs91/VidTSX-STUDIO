@@ -18,7 +18,6 @@ import {
   handleAgentRunSend,
   handleAgentRunCancel,
   handleAgentInteractionReply,
-  handleAgentJobUpdate,
   handleAgentArtifactResolve,
   handleAgentArtifactAction,
 } from '../agent-run-handlers';
@@ -46,7 +45,6 @@ export function registerAgentsIpc(): void {
   ipcMain.handle(IPC.AGENT_RUN_SEND, handleAgentRunSend);
   ipcMain.handle(IPC.AGENT_RUN_CANCEL, handleAgentRunCancel);
   ipcMain.handle(IPC.AGENT_INTERACTION_REPLY, handleAgentInteractionReply);
-  ipcMain.handle(IPC.AGENT_JOB_UPDATE, handleAgentJobUpdate);
   ipcMain.handle(IPC.AGENT_ARTIFACT_RESOLVE, handleAgentArtifactResolve);
   ipcMain.handle(IPC.AGENT_ARTIFACT_ACTION, handleAgentArtifactAction);
 

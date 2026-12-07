@@ -41,8 +41,14 @@ function recordHistory(job: RenderQueueJob): void {
 
 export function getRenderQueue(): RenderQueueScheduler {
   if (scheduler) return scheduler;
+  // Recovery runs once, before this process can start any job: run later, it
+  // would mistake a render this run already started for one a dead app left.
+  const store = new RenderJobStore(getDb());
+  const outcome = recoverAfterRestart(store.list(), Date.now());
+  for (const job of outcome.changed) store.put(job);
+  if (outcome.changed.length > 0) log.info('Render queue recovered after a restart', { jobs: outcome.changed.length });
   scheduler = new RenderQueueScheduler({
-    store: new RenderJobStore(getDb()),
+    store,
     emit: emitter,
     run: (job, sink, isCancelled) => runRenderJob(job.id, job, sink, isCancelled),
     // A Studio export owns its own signal (engine + audio pass + mux).
@@ -71,12 +77,8 @@ export async function submitRenderJob(req: RenderQueueSubmitRequest): Promise<Re
   return queue.submit(buildJob(req, await getOutputFolder(), Date.now()));
 }
 
-/** At launch: put back what a dead app left half-done, then start waiting jobs. */
+/** At launch: put back what a dead app left half-done (on first use of the
+ *  queue), then start waiting jobs. */
 export function startRenderQueue(): void {
-  const queue = getRenderQueue();
-  const store = new RenderJobStore(getDb());
-  const outcome = recoverAfterRestart(store.list(), Date.now());
-  for (const job of outcome.changed) store.put(job);
-  if (outcome.changed.length > 0) log.info('Render queue recovered after a restart', { jobs: outcome.changed.length });
-  queue.pump();
+  getRenderQueue().pump();
 }

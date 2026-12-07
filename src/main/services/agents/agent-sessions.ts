@@ -44,6 +44,8 @@ const WORK_DIR_NAME = 'work';
 
 /** Titles are shown in a list and used to name a library folder — cap them. */
 const MAX_TITLE_CHARS = 120;
+/** Tries at a rename that collides with another write of the same file. */
+const RENAME_ATTEMPTS = 5;
 
 interface PersistedChat {
   version: 1;
@@ -107,11 +109,29 @@ async function readJsonFile(
 }
 
 /** Temp file then rename, so a crash leaves the previous version intact. */
+/**
+ * Write via a temp file and a rename. Each write has its OWN temp name: two
+ * writes of one session at once (opening it while a job note runs a turn)
+ * shared `session.json.tmp` and one rename failed with EPERM on Windows (found
+ * by the T10 app test). A rename that collides with another is tried again.
+ */
 async function writeJsonFile(file: string, value: unknown): Promise<void> {
   await fs.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.tmp`;
+  const tmp = `${file}.${process.pid}.${randomUUID()}.tmp`;
   await fs.writeFile(tmp, JSON.stringify(value, null, 2), 'utf-8');
-  await fs.rename(tmp, file);
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await fs.rename(tmp, file);
+      return;
+    } catch (err) {
+      const code = (err as NodeJS.ErrnoException).code;
+      if (attempt >= RENAME_ATTEMPTS || (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) {
+        await fs.rm(tmp, { force: true });
+        throw err;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 25 * attempt));
+    }
+  }
 }
 
 function isSession(value: unknown): value is AgentSession {

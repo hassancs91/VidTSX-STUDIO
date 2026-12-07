@@ -15,8 +15,6 @@ import type {
   AgentArtifactResolveResponse,
   AgentInteractionReplyRequest,
   AgentInteractionReplyResponse,
-  AgentJobUpdateRequest,
-  AgentJobUpdateResponse,
   AgentRunCancelRequest,
   AgentRunCancelResponse,
   AgentRunSendRequest,
@@ -86,24 +84,6 @@ export async function handleAgentInteractionReply(
     return { success: true };
   } catch (err) {
     return fail(err, 'Failed to answer the agent');
-  }
-}
-
-/** The renderer's render queue reporting one job's progress or outcome. */
-export async function handleAgentJobUpdate(
-  _event: IpcMainInvokeEvent,
-  data: AgentJobUpdateRequest,
-): Promise<AgentJobUpdateResponse> {
-  try {
-    await agentService.applyJobUpdate(data.agentId, data.sessionId, {
-      artifactId: data.artifactId,
-      status: data.status,
-      ...(data.progress !== undefined ? { progress: data.progress } : {}),
-      ...(data.error ? { error: data.error } : {}),
-    });
-    return { success: true };
-  } catch (err) {
-    return fail(err, 'Failed to record the agent job update');
   }
 }
 

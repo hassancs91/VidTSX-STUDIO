@@ -641,10 +641,6 @@ export const IPC = {
   // module url for a composition (the module store is in-memory, §1.5), the
   // markdown for a document, asset urls for library media. Paths stay in main.
   AGENT_ARTIFACT_RESOLVE: 'agents:artifact:resolve',
-  // The renderer owns the render queue (§1.5), so it is the only place that
-  // knows a queued agent render moved on. It reports back here and main files
-  // the output and appends the `video` artifact.
-  AGENT_JOB_UPDATE: 'agents:job:update',
   // `propose_memory` cards (§1.10). The proposal itself rides AGENT_RUN_EVENT;
   // GET re-fetches after navigation, RESOLVE is the user's accept/reject and
   // carries the SCOPE they chose — this agent, or every agent.
