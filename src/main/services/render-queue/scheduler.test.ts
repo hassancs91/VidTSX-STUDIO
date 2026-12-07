@@ -171,3 +171,30 @@ describe('RenderQueueScheduler', () => {
     expect(store.get('a')).toMatchObject({ encoderName: 'h264_nvenc', encoderHardwareAccelerated: true });
   });
 });
+
+describe('RenderQueueScheduler on a normal quit (T98)', () => {
+  it('puts the running job back to waiting without counting a close, and starts nothing else', async () => {
+    const { queue, store, deps } = harness();
+    queue.submit(job('a'));
+    queue.submit(job('b'));
+    const stopped = await queue.stopForQuit();
+    expect(stopped).toBe(1);
+    expect(deps.cancelEngine).toHaveBeenCalledWith('a');
+    expect(store.get('a')).toMatchObject({ status: 'queued', progress: 0 });
+    expect(store.get('a')?.restarts ?? 0).toBe(0);
+    expect(store.get('a')?.startedAt).toBeUndefined();
+    expect(status(store)).toEqual({ a: 'queued', b: 'queued' });
+    expect(deps.onDone).not.toHaveBeenCalled();
+  });
+
+  it('records no ending for a render whose engine fails as it is stopped', async () => {
+    const { queue, store, emit, pending } = harness();
+    queue.submit(job('a'));
+    const sink = pending.get('a');
+    const stop = queue.stopForQuit();
+    sink?.resolve({ success: false, error: 'renderMedia() got cancelled' });
+    await stop;
+    expect(store.get('a')?.status).toBe('queued');
+    expect(emit.complete).not.toHaveBeenCalled();
+  });
+});

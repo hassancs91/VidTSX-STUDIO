@@ -102,6 +102,13 @@ export async function submitRenderJob(req: RenderQueueSubmitRequest): Promise<Re
   }
 }
 
+/** Normal quit: put a running render back to waiting without counting a
+ *  close (T98). Does nothing when the queue was never opened this run. */
+export async function stopRenderQueueForQuit(): Promise<void> {
+  if (!scheduler) return;
+  await scheduler.stopForQuit();
+}
+
 /** At launch: put back what a dead app left half-done (on first use of the
  *  queue), then start waiting jobs. */
 export function startRenderQueue(): void {

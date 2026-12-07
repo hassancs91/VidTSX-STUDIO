@@ -38,7 +38,7 @@ async function progressOf(page: Page, id: string): Promise<number> {
   return (await listJobs(page)).find((j) => j.id === id)?.progress ?? 0;
 }
 
-test.fail('a normal quit mid-render puts the job back without counting a close', async () => {
+test('a normal quit mid-render puts the job back without counting a close', async () => {
   test.setTimeout(600_000);
   const profile = mkdtempSync(join(tmpdir(), 'vidtsx-review-quit-'));
   const tsx = join(profile, 'quit-long.tsx');

@@ -130,8 +130,8 @@ test('jobs survive a crash and a quit, and a job the app closed on twice is fail
     page = await mainWindow(app);
     for (const id of [d, e, f]) await expect.poll(() => statusOf(page, id), { timeout: 400_000 }).toBe('done');
     for (const id of [a, b, c]) expect(await jobOf(page, id)).toBeDefined();
-    // A normal quit mid-render counts as a close too (no will-quit step parks the job yet).
-    expect((await jobOf(page, d))?.restarts).toBe(1);
+    // A normal quit mid-render is not a crash: D was put back without counting a close (T98).
+    expect((await jobOf(page, d))?.restarts ?? 0).toBe(0);
     await openQueue(page);
     for (const id of [b, c, d, e, f]) await expect(row(page, id)).toHaveAttribute('data-render-status', 'done', { timeout: 15_000 });
 

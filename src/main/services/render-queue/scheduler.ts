@@ -48,6 +48,8 @@ const NOT_FOUND = 'This render is no longer in the queue.';
 export class RenderQueueScheduler {
   private readonly running = new Map<string, { cancelled: boolean; done: Promise<void> }>();
   private readonly live = new Map<string, LiveProgress>();
+  /** Set by a normal quit: nothing starts and no ending is recorded (T98). */
+  private stopping = false;
 
   constructor(private readonly deps: SchedulerDeps) {}
 
@@ -124,9 +126,40 @@ export class RenderQueueScheduler {
     return removed;
   }
 
+  /**
+   * A normal quit (T98): stop every running render and put it back to waiting
+   * WITHOUT counting a close, so it runs again from the start at the next
+   * launch. Only a crash or a kill leaves a row at "rendering" for
+   * `recoverAfterRestart` to count. Resolves when the engines have ended.
+   */
+  async stopForQuit(): Promise<number> {
+    this.stopping = true;
+    const ids = [...this.running.keys()];
+    for (const id of ids) {
+      const job = this.deps.store.get(id);
+      if (job) {
+        this.deps.store.put({
+          ...job,
+          status: 'queued',
+          progress: 0,
+          framesRendered: 0,
+          startedAt: undefined,
+          error: undefined,
+          message: undefined,
+        });
+      }
+      const slot = this.running.get(id);
+      if (slot) slot.cancelled = true;
+      this.deps.cancelEngine(id);
+    }
+    if (ids.length > 0) this.deps.log?.info('Render jobs put back to waiting for the quit', { jobs: ids.length });
+    await this.idle();
+    return ids.length;
+  }
+
   /** Start the next waiting job when nothing is rendering. */
   pump(): void {
-    if (this.running.size > 0) return;
+    if (this.stopping || this.running.size > 0) return;
     const next = this.deps.store.list().find((j) => j.status === 'queued');
     if (next) this.start(next);
   }
@@ -164,6 +197,7 @@ export class RenderQueueScheduler {
   private finish(id: string, outcome: RenderJobOutcome): void {
     const last = this.live.get(id);
     this.live.delete(id);
+    if (this.stopping) return; // Put back to waiting by stopForQuit.
     const job = this.deps.store.get(id);
     if (!job) return; // Cleared while it ran; nothing to record.
     // A job the user cancelled stays cancelled: the engine's own "Cancelled"

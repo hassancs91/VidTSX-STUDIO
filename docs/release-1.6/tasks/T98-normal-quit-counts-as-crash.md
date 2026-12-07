@@ -12,5 +12,5 @@ Found by review T12 (worker 26, 2026-12-07), in the built app.
 On a normal quit, a running job is stopped and put back to waiting without counting a close, so it runs again from the start at the next launch. A real crash or kill still counts. `e2e/restart.spec.ts` stops asserting that a normal quit counts.
 
 ## Done when
-- [ ] `e2e/restart.spec.ts` expects restart count 0 for the job running at the normal quit
-- [ ] The expected-failure mark on "a normal quit mid-render puts the job back without counting a close" (`e2e/review-t12-quit.spec.ts`) is removed, and the test passes.
+- [x] `e2e/restart.spec.ts` expects restart count 0 for the job running at the normal quit
+- [x] The expected-failure mark on "a normal quit mid-render puts the job back without counting a close" (`e2e/review-t12-quit.spec.ts`) is removed, and the test passes.

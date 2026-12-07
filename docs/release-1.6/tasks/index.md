@@ -115,7 +115,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T95 | Damaged render-queue database stops the app from opening  | M2        | fix    | none                              | done   | review T12, medium; worker 27 |
 | T96 | Two renders of one composition in one second share a file | M2        | fix    | none                              | done   | review T12, medium; worker 27 |
 | T97 | Finished renders kept twice; "cleared" lives in the window | M2       | fix    | none                              | done   | review T12, medium-low; worker 27 |
-| T98 | A normal quit during a render counts as a crash           | M2        | fix    | none                              | todo   | review T12, low |
+| T98 | A normal quit during a render counts as a crash           | M2        | fix    | none                              | done   | review T12, low; worker 27 |
 | T99 | Retry keeps restart count; double Retry shows job waiting | M2        | fix    | none                              | todo   | review T12, low |
 | T100 | Failed render shows the engine's raw error text on the row | M2      | fix    | none                              | todo   | review T12, low |
 | T101 | Queue listener that throws is swallowed with no log line  | M2       | fix    | none                              | done   | review T12, low; worker 27 |

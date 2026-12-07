@@ -27,6 +27,9 @@ const SHUTDOWN_TIMEOUT_MS = 10_000;
  *  is left for recovery on the next open (B5 fix round 1). */
 const PROJECT_WRITE_DRAIN_MS = 4_000;
 
+/** How long a quit waits for a running render's engine to stop (T98). */
+const RENDER_STOP_MS = 3_000;
+
 let shutdownPromise: Promise<void> | null = null;
 
 async function runShutdown(): Promise<void> {
@@ -34,6 +37,15 @@ async function runShutdown(): Promise<void> {
   // project.json was held (AV, sync, indexer) — bounded, never blocks quit.
   const { projectWriter } = await import('./studio/project-writer');
   await projectWriter.drain(PROJECT_WRITE_DRAIN_MS);
+
+  // A render cut off by a normal quit goes back to waiting without counting a
+  // close (T98); bounded so a stuck engine never holds the quit.
+  try {
+    const { stopRenderQueueForQuit } = await import('./render-queue');
+    await Promise.race([stopRenderQueueForQuit(), new Promise<void>((r) => setTimeout(r, RENDER_STOP_MS))]);
+  } catch (err) {
+    logEngine.error('Shutdown', 'Could not put running renders back to waiting', err);
+  }
 
   stopSystemMonitor();
 
