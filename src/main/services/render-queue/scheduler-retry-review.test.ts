@@ -9,20 +9,13 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { RenderQueueScheduler, type JobStoreLike, type SchedulerDeps } from './scheduler';
+import { memoryJobStore } from './memory-job-store';
 import type { RenderJobOutcome } from './run-render-job';
 import type { RenderQueueJob } from '../../../shared/ipc/types';
 import type { QueueEmitter } from './queue-emitter';
 import { recoverAfterRestart } from './recover';
 
-function memoryStore(): JobStoreLike {
-  const rows = new Map<string, RenderQueueJob>();
-  return {
-    list: () => [...rows.values()],
-    get: (id) => rows.get(id) ?? null,
-    put: (job) => void rows.set(job.id, { ...job }),
-    clearFinished: () => 0,
-  };
-}
+const memoryStore = (): JobStoreLike => memoryJobStore();
 
 function failedJob(id: string, restarts: number): RenderQueueJob {
   return {

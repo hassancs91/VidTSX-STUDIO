@@ -145,7 +145,9 @@ export interface ElectronAPI {
   onRenderProgress: (callback: (data: RenderProgressEvent) => void) => () => void;
   onRenderComplete: (callback: (data: RenderCompleteEvent) => void) => () => void;
   renderQueueSubmit: (data: import('../../shared/ipc/types').RenderQueueSubmitRequest) => Promise<import('../../shared/ipc/types').RenderQueueSubmitResponse>;
-  renderQueueList: () => Promise<import('../../shared/ipc/types').RenderQueueListResponse>;
+  renderQueueList: (data?: import('../../shared/ipc/types').RenderQueueListRequest) => Promise<import('../../shared/ipc/types').RenderQueueListResponse>;
+  renderQueueMove: (data: import('../../shared/ipc/types').RenderQueueMoveRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueSetPriority: (data: import('../../shared/ipc/types').RenderQueuePriorityRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
   renderQueueCancel: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
   renderQueueRetry: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
   renderQueueClearFinished: () => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;

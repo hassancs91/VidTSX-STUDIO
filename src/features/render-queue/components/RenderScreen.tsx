@@ -20,8 +20,10 @@ const PlayIcon = () => (
 );
 
 export function RenderScreen() {
-  const { jobs, cancelJob, retryJob, clearCompleted, openFile, openFolder, loadState, notice, dismissNotice, reload: reloadQueue } =
-    useRenderQueue();
+  const {
+    jobs, total, loadMore, cancelJob, retryJob, moveJob, setJobPriority, clearCompleted, openFile, openFolder,
+    loadState, notice, dismissNotice, reload: reloadQueue,
+  } = useRenderQueue();
   // Main's queue is the one record of what this screen lists (T97): a row
   // cleared by any caller (this button, the tray, the door) is gone here too.
   // Older finished renders stay in the Creator's Rendered tab (render history).
@@ -87,8 +89,18 @@ export function RenderScreen() {
               onRetry={retryJob}
               onOpenFile={openFile}
               onOpenFolder={openFolder}
+              onMove={(id, direction) => void moveJob(id, direction)}
+              onPriority={(id, priority) => void setJobPriority(id, priority)}
             />
           ))}
+          {/* Long lists load a page at a time (T17). */}
+          {total > displayJobs.length && (
+            <div className="flex justify-center py-1">
+              <Button variant="secondary" onClick={loadMore} data-queue-more>
+                Show more ({total - displayJobs.length} more)
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -1,11 +1,12 @@
-// IPC for the main-process render queue: submit, list, cancel, retry and clear
-// finished. Every handler checks its input and returns a plain message on
+// IPC for the main-process render queue: submit, list a page, cancel, retry,
+// move, set priority and clear finished. Every handler checks its input and returns a plain message on
 // failure; the detail goes to the log.
 
 import type { IpcMainInvokeEvent } from 'electron';
 import { logEngine } from '../../logging/log-engine';
 import { getRenderQueue, submitRenderJob } from '../services/render-queue';
 import { validateSubmit } from '../services/render-queue/validate-submit';
+import { checkMoveRequest, checkPageRequest, checkPriorityRequest } from '../services/render-queue/validate-queue-request';
 import type {
   RenderQueueActionResponse,
   RenderQueueJobRequest,
@@ -41,12 +42,36 @@ export async function handleRenderQueueSubmit(_e: IpcMainInvokeEvent, data: unkn
   }
 }
 
-export async function handleRenderQueueList(): Promise<RenderQueueListResponse> {
+/** One page of the queue: never every row (T17). */
+export async function handleRenderQueueList(_e: IpcMainInvokeEvent, data: unknown): Promise<RenderQueueListResponse> {
   try {
-    return { jobs: getRenderQueue().list() };
+    const check = checkPageRequest(data);
+    if (!check.ok) return { jobs: [], total: 0, offset: 0, error: check.error };
+    const { offset, limit } = check.value;
+    return { ...getRenderQueue().page(offset, limit), offset };
   } catch (err) {
     log.error('Render queue list failed', err);
-    return { jobs: [], error: 'Could not read the render queue. See the log for details.' };
+    return { jobs: [], total: 0, offset: 0, error: 'Could not read the render queue. See the log for details.' };
+  }
+}
+
+export async function handleRenderQueueMove(_e: IpcMainInvokeEvent, data: unknown): Promise<RenderQueueActionResponse> {
+  try {
+    const check = checkMoveRequest(data);
+    if (!check.ok) return { success: false, error: check.error };
+    return getRenderQueue().move(check.value.id, check.value.direction);
+  } catch (err) {
+    return failure('move', err);
+  }
+}
+
+export async function handleRenderQueueSetPriority(_e: IpcMainInvokeEvent, data: unknown): Promise<RenderQueueActionResponse> {
+  try {
+    const check = checkPriorityRequest(data);
+    if (!check.ok) return { success: false, error: check.error };
+    return getRenderQueue().setPriority(check.value.id, check.value.priority);
+  } catch (err) {
+    return failure('reorder', err);
   }
 }
 

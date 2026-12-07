@@ -1,0 +1,41 @@
+// The Queue screen's words for where a job came from, why it waits and its
+// priority (T17). Pure, so the rules are tested without the screen.
+
+import type { RenderJobPriority, RenderQueueJob, RenderWaitReason } from '@shared/ipc/types';
+
+const SOURCE_LABELS: Record<NonNullable<RenderQueueJob['source']>, string> = {
+  'tsx-creator': 'TSX Creator',
+  studio: 'Studio',
+  flow: 'Flow',
+  agent: 'Agent',
+  outside: 'Outside',
+};
+
+/** "TSX Creator", "Studio", "Flow", "Agent", or "Outside: <the caller's name>". */
+export function sourceLabel(job: Pick<RenderQueueJob, 'source' | 'callerName' | 'exportEngine'>): string {
+  const source = job.source ?? (job.exportEngine ? 'studio' : 'tsx-creator');
+  const label = SOURCE_LABELS[source] ?? 'TSX Creator';
+  const name = job.callerName?.trim();
+  return source === 'outside' && name ? `${label}: ${name}` : label;
+}
+
+const WAIT_LABELS: Record<RenderWaitReason, string> = {
+  limit: 'Waiting for a free place (renders at once)',
+  paused: 'Waiting: the queue is paused',
+  disk: 'Waiting: the output drive is nearly full',
+  approval: 'Waiting for your approval',
+};
+
+export function waitReasonLabel(reason: RenderWaitReason | undefined): string | null {
+  return reason ? WAIT_LABELS[reason] : null;
+}
+
+export const PRIORITY_OPTIONS: ReadonlyArray<{ value: RenderJobPriority; label: string }> = [
+  { value: 2, label: 'High' },
+  { value: 1, label: 'Normal' },
+  { value: 0, label: 'Low' },
+];
+
+export function priorityOf(job: Pick<RenderQueueJob, 'priority'>): RenderJobPriority {
+  return job.priority === 0 || job.priority === 2 ? job.priority : 1;
+}

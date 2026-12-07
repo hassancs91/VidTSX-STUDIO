@@ -15,7 +15,10 @@ import type {
   RenderQueueJobRequest,
   RenderQueueLimitsResponse,
   RenderQueueLimitsSetRequest,
+  RenderQueueListRequest,
   RenderQueueListResponse,
+  RenderQueueMoveRequest,
+  RenderQueuePriorityRequest,
   RenderQueueSubmitRequest,
   RenderQueueSubmitResponse,
 } from '../../shared/ipc/types';
@@ -37,7 +40,12 @@ export const renderApi = {
   // ─── The main-process queue ───
   renderQueueSubmit: (data: RenderQueueSubmitRequest): Promise<RenderQueueSubmitResponse> =>
     ipcRenderer.invoke(IPC.RENDER_QUEUE_SUBMIT, data),
-  renderQueueList: (): Promise<RenderQueueListResponse> => ipcRenderer.invoke(IPC.RENDER_QUEUE_LIST),
+  renderQueueList: (data?: RenderQueueListRequest): Promise<RenderQueueListResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_LIST, data),
+  renderQueueMove: (data: RenderQueueMoveRequest): Promise<RenderQueueActionResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_MOVE, data),
+  renderQueueSetPriority: (data: RenderQueuePriorityRequest): Promise<RenderQueueActionResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_SET_PRIORITY, data),
   renderQueueCancel: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>
     ipcRenderer.invoke(IPC.RENDER_QUEUE_CANCEL, data),
   renderQueueRetry: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>

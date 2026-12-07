@@ -31,7 +31,8 @@ export function buildJob(req: RenderQueueSubmitRequest, videosDir: string, now: 
     exportEngine: req.exportEngine,
     verifyAgainstEngine: req.verifyAgainstEngine,
     exportSource: req.exportSource,
-    source: req.source ?? 'app',
+    // 'app' (or nothing) is a window's render: Studio exports carry an engine.
+    source: req.source && req.source !== 'app' ? req.source : req.exportEngine ? 'studio' : 'tsx-creator',
     priority: 1,
     restarts: 0,
     status: 'queued',

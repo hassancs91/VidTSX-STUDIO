@@ -164,15 +164,27 @@ export interface RenderQueueJob {
   // time and avg FPS can be computed from actual render-start.
   startedAt?: number;
   completedAt?: number;
-  /** Who asked for it: the app today; outside callers later (PLAN step 5). */
+  /** Who asked for it (PLAN step 2's source label). */
   source?: RenderJobSource;
+  /** An outside caller's own name for itself (unverified: 1.6.0 has one token). */
+  callerName?: string;
   /** 0 low, 1 normal, 2 high (PLAN step 2). */
   priority?: number;
   /** How many times the app closed while this job was rendering (PLAN step 1). */
   restarts?: number;
+  /** A waiting job: why it has not started yet (worked out by main, never stored). */
+  waitReason?: RenderWaitReason;
 }
 
-export type RenderJobSource = 'app' | 'agent' | 'outside';
+/** Where a job came from: the screen that submitted it, an agent or an outside caller. */
+export type RenderJobSource = 'tsx-creator' | 'studio' | 'flow' | 'agent' | 'outside';
+
+/** Why a waiting job waits: the limit is full, the queue is paused, the output
+ *  drive is nearly full, or its command needs the user's approval. */
+export type RenderWaitReason = 'limit' | 'paused' | 'disk' | 'approval';
+
+/** Job priority: 0 low, 1 normal, 2 high. */
+export type RenderJobPriority = 0 | 1 | 2;
 
 /** What a window asks the main-process queue to render. Main picks the id
  *  (unless an agent supplies its artifact's job id) and the default output path. */
@@ -200,7 +212,8 @@ export interface RenderQueueSubmitRequest {
   exportEngine?: ExportEngineId;
   verifyAgainstEngine?: ExportEngineId;
   exportSource?: import('../../studio/export-source').ExportSource;
-  source?: RenderJobSource;
+  /** 'app' (older callers) is read as Studio when an export engine is set, else TSX Creator. */
+  source?: RenderJobSource | 'app';
 }
 
 export interface RenderQueueSubmitResponse {
@@ -209,9 +222,30 @@ export interface RenderQueueSubmitResponse {
   error?: string;
 }
 
+/** One page of the queue in screen order (running, waiting in start order,
+ *  then finished, newest first). */
+export interface RenderQueueListRequest {
+  offset?: number;
+  /** Rows on this page (default 50, at most 100). */
+  limit?: number;
+}
+
 export interface RenderQueueListResponse {
   jobs: RenderQueueJob[];
+  /** Rows in the whole queue. */
+  total: number;
+  offset: number;
   error?: string;
+}
+
+export interface RenderQueueMoveRequest {
+  id: string;
+  direction: 'up' | 'down';
+}
+
+export interface RenderQueuePriorityRequest {
+  id: string;
+  priority: RenderJobPriority;
 }
 
 export interface RenderQueueJobRequest {
@@ -223,7 +257,7 @@ export interface RenderQueueActionResponse {
   error?: string;
 }
 
-/** Settings › Render queue (T14). */
+/** Settings â€º Render queue (T14). */
 export interface RenderQueueLimits {
   /** Heavy renders running at once. */
   heavyAtOnce: number;
@@ -244,9 +278,10 @@ export interface RenderQueueLimitsSetRequest {
   coresFree?: number;
 }
 
-/** Pushed to every window whenever a job is added, starts, ends or is cleared. */
+/** Pushed to every window whenever a job is added, starts, ends, moves or is
+ *  cleared. It carries no rows: each window reads the pages it shows. */
 export interface RenderQueueChangedEvent {
-  jobs: RenderQueueJob[];
+  total: number;
 }
 
 export interface RenderQueueSaveRequest {

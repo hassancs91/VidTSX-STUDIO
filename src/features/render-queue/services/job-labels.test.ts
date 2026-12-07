@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { priorityOf, sourceLabel, waitReasonLabel } from './job-labels';
+
+describe('job labels (T17)', () => {
+  it('names every source, with an outside caller its own name', () => {
+    expect(sourceLabel({ source: 'tsx-creator' })).toBe('TSX Creator');
+    expect(sourceLabel({ source: 'studio' })).toBe('Studio');
+    expect(sourceLabel({ source: 'flow' })).toBe('Flow');
+    expect(sourceLabel({ source: 'agent' })).toBe('Agent');
+    expect(sourceLabel({ source: 'outside', callerName: 'my-script' })).toBe('Outside: my-script');
+    expect(sourceLabel({ source: 'outside', callerName: '  ' })).toBe('Outside');
+  });
+
+  it('falls back by engine when a row has no source', () => {
+    expect(sourceLabel({ exportEngine: 'remotion' })).toBe('Studio');
+    expect(sourceLabel({})).toBe('TSX Creator');
+  });
+
+  it('says why a job waits, and nothing when it does not', () => {
+    expect(waitReasonLabel('limit')).toMatch(/free place/);
+    expect(waitReasonLabel('paused')).toMatch(/paused/);
+    expect(waitReasonLabel('disk')).toMatch(/nearly full/);
+    expect(waitReasonLabel('approval')).toMatch(/approval/);
+    expect(waitReasonLabel(undefined)).toBeNull();
+  });
+
+  it('reads an unknown priority as normal', () => {
+    expect(priorityOf({ priority: 2 })).toBe(2);
+    expect(priorityOf({ priority: 7 })).toBe(1);
+    expect(priorityOf({})).toBe(1);
+  });
+});

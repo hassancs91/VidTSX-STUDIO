@@ -5,7 +5,7 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { IpcMainInvokeEvent } from 'electron';
 
-const queue = { list: vi.fn(), cancel: vi.fn(), retry: vi.fn(), clearFinished: vi.fn() };
+const queue = { page: vi.fn(), move: vi.fn(), setPriority: vi.fn(), cancel: vi.fn(), retry: vi.fn(), clearFinished: vi.fn() };
 const submitRenderJob = vi.fn();
 
 vi.mock('../../logging/log-engine', () => ({
@@ -22,6 +22,8 @@ import {
   handleRenderQueueCancel,
   handleRenderQueueRetry,
   handleRenderQueueClearFinished,
+  handleRenderQueueMove,
+  handleRenderQueueSetPriority,
 } from './render-queue-handlers';
 
 const evt = {} as IpcMainInvokeEvent;
@@ -67,13 +69,44 @@ describe('render queue IPC', () => {
     expect(res.error).not.toContain('SQLITE');
   });
 
-  it('lists jobs, and reports a read failure plainly', async () => {
-    queue.list.mockReturnValueOnce([{ id: 'a' }]);
-    expect(await handleRenderQueueList()).toEqual({ jobs: [{ id: 'a' }] });
-    queue.list.mockImplementationOnce(() => {
+  it('lists one page of jobs, and reports a read failure plainly', async () => {
+    queue.page.mockReturnValueOnce({ jobs: [{ id: 'a' }], total: 120 });
+    expect(await handleRenderQueueList(evt, { offset: 50, limit: 50 })).toEqual({ jobs: [{ id: 'a' }], total: 120, offset: 50 });
+    expect(queue.page).toHaveBeenCalledWith(50, 50);
+    queue.page.mockReturnValueOnce({ jobs: [], total: 0 });
+    await handleRenderQueueList(evt, undefined);
+    expect(queue.page).toHaveBeenLastCalledWith(0, 50);
+    queue.page.mockImplementationOnce(() => {
       throw new Error('disk');
     });
-    expect(await handleRenderQueueList()).toEqual({ jobs: [], error: 'Could not read the render queue. See the log for details.' });
+    expect(await handleRenderQueueList(evt, {})).toEqual({
+      jobs: [], total: 0, offset: 0, error: 'Could not read the render queue. See the log for details.',
+    });
+  });
+
+  it('refuses a page over 100 rows: no request returns every row (T17)', async () => {
+    expect(await handleRenderQueueList(evt, { limit: 100000 })).toMatchObject({ jobs: [], error: 'A page holds 1 to 100 renders.' });
+    expect(queue.page).not.toHaveBeenCalled();
+  });
+
+  it('passes a move and a priority change on, and refuses bad input (T17)', async () => {
+    queue.move.mockReturnValue({ success: true });
+    queue.setPriority.mockReturnValue({ success: true });
+    expect(await handleRenderQueueMove(evt, { id: 'a', direction: 'up' })).toEqual({ success: true });
+    expect(queue.move).toHaveBeenCalledWith('a', 'up');
+    expect(await handleRenderQueueSetPriority(evt, { id: 'a', priority: 0 })).toEqual({ success: true });
+    expect(queue.setPriority).toHaveBeenCalledWith('a', 0);
+    expect(await handleRenderQueueMove(evt, { id: 'a', direction: 'sideways' })).toEqual({ success: false, error: 'A render moves up or down.' });
+    expect(await handleRenderQueueSetPriority(evt, { id: 'a', priority: 9 })).toEqual({ success: false, error: 'Priority must be high, normal or low.' });
+    expect(queue.move).toHaveBeenCalledTimes(1);
+  });
+
+  it('a reorder save that fails shows a plain message', async () => {
+    queue.move.mockImplementationOnce(() => {
+      throw new Error('SQLITE_CONSTRAINT forced');
+    });
+    const res = await handleRenderQueueMove(evt, { id: 'a', direction: 'down' });
+    expect(res).toEqual({ success: false, error: 'Could not move the render. See the log for details.' });
   });
 
   it('passes cancel and retry on, and refuses a bad id', async () => {

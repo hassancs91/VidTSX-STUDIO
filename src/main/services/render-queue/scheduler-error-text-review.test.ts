@@ -5,12 +5,10 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { RenderQueueScheduler, type JobStoreLike } from './scheduler';
+import { memoryJobStore } from './memory-job-store';
 import type { RenderQueueJob } from '../../../shared/ipc/types';
 
-function memoryStore(): JobStoreLike {
-  const rows = new Map<string, RenderQueueJob>();
-  return { list: () => [...rows.values()], get: (id) => rows.get(id) ?? null, put: (j) => void rows.set(j.id, { ...j }), clearFinished: () => 0 };
-}
+const memoryStore = (): JobStoreLike => memoryJobStore();
 
 const RAW = 'TypeError: Cannot read properties of undefined (reading \'map\')\n    at Shot (http://localhost:3100/bundle.js:120:17)\n    at renderWithHooks (http://localhost:3100/bundle.js:9:1)';
 

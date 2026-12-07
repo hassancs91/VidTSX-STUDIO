@@ -20,4 +20,11 @@ describe('buildJob (T09: Studio export options)', () => {
     expect(job.exportSource).toBeUndefined();
     expect(job.outputPath.startsWith('D:/Videos') || job.outputPath.startsWith('D:\Videos')).toBe(true);
   });
+
+  it('labels a window render by its screen: Studio when it has an export engine, else TSX Creator (T17)', () => {
+    expect(buildJob(base, 'D:/Videos', 1).source).toBe('tsx-creator');
+    expect(buildJob({ ...base, source: 'app' }, 'D:/Videos', 1).source).toBe('tsx-creator');
+    expect(buildJob({ ...base, exportEngine: 'remotion' }, 'D:/Videos', 1).source).toBe('studio');
+    expect(buildJob({ ...base, source: 'agent', exportEngine: 'remotion' }, 'D:/Videos', 1).source).toBe('agent');
+  });
 });

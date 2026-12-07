@@ -4,23 +4,12 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { RenderQueueScheduler, type JobStoreLike, type SchedulerDeps } from './scheduler';
+import { memoryJobStore } from './memory-job-store';
 import type { RenderJobOutcome, RenderJobSink } from './run-render-job';
 import type { RenderQueueJob } from '../../../shared/ipc/types';
 import type { QueueEmitter } from './queue-emitter';
 
-function memoryStore(): JobStoreLike {
-  const rows = new Map<string, RenderQueueJob>();
-  return {
-    list: () => [...rows.values()],
-    get: (id) => rows.get(id) ?? null,
-    put: (job) => void rows.set(job.id, { ...job }),
-    clearFinished: () => {
-      let n = 0;
-      for (const [id, j] of rows) if (['done', 'error', 'cancelled'].includes(j.status)) n += Number(rows.delete(id));
-      return n;
-    },
-  };
-}
+const memoryStore = (): JobStoreLike => memoryJobStore();
 
 function job(id: string): RenderQueueJob {
   return {

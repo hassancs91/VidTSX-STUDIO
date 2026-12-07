@@ -4,27 +4,34 @@
 //
 // Pure apart from its deps, so every rule here is tested without Electron.
 
-import { plainRenderError } from './plain-render-error';
-import type { RenderQueueJob } from '../../../shared/ipc/types';
+import type { RenderJobPriority, RenderQueueJob } from '../../../shared/ipc/types';
 import type { RenderJobOutcome, RenderJobSink } from './run-render-job';
 import { isFinishedStatus } from './job-store';
 import type { QueueEmitter } from './queue-emitter';
 import { DEFAULT_QUEUE_LIMITS, type QueueLimits } from './queue-limits';
 import { coreShare } from './core-share';
 import { LiveProgressBook } from './live-progress';
+import { nextToStart, type PositionedJob, type PositionSwap } from './job-order';
+import { moveJob, setJobPriority, type OrderingResult } from './queue-ordering';
+import { finishedRecord, retriedRecord } from './job-records';
 
 export interface JobStoreLike {
-  list(): RenderQueueJob[];
+  list(): PositionedJob[];
   get(id: string): RenderQueueJob | null;
   put(job: RenderQueueJob): void;
   clearFinished(): number;
+  /** One page in screen order. */
+  page(offset: number, limit: number): RenderQueueJob[];
+  count(): number;
+  /** Two jobs swap places, both or neither. */
+  swapPositions(swap: PositionSwap): void;
 }
 
 export interface SchedulerDeps {
   store: JobStoreLike;
   emit: QueueEmitter;
   run(job: RenderQueueJob, sink: RenderJobSink, isCancelled: () => boolean, slot: RunSlot): Promise<RenderJobOutcome>;
-  /** Settings › Render queue, read at every decision (default: one at a time). */
+  /** Settings â€º Render queue, read at every decision (default: one at a time). */
   limits?(): QueueLimits;
   /** Cores on this PC; without it no core share is given. */
   totalCores?: number;
@@ -63,9 +70,40 @@ export class RenderQueueScheduler {
 
   constructor(private readonly deps: SchedulerDeps) {}
 
-  /** Every job, with live progress folded into rendering rows. */
+  /** Every job, with live progress folded into rendering rows (main only;
+   *  windows read pages). */
   list(): RenderQueueJob[] {
-    return this.deps.store.list().map((job) => this.live.withLive(job));
+    return this.deps.store.list().map((job) => this.view(job));
+  }
+
+  /** One page in screen order, with the whole queue's row count. */
+  page(offset: number, limit: number): { jobs: RenderQueueJob[]; total: number } {
+    return { jobs: this.deps.store.page(offset, limit).map((job) => this.view(job)), total: this.deps.store.count() };
+  }
+
+  /** Move a waiting job up or down inside its priority level (T17). */
+  move(id: string, direction: 'up' | 'down'): QueueActionResult {
+    return this.ordered(moveJob(this.deps.store, id, direction), 'Render job moved', { jobId: id, direction });
+  }
+
+  /** Give a waiting job another priority level (T17). */
+  setPriority(id: string, priority: RenderJobPriority): QueueActionResult {
+    return this.ordered(setJobPriority(this.deps.store, id, priority), 'Render job priority changed', { jobId: id, priority });
+  }
+
+  private ordered(result: OrderingResult, event: string, meta: Record<string, unknown>): QueueActionResult {
+    if (result === 'missing') return { success: false, error: NOT_FOUND };
+    if (result === 'changed') {
+      this.deps.log?.info(event, meta);
+      this.changed();
+    }
+    return { success: true };
+  }
+
+  /** A row as the screen sees it: live progress, and why a waiting job waits. */
+  private view(job: RenderQueueJob): RenderQueueJob {
+    const withLive = this.live.withLive(job);
+    return job.status === 'queued' ? { ...withLive, waitReason: 'limit' } : withLive;
   }
 
   /** Add a job (already validated, with its id and output path) and start it if the queue is idle. */
@@ -118,21 +156,7 @@ export class RenderQueueScheduler {
     // Read again after the wait: the row may have been cleared meanwhile.
     const job = this.deps.store.get(id);
     if (!job) return { success: false, error: NOT_FOUND };
-    this.deps.store.put({
-      ...job,
-      status: 'queued',
-      restarts: 0,
-      progress: 0,
-      framesRendered: 0,
-      totalFrames: 0,
-      error: undefined,
-      message: undefined,
-      reportPath: undefined,
-      fileSize: undefined,
-      startedAt: undefined,
-      completedAt: undefined,
-      outputPath,
-    });
+    this.deps.store.put(retriedRecord(job, outputPath));
     this.changed();
     this.pump();
     return { success: true };
@@ -191,7 +215,7 @@ export class RenderQueueScheduler {
   pump(): void {
     const limits = this.deps.limits?.() ?? DEFAULT_QUEUE_LIMITS;
     while (!this.stopping && this.running.size < limits.heavyAtOnce) {
-      const next = this.deps.store.list().find((j) => j.status === 'queued');
+      const next = nextToStart(this.deps.store.list());
       if (!next) return;
       this.start(next, limits);
     }
@@ -236,23 +260,8 @@ export class RenderQueueScheduler {
     if (this.stopping) return; // Put back to waiting by stopForQuit.
     const job = this.deps.store.get(id);
     if (!job) return; // Cleared while it ran; nothing to record.
-    // A job the user cancelled stays cancelled: the engine's own "Cancelled"
-    // ending must not turn it into a failure.
-    const status = job.status === 'cancelled' ? 'cancelled' : outcome.success ? 'done' : 'error';
-    const totalFrames = last?.totalFrames ?? job.totalFrames;
-    const finished: RenderQueueJob = {
-      ...job,
-      status,
-      progress: status === 'done' ? 100 : (last?.percent ?? job.progress),
-      framesRendered: status === 'done' ? totalFrames : (last?.framesRendered ?? job.framesRendered),
-      totalFrames,
-      outputPath: outcome.outputPath ?? job.outputPath,
-      fileSize: outcome.fileSize,
-      error: status === 'error' ? plainRenderError(outcome.error) : job.error,
-      message: outcome.message,
-      reportPath: outcome.reportPath,
-      completedAt: job.completedAt ?? this.deps.now(),
-    };
+    const finished = finishedRecord(job, outcome, last, this.deps.now());
+    const status = finished.status;
     this.deps.store.put(finished);
     // The row has the plain message; the log keeps the engine's whole text (T100).
     if (status === 'error') this.deps.log?.error('Render job failed', outcome.error, { jobId: id, shown: finished.error });

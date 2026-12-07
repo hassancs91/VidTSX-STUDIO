@@ -12,6 +12,7 @@ import type {
 } from '../../../shared/ipc/types';
 import { isExportEngineId } from '../../../shared/studio/export-engines';
 import { isExportSource } from '../../../shared/studio/export-source';
+import type { PositionedJob, PositionSwap } from './job-order';
 
 interface QueueRow {
   id: string;
@@ -42,7 +43,9 @@ interface QueueRow {
   report_path: string | null;
   message: string | null;
   source: string;
+  caller_name: string | null;
   priority: number;
+  position: number;
   restarts: number;
   started_at: number | null;
   status: string;
@@ -57,7 +60,7 @@ interface QueueRow {
 
 const GPU_BACKENDS: readonly string[] = ['auto', 'angle', 'egl', 'swiftshader', 'swangle', 'vulkan', 'angle-egl'];
 const HW_ACCEL: readonly string[] = ['disable', 'if-possible', 'required'];
-const SOURCES: readonly string[] = ['app', 'agent', 'outside'];
+const SOURCES: readonly string[] = ['tsx-creator', 'studio', 'flow', 'agent', 'outside'];
 
 const undef = <T>(v: T | null): T | undefined => (v === null ? undefined : v);
 const bool = (v: number | null): boolean | undefined => (v === null ? undefined : v === 1);
@@ -74,7 +77,13 @@ function parseInputProps(raw: string | null): Record<string, unknown> | undefine
   return undefined;
 }
 
-function rowToJob(row: QueueRow): RenderQueueJob {
+/** A row's source; anything unknown (an old 'app' row) reads by its engine. */
+function sourceOf(row: QueueRow): RenderJobSource {
+  if (SOURCES.includes(row.source)) return row.source as RenderJobSource;
+  return row.export_engine ? 'studio' : 'tsx-creator';
+}
+
+function rowToJob(row: QueueRow): PositionedJob {
   return {
     id: row.id,
     fileName: row.file_name,
@@ -106,8 +115,10 @@ function rowToJob(row: QueueRow): RenderQueueJob {
     encoderHardwareAccelerated: bool(row.encoder_hw),
     reportPath: undef(row.report_path),
     message: undef(row.message),
-    source: SOURCES.includes(row.source) ? (row.source as RenderJobSource) : 'app',
+    source: sourceOf(row),
+    callerName: undef(row.caller_name),
     priority: row.priority,
+    position: row.position,
     restarts: row.restarts,
     startedAt: undef(row.started_at),
     status: row.status as RenderQueueJobStatus,
@@ -150,7 +161,8 @@ function jobToParams(j: RenderQueueJob, position: number): Record<string, unknow
     encoder_hw: toInt(j.encoderHardwareAccelerated),
     report_path: j.reportPath ?? null,
     message: j.message ?? null,
-    source: j.source ?? 'app',
+    source: j.source ?? (j.exportEngine ? 'studio' : 'tsx-creator'),
+    caller_name: j.callerName ?? null,
     priority: j.priority ?? 1,
     kind: 'render',
     position,
@@ -169,17 +181,48 @@ function jobToParams(j: RenderQueueJob, position: number): Record<string, unknow
 
 const FINISHED: readonly RenderQueueJobStatus[] = ['done', 'error', 'cancelled'];
 
+/** The Queue screen's order in SQL (the same rule as compareScreenOrder):
+ *  running by start time, waiting by priority then position, finished newest first. */
+const SCREEN_ORDER = `
+  CASE status WHEN 'rendering' THEN 0 WHEN 'queued' THEN 1 ELSE 2 END ASC,
+  CASE WHEN status = 'rendering' THEN COALESCE(started_at, 0) ELSE 0 END ASC,
+  CASE WHEN status = 'queued' THEN -priority ELSE 0 END ASC,
+  CASE WHEN status IN ('rendering', 'queued') THEN position ELSE 0 END ASC,
+  CASE WHEN status = 'queued' THEN created_at ELSE 0 END ASC,
+  CASE WHEN status IN ('rendering', 'queued') THEN 0 ELSE -COALESCE(completed_at, created_at) END ASC,
+  position DESC`;
+
 /** Read and write render jobs. Stateless apart from the database handle. */
 export class RenderJobStore {
   constructor(private readonly db: Database.Database) {}
 
-  /** Every job in queue order. */
-  list(): RenderQueueJob[] {
+  /** Every job in queue order (main-process use only; windows read pages). */
+  list(): PositionedJob[] {
     const rows = this.db.prepare('SELECT * FROM render_queue ORDER BY position ASC, created_at ASC').all() as QueueRow[];
     return rows.map(rowToJob);
   }
 
-  get(id: string): RenderQueueJob | null {
+  /** One page of rows in screen order. */
+  page(offset: number, limit: number): PositionedJob[] {
+    const rows = this.db.prepare(`SELECT * FROM render_queue ORDER BY ${SCREEN_ORDER} LIMIT ? OFFSET ?`).all(limit, offset) as QueueRow[];
+    return rows.map(rowToJob);
+  }
+
+  count(): number {
+    return (this.db.prepare('SELECT COUNT(*) AS n FROM render_queue').get() as { n: number }).n;
+  }
+
+  /** Two jobs swap places, both or neither (one transaction). */
+  swapPositions(swap: PositionSwap): void {
+    const set = this.db.prepare('UPDATE render_queue SET position = ? WHERE id = ?');
+    this.db.transaction(() => {
+      for (const { id, position } of [swap.a, swap.b]) {
+        if (set.run(position, id).changes !== 1) throw new Error(`Render job ${id} is gone`);
+      }
+    })();
+  }
+
+  get(id: string): PositionedJob | null {
     const row = this.db.prepare('SELECT * FROM render_queue WHERE id = ?').get(id) as QueueRow | undefined;
     return row ? rowToJob(row) : null;
   }

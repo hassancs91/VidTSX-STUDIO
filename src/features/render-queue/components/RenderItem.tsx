@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Button } from '@shared/components';
-import type { RenderQueueJob } from '@shared/ipc/types';
+import type { RenderJobPriority, RenderQueueJob } from '@shared/ipc/types';
 import { RenderProgress } from './RenderProgress';
+import { QueueOrderControls } from './QueueOrderControls';
+import { sourceLabel, waitReasonLabel } from '../services/job-labels';
 import { RenderItemDetails } from './RenderItemDetails';
 import { SyncCheckPanel } from './SyncCheckPanel';
 import { getFormatLabel, formatResolution, formatFileSize } from '../services/queue-manager';
@@ -17,6 +19,8 @@ interface RenderItemProps {
   onRetry: (id: string) => void;
   onOpenFile: (path: string) => void;
   onOpenFolder: (path: string) => void;
+  onMove: (id: string, direction: 'up' | 'down') => void;
+  onPriority: (id: string, priority: RenderJobPriority) => void;
 }
 
 const PlayIcon = () => (
@@ -75,7 +79,7 @@ const statusColors: Record<string, string> = {
   cancelled: 'var(--color-text-dim)',
 };
 
-export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }: RenderItemProps) {
+export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, onMove, onPriority }: RenderItemProps) {
   const [showError, setShowError] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const liveProgress = useJobProgress(job.status === 'rendering' ? job.id : undefined);
@@ -155,6 +159,8 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
             {job.fileName}
           </div>
           <div className="flex items-center gap-2 font-mono text-[10px] text-text-dim">
+            <span data-render-source>{sourceLabel(job)}</span>
+            <span className="text-text-ghost">/</span>
             <span>{formatLabel}</span>
             <span className="text-text-ghost">/</span>
             <span>{resolutionLabel}</span>
@@ -173,7 +179,14 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
               </>
             )}
           </div>
+          {job.status === 'queued' && waitReasonLabel(job.waitReason) && (
+            <div className="text-[10px] text-text-secondary truncate" data-render-wait={job.waitReason}>
+              {waitReasonLabel(job.waitReason)}
+            </div>
+          )}
         </div>
+
+        {job.status === 'queued' && <QueueOrderControls job={job} onMove={onMove} onPriority={onPriority} />}
 
         {/* Engine notice — the full text on hover and in the details panel */}
         {note && (

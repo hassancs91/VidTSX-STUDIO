@@ -34,7 +34,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T14 | Limits: renders at once and cores left free              | M3        | build  | T12                               | done   |                    |
 | T15 | Light jobs run beside a heavy render                     | M3        | build  | T14                               | todo   |                    |
 | T16 | Renders wait when the disk is nearly full                | M3        | build  | T14                               | todo   |                    |
-| T17 | Priority, reorder and where a job came from              | M3        | build  | T12                               | todo   |                    |
+| T17 | Priority, reorder and where a job came from              | M3        | build  | T12                               | done   | page 50, max 100 |
 | T18 | Pause and resume the queue                               | M3        | build  | T14                               | todo   |                    |
 | T19 | Start now                                                | M3        | build  | T14, T18                          | todo   |                    |
 | T20 | Pause a render that is already running                   | M3        | build  | T13, T19                          | todo   | T13 PASS: hold the stall guard, see pause-spike.md |

@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef, useSyncExternalStore, type ReactNode } from 'react';
-import type { RenderQueueJob, RenderPhase } from '@shared/ipc/types';
+import type { RenderJobPriority, RenderQueueJob, RenderPhase } from '@shared/ipc/types';
 import type { AddJobOptions } from '../types';
+import { readQueuePages } from '../services/queue-pages';
 
 // The Queue screen's view of the main-process render queue (release-1.6 PLAN
 // step 1). Main owns the jobs, starts them and saves them; this context only
@@ -17,7 +18,12 @@ interface ProgressData {
 export type QueueLoadState = 'loading' | 'ready' | 'error';
 
 interface RenderQueueContextValue {
+  /** The rows on the pages shown so far, in screen order. */
   jobs: RenderQueueJob[];
+  /** Rows in the whole queue (more than `jobs` when pages are left to show). */
+  total: number;
+  /** Show the next page of rows. */
+  loadMore: () => void;
   activeJob: RenderQueueJob | null;
   activeCount: number;
   loadState: QueueLoadState;
@@ -28,6 +34,8 @@ interface RenderQueueContextValue {
   addJob: (options: AddJobOptions) => Promise<void>;
   cancelJob: (id: string) => Promise<void>;
   retryJob: (id: string) => Promise<void>;
+  moveJob: (id: string, direction: 'up' | 'down') => Promise<void>;
+  setJobPriority: (id: string, priority: RenderJobPriority) => Promise<void>;
   clearCompleted: () => void;
   openFile: (outputPath: string) => Promise<void>;
   openFolder: (outputPath: string) => Promise<void>;
@@ -43,6 +51,9 @@ const RESYNC_MS = 30_000;
 
 export function RenderQueueProvider({ children }: { children: ReactNode }) {
   const [jobs, setJobs] = useState<RenderQueueJob[]>([]);
+  const [total, setTotal] = useState(0);
+  const pagesRef = useRef(1);
+  const readSeqRef = useRef(0);
   const [loadState, setLoadState] = useState<QueueLoadState>('loading');
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -76,28 +87,36 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
     notifyProgressListeners();
   }, [notifyProgressListeners]);
 
+  /** Read the pages shown again, one page per request (T17). A read that a
+   *  newer one overtook is dropped. */
   const reload = useCallback(() => {
+    const seq = ++readSeqRef.current;
     void (async () => {
       try {
-        const res = await window.api.renderQueueList();
-        if (res.error) {
+        const res = await readQueuePages((req) => window.api.renderQueueList(req), pagesRef.current);
+        if (seq !== readSeqRef.current) return;
+        if (!res.ok) {
           setLoadState('error');
           return;
         }
         applyJobs(res.jobs);
+        setTotal(res.total);
         setLoadState('ready');
       } catch {
-        setLoadState('error');
+        if (seq === readSeqRef.current) setLoadState('error');
       }
     })();
   }, [applyJobs]);
 
+  const loadMore = useCallback(() => {
+    pagesRef.current += 1;
+    reload();
+  }, [reload]);
+
   useEffect(() => {
     reload();
-    const offChanged = window.api.onRenderQueueChanged((event) => {
-      applyJobs(event.jobs);
-      setLoadState('ready');
-    });
+    // The event carries no rows: read the shown pages again.
+    const offChanged = window.api.onRenderQueueChanged(() => reload());
     const offProgress = window.api.onRenderProgress((event) => {
       // A tick without frame counts keeps the last ones.
       const prev = progressMapRef.current.get(event.jobId);
@@ -119,7 +138,7 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('focus', onFocus);
       clearInterval(timer);
     };
-  }, [reload, applyJobs, notifyProgressListeners]);
+  }, [reload, notifyProgressListeners]);
 
   const report = useCallback((res: { success: boolean; error?: string }) => {
     if (!res.success) setNotice(res.error ?? 'The render queue refused that request.');
@@ -153,6 +172,22 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
     }
   }, [report]);
 
+  const moveJob = useCallback(async (id: string, direction: 'up' | 'down') => {
+    try {
+      report(await window.api.renderQueueMove({ id, direction }));
+    } catch {
+      setNotice('Could not move the render. See the log for details.');
+    }
+  }, [report]);
+
+  const setJobPriority = useCallback(async (id: string, priority: RenderJobPriority) => {
+    try {
+      report(await window.api.renderQueueSetPriority({ id, priority }));
+    } catch {
+      setNotice('Could not change the priority. See the log for details.');
+    }
+  }, [report]);
+
   const clearCompleted = useCallback(() => {
     void (async () => {
       try {
@@ -175,6 +210,8 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
 
   const value: RenderQueueContextValue = {
     jobs,
+    total,
+    loadMore,
     activeJob: jobs.find((j) => j.status === 'rendering') ?? null,
     activeCount: jobs.filter((j) => j.status === 'queued' || j.status === 'rendering').length,
     loadState,
@@ -184,6 +221,8 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
     addJob,
     cancelJob,
     retryJob,
+    moveJob,
+    setJobPriority,
     clearCompleted,
     openFile,
     openFolder,

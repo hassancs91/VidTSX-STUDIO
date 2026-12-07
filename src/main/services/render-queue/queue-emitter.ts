@@ -45,7 +45,8 @@ export function createWindowEmitter(): QueueEmitter & { subscribe(listener: Queu
   };
   return {
     changed(jobs) {
-      broadcast(IPC.RENDER_QUEUE_CHANGED, { jobs });
+      // Windows get a signal, not the rows: each reads the pages it shows (T17).
+      broadcast(IPC.RENDER_QUEUE_CHANGED, { total: jobs.length });
       each('changed', (l) => l.changed?.(jobs));
     },
     progress(event) {

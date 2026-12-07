@@ -73,7 +73,7 @@ describe('render queue migrations', () => {
   it('builds a fresh database that the store can use', () => {
     const db = openTestDb();
     expect(runMigrations(db)).toEqual(RENDER_QUEUE_MIGRATIONS.map((m) => m.version));
-    expect(schemaVersion(db)).toBe(2);
+    expect(schemaVersion(db)).toBe(3);
     const store = new RenderJobStore(db);
     store.put(job('a'));
     expect(store.list().map((j) => j.id)).toEqual(['a']);
@@ -93,11 +93,11 @@ describe('render queue migrations', () => {
       framesRendered: 90,
       fileSize: 5000,
       inputProps: { title: "it's; DROP TABLE x" },
-      source: 'app',
+      source: 'tsx-creator',
       priority: 1,
       restarts: 0,
     });
-    expect(second).toMatchObject({ id: 'render_2_old', status: 'queued', exportEngine: 'remotion' });
+    expect(second).toMatchObject({ id: 'render_2_old', status: 'queued', exportEngine: 'remotion', source: 'studio' });
     db.close();
   });
 });

@@ -8,6 +8,8 @@ import { isExportSource } from '../../../shared/studio/export-source';
 const CODECS: readonly RenderCodec[] = ['h264', 'h265', 'vp8', 'vp9', 'gif', 'prores', 'webp'];
 const GPU_BACKENDS: readonly string[] = ['auto', 'swangle', 'swiftshader', 'angle', 'angle-egl', 'egl', 'vulkan'];
 const HW_ACCEL: readonly string[] = ['disable', 'if-possible', 'required'];
+// A window names its own screen (or the agent); 'flow' and 'outside' come from main only.
+const WINDOW_SOURCES: readonly string[] = ['app', 'tsx-creator', 'studio', 'agent'];
 const MAX_PATH = 4096;
 const MAX_PROPS_BYTES = 2 * 1024 * 1024;
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/;
@@ -55,7 +57,7 @@ const RULES: Array<[string, (r: Record<string, unknown>) => boolean]> = [
   ['The export engine is not valid.', (r) => optional(r.exportEngine, isExportEngineId)],
   ['The verify engine is not valid.', (r) => optional(r.verifyAgainstEngine, isExportEngineId)],
   ['The export source is not valid.', (r) => optional(r.exportSource, isExportSource)],
-  ['The job source is not valid.', (r) => optional(r.source, (v) => v === 'app' || v === 'agent')],
+  ['The job source is not valid.', (r) => optional(r.source, (v) => WINDOW_SOURCES.includes(v as string))],
   ['The composition settings must be an object.', (r) => optional(r.inputProps, isObject)],
   [
     'The composition settings are too large (over 2 MB).',
