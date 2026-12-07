@@ -10,6 +10,9 @@ import type {
   RenderQueueJob,
   ThumbnailReadyEvent,
 } from '../../../shared/ipc/types';
+import { logEngine } from '../../../logging/log-engine';
+
+const log = logEngine.createLogger('RenderQueueEvents');
 
 export interface QueueEmitter {
   changed(jobs: RenderQueueJob[]): void;
@@ -29,31 +32,33 @@ function broadcast(channel: string, payload: unknown): void {
 /** Sends every event to all windows and to the in-process listeners. */
 export function createWindowEmitter(): QueueEmitter & { subscribe(listener: QueueListener): () => void } {
   const listeners = new Set<QueueListener>();
-  const each = (fn: (l: QueueListener) => void) => {
+  const each = (event: keyof QueueEmitter, fn: (l: QueueListener) => void) => {
     for (const l of listeners) {
       try {
         fn(l);
-      } catch {
-        // One broken listener must not stop the queue or the other listeners.
+      } catch (err) {
+        // One broken listener must not stop the queue or the other listeners,
+        // but it is never silent (T101).
+        log.error('A render queue listener failed', err, { event });
       }
     }
   };
   return {
     changed(jobs) {
       broadcast(IPC.RENDER_QUEUE_CHANGED, { jobs });
-      each((l) => l.changed?.(jobs));
+      each('changed', (l) => l.changed?.(jobs));
     },
     progress(event) {
       broadcast(IPC.RENDER_PROGRESS, event);
-      each((l) => l.progress?.(event));
+      each('progress', (l) => l.progress?.(event));
     },
     complete(event) {
       broadcast(IPC.RENDER_COMPLETE, event);
-      each((l) => l.complete?.(event));
+      each('complete', (l) => l.complete?.(event));
     },
     thumbnail(event) {
       broadcast(IPC.THUMBNAIL_READY, event);
-      each((l) => l.thumbnail?.(event));
+      each('thumbnail', (l) => l.thumbnail?.(event));
     },
     subscribe(listener) {
       listeners.add(listener);

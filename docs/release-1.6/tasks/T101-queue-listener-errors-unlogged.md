@@ -10,4 +10,4 @@ Found by review T12 (worker 26, 2026-12-07), code read and unit test.
 A listener error is logged at error level with the event name and the error detail, and the other listeners and the windows still get the event.
 
 ## Done when
-- [ ] The expected-failure mark on "logs a listener that throws, and still tells the other listeners" (`src/main/services/render-queue/queue-emitter-review.test.ts`) is removed, and the test passes.
+- [x] The expected-failure mark on "logs a listener that throws, and still tells the other listeners" (`src/main/services/render-queue/queue-emitter-review.test.ts`) is removed, and the test passes.

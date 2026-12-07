@@ -16,7 +16,7 @@ vi.mock('../../../logging/log-engine', () => {
 import { createWindowEmitter } from './queue-emitter';
 
 describe('queue emitter (review T12)', () => {
-  it.fails('logs a listener that throws, and still tells the other listeners', () => {
+  it('logs a listener that throws, and still tells the other listeners', () => {
     const emitter = createWindowEmitter();
     const heard = vi.fn();
     emitter.subscribe({ changed: () => { throw new Error('listener broke'); } });
