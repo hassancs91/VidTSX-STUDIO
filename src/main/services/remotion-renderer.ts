@@ -37,7 +37,7 @@ export interface RenderOptions {
   transparent?: boolean;
   // Caps how many Chromium tabs Remotion spawns to render frames in parallel.
   // Passed verbatim to renderMedia({ concurrency }) — null/undefined = Remotion default (all cores).
-  cpuUsage?: string | null;
+  cpuUsage?: string | number | null;
   // Chromium GL backend — passed to renderMedia's chromiumOptions.gl. Software
   // backends (swangle, swiftshader) work everywhere; GPU backends (angle,
   // angle-egl, egl, vulkan) need compatible drivers and may crash on some

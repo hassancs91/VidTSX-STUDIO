@@ -223,6 +223,27 @@ export interface RenderQueueActionResponse {
   error?: string;
 }
 
+/** Settings › Render queue (T14). */
+export interface RenderQueueLimits {
+  /** Heavy renders running at once. */
+  heavyAtOnce: number;
+  /** Cores no render may use. */
+  coresFree: number;
+  /** Cores on this PC (read only). */
+  totalCores: number;
+}
+
+export interface RenderQueueLimitsResponse {
+  success: boolean;
+  limits?: RenderQueueLimits;
+  error?: string;
+}
+
+export interface RenderQueueLimitsSetRequest {
+  heavyAtOnce?: number;
+  coresFree?: number;
+}
+
 /** Pushed to every window whenever a job is added, starts, ends or is cleared. */
 export interface RenderQueueChangedEvent {
   jobs: RenderQueueJob[];

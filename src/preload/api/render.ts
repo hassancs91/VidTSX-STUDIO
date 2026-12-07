@@ -13,6 +13,8 @@ import type {
   RenderQueueActionResponse,
   RenderQueueChangedEvent,
   RenderQueueJobRequest,
+  RenderQueueLimitsResponse,
+  RenderQueueLimitsSetRequest,
   RenderQueueListResponse,
   RenderQueueSubmitRequest,
   RenderQueueSubmitResponse,
@@ -42,6 +44,9 @@ export const renderApi = {
     ipcRenderer.invoke(IPC.RENDER_QUEUE_RETRY, data),
   renderQueueClearFinished: (): Promise<RenderQueueActionResponse> =>
     ipcRenderer.invoke(IPC.RENDER_QUEUE_CLEAR_FINISHED),
+  renderQueueLimitsGet: (): Promise<RenderQueueLimitsResponse> => ipcRenderer.invoke(IPC.RENDER_QUEUE_LIMITS_GET),
+  renderQueueLimitsSet: (data: RenderQueueLimitsSetRequest): Promise<RenderQueueLimitsResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_LIMITS_SET, data),
   onRenderQueueChanged: (callback: (data: RenderQueueChangedEvent) => void) => {
     const handler = (_event: Electron.IpcRendererEvent, data: RenderQueueChangedEvent) => callback(data);
     ipcRenderer.on(IPC.RENDER_QUEUE_CHANGED, handler);

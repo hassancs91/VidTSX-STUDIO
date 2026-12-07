@@ -9,12 +9,12 @@ Settings gets a "Render queue" section. The user sets how many heavy renders run
 Race conditions
 
 ## Done when
-- [ ] With the limit at 1, three jobs run one after another; with the limit at 2, two run together
-- [ ] (Race conditions) Two requests at the same moment for the last item: exactly one succeeds. A test fires them together.
-- [ ] On an 8-core machine with 2 cores left free and two renders running, each render is given 3 cores unless its own setting is lower
-- [ ] Raising the limit while jobs wait starts the next job at once; lowering it never stops a running job
-- [ ] Render child processes run at below-normal priority
-- [ ] A limit of 0, a negative number or text is refused with a plain message and the old value stays
+- [x] With the limit at 1, three jobs run one after another; with the limit at 2, two run together
+- [x] (Race conditions) Two requests at the same moment for the last item: exactly one succeeds. A test fires them together.
+- [x] On an 8-core machine with 2 cores left free and two renders running, each render is given 3 cores unless its own setting is lower
+- [x] Raising the limit while jobs wait starts the next job at once; lowering it never stops a running job
+- [x] Render child processes run at below-normal priority
+- [x] A limit of 0, a negative number or text is refused with a plain message and the old value stays
 
 ## How to test
 - Code tests: slot counting, the two-jobs-one-slot race, core sharing for 4, 8 and 16 cores, settings validation.

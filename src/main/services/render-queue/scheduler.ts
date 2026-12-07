@@ -5,10 +5,13 @@
 // Pure apart from its deps, so every rule here is tested without Electron.
 
 import { plainRenderError } from './plain-render-error';
-import type { RenderPhase, RenderQueueJob } from '../../../shared/ipc/types';
+import type { RenderQueueJob } from '../../../shared/ipc/types';
 import type { RenderJobOutcome, RenderJobSink } from './run-render-job';
 import { isFinishedStatus } from './job-store';
 import type { QueueEmitter } from './queue-emitter';
+import { DEFAULT_QUEUE_LIMITS, type QueueLimits } from './queue-limits';
+import { coreShare } from './core-share';
+import { LiveProgressBook } from './live-progress';
 
 export interface JobStoreLike {
   list(): RenderQueueJob[];
@@ -20,7 +23,13 @@ export interface JobStoreLike {
 export interface SchedulerDeps {
   store: JobStoreLike;
   emit: QueueEmitter;
-  run(job: RenderQueueJob, sink: RenderJobSink, isCancelled: () => boolean): Promise<RenderJobOutcome>;
+  run(job: RenderQueueJob, sink: RenderJobSink, isCancelled: () => boolean, slot: RunSlot): Promise<RenderJobOutcome>;
+  /** Settings › Render queue, read at every decision (default: one at a time). */
+  limits?(): QueueLimits;
+  /** Cores on this PC; without it no core share is given. */
+  totalCores?: number;
+  /** Told how many renders run whenever that changes (priority lowering). */
+  onRunningCount?(count: number): void;
   /** Stop a running engine; false when nothing was running under that id. */
   cancelEngine(id: string): boolean;
   /** A fresh output path for a retried job. */
@@ -31,24 +40,22 @@ export interface SchedulerDeps {
   log?: { info(msg: string, meta?: Record<string, unknown>): void; error(msg: string, error?: unknown, meta?: Record<string, unknown>): void };
 }
 
+/** What the scheduler gives a starting render. */
+export interface RunSlot {
+  /** The most cores this render may use (its share of the cores left free). */
+  coreShare?: number;
+}
+
 export interface QueueActionResult {
   success: boolean;
   error?: string;
-}
-
-interface LiveProgress {
-  percent: number;
-  phase: RenderPhase;
-  message?: string;
-  framesRendered?: number;
-  totalFrames?: number;
 }
 
 const NOT_FOUND = 'This render is no longer in the queue.';
 
 export class RenderQueueScheduler {
   private readonly running = new Map<string, { cancelled: boolean; done: Promise<void> }>();
-  private readonly live = new Map<string, LiveProgress>();
+  private readonly live = new LiveProgressBook();
   /** Rows whose Retry is between its check and its write. */
   private readonly retrying = new Set<string>();
   /** Set by a normal quit: nothing starts and no ending is recorded (T98). */
@@ -58,7 +65,7 @@ export class RenderQueueScheduler {
 
   /** Every job, with live progress folded into rendering rows. */
   list(): RenderQueueJob[] {
-    return this.deps.store.list().map((job) => this.withLive(job));
+    return this.deps.store.list().map((job) => this.live.withLive(job));
   }
 
   /** Add a job (already validated, with its id and output path) and start it if the queue is idle. */
@@ -179,11 +186,15 @@ export class RenderQueueScheduler {
     return ids.length;
   }
 
-  /** Start the next waiting job when nothing is rendering. */
+  /** Start waiting jobs while the limit leaves room. Synchronous, so two
+   *  callers at once can never both take the last free place. */
   pump(): void {
-    if (this.stopping || this.running.size > 0) return;
-    const next = this.deps.store.list().find((j) => j.status === 'queued');
-    if (next) this.start(next);
+    const limits = this.deps.limits?.() ?? DEFAULT_QUEUE_LIMITS;
+    while (!this.stopping && this.running.size < limits.heavyAtOnce) {
+      const next = this.deps.store.list().find((j) => j.status === 'queued');
+      if (!next) return;
+      this.start(next, limits);
+    }
   }
 
   /** Resolves when every running job has ended (tests, shutdown). */
@@ -193,32 +204,35 @@ export class RenderQueueScheduler {
     }
   }
 
-  private start(job: RenderQueueJob): void {
+  private start(job: RenderQueueJob, limits: QueueLimits): void {
     const started: RenderQueueJob = { ...job, status: 'rendering', startedAt: this.deps.now(), error: undefined };
     this.deps.store.put(started);
-    this.live.set(job.id, { percent: 0, phase: 'preparing' });
+    this.live.begin(job.id);
     const slot = { cancelled: false, done: Promise.resolve() };
     this.running.set(job.id, slot);
-    this.deps.log?.info('Render job started', { jobId: job.id });
+    const total = this.deps.totalCores;
+    const share = total ? coreShare(total, limits.coresFree, this.running.size) : undefined;
+    this.deps.log?.info('Render job started', { jobId: job.id, coreShare: share, running: this.running.size });
+    this.deps.onRunningCount?.(this.running.size);
     this.changed();
-    slot.done = this.execute(started, slot);
+    slot.done = this.execute(started, slot, { coreShare: share });
   }
 
-  private async execute(job: RenderQueueJob, slot: { cancelled: boolean }): Promise<void> {
+  private async execute(job: RenderQueueJob, slot: { cancelled: boolean }, runSlot: RunSlot): Promise<void> {
     let outcome: RenderJobOutcome;
     try {
-      outcome = await this.deps.run(job, this.sinkFor(job.id), () => slot.cancelled);
+      outcome = await this.deps.run(job, this.sinkFor(job.id), () => slot.cancelled, runSlot);
     } catch (err) {
       outcome = { success: false, error: err instanceof Error ? err.message : String(err) };
     }
     this.running.delete(job.id);
+    this.deps.onRunningCount?.(this.running.size);
     this.finish(job.id, outcome);
     this.pump();
   }
 
   private finish(id: string, outcome: RenderJobOutcome): void {
-    const last = this.live.get(id);
-    this.live.delete(id);
+    const last = this.live.end(id);
     if (this.stopping) return; // Put back to waiting by stopForQuit.
     const job = this.deps.store.get(id);
     if (!job) return; // Cleared while it ran; nothing to record.
@@ -259,16 +273,7 @@ export class RenderQueueScheduler {
   private sinkFor(jobId: string): RenderJobSink {
     return {
       progress: (percent, phase, message, framesRendered, totalFrames) => {
-        const prev = this.live.get(jobId);
-        const next: LiveProgress = {
-          percent,
-          phase,
-          message,
-          // A tick without frame counts keeps the last ones.
-          framesRendered: framesRendered ?? prev?.framesRendered,
-          totalFrames: totalFrames ?? prev?.totalFrames,
-        };
-        this.live.set(jobId, next);
+        const next = this.live.tick(jobId, percent, phase, message, framesRendered, totalFrames);
         this.deps.emit.progress({ jobId, ...next });
       },
       encoderResolved: (encoderName, hardwareAccelerated) => {
@@ -277,17 +282,6 @@ export class RenderQueueScheduler {
         this.changed();
       },
       thumbnailReady: (tsxFilePath, thumbnailPath) => this.deps.emit.thumbnail({ jobId, tsxFilePath, thumbnailPath }),
-    };
-  }
-
-  private withLive(job: RenderQueueJob): RenderQueueJob {
-    const live = job.status === 'rendering' ? this.live.get(job.id) : undefined;
-    if (!live) return job;
-    return {
-      ...job,
-      progress: live.percent,
-      framesRendered: live.framesRendered ?? job.framesRendered,
-      totalFrames: live.totalFrames ?? job.totalFrames,
     };
   }
 

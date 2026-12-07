@@ -149,6 +149,8 @@ export interface ElectronAPI {
   renderQueueCancel: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
   renderQueueRetry: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
   renderQueueClearFinished: () => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueLimitsGet: () => Promise<import('../../shared/ipc/types').RenderQueueLimitsResponse>;
+  renderQueueLimitsSet: (data: import('../../shared/ipc/types').RenderQueueLimitsSetRequest) => Promise<import('../../shared/ipc/types').RenderQueueLimitsResponse>;
   onRenderQueueChanged: (callback: (data: import('../../shared/ipc/types').RenderQueueChangedEvent) => void) => () => void;
 
   // App shell

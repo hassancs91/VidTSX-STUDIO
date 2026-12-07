@@ -4,6 +4,7 @@ import type { ExportEngineId } from '@shared/studio/export-engines';
 import { AppInfoSection } from './AppInfoSection';
 import { RenderTimeoutRow } from './rows/RenderTimeoutRow';
 import { CpuUsageDefaultRow } from './rows/CpuUsageDefaultRow';
+import { RenderQueueLimitsRow } from './rows/RenderQueueLimitsRow';
 import { GpuBackendDefaultRow } from './rows/GpuBackendDefaultRow';
 import { HardwareAccelerationDefaultRow } from './rows/HardwareAccelerationDefaultRow';
 import { ExportEngineDefaultRow } from './rows/ExportEngineDefaultRow';
@@ -125,6 +126,9 @@ export function GeneralSettingsContent({
         />
         <ProxyGpuEncoderRow />
       </div>
+
+      <SectionHeader>Render queue</SectionHeader>
+      <RenderQueueLimitsRow />
 
       {/* Image models folder controls moved to the dedicated "AI Models" screen. */}
 

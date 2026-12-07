@@ -25,6 +25,8 @@ import { renderCpuUsageConcurrency } from '../../../shared/render-cpu-usage';
 import { clampPercent } from '../../../shared/render-percent';
 import { withVersionAssets } from '../tsx-builder/version-assets';
 import { logEngine } from '../../../logging/log-engine';
+import { cappedConcurrency } from './core-share';
+import { totalCores } from './queue-settings';
 import type { RenderPhase, RenderStartRequest } from '../../../shared/ipc/types';
 
 const log = logEngine.createLogger('RenderJob');
@@ -140,6 +142,8 @@ export async function runRenderJob(
   data: RenderStartRequest,
   sink: RenderJobSink,
   isCancelled: () => boolean,
+  /** The most cores this render may use (T14); none = its own setting. */
+  coreShare?: number,
 ): Promise<RenderJobOutcome> {
   sink.progress(0, 'preparing', 'Preparing...');
   let bundled: Bundled | string;
@@ -157,7 +161,7 @@ export async function runRenderJob(
     return { success: false, error: 'Cancelled' };
   }
   try {
-    return await renderBundled(jobId, data, bundled, sink);
+    return await renderBundled(jobId, data, bundled, sink, coreShare);
   } catch (err) {
     return { success: false, error: err instanceof Error ? err.message : String(err) };
   } finally {
@@ -165,7 +169,7 @@ export async function runRenderJob(
   }
 }
 
-async function renderBundled(jobId: string, data: RenderStartRequest, bundled: Bundled, sink: RenderJobSink): Promise<RenderJobOutcome> {
+async function renderBundled(jobId: string, data: RenderStartRequest, bundled: Bundled, sink: RenderJobSink, coreShare?: number): Promise<RenderJobOutcome> {
   // Composition metadata from the bundle skips selectComposition's Chromium launch.
   const matched = bundled.compositions?.find((c) => c.id === data.compositionId);
   const width = matched && !bundled.captionFrames ? matched.width : data.width || 1920;
@@ -183,7 +187,8 @@ async function renderBundled(jobId: string, data: RenderStartRequest, bundled: B
     const context = await readExportContext(data.filePath);
     if (!context) return { success: false, error: 'This export was prepared by an older version. Open the project and export again.' };
     // A Studio export never opens the render dialog, so the Settings default CPU usage applies.
-    const cpuUsage = data.cpuUsage !== undefined ? data.cpuUsage : renderCpuUsageConcurrency(await getRenderDefaultCpuUsage());
+    const own = data.cpuUsage !== undefined ? data.cpuUsage : renderCpuUsageConcurrency(await getRenderDefaultCpuUsage());
+    const cpuUsage = cappedConcurrency(own, coreShare, totalCores());
     const result = await runStudioExport({
       jobId,
       engineId: data.exportEngine,
@@ -223,7 +228,7 @@ async function renderBundled(jobId: string, data: RenderStartRequest, bundled: B
         inputProps,
         durationInFrames,
         transparent: data.transparent,
-        cpuUsage: data.cpuUsage,
+        cpuUsage: cappedConcurrency(data.cpuUsage, coreShare, totalCores()),
         gpuBackend,
         hardwareAcceleration,
         timeoutInMilliseconds,

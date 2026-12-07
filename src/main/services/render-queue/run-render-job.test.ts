@@ -46,6 +46,8 @@ vi.mock('../tsx-builder/version-assets', () => ({
   withVersionAssets: vi.fn(async (_p: string, _o: string | null, props: unknown) => props),
 }));
 
+vi.mock('./queue-settings', () => ({ totalCores: () => 8 }));
+
 import { runRenderJob, type RenderJobSink } from './run-render-job';
 import { renderComposition } from '../remotion-renderer';
 
@@ -167,6 +169,19 @@ describe('Studio export jobs (T09)', () => {
       expect(renderComposition).not.toHaveBeenCalled();
     });
   }
+
+  it('gives an export the smaller of its own CPU setting and its core share (T14)', async () => {
+    const engines = await import('../studio/export-engines');
+    vi.mocked(engines.readExportContext).mockResolvedValue({ project: { id: 'p1' }, entry: { entryPath: exportJob.filePath } } as never);
+    vi.mocked(engines.runStudioExport).mockResolvedValue({ outputPath: exportJob.outputPath, fileSize: 1 });
+    await runRenderJob('job-s', { ...exportJob, exportEngine: 'remotion' }, recordingSink([]), () => false, 3);
+    // 50% of 8 cores = 4, share 3: 3 wins.
+    expect(vi.mocked(engines.runStudioExport).mock.calls[0][0].render.cpuUsage).toBe(3);
+    vi.mocked(engines.runStudioExport).mockClear();
+    await runRenderJob('job-t', { ...exportJob, cpuUsage: '25%', exportEngine: 'remotion' }, recordingSink([]), () => false, 3);
+    // 25% of 8 = 2, lower than the share: the job's own setting stays.
+    expect(vi.mocked(engines.runStudioExport).mock.calls[0][0].render.cpuUsage).toBe(2);
+  });
 
   it('refuses an export whose context file is gone, in plain words', async () => {
     const engines = await import('../studio/export-engines');

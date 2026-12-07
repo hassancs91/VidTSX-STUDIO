@@ -16,11 +16,15 @@ import { runRenderJob } from './run-render-job';
 import { buildJob } from './build-job';
 import { recoverAfterRestart } from './recover';
 import { uniqueOutputPath } from './unique-output-path';
+import { readQueueLimits, saveQueueLimits, totalCores } from './queue-settings';
+import { createPriorityLowering } from './lower-priority';
+import type { QueueLimits } from './queue-limits';
 
 const log = logEngine.createLogger('RenderQueue');
 const emitter = createWindowEmitter();
 let scheduler: RenderQueueScheduler | null = null;
 let submitting: Promise<void> = Promise.resolve();
+const renderPriority = createPriorityLowering({ rootPid: process.pid, log });
 
 function recordHistory(job: RenderQueueJob): void {
   if (!job.filePath || !job.outputPath) return;
@@ -57,7 +61,10 @@ export function getRenderQueue(): RenderQueueScheduler {
   scheduler = new RenderQueueScheduler({
     store,
     emit: emitter,
-    run: (job, sink, isCancelled) => runRenderJob(job.id, job, sink, isCancelled),
+    run: (job, sink, isCancelled, slot) => runRenderJob(job.id, job, sink, isCancelled, slot.coreShare),
+    limits: readQueueLimits,
+    totalCores: totalCores(),
+    onRunningCount: (count) => renderPriority.setActive(count > 0),
     // A Studio export owns its own signal (engine + audio pass + mux).
     cancelEngine: (id) => cancelStudioExport(id) || cancelRender(id),
     freshOutputPath: async (job) =>
@@ -113,4 +120,22 @@ export async function stopRenderQueueForQuit(): Promise<void> {
  *  queue), then start waiting jobs. */
 export function startRenderQueue(): void {
   getRenderQueue().pump();
+}
+
+/** Settings › Render queue, with the PC's core count for the screen. */
+export function getRenderQueueLimits(): QueueLimits & { totalCores: number } {
+  return { ...readQueueLimits(), totalCores: totalCores() };
+}
+
+/** Save new limits (refused in plain words when not allowed). A raised
+ *  limit starts waiting jobs at once; a lowered one never stops a render. */
+export function setRenderQueueLimits(change: unknown): { success: boolean; error?: string; limits?: QueueLimits & { totalCores: number } } {
+  const saved = saveQueueLimits(change);
+  if (!saved.ok) {
+    log.info('Render queue limits refused', { reason: saved.error });
+    return { success: false, error: saved.error };
+  }
+  log.info('Render queue limits changed', { ...saved.limits });
+  getRenderQueue().pump();
+  return { success: true, limits: getRenderQueueLimits() };
 }

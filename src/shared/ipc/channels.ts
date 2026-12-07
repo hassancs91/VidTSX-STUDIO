@@ -65,6 +65,8 @@ export const IPC = {
   RENDER_QUEUE_RETRY: 'render:queue:retry',
   RENDER_QUEUE_CLEAR_FINISHED: 'render:queue:clear-finished',
   RENDER_QUEUE_CHANGED: 'render:queue:changed',
+  RENDER_QUEUE_LIMITS_GET: 'render:queue:limits:get',
+  RENDER_QUEUE_LIMITS_SET: 'render:queue:limits:set',
   RENDER_OPEN_FILE: 'render:open:file',
   RENDER_OPEN_FOLDER: 'render:open:folder',
   RENDER_GET_VIDEOS_DIR: 'render:get:videos:dir',
