@@ -10,4 +10,4 @@ Found by review T12 (worker 26, 2026-12-07), code read.
 The agent render job (submit, follow, reconcile on open, the in-flight guard) lives in its own module that the service calls; `agent-service.ts` is no longer than before M2. Behaviour and the existing tests stay as they are.
 
 ## Done when
-- [ ] The expected-failure mark on "is no longer than it was before milestone M2 (414 lines)" (`src/main/services/agents/agent-service-size-review.test.ts`) is removed, and the test passes.
+- [x] The expected-failure mark on "is no longer than it was before milestone M2 (414 lines)" (`src/main/services/agents/agent-service-size-review.test.ts`) is removed, and the test passes.

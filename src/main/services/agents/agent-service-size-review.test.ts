@@ -8,7 +8,7 @@ import { readFileSync } from 'fs';
 import path from 'path';
 
 describe('agent-service.ts size (review T12)', () => {
-  it.fails('is no longer than it was before milestone M2 (414 lines)', () => {
+  it('is no longer than it was before milestone M2 (414 lines)', () => {
     const text = readFileSync(path.join(__dirname, 'agent-service.ts'), 'utf8');
     expect(text.split('\n').length).toBeLessThanOrEqual(415) // 414 lines + the empty string after the last newline;
   });
