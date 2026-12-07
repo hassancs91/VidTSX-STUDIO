@@ -3,6 +3,7 @@
 // close it, and call the preload API the way the screens do.
 import { expect, _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 export const ROOT = resolve(__dirname, '..', '..');
 
@@ -79,9 +80,32 @@ export interface QueueRow {
   encoderName?: string;
   reportPath?: string;
   restarts?: number;
+  startedAt?: number;
 }
 
 export async function listJobs(page: Page): Promise<QueueRow[]> {
   const res = await callApi<{ jobs?: QueueRow[] }>(page, 'renderQueueList');
   return res.jobs ?? [];
+}
+
+/** Kill this test's app the hard way (as a crash would), by its own PID and
+ *  its whole child tree. Never by image name: another copy may be running. */
+export async function killApp(app: ElectronApplication): Promise<void> {
+  let proc: ReturnType<ElectronApplication['process']>;
+  try {
+    proc = app.process();
+  } catch {
+    return; // Playwright already closed this app.
+  }
+  const pid = proc.pid;
+  if (pid === undefined || proc.exitCode !== null) return;
+  const exited = new Promise<void>((r) => proc.once('exit', () => r()));
+  try {
+    execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' });
+  } catch {
+    // Already gone.
+  }
+  await Promise.race([exited, new Promise((r) => setTimeout(r, 10_000))]);
+  // Let Windows release the profile's files (database, locks) before a relaunch.
+  await new Promise((r) => setTimeout(r, 1_500));
 }
