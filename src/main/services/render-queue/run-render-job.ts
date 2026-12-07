@@ -27,7 +27,11 @@ import { withVersionAssets } from '../tsx-builder/version-assets';
 import { logEngine } from '../../../logging/log-engine';
 import { cappedConcurrency } from './core-share';
 import { totalCores } from './queue-settings';
-import type { RenderPhase, RenderStartRequest } from '../../../shared/ipc/types';
+import type { RenderPhase, RenderQueueJob, RenderStartRequest } from '../../../shared/ipc/types';
+import { renderQueuedStill } from './run-still';
+
+/** What a job hands the engine: the render request, plus a still's kind and frame (T15). */
+type JobRequest = RenderStartRequest & Pick<RenderQueueJob, 'kind' | 'stillFrame'>;
 
 const log = logEngine.createLogger('RenderJob');
 
@@ -139,7 +143,7 @@ async function bundle(data: RenderStartRequest, sink: RenderJobSink): Promise<Bu
  */
 export async function runRenderJob(
   jobId: string,
-  data: RenderStartRequest,
+  data: JobRequest,
   sink: RenderJobSink,
   isCancelled: () => boolean,
   /** The most cores this render may use (T14); none = its own setting. */
@@ -169,7 +173,7 @@ export async function runRenderJob(
   }
 }
 
-async function renderBundled(jobId: string, data: RenderStartRequest, bundled: Bundled, sink: RenderJobSink, coreShare?: number): Promise<RenderJobOutcome> {
+async function renderBundled(jobId: string, data: JobRequest, bundled: Bundled, sink: RenderJobSink, coreShare?: number): Promise<RenderJobOutcome> {
   // Composition metadata from the bundle skips selectComposition's Chromium launch.
   const matched = bundled.compositions?.find((c) => c.id === data.compositionId);
   const width = matched && !bundled.captionFrames ? matched.width : data.width || 1920;
@@ -209,6 +213,13 @@ async function renderBundled(jobId: string, data: RenderStartRequest, bundled: B
   const inputProps = data.filePath
     ? await withVersionAssets(data.filePath, originOf(bundled.bundleUrl), data.inputProps)
     : data.inputProps;
+
+  if (data.kind === 'still') {
+    return renderQueuedStill(
+      { jobId, serveUrl: bundled.bundleUrl, compositionId: data.compositionId, outputPath: data.outputPath, frame: data.stillFrame ?? 0, inputProps, gpuBackend, timeoutInMilliseconds },
+      sink,
+    );
+  }
 
   const outcome = await new Promise<RenderJobOutcome>((resolve, reject) => {
     renderComposition(

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { RenderQueueLimits } from '@shared/ipc/types';
 
-export type LimitsField = 'heavyAtOnce' | 'coresFree';
+export type LimitsField = 'heavyAtOnce' | 'coresFree' | 'lightAtOnce';
 
 /** A typed value as sent to main: a whole number, or the raw text so main refuses it. */
 export function toLimitValue(text: string): number | string {

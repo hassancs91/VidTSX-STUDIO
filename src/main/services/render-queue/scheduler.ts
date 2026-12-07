@@ -13,7 +13,9 @@ import { coreShare } from './core-share';
 import { LiveProgressBook } from './live-progress';
 import { nextToStart, type PositionedJob, type PositionSwap } from './job-order';
 import { moveJob, setJobPriority, type OrderingResult } from './queue-ordering';
-import { finishedRecord, retriedRecord } from './job-records';
+import { finishedRecord, putBackRecord, retriedRecord } from './job-records';
+import { RunningSlots } from './run-slots';
+import { LANES, laneLimit, laneOf } from './job-lane';
 
 export interface JobStoreLike {
   list(): PositionedJob[];
@@ -61,7 +63,7 @@ export interface QueueActionResult {
 const NOT_FOUND = 'This render is no longer in the queue.';
 
 export class RenderQueueScheduler {
-  private readonly running = new Map<string, { cancelled: boolean; done: Promise<void> }>();
+  private readonly running = new RunningSlots();
   private readonly live = new LiveProgressBook();
   /** Rows whose Retry is between its check and its write. */
   private readonly retrying = new Set<string>();
@@ -187,20 +189,10 @@ export class RenderQueueScheduler {
    */
   async stopForQuit(): Promise<number> {
     this.stopping = true;
-    const ids = [...this.running.keys()];
+    const ids = this.running.ids();
     for (const id of ids) {
       const job = this.deps.store.get(id);
-      if (job) {
-        this.deps.store.put({
-          ...job,
-          status: 'queued',
-          progress: 0,
-          framesRendered: 0,
-          startedAt: undefined,
-          error: undefined,
-          message: undefined,
-        });
-      }
+      if (job) this.deps.store.put(putBackRecord(job));
       const slot = this.running.get(id);
       if (slot) slot.cancelled = true;
       this.deps.cancelEngine(id);
@@ -210,21 +202,24 @@ export class RenderQueueScheduler {
     return ids.length;
   }
 
-  /** Start waiting jobs while the limit leaves room. Synchronous, so two
-   *  callers at once can never both take the last free place. */
+  /** Start waiting jobs while their lane has room (heavy renders, and light
+   *  stills / probes beside them, T15). Synchronous, so two callers at once
+   *  can never both take the last free place. */
   pump(): void {
     const limits = this.deps.limits?.() ?? DEFAULT_QUEUE_LIMITS;
-    while (!this.stopping && this.running.size < limits.heavyAtOnce) {
-      const next = nextToStart(this.deps.store.list());
-      if (!next) return;
-      this.start(next, limits);
+    for (const lane of LANES) {
+      while (!this.stopping && this.running.count(lane) < laneLimit(limits, lane)) {
+        const next = nextToStart(this.deps.store.list().filter((j) => laneOf(j) === lane));
+        if (!next) break;
+        this.start(next, limits);
+      }
     }
   }
 
   /** Resolves when every running job has ended (tests, shutdown). */
   async idle(): Promise<void> {
     while (this.running.size > 0) {
-      await Promise.all([...this.running.values()].map((s) => s.done));
+      await Promise.all(this.running.values().map((s) => s.done));
     }
   }
 
@@ -232,11 +227,13 @@ export class RenderQueueScheduler {
     const started: RenderQueueJob = { ...job, status: 'rendering', startedAt: this.deps.now(), error: undefined };
     this.deps.store.put(started);
     this.live.begin(job.id);
-    const slot = { cancelled: false, done: Promise.resolve() };
+    const lane = laneOf(job);
+    const slot = { lane, cancelled: false, done: Promise.resolve() };
     this.running.set(job.id, slot);
+    // Heavy renders share the cores; a still renders one frame and takes none.
     const total = this.deps.totalCores;
-    const share = total ? coreShare(total, limits.coresFree, this.running.size) : undefined;
-    this.deps.log?.info('Render job started', { jobId: job.id, coreShare: share, running: this.running.size });
+    const share = total && lane === 'heavy' ? coreShare(total, limits.coresFree, this.running.count('heavy')) : undefined;
+    this.deps.log?.info('Render job started', { jobId: job.id, lane, coreShare: share, running: this.running.size });
     this.deps.onRunningCount?.(this.running.size);
     this.changed();
     slot.done = this.execute(started, slot, { coreShare: share });

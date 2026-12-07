@@ -1,6 +1,6 @@
 // How a job's row looks after a change of state: when its render ends (done,
 // failed, or cancelled by the user, with the last progress it reached) and
-// when it is tried again (a fresh attempt).
+// when it is tried again (a fresh attempt), and when a quit puts it back.
 
 import type { RenderQueueJob } from '../../../shared/ipc/types';
 import type { RenderJobOutcome } from './run-render-job';
@@ -49,4 +49,9 @@ export function retriedRecord(job: RenderQueueJob, outputPath: string): RenderQu
     completedAt: undefined,
     outputPath,
   };
+}
+
+/** A running job put back to waiting by a normal quit, to start over (T98). */
+export function putBackRecord(job: RenderQueueJob): RenderQueueJob {
+  return { ...job, status: 'queued', progress: 0, framesRendered: 0, startedAt: undefined, error: undefined, message: undefined };
 }

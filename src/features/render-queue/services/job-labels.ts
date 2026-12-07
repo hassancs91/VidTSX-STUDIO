@@ -1,7 +1,8 @@
-// The Queue screen's words for where a job came from, why it waits and its
-// priority (T17). Pure, so the rules are tested without the screen.
+// The Queue screen's words for where a job came from, why it waits, its
+// priority (T17) and its lane (T15). Pure, so the rules are tested without the screen.
 
 import type { RenderJobPriority, RenderQueueJob, RenderWaitReason } from '@shared/ipc/types';
+import { laneOfKind } from '@shared/render-job-lane';
 
 const SOURCE_LABELS: Record<NonNullable<RenderQueueJob['source']>, string> = {
   'tsx-creator': 'TSX Creator',
@@ -38,4 +39,9 @@ export const PRIORITY_OPTIONS: ReadonlyArray<{ value: RenderJobPriority; label: 
 
 export function priorityOf(job: Pick<RenderQueueJob, 'priority'>): RenderJobPriority {
   return job.priority === 0 || job.priority === 2 ? job.priority : 1;
+}
+
+/** "Light" for a still or a builder probe (its own lane), else "Heavy" (T15). */
+export function laneLabel(job: Pick<RenderQueueJob, 'kind'>): 'Light' | 'Heavy' {
+  return laneOfKind(job.kind) === 'light' ? 'Light' : 'Heavy';
 }

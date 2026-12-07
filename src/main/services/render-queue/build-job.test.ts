@@ -27,4 +27,13 @@ describe('buildJob (T09: Studio export options)', () => {
     expect(buildJob({ ...base, exportEngine: 'remotion' }, 'D:/Videos', 1).source).toBe('studio');
     expect(buildJob({ ...base, source: 'agent', exportEngine: 'remotion' }, 'D:/Videos', 1).source).toBe('agent');
   });
+
+  it('a still is a light job with its frame, written as a PNG by default (T15)', () => {
+    const still = buildJob({ ...base, kind: 'still', stillFrame: 12 }, 'D:/Videos', 1000);
+    expect(still).toMatchObject({ kind: 'still', stillFrame: 12 });
+    expect(still.outputPath.endsWith('.png')).toBe(true);
+    expect(buildJob({ ...base, kind: 'still' }, 'D:/Videos', 1).stillFrame).toBe(0);
+    expect(buildJob(base, 'D:/Videos', 1)).toMatchObject({ kind: 'render' });
+    expect(buildJob(base, 'D:/Videos', 1).outputPath.endsWith('.mp4')).toBe(true);
+  });
 });

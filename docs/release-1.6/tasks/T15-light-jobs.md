@@ -9,10 +9,10 @@ A quick still does not wait behind a long render. Stills and builder probes are 
 None
 
 ## Done when
-- [ ] A still asked for during a heavy render starts at once and finishes while the render carries on
-- [ ] A third light job waits until one of the two running light jobs ends
-- [ ] A heavy job never takes a light slot, and a light job never takes a heavy slot
-- [ ] The Queue screen marks a job as light or heavy
+- [x] A still asked for during a heavy render starts at once and finishes while the render carries on
+- [x] A third light job waits until one of the two running light jobs ends
+- [x] A heavy job never takes a light slot, and a light job never takes a heavy slot
+- [x] The Queue screen marks a job as light or heavy
 
 ## How to test
 - Code tests: lane selection by job kind, both limits, mixed queues.

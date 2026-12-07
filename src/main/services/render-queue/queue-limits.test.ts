@@ -3,13 +3,13 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_QUEUE_LIMITS, checkLimitsChange, limitsFromStored } from './queue-limits';
 
-const current = { heavyAtOnce: 1, coresFree: 2 };
+const current = { heavyAtOnce: 1, coresFree: 2, lightAtOnce: 2 };
 
 describe('checkLimitsChange', () => {
   it('accepts whole numbers in range', () => {
-    expect(checkLimitsChange(current, { heavyAtOnce: 2 }, 8)).toEqual({ ok: true, limits: { heavyAtOnce: 2, coresFree: 2 } });
-    expect(checkLimitsChange(current, { coresFree: 0 }, 8)).toEqual({ ok: true, limits: { heavyAtOnce: 1, coresFree: 0 } });
-    expect(checkLimitsChange(current, { coresFree: 7 }, 8)).toEqual({ ok: true, limits: { heavyAtOnce: 1, coresFree: 7 } });
+    expect(checkLimitsChange(current, { heavyAtOnce: 2 }, 8)).toEqual({ ok: true, limits: { heavyAtOnce: 2, coresFree: 2, lightAtOnce: 2 } });
+    expect(checkLimitsChange(current, { coresFree: 0 }, 8)).toEqual({ ok: true, limits: { heavyAtOnce: 1, coresFree: 0, lightAtOnce: 2 } });
+    expect(checkLimitsChange(current, { coresFree: 7 }, 8)).toEqual({ ok: true, limits: { heavyAtOnce: 1, coresFree: 7, lightAtOnce: 2 } });
   });
 
   it.each([0, -1, 1.5, '2', 'two', null, 9, Number.NaN])('refuses %s renders at once with a plain message', (value) => {
@@ -22,6 +22,16 @@ describe('checkLimitsChange', () => {
     const res = checkLimitsChange(current, { coresFree: value }, 8);
     expect(res.ok).toBe(false);
     if (!res.ok) expect(res.error).toMatch(/^Cores to leave free must be a whole number from 0 to 7/);
+  });
+
+  it.each([0, 9, 1.5, 'two'])('refuses %s stills at once (T15)', (value) => {
+    const res = checkLimitsChange(current, { lightAtOnce: value }, 8);
+    expect(res).toEqual({ ok: false, error: 'Stills at once must be a whole number from 1 to 8.' });
+  });
+
+  it('accepts a light limit and keeps the others (T15)', () => {
+    expect(checkLimitsChange(current, { lightAtOnce: 3 }, 8)).toEqual({ ok: true, limits: { heavyAtOnce: 1, coresFree: 2, lightAtOnce: 3 } });
+    expect(limitsFromStored({ lightAtOnce: 'x' }, 8).lightAtOnce).toBe(2);
   });
 
   it('refuses a request that is not an object', () => {
@@ -37,10 +47,10 @@ describe('limitsFromStored', () => {
 
   it('ignores damaged values', () => {
     expect(limitsFromStored({ heavyAtOnce: 'x', coresFree: -3 }, 8)).toEqual(DEFAULT_QUEUE_LIMITS);
-    expect(limitsFromStored({ heavyAtOnce: 3, coresFree: 1 }, 8)).toEqual({ heavyAtOnce: 3, coresFree: 1 });
+    expect(limitsFromStored({ heavyAtOnce: 3, coresFree: 1 }, 8)).toEqual({ heavyAtOnce: 3, coresFree: 1, lightAtOnce: 2 });
   });
 
   it('never leaves more cores free than a small PC has', () => {
-    expect(limitsFromStored({}, 2)).toEqual({ heavyAtOnce: 1, coresFree: 1 });
+    expect(limitsFromStored({}, 2)).toEqual({ heavyAtOnce: 1, coresFree: 1, lightAtOnce: 2 });
   });
 });

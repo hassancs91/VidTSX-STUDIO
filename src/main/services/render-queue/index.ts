@@ -6,14 +6,14 @@ import { getDb, appendHistoryEntry } from '../render-queue-db';
 import { cancelRender } from '../remotion-renderer';
 import { cancelStudioExport } from '../studio/export-engines';
 import { getOutputFolder } from '../settings';
-import { defaultRenderOutputPath } from '../../../shared/render-output-path';
 import type { RenderQueueJob, RenderQueueSubmitRequest } from '../../../shared/ipc/types';
 import { logEngine } from '../../../logging/log-engine';
 import { RenderJobStore } from './job-store';
 import { RenderQueueScheduler } from './scheduler';
 import { createWindowEmitter, type QueueListener } from './queue-emitter';
 import { runRenderJob } from './run-render-job';
-import { buildJob } from './build-job';
+import { buildJob, defaultJobOutputPath } from './build-job';
+import { cancelStill } from './run-still';
 import { recoverAfterRestart } from './recover';
 import { uniqueOutputPath } from './unique-output-path';
 import { readQueueLimits, saveQueueLimits, totalCores } from './queue-settings';
@@ -66,10 +66,10 @@ export function getRenderQueue(): RenderQueueScheduler {
     totalCores: totalCores(),
     onRunningCount: (count) => renderPriority.setActive(count > 0),
     // A Studio export owns its own signal (engine + audio pass + mux).
-    cancelEngine: (id) => cancelStudioExport(id) || cancelRender(id),
+    cancelEngine: (id) => cancelStudioExport(id) || cancelStill(id) || cancelRender(id),
     freshOutputPath: async (job) =>
       uniqueOutputPath(
-        defaultRenderOutputPath(job.compositionId, await getOutputFolder(), job.codec),
+        defaultJobOutputPath(job, await getOutputFolder()),
         takenOutputPaths(),
       ),
     onDone: recordHistory,
@@ -122,7 +122,7 @@ export function startRenderQueue(): void {
   getRenderQueue().pump();
 }
 
-/** Settings › Render queue, with the PC's core count for the screen. */
+/** Settings â€º Render queue, with the PC's core count for the screen. */
 export function getRenderQueueLimits(): QueueLimits & { totalCores: number } {
   return { ...readQueueLimits(), totalCores: totalCores() };
 }

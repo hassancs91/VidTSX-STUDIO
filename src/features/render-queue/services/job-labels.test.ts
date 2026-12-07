@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { priorityOf, sourceLabel, waitReasonLabel } from './job-labels';
+import { laneLabel, priorityOf, sourceLabel, waitReasonLabel } from './job-labels';
 
 describe('job labels (T17)', () => {
   it('names every source, with an outside caller its own name', () => {
@@ -28,5 +28,12 @@ describe('job labels (T17)', () => {
     expect(priorityOf({ priority: 2 })).toBe(2);
     expect(priorityOf({ priority: 7 })).toBe(1);
     expect(priorityOf({})).toBe(1);
+  });
+
+  it('marks stills and probes light, everything else heavy (T15)', () => {
+    expect(laneLabel({ kind: 'still' })).toBe('Light');
+    expect(laneLabel({ kind: 'probe' })).toBe('Light');
+    expect(laneLabel({ kind: 'render' })).toBe('Heavy');
+    expect(laneLabel({})).toBe('Heavy');
   });
 });

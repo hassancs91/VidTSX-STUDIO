@@ -32,7 +32,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T12 | Review milestone 2                                       | M2        | review | T08, T09, T10, T11                | done   | worker 26: T94-T103 |
 | T13 | Spike: can a running render be paused?                   | M3        | build  | T12                               | done   | PASS, byte-identical; pause-spike.md |
 | T14 | Limits: renders at once and cores left free              | M3        | build  | T12                               | done   |                    |
-| T15 | Light jobs run beside a heavy render                     | M3        | build  | T14                               | todo   |                    |
+| T15 | Light jobs run beside a heavy render                     | M3        | build  | T14                               | done   | stills at once: Settings |
 | T16 | Renders wait when the disk is nearly full                | M3        | build  | T14                               | todo   |                    |
 | T17 | Priority, reorder and where a job came from              | M3        | build  | T12                               | done   | page 50, max 100 |
 | T18 | Pause and resume the queue                               | M3        | build  | T14                               | todo   |                    |

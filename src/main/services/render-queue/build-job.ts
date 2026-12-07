@@ -6,6 +6,17 @@ import { randomUUID } from 'crypto';
 import type { RenderQueueJob, RenderQueueSubmitRequest } from '../../../shared/ipc/types';
 import { defaultRenderOutputPath } from '../../../shared/render-output-path';
 
+/** Where a job writes when the caller named no path: a video in the videos
+ *  folder, or a PNG for a still (T15). */
+export function defaultJobOutputPath(
+  job: Pick<RenderQueueJob, 'compositionId' | 'codec' | 'kind'>,
+  videosDir: string,
+  now = new Date(),
+): string {
+  const video = defaultRenderOutputPath(job.compositionId, videosDir, job.codec, now);
+  return job.kind === 'still' ? video.replace(/\.[a-z0-9]+$/i, '.png') : video;
+}
+
 export function buildJob(req: RenderQueueSubmitRequest, videosDir: string, now: number): RenderQueueJob {
   return {
     id: req.id ?? randomUUID(),
@@ -13,7 +24,7 @@ export function buildJob(req: RenderQueueSubmitRequest, videosDir: string, now: 
     filePath: req.filePath,
     bundleUrl: req.bundleUrl,
     compositionId: req.compositionId,
-    outputPath: req.outputPath ?? defaultRenderOutputPath(req.compositionId, videosDir, req.codec, new Date(now)),
+    outputPath: req.outputPath ?? defaultJobOutputPath(req, videosDir, new Date(now)),
     codec: req.codec,
     width: req.width,
     height: req.height,
@@ -34,6 +45,8 @@ export function buildJob(req: RenderQueueSubmitRequest, videosDir: string, now: 
     // 'app' (or nothing) is a window's render: Studio exports carry an engine.
     source: req.source && req.source !== 'app' ? req.source : req.exportEngine ? 'studio' : 'tsx-creator',
     priority: 1,
+    kind: req.kind ?? 'render',
+    ...(req.kind === 'still' ? { stillFrame: req.stillFrame ?? 0 } : {}),
     restarts: 0,
     status: 'queued',
     progress: 0,

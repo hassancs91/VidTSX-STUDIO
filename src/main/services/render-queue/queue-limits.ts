@@ -8,10 +8,13 @@ export interface QueueLimits {
   heavyAtOnce: number;
   /** Cores no render may use (default 2). */
   coresFree: number;
+  /** Stills and builder probes at once, beside the heavy renders (default 2, T15). */
+  lightAtOnce: number;
 }
 
-export const DEFAULT_QUEUE_LIMITS: QueueLimits = { heavyAtOnce: 1, coresFree: 2 };
+export const DEFAULT_QUEUE_LIMITS: QueueLimits = { heavyAtOnce: 1, coresFree: 2, lightAtOnce: 2 };
 export const MAX_HEAVY_AT_ONCE = 8;
+export const MAX_LIGHT_AT_ONCE = 8;
 
 export type LimitsCheck = { ok: true; limits: QueueLimits } | { ok: false; error: string };
 
@@ -31,6 +34,13 @@ export function checkLimitsChange(current: QueueLimits, change: unknown, totalCo
     }
     next.heavyAtOnce = n;
   }
+  if ('lightAtOnce' in raw) {
+    const n = wholeNumber(raw.lightAtOnce);
+    if (n === null || n < 1 || n > MAX_LIGHT_AT_ONCE) {
+      return { ok: false, error: `Stills at once must be a whole number from 1 to ${MAX_LIGHT_AT_ONCE}.` };
+    }
+    next.lightAtOnce = n;
+  }
   if ('coresFree' in raw) {
     const n = wholeNumber(raw.coresFree);
     const max = Math.max(0, totalCores - 1);
@@ -46,7 +56,9 @@ export function checkLimitsChange(current: QueueLimits, change: unknown, totalCo
 export function limitsFromStored(stored: Partial<Record<keyof QueueLimits, unknown>>, totalCores: number): QueueLimits {
   const heavy = wholeNumber(stored.heavyAtOnce);
   const free = wholeNumber(stored.coresFree);
+  const light = wholeNumber(stored.lightAtOnce);
   return {
+    lightAtOnce: light !== null && light >= 1 && light <= MAX_LIGHT_AT_ONCE ? light : DEFAULT_QUEUE_LIMITS.lightAtOnce,
     heavyAtOnce: heavy !== null && heavy >= 1 && heavy <= MAX_HEAVY_AT_ONCE ? heavy : DEFAULT_QUEUE_LIMITS.heavyAtOnce,
     coresFree: free !== null && free >= 0 && free <= Math.max(0, totalCores - 1) ? free : Math.min(DEFAULT_QUEUE_LIMITS.coresFree, Math.max(0, totalCores - 1)),
   };

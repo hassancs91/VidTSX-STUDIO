@@ -57,6 +57,8 @@ const RULES: Array<[string, (r: Record<string, unknown>) => boolean]> = [
   ['The export engine is not valid.', (r) => optional(r.exportEngine, isExportEngineId)],
   ['The verify engine is not valid.', (r) => optional(r.verifyAgainstEngine, isExportEngineId)],
   ['The export source is not valid.', (r) => optional(r.exportSource, isExportSource)],
+  ['The job kind must be render or still.', (r) => optional(r.kind, (v) => v === 'render' || v === 'still')],
+  ['The still frame must be a whole number from 0.', (r) => optional(r.stillFrame, (v) => isInt(v, 0, 10_000_000))],
   ['The job source is not valid.', (r) => optional(r.source, (v) => WINDOW_SOURCES.includes(v as string))],
   ['The composition settings must be an object.', (r) => optional(r.inputProps, isObject)],
   [

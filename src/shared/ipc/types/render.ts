@@ -174,7 +174,14 @@ export interface RenderQueueJob {
   restarts?: number;
   /** A waiting job: why it has not started yet (worked out by main, never stored). */
   waitReason?: RenderWaitReason;
+  /** 'render' (heavy) unless a still or a builder probe (light lane, T15). */
+  kind?: RenderJobKind;
+  /** A still: the frame it shows. */
+  stillFrame?: number;
 }
+
+/** What a job makes: a video (heavy), or a still / builder probe (light, T15). */
+export type RenderJobKind = 'render' | 'still' | 'probe';
 
 /** Where a job came from: the screen that submitted it, an agent or an outside caller. */
 export type RenderJobSource = 'tsx-creator' | 'studio' | 'flow' | 'agent' | 'outside';
@@ -214,6 +221,10 @@ export interface RenderQueueSubmitRequest {
   exportSource?: import('../../studio/export-source').ExportSource;
   /** 'app' (older callers) is read as Studio when an export engine is set, else TSX Creator. */
   source?: RenderJobSource | 'app';
+  /** 'still' renders one frame as a PNG in the light lane (T15). */
+  kind?: 'render' | 'still';
+  /** A still's frame (default 0; past the end means the last frame). */
+  stillFrame?: number;
 }
 
 export interface RenderQueueSubmitResponse {
@@ -263,6 +274,8 @@ export interface RenderQueueLimits {
   heavyAtOnce: number;
   /** Cores no render may use. */
   coresFree: number;
+  /** Stills and builder probes running at once beside the renders (T15). */
+  lightAtOnce: number;
   /** Cores on this PC (read only). */
   totalCores: number;
 }
@@ -276,6 +289,7 @@ export interface RenderQueueLimitsResponse {
 export interface RenderQueueLimitsSetRequest {
   heavyAtOnce?: number;
   coresFree?: number;
+  lightAtOnce?: number;
 }
 
 /** Pushed to every window whenever a job is added, starts, ends, moves or is

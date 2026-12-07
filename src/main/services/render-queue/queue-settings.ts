@@ -5,14 +5,21 @@ import os from 'os';
 import { getValue, setValue } from '../settings-db';
 import { checkLimitsChange, limitsFromStored, type LimitsCheck, type QueueLimits } from './queue-limits';
 
-const KEYS = { heavyAtOnce: 'renderQueueHeavyAtOnce', coresFree: 'renderQueueCoresFree' } as const;
+const KEYS = { heavyAtOnce: 'renderQueueHeavyAtOnce', coresFree: 'renderQueueCoresFree', lightAtOnce: 'renderQueueLightAtOnce' } as const;
 
 export function totalCores(): number {
   return typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length;
 }
 
 export function readQueueLimits(): QueueLimits {
-  return limitsFromStored({ heavyAtOnce: getValue<unknown>(KEYS.heavyAtOnce), coresFree: getValue<unknown>(KEYS.coresFree) }, totalCores());
+  return limitsFromStored(
+    {
+      heavyAtOnce: getValue<unknown>(KEYS.heavyAtOnce),
+      coresFree: getValue<unknown>(KEYS.coresFree),
+      lightAtOnce: getValue<unknown>(KEYS.lightAtOnce),
+    },
+    totalCores(),
+  );
 }
 
 /** Check a change and save it only when every value is allowed. */
@@ -21,5 +28,6 @@ export function saveQueueLimits(change: unknown): LimitsCheck {
   if (!checked.ok) return checked;
   setValue(KEYS.heavyAtOnce, checked.limits.heavyAtOnce);
   setValue(KEYS.coresFree, checked.limits.coresFree);
+  setValue(KEYS.lightAtOnce, checked.limits.lightAtOnce);
   return checked;
 }

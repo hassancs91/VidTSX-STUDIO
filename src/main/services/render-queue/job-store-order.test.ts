@@ -96,4 +96,13 @@ describe('RenderJobStore pages (T17)', () => {
     expect(store.get('s')?.source).toBe('studio');
     expect(store.get('t')?.source).toBe('tsx-creator');
   });
+
+  it('keeps the kind and frame of a still job (T15)', () => {
+    const { store } = freshStore();
+    store.put(job('s', { kind: 'still', stillFrame: 42 }));
+    store.put(job('r'));
+    expect(store.get('s')).toMatchObject({ kind: 'still', stillFrame: 42 });
+    expect(store.get('r')).toMatchObject({ kind: 'render' });
+    expect(store.get('r')?.stillFrame).toBeUndefined();
+  });
 });

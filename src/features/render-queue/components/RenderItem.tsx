@@ -3,7 +3,7 @@ import { Button } from '@shared/components';
 import type { RenderJobPriority, RenderQueueJob } from '@shared/ipc/types';
 import { RenderProgress } from './RenderProgress';
 import { QueueOrderControls } from './QueueOrderControls';
-import { sourceLabel, waitReasonLabel } from '../services/job-labels';
+import { laneLabel, sourceLabel, waitReasonLabel } from '../services/job-labels';
 import { RenderItemDetails } from './RenderItemDetails';
 import { SyncCheckPanel } from './SyncCheckPanel';
 import { getFormatLabel, formatResolution, formatFileSize } from '../services/queue-manager';
@@ -160,6 +160,8 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
           </div>
           <div className="flex items-center gap-2 font-mono text-[10px] text-text-dim">
             <span data-render-source>{sourceLabel(job)}</span>
+            <span className="text-text-ghost">/</span>
+            <span data-render-lane title="Light jobs (stills) run beside the renders, with their own limit">{laneLabel(job)}</span>
             <span className="text-text-ghost">/</span>
             <span>{formatLabel}</span>
             <span className="text-text-ghost">/</span>

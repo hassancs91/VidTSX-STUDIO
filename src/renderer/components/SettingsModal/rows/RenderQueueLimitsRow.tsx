@@ -48,7 +48,7 @@ function LimitInput({
   );
 }
 
-/** Settings › Render queue (T14): renders at once and cores left free.
+/** Settings › Render queue (T14, T15): renders at once, stills at once and cores left free.
  *  Self-contained: reads and writes over its own IPC. */
 export function RenderQueueLimitsRow() {
   const { limits, loadError, saveError, saving, reload, save } = useRenderQueueLimits();
@@ -78,6 +78,14 @@ export function RenderQueueLimitsRow() {
         value={limits.heavyAtOnce}
         disabled={saving}
         onSave={onSave('heavyAtOnce')}
+      />
+      <LimitInput
+        id="render-queue-light"
+        label="Stills at once"
+        hint="Stills run beside the renders in their own lane, so a quick still never waits behind a long render."
+        value={limits.lightAtOnce}
+        disabled={saving}
+        onSave={onSave('lightAtOnce')}
       />
       <LimitInput
         id="render-queue-cores-free"

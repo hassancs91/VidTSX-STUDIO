@@ -46,6 +46,8 @@ interface QueueRow {
   caller_name: string | null;
   priority: number;
   position: number;
+  kind: string;
+  still_frame: number | null;
   restarts: number;
   started_at: number | null;
   status: string;
@@ -119,6 +121,8 @@ function rowToJob(row: QueueRow): PositionedJob {
     callerName: undef(row.caller_name),
     priority: row.priority,
     position: row.position,
+    kind: row.kind === 'still' || row.kind === 'probe' ? row.kind : 'render',
+    stillFrame: undef(row.still_frame),
     restarts: row.restarts,
     startedAt: undef(row.started_at),
     status: row.status as RenderQueueJobStatus,
@@ -164,7 +168,8 @@ function jobToParams(j: RenderQueueJob, position: number): Record<string, unknow
     source: j.source ?? (j.exportEngine ? 'studio' : 'tsx-creator'),
     caller_name: j.callerName ?? null,
     priority: j.priority ?? 1,
-    kind: 'render',
+    kind: j.kind ?? 'render',
+    still_frame: j.stillFrame ?? null,
     position,
     restarts: j.restarts ?? 0,
     started_at: j.startedAt ?? null,

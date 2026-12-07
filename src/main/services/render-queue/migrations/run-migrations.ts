@@ -6,9 +6,10 @@ import type Database from 'better-sqlite3';
 import { migration001 } from './001-initial';
 import { migration002 } from './002-queue-in-main';
 import { migration003 } from './003-job-source';
+import { migration004 } from './004-still-frame';
 import type { Migration } from './types';
 
-export const RENDER_QUEUE_MIGRATIONS: readonly Migration[] = [migration001, migration002, migration003];
+export const RENDER_QUEUE_MIGRATIONS: readonly Migration[] = [migration001, migration002, migration003, migration004];
 
 export function schemaVersion(db: Database.Database): number {
   return db.pragma('user_version', { simple: true }) as number;

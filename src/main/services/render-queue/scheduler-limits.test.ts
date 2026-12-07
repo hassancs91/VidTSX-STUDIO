@@ -45,7 +45,7 @@ function harness(limits: QueueLimits, totalCores = 8) {
 
 describe('render queue limits', () => {
   it('runs three jobs one after another with the limit at 1', async () => {
-    const h = harness({ heavyAtOnce: 1, coresFree: 2 });
+    const h = harness({ heavyAtOnce: 1, coresFree: 2, lightAtOnce: 2 });
     for (const id of ['a', 'b', 'c']) h.queue.submit(job(id));
     expect(h.statuses()).toEqual({ a: 'rendering', b: 'queued', c: 'queued' });
     await h.settle('a');
@@ -55,14 +55,14 @@ describe('render queue limits', () => {
   });
 
   it('runs two together with the limit at 2', () => {
-    const h = harness({ heavyAtOnce: 2, coresFree: 2 });
+    const h = harness({ heavyAtOnce: 2, coresFree: 2, lightAtOnce: 2 });
     for (const id of ['a', 'b', 'c']) h.queue.submit(job(id));
     expect(h.statuses()).toEqual({ a: 'rendering', b: 'rendering', c: 'queued' });
     expect(h.onRunningCount).toHaveBeenLastCalledWith(2);
   });
 
   it('gives exactly one of two jobs submitted at the same moment the last free place', async () => {
-    const h = harness({ heavyAtOnce: 2, coresFree: 2 });
+    const h = harness({ heavyAtOnce: 2, coresFree: 2, lightAtOnce: 2 });
     h.queue.submit(job('a'));
     await Promise.all([Promise.resolve().then(() => h.queue.submit(job('b'))), Promise.resolve().then(() => h.queue.submit(job('c')))]);
     const running = Object.values(h.statuses()).filter((s) => s === 'rendering');
@@ -71,7 +71,7 @@ describe('render queue limits', () => {
   });
 
   it('gives each of two renders 3 cores on an 8-core PC with 2 left free', () => {
-    const h = harness({ heavyAtOnce: 2, coresFree: 2 }, 8);
+    const h = harness({ heavyAtOnce: 2, coresFree: 2, lightAtOnce: 2 }, 8);
     h.queue.submit(job('a'));
     h.queue.submit(job('b'));
     // The first started alone (6 cores left); the second shares (3 each).
@@ -80,7 +80,7 @@ describe('render queue limits', () => {
   });
 
   it('starts the next waiting job at once when the limit is raised', () => {
-    const h = harness({ heavyAtOnce: 1, coresFree: 2 });
+    const h = harness({ heavyAtOnce: 1, coresFree: 2, lightAtOnce: 2 });
     for (const id of ['a', 'b', 'c']) h.queue.submit(job(id));
     h.current.heavyAtOnce = 2;
     h.queue.pump();
@@ -88,7 +88,7 @@ describe('render queue limits', () => {
   });
 
   it('never stops a running job when the limit is lowered', async () => {
-    const h = harness({ heavyAtOnce: 2, coresFree: 2 });
+    const h = harness({ heavyAtOnce: 2, coresFree: 2, lightAtOnce: 2 });
     for (const id of ['a', 'b', 'c']) h.queue.submit(job(id));
     h.current.heavyAtOnce = 1;
     h.queue.pump();

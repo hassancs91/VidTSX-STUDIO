@@ -57,6 +57,8 @@ describe('render queue IPC', () => {
     [{ ...good, source: 'outside' }, 'The job source is not valid.'],
     [{ ...good, inputProps: { big: 'x'.repeat(2 * 1024 * 1024 + 1) } }, 'The composition settings are too large (over 2 MB).'],
     [{ ...good, gpuBackend: 'quantum' }, 'The GPU backend is not valid.'],
+    [{ ...good, kind: 'probe' }, 'The job kind must be render or still.'],
+    [{ ...good, kind: 'still', stillFrame: -1 }, 'The still frame must be a whole number from 0.'],
   ])('refuses bad input %#', async (input, error) => {
     expect(await handleRenderQueueSubmit(evt, input)).toEqual({ success: false, error });
     expect(submitRenderJob).not.toHaveBeenCalled();
