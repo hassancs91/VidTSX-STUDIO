@@ -15,10 +15,12 @@ import { createWindowEmitter, type QueueListener } from './queue-emitter';
 import { runRenderJob } from './run-render-job';
 import { buildJob } from './build-job';
 import { recoverAfterRestart } from './recover';
+import { uniqueOutputPath } from './unique-output-path';
 
 const log = logEngine.createLogger('RenderQueue');
 const emitter = createWindowEmitter();
 let scheduler: RenderQueueScheduler | null = null;
+let submitting: Promise<void> = Promise.resolve();
 
 function recordHistory(job: RenderQueueJob): void {
   if (!job.filePath || !job.outputPath) return;
@@ -39,6 +41,11 @@ function recordHistory(job: RenderQueueJob): void {
   }
 }
 
+/** Output paths the queue's jobs hold (scheduler created by getRenderQueue). */
+function takenOutputPaths(): string[] {
+  return scheduler ? scheduler.list().map((j) => j.outputPath) : [];
+}
+
 export function getRenderQueue(): RenderQueueScheduler {
   if (scheduler) return scheduler;
   // Recovery runs once, before this process can start any job: run later, it
@@ -53,7 +60,11 @@ export function getRenderQueue(): RenderQueueScheduler {
     run: (job, sink, isCancelled) => runRenderJob(job.id, job, sink, isCancelled),
     // A Studio export owns its own signal (engine + audio pass + mux).
     cancelEngine: (id) => cancelStudioExport(id) || cancelRender(id),
-    freshOutputPath: async (job) => defaultRenderOutputPath(job.compositionId, await getOutputFolder(), job.codec),
+    freshOutputPath: async (job) =>
+      uniqueOutputPath(
+        defaultRenderOutputPath(job.compositionId, await getOutputFolder(), job.codec),
+        takenOutputPaths(),
+      ),
     onDone: recordHistory,
     now: () => Date.now(),
     log,
@@ -74,7 +85,21 @@ export async function submitRenderJob(req: RenderQueueSubmitRequest): Promise<Re
     const existing = queue.list().find((j) => j.id === req.id);
     if (existing) return existing;
   }
-  return queue.submit(buildJob(req, await getOutputFolder(), Date.now()));
+  // One submit at a time, so two at once never pick the same free name.
+  const previous = submitting;
+  let release = (): void => {};
+  submitting = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  try {
+    await previous;
+    const job = buildJob(req, await getOutputFolder(), Date.now());
+    // A default name steps around a job or a file that already has it (T96).
+    if (!req.outputPath) job.outputPath = await uniqueOutputPath(job.outputPath, takenOutputPaths());
+    return queue.submit(job);
+  } finally {
+    release();
+  }
 }
 
 /** At launch: put back what a dead app left half-done (on first use of the

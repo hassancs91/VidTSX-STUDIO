@@ -12,5 +12,5 @@ Found by review T12 (worker 26, 2026-12-07), code read and unit test.
 A job's default output path is never the path of another job in the queue or of an existing file, and always stays inside the output folder whatever the composition id holds. A caller-named output path is unchanged.
 
 ## Done when
-- [ ] A test: a default path that names an existing file gets a different name
-- [ ] The expected-failure marks on "two jobs of one composition added 400 ms apart never share an output file" and "a composition id with path parts never puts the output outside the videos folder" (`src/main/services/render-queue/output-path-collision-review.test.ts`) are removed, and the tests pass.
+- [x] A test: a default path that names an existing file gets a different name
+- [x] The expected-failure marks on "two jobs of one composition added 400 ms apart never share an output file" and "a composition id with path parts never puts the output outside the videos folder" (`src/main/services/render-queue/output-path-collision-review.test.ts`) are removed, and the tests pass.
