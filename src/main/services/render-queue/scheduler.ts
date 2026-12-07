@@ -48,6 +48,8 @@ const NOT_FOUND = 'This render is no longer in the queue.';
 export class RenderQueueScheduler {
   private readonly running = new Map<string, { cancelled: boolean; done: Promise<void> }>();
   private readonly live = new Map<string, LiveProgress>();
+  /** Rows whose Retry is between its check and its write. */
+  private readonly retrying = new Set<string>();
   /** Set by a normal quit: nothing starts and no ending is recorded (T98). */
   private stopping = false;
 
@@ -92,17 +94,26 @@ export class RenderQueueScheduler {
     return { success: true };
   }
 
+  /** Try a failed or cancelled job again as a fresh attempt (T99): its
+   *  restart count starts at 0, and a second Retry of a row already waiting
+   *  or rendering (a double click) is refused and changes nothing. */
   async retry(id: string): Promise<QueueActionResult> {
+    const refused = this.retryRefusal(id);
+    if (refused) return refused;
+    this.retrying.add(id);
+    let outputPath: string;
+    try {
+      outputPath = await this.deps.freshOutputPath(this.deps.store.get(id) as RenderQueueJob);
+    } finally {
+      this.retrying.delete(id);
+    }
+    // Read again after the wait: the row may have been cleared meanwhile.
     const job = this.deps.store.get(id);
     if (!job) return { success: false, error: NOT_FOUND };
-    if (job.status !== 'error' && job.status !== 'cancelled') {
-      return { success: false, error: 'Only a failed or cancelled render can be tried again.' };
-    }
-    if (this.running.has(id)) return { success: false, error: 'This render is still stopping. Try again in a moment.' };
-    const outputPath = await this.deps.freshOutputPath(job);
     this.deps.store.put({
       ...job,
       status: 'queued',
+      restarts: 0,
       progress: 0,
       framesRendered: 0,
       totalFrames: 0,
@@ -117,6 +128,16 @@ export class RenderQueueScheduler {
     this.changed();
     this.pump();
     return { success: true };
+  }
+
+  private retryRefusal(id: string): QueueActionResult | null {
+    const job = this.deps.store.get(id);
+    if (!job) return { success: false, error: NOT_FOUND };
+    if (this.retrying.has(id) || (job.status !== 'error' && job.status !== 'cancelled')) {
+      return { success: false, error: 'Only a failed or cancelled render can be tried again.' };
+    }
+    if (this.running.has(id)) return { success: false, error: 'This render is still stopping. Try again in a moment.' };
+    return null;
   }
 
   /** Remove finished rows. Their output files stay where they are. */

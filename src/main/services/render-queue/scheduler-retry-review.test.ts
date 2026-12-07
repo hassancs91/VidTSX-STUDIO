@@ -67,7 +67,7 @@ function harness() {
 }
 
 describe('retry (review T12)', () => {
-  it.fails('a retried job starts with a clean restart count, so one later close puts it back instead of failing it', async () => {
+  it('a retried job starts with a clean restart count, so one later close puts it back instead of failing it', async () => {
     const { queue, store } = harness();
     store.put(failedJob('a', 2));
     expect((await queue.retry('a')).success).toBe(true);
@@ -77,7 +77,7 @@ describe('retry (review T12)', () => {
     expect(changed[0]?.status).toBe('queued');
   });
 
-  it.fails('two retries of one row at once start one render and the row says rendering', async () => {
+  it('two retries of one row at once start one render and the row says rendering', async () => {
     const { queue, store, runs } = harness();
     store.put(failedJob('b', 0));
     await Promise.all([queue.retry('b'), queue.retry('b')]);
