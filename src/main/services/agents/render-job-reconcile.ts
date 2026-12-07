@@ -27,6 +27,18 @@ export function openRenderJobs(artifacts: readonly AgentArtifact[]): RenderJobAr
   );
 }
 
+/** Render jobs that failed or were cancelled and never produced a video: a
+ *  Retry on the Queue screen can still run them (T94). */
+function retriableRenderJobs(artifacts: readonly AgentArtifact[]): RenderJobArtifact[] {
+  return artifacts.filter(
+    (a): a is RenderJobArtifact =>
+      a.kind === 'job' &&
+      a.payload.job === 'render' &&
+      !a.payload.resultArtifactId &&
+      (a.payload.status === 'failed' || a.payload.status === 'cancelled'),
+  );
+}
+
 /** The open render job for one composition, if there is one. */
 export function openRenderJobFor(
   artifacts: readonly AgentArtifact[],
@@ -47,7 +59,11 @@ async function onDisk(relPath: string | undefined): Promise<boolean> {
 
 /**
  * Fold every open render job's queue row into the session. Returns the jobs
- * still waiting or rendering, which the caller goes on following.
+ * whose row is still in the queue and not done, which the caller goes on
+ * following — a failed or cancelled row among them, since Retry may run it.
+ *
+ * A failed or cancelled job whose row was retried while the session was closed
+ * (or the app was) takes the row's state now: filed if it finished (T94).
  *
  * A job with no row was cleared from the queue (or never reached it): its file
  * on disk means it finished; otherwise it is marked failed with that reason,
@@ -58,11 +74,20 @@ export async function reconcileSessionRenderJobs(
   rows: readonly RenderQueueJob[],
 ): Promise<RenderJobArtifact[]> {
   const live: RenderJobArtifact[] = [];
+  const handled = new Set<string>();
+  for (const artifact of retriableRenderJobs(deps.store.list())) {
+    handled.add(artifact.id);
+    const row = rows.find((r) => r.id === artifact.payload.jobId);
+    if (!row) continue; // Gone from the queue: nothing can run it again.
+    if (row.status !== 'done') live.push(artifact);
+    if (QUEUE_TO_JOB_STATUS[row.status] === artifact.payload.status) continue;
+    await applyRenderJobUpdate(deps, updateFromRow(artifact.id, row));
+  }
   for (const artifact of openRenderJobs(deps.store.list())) {
+    if (handled.has(artifact.id)) continue;
     const row = rows.find((r) => r.id === artifact.payload.jobId);
     if (row) {
-      const status = QUEUE_TO_JOB_STATUS[row.status];
-      if (status === 'pending' || status === 'running') live.push(artifact);
+      if (row.status !== 'done') live.push(artifact);
       await applyRenderJobUpdate(deps, updateFromRow(artifact.id, row));
       continue;
     }

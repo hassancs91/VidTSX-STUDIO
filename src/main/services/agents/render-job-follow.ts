@@ -3,8 +3,11 @@
 // watched the queue and reported back; now nothing outside main takes part, so
 // a reloaded window or a closed session changes nothing.
 //
-// A job is followed from submit until it settles. The queue keeps one id per
-// job for its whole life, so the artifact's `jobId` names its row directly.
+// A job is followed from submit until it completes or its row leaves the
+// queue. A failed or cancelled row is still followed: Retry on the Queue screen
+// runs the same row again (same id), and that run must be filed too (T94). The
+// queue keeps one id per job for its whole life, so the artifact's `jobId`
+// names its row directly.
 
 import type { AgentJobStatus } from '../../../shared/types/agents';
 import type { RenderQueueJob, RenderQueueJobStatus } from '../../../shared/ipc/types';
@@ -36,7 +39,6 @@ export interface RenderJobFollowerDeps {
   onError(jobId: string, err: unknown): void;
 }
 
-const SETTLED: ReadonlySet<AgentJobStatus> = new Set(['completed', 'failed', 'cancelled']);
 
 /** The update a queue row (or its absence) means for the job artifact. */
 export function updateFromRow(artifactId: string, row: RenderQueueJob | undefined): RenderJobUpdate {
@@ -65,9 +67,10 @@ export class RenderJobFollower {
   }
 
   /** Start following a job; its current row is read at once, so a job that
-   *  settled before this call is still folded. */
-  async follow(jobId: string, owner: RenderJobOwner): Promise<void> {
-    if (!this.followed.has(jobId)) this.followed.set(jobId, { owner });
+   *  settled before this call is still folded. `current` is the status the
+   *  artifact already records, so a row that agrees with it is not re-applied. */
+  async follow(jobId: string, owner: RenderJobOwner, current?: AgentJobStatus): Promise<void> {
+    if (!this.followed.has(jobId)) this.followed.set(jobId, { owner, last: current });
     this.unsubscribe ??= this.deps.port.subscribe((jobs) => this.onChanged(jobs));
     await this.unsubscribe;
     this.onChanged(await this.deps.port.list());
@@ -82,10 +85,15 @@ export class RenderJobFollower {
   private onChanged(jobs: RenderQueueJob[]): void {
     const byId = new Map(jobs.map((j) => [j.id, j]));
     for (const [jobId, entry] of this.followed) {
-      const update = updateFromRow(entry.owner.artifactId, byId.get(jobId));
+      const row = byId.get(jobId);
+      const update = updateFromRow(entry.owner.artifactId, row);
+      // Done, or gone from the queue: nothing can run this job again.
+      const final = !row || update.status === 'completed';
+      if (final) this.followed.delete(jobId);
+      // A failed or cancelled row the user cleared keeps its own reason.
+      if (!row && (entry.last === 'failed' || entry.last === 'cancelled')) continue;
       if (entry.last === update.status) continue;
       entry.last = update.status;
-      if (SETTLED.has(update.status)) this.followed.delete(jobId);
       this.queue(jobId, () => this.deps.apply(entry.owner, update));
     }
     if (this.followed.size === 0) this.stop();

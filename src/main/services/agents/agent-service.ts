@@ -360,11 +360,12 @@ export class AgentService {
     const live = await reconcileSessionRenderJobs(renderJobDeps(ctx, this.reporting), rows);
     for (const job of live) {
       if (this.renders.isFollowing(job.payload.jobId)) continue;
-      await this.renders.follow(job.payload.jobId, {
-        agentId: ctx.session.agentId,
-        sessionId: ctx.session.id,
-        artifactId: job.id,
-      });
+      const now = ctx.store.get(job.id);
+      await this.renders.follow(
+        job.payload.jobId,
+        { agentId: ctx.session.agentId, sessionId: ctx.session.id, artifactId: job.id },
+        now?.kind === 'job' ? now.payload.status : undefined,
+      );
     }
   }
 

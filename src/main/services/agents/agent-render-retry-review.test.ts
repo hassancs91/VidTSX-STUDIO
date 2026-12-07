@@ -118,7 +118,7 @@ afterEach(async () => {
 });
 
 describe('an agent render retried from the Queue screen (review T12)', () => {
-  it.fails('is filed in the library and the job artifact completes', async () => {
+  it('is filed in the library and the job artifact completes', async () => {
     await service.enqueueRender('lwh/test', 's-1', composition.id);
     const [job] = jobArtifacts();
     queue.move(job.payload.jobId, { status: 'rendering', progress: 30 });

@@ -111,7 +111,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T91 | Long-prompt hint says 5x slower; the T4 measures ~1.4x        | M1        | fix    | none                              | done   | review T05, low |
 | T92 | TTS failure logs [object Object]; missing engine = "broken file" | M1     | fix    | none                              | done   | review T05, low |
 | T93 | Decide on two new tar advisories (dependency scan red)  | M2        | you    | none                              | skipped | needs Hasan a or b; scan red until then |
-| T94 | Agent render retried from the Queue screen is never filed | M2       | fix    | none                              | todo   | review T12, medium |
+| T94 | Agent render retried from the Queue screen is never filed | M2       | fix    | none                              | done   | review T12, medium; worker 27 |
 | T95 | Damaged render-queue database stops the app from opening  | M2        | fix    | none                              | todo   | review T12, medium |
 | T96 | Two renders of one composition in one second share a file | M2        | fix    | none                              | todo   | review T12, medium |
 | T97 | Finished renders kept twice; "cleared" lives in the window | M2       | fix    | none                              | todo   | review T12, medium-low |

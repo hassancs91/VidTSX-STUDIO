@@ -12,6 +12,6 @@ Found by review T12 (worker 26, 2026-12-07), code read and unit test.
 An agent job that failed or was cancelled and is then retried from the Queue screen goes back to running in its session and, when it finishes, is filed once in the library with the brand tag and the chat is told, the same as a first-time render. This must also hold when the retry happens while the session is closed (reconcile on open).
 
 ## Done when
-- [ ] A retried agent render that finishes is filed once and the job artifact is `completed` with its `resultArtifactId`
-- [ ] The same when the session was closed during the retry and opened afterwards
-- [ ] The expected-failure mark on "is filed in the library and the job artifact completes" (`src/main/services/agents/agent-render-retry-review.test.ts`) is removed, and the test passes.
+- [x] A retried agent render that finishes is filed once and the job artifact is `completed` with its `resultArtifactId`
+- [x] The same when the session was closed during the retry and opened afterwards
+- [x] The expected-failure mark on "is filed in the library and the job artifact completes" (`src/main/services/agents/agent-render-retry-review.test.ts`) is removed, and the test passes.

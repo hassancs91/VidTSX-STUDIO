@@ -32,6 +32,8 @@ const log = logEngine.createLogger('AgentRenderJobs');
 /** MP4 is the only codec an agent render asks for; the queue agrees (§1.5). */
 const RENDER_EXTENSION = '.mp4';
 
+export const OUTPUT_MISSING = 'The render reported success but its output file is missing.';
+
 export interface RenderJobFiling {
   /** Brand to auto-tag; a stale id degrades to untagged (video-jobs rule). */
   brandId?: string;
@@ -122,18 +124,23 @@ export async function applyRenderJobUpdate(
   // reason. Both reach here, and without this the second one wins, so a render
   // the user deliberately stopped ends up labelled Failed with what reads like
   // an error. The user's act is the true cause, so it stands. `failed` is the
-  // only status refused, which leaves a queue RETRY (failed → running → done)
-  // working exactly as before.
+  // only status refused, which leaves a queue RETRY (cancelled or failed →
+  // pending → running → done) working: the follower keeps watching a failed or
+  // cancelled row for exactly that (T94).
   if (artifact.payload.status === 'cancelled' && update.status === 'failed') return;
 
   if (update.status !== 'completed') {
     const changed =
       update.status !== artifact.payload.status || update.progress !== artifact.payload.progress;
     if (!changed) return;
+    // A Retry on the Queue screen runs the same row again (T94): back at
+    // waiting or rendering, the old failure reason no longer applies.
+    const retried = (update.status === 'pending' || update.status === 'running') && artifact.payload.error;
     const updated = await deps.store.patchPayload(artifact.id, {
       status: update.status,
       ...(update.progress !== undefined ? { progress: update.progress } : {}),
       ...(update.error ? { error: update.error } : {}),
+      ...(retried ? { error: undefined } : {}),
     });
     deps.emit({ sessionId: deps.sessionId, kind: 'artifact-updated', artifact: updated });
     if (update.status === 'failed' || update.status === 'cancelled') {
@@ -146,9 +153,11 @@ export async function applyRenderJobUpdate(
 
   const video = await fileRenderOutput(deps, artifact);
   if (!video) {
+    // Already recorded (a session reopened over the same done row): say it once.
+    if (artifact.payload.status === 'failed' && artifact.payload.error === OUTPUT_MISSING) return;
     const updated = await deps.store.patchPayload(artifact.id, {
       status: 'failed',
-      error: 'The render reported success but its output file is missing.',
+      error: OUTPUT_MISSING,
     });
     deps.emit({ sessionId: deps.sessionId, kind: 'artifact-updated', artifact: updated });
     deps.onSettled?.(`Render job ${artifact.id} finished but its file is missing.`);

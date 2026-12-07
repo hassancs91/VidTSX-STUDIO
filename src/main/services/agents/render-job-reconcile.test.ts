@@ -127,6 +127,46 @@ describe('reconcileSessionRenderJobs', () => {
   });
 });
 
+describe('reconcileSessionRenderJobs after a Retry from the Queue screen (T94)', () => {
+  it('files a failed render that was retried and finished while the session was closed', async () => {
+    const job = await seedJob(OUT_REL);
+    await reconcileSessionRenderJobs(deps, [row('error', { error: 'Bundling failed' })]);
+    expect(statusOf(job.id)?.status).toBe('failed');
+    await writeOutput();
+    const live = await reconcileSessionRenderJobs(deps, [row('done', { progress: 100 })]);
+    expect(live).toHaveLength(0);
+    expect(statusOf(job.id)).toMatchObject({ status: 'completed' });
+    expect(statusOf(job.id)?.resultArtifactId).toBe(store.list().find((a) => a.kind === 'video')?.id);
+    expect(store.list().filter((a) => a.kind === 'video')).toHaveLength(1);
+  });
+
+  it('hands back a failed job whose row is still in the queue, unchanged, so a later Retry is heard', async () => {
+    const job = await seedJob(OUT_REL);
+    await reconcileSessionRenderJobs(deps, [row('error', { error: 'Bundling failed' })]);
+    notes = [];
+    const live = await reconcileSessionRenderJobs(deps, [row('error', { error: 'Bundling failed' })]);
+    expect(live.map((a) => a.id)).toEqual([job.id]);
+    expect(notes).toEqual([]);
+  });
+
+  it('marks a retried job running again without the old reason', async () => {
+    const job = await seedJob(OUT_REL);
+    await reconcileSessionRenderJobs(deps, [row('error', { error: 'Bundling failed' })]);
+    await reconcileSessionRenderJobs(deps, [row('rendering', { progress: 5 })]);
+    expect(statusOf(job.id)?.status).toBe('running');
+    expect(statusOf(job.id)?.error).toBeUndefined();
+  });
+
+  it('leaves a failed job alone once its row is gone', async () => {
+    const job = await seedJob(OUT_REL);
+    await reconcileSessionRenderJobs(deps, [row('error', { error: 'Out of disk space.' })]);
+    notes = [];
+    expect(await reconcileSessionRenderJobs(deps, [])).toHaveLength(0);
+    expect(statusOf(job.id)).toMatchObject({ status: 'failed', error: 'Out of disk space.' });
+    expect(notes).toEqual([]);
+  });
+});
+
 describe('openRenderJobFor', () => {
   it('finds the open job of a composition and ignores settled ones', async () => {
     const job = await seedJob(OUT_REL);

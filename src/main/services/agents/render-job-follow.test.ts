@@ -129,6 +129,34 @@ describe('RenderJobFollower', () => {
   });
 });
 
+describe('RenderJobFollower and a Retry from the Queue screen (T94)', () => {
+  it('keeps following a failed job and reports the retried run', async () => {
+    const q = fakeQueue([row('rendering')]);
+    const { f, applied } = follower(q.port);
+    await f.follow('j1', OWNER);
+    q.set([row('error', { error: 'Bundling failed' })]);
+    expect(f.isFollowing('j1')).toBe(true);
+    q.set([row('queued')]);
+    q.set([row('rendering')]);
+    q.set([row('done', { progress: 100 })]);
+    await f.settledFor('j1');
+    expect(applied.map((u) => u.status)).toEqual(['running', 'failed', 'pending', 'running', 'completed']);
+    expect(f.isFollowing('j1')).toBe(false);
+  });
+
+  it('stops following a cancelled job once its row is cleared, keeping its own reason', async () => {
+    const q = fakeQueue([row('cancelled')]);
+    const { f, applied } = follower(q.port);
+    await f.follow('j1', OWNER, 'cancelled');
+    expect(applied).toEqual([]);
+    q.set([]);
+    await f.settledFor('j1');
+    expect(applied).toEqual([]);
+    expect(f.isFollowing('j1')).toBe(false);
+    expect(q.unsubscribe).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('updateFromRow', () => {
   it('gives a failed row without a message a plain reason', () => {
     expect(updateFromRow('a', row('error'))).toMatchObject({ status: 'failed', error: 'The render failed.' });
