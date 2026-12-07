@@ -9,11 +9,11 @@ A Studio export goes through the new queue on every export engine, with the same
 None
 
 ## Done when
-- [ ] An export on each export engine finishes with a playable file
-- [ ] A draft export from the preview proxies still works
-- [ ] Check A/V on a finished export row still runs and shows its verdict
-- [ ] An export whose output folder cannot be created fails with a plain message, and the next job starts
-- [ ] Cancelling an export mid-render leaves no running browser or ffmpeg process
+- [x] An export on each export engine finishes with a playable file
+- [x] A draft export from the preview proxies still works
+- [x] Check A/V on a finished export row still runs and shows its verdict
+- [x] An export whose output folder cannot be created fails with a plain message, and the next job starts
+- [x] Cancelling an export mid-render leaves no running browser or ffmpeg process
 
 ## How to test
 - Code tests: the export job's options reach the engine unchanged (engine id, verify engine, export source).

@@ -5,12 +5,11 @@
 // back up, a second window sees the same rows, a failing render shows its error
 // and the next one starts, cancelling a finished job is refused in plain words,
 // and the GPU/encoder settings are still on the row after a restart.
-import { test, expect, _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { mkdtempSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-
-const ROOT = resolve(__dirname, '..');
+import { join } from 'node:path';
+import { ROOT, launch, mainWindow, closeApp, openQueue, row, listJobs } from './helpers/app';
 
 // A tiny composition in TSX Creator's file format: compositionConfig + default export.
 const TSX = `import React from 'react';
@@ -27,62 +26,6 @@ const Shot: React.FC = () => {
 };
 export default Shot;
 `;
-
-interface QueueRow {
-  id: string;
-  status: string;
-  error?: string;
-  gpuBackend?: string;
-  hardwareAcceleration?: string;
-  encoderName?: string;
-  reportPath?: string;
-}
-
-function launchEnv(): Record<string, string> {
-  const env: Record<string, string> = {};
-  for (const [k, v] of Object.entries(process.env)) if (v !== undefined) env[k] = v;
-  delete env.ELECTRON_RUN_AS_NODE;
-  delete env.ELECTRON_RENDERER_URL;
-  return env;
-}
-
-async function launch(profile: string): Promise<ElectronApplication> {
-  return electron.launch({
-    args: [join(ROOT, 'out', 'main', 'index.js'), `--user-data-dir=${profile}`],
-    cwd: ROOT,
-    env: launchEnv(),
-    timeout: 90_000,
-  });
-}
-
-async function mainWindow(app: ElectronApplication): Promise<Page> {
-  const deadline = Date.now() + 90_000;
-  while (Date.now() < deadline) {
-    const win = app.windows().find((w) => w.url().includes('renderer/index.html'));
-    if (win) {
-      await expect(win.locator('#loading-screen')).toHaveCount(0, { timeout: 60_000 });
-      return win;
-    }
-    await app.waitForEvent('window', { timeout: 5_000 }).catch(() => undefined);
-  }
-  throw new Error('The main window never opened');
-}
-
-async function closeApp(app: ElectronApplication): Promise<void> {
-  const closed = await Promise.race([
-    app.close().then(() => true, () => false),
-    new Promise<false>((r) => setTimeout(() => r(false), 20_000)),
-  ]);
-  if (!closed) app.process().kill();
-}
-
-/** Only visible elements: every visited screen stays mounted, hidden. */
-async function openQueue(page: Page): Promise<void> {
-  // The button's name carries the waiting-job badge ("2 Queue") while jobs are queued.
-  await page.getByRole('button', { name: /^(\d+\s*)?Queue$/ }).filter({ visible: true }).first().click();
-}
-
-const row = (page: Page, id: string) => page.locator(`[data-render-job="${id}"]`).filter({ visible: true });
 
 /** Submit through the real IPC path with TSX Creator's fields (MotionPreviewPanel.handleRenderConfirm). */
 async function submit(page: Page, filePath: string, outputPath: string, compositionId = 'queue-test'): Promise<string> {
@@ -115,16 +58,8 @@ async function submit(page: Page, filePath: string, outputPath: string, composit
   return (res as { job: { id: string } }).job.id;
 }
 
-async function listJobs(page: Page): Promise<QueueRow[]> {
-  return page.evaluate(async () => {
-    const api = (window as unknown as { api: Record<string, () => Promise<{ jobs?: unknown[] }>> }).api;
-    const res = await api.renderQueueList();
-    return (res.jobs ?? []) as QueueRow[];
-  });
-}
-
 async function progressOf(page: Page, id: string): Promise<number> {
-  const job = (await listJobs(page)).find((j) => j.id === id) as (QueueRow & { progress?: number }) | undefined;
+  const job = (await listJobs(page)).find((j) => j.id === id);
   return job?.status === 'done' ? 101 : (job?.progress ?? 0);
 }
 

@@ -26,7 +26,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T06 | Give the go for release 1.5.3                            | M1        | you    | T05                               | done   |                    |
 | T07 | Release 1.5.3                                            | M1        | build  | T06                               | done   | pre-release; Latest waits on Hasan |
 | T08 | A TSX Creator render runs from the main-process queue    | M2        | build  | T07                               | done   |                    |
-| T09 | Studio exports run from the main-process queue           | M2        | build  | T08                               | todo   |                    |
+| T09 | Studio exports run from the main-process queue           | M2        | build  | T08                               | done   |                    |
 | T10 | Agent renders follow the queue directly                  | M2        | build  | T08                               | todo   |                    |
 | T11 | Jobs survive a restart                                   | M2        | build  | T08                               | todo   |                    |
 | T12 | Review milestone 2                                       | M2        | review | T08, T09, T10, T11, T93           | todo   | waits on T93       |

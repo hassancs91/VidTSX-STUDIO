@@ -115,3 +115,72 @@ describe('render bundling progress (Q1)', () => {
     expect(renderComposition).not.toHaveBeenCalled();
   });
 });
+
+describe('Studio export jobs (T09)', () => {
+  beforeEach(async () => {
+    bundleComposition.mockReset();
+    isCaptionComposition.mockReset();
+    isCaptionComposition.mockReturnValue(false);
+    bundleComposition.mockResolvedValue({ success: true, serveUrl: 'http://localhost:3100/b', compositions: [] });
+    const engines = await import('../studio/export-engines');
+    vi.mocked(engines.runStudioExport).mockReset();
+    vi.mocked(engines.readExportContext).mockReset();
+  });
+
+  const exportJob = {
+    filePath: 'D:/proj/.cache/studio-entry.tsx',
+    compositionId: 'StudioTimeline',
+    outputPath: 'D:/out/My film.mp4',
+    codec: 'h264' as const,
+    width: 1920,
+    height: 1080,
+    fps: 30,
+    crf: 20,
+    scale: 0.5,
+    cpuUsage: '50%',
+    gpuBackend: 'swangle' as const,
+    hardwareAcceleration: 'disable' as const,
+  };
+
+  for (const [engine, verify] of [['remotion', undefined], ['passthrough', 'remotion'], ['shot-composite', 'passthrough']] as const) {
+    it(`hands the ${engine} engine its options unchanged`, async () => {
+      const engines = await import('../studio/export-engines');
+      const context = { project: { id: 'p1' }, entry: { entryPath: exportJob.filePath, durationInFrames: 90 } };
+      vi.mocked(engines.readExportContext).mockResolvedValue(context as never);
+      vi.mocked(engines.runStudioExport).mockResolvedValue({ outputPath: exportJob.outputPath, fileSize: 1234, reportPath: 'D:/out/r.json' });
+
+      const outcome = await runRenderJob('job-x', { ...exportJob, exportEngine: engine, verifyAgainstEngine: verify }, recordingSink([]), () => false);
+
+      expect(outcome).toEqual({ success: true, outputPath: exportJob.outputPath, fileSize: 1234, message: undefined, reportPath: 'D:/out/r.json' });
+      expect(engines.readExportContext).toHaveBeenCalledWith(exportJob.filePath);
+      const options = vi.mocked(engines.runStudioExport).mock.calls[0][0];
+      expect(options).toMatchObject({
+        jobId: 'job-x',
+        engineId: engine,
+        verifyAgainstEngine: verify,
+        project: context.project,
+        entry: context.entry,
+        bundleUrl: 'http://localhost:3100/b',
+        outputPath: exportJob.outputPath,
+        render: { crf: 20, scale: 0.5, cpuUsage: '50%', gpuBackend: 'swangle', hardwareAcceleration: 'disable', timeoutInMilliseconds: 600_000 },
+      });
+      expect(renderComposition).not.toHaveBeenCalled();
+    });
+  }
+
+  it('refuses an export whose context file is gone, in plain words', async () => {
+    const engines = await import('../studio/export-engines');
+    vi.mocked(engines.readExportContext).mockResolvedValue(null);
+    const outcome = await runRenderJob('job-y', { ...exportJob, exportEngine: 'remotion' }, recordingSink([]), () => false);
+    expect(outcome).toEqual({ success: false, error: 'This export was prepared by an older version. Open the project and export again.' });
+    expect(engines.runStudioExport).not.toHaveBeenCalled();
+  });
+
+  it('reports an engine failure as the job error', async () => {
+    const engines = await import('../studio/export-engines');
+    vi.mocked(engines.readExportContext).mockResolvedValue({ project: {}, entry: {} } as never);
+    vi.mocked(engines.runStudioExport).mockRejectedValue(new Error('Could not create the output folder.'));
+    const outcome = await runRenderJob('job-z', { ...exportJob, exportEngine: 'passthrough' }, recordingSink([]), () => false);
+    expect(outcome).toEqual({ success: false, error: 'Could not create the output folder.' });
+  });
+});

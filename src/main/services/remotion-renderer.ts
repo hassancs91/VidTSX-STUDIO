@@ -8,6 +8,7 @@ import { withBt709FilterTags } from './remotion-color-args';
 import { describeRenderError, offthreadRenderOptions, shouldRetryAfterStarvation } from './remotion-offthread-retry';
 import { resolveGpuBackend } from './gl-backend-probe';
 import { createStallGuard, stallAfterMsFor } from './render-stall-guard';
+import { x264PresetFor } from './render-encoder-preset';
 import type {
   RenderCodec,
   RenderGpuBackend,
@@ -334,9 +335,9 @@ export async function renderComposition(
       },
       hardwareAcceleration: options.hardwareAcceleration ?? 'disable',
       // Faster CPU encode preset than Remotion's default ('medium'): ~2× faster
-      // at ~10–15% larger files for the same CRF. Remotion strict-validates this
-      // option and rejects any codec other than h264, so spread it conditionally.
-      ...(options.codec === 'h264' ? { x264Preset: 'veryfast' as const } : {}),
+      // at ~10–15% larger files for the same CRF. Only for a CPU encode: a
+      // hardware encoder rejects it (render-encoder-preset.ts).
+      ...x264PresetFor(options.codec, options.hardwareAcceleration, options.crf),
       ...(options.colorSpace ? { colorSpace: options.colorSpace } : {}),
       ...(options.audioCodec ? { audioCodec: options.audioCodec } : {}),
       ...(options.frameRange ? { frameRange: options.frameRange } : {}),
