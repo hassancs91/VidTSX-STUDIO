@@ -58,7 +58,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T38 | The Claude Code hook that sends renders to the box       | M6        | build  | T36                               | done   | worker 50          |
 | T39 | Install the hook and approve the first command           | M6        | you    | T37, T38                          | skipped | Hasan asleep; live hook install + first approval |
 | T40 | Review milestone 6                                       | M6        | review | T36, T37, T38                     | done   | worker 51: T128-T132; worker 53: screens, T133-T136 |
-| T41 | Review the whole app against the plan                    | M6        | review | T40                               | todo   |                    |
+| T41 | Review the whole app against the plan                    | M6        | review | T40                               | in-progress | worker 55: T137-T138 |
 | T42 | Give the go for release 1.6.0                            | M6        | you    | T41                               | todo   |                    |
 | T43 | Release 1.6.0                                            | M6        | build  | T42                               | todo   |                    |
 | T44 | Fix the critical advisories in cross-spawn               | M1        | build  | T00                               | done   | from T00 scan      |
@@ -154,3 +154,5 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T134 | Focus drops to the page when the shown ask goes away       | M6        | fix    | none                              | done   | review T40, low-medium; worker 53; done by worker 54 |
 | T135 | Approval prompt's terms and count are low contrast          | M6        | fix    | none                              | done   | review T40, low; worker 53; done by worker 54 |
 | T136 | Back to an ask read before makes Approve live at once        | M6        | fix    | none                              | done   | review T40, low; worker 53; done by worker 54 |
+| T137 | An MCP caller cannot reach the file it rendered          | M6        | fix    | none                              | todo   | review T41, medium-low; worker 55 |
+| T138 | Retry on a refused command fails at once, never asks again | M6     | fix    | none                              | todo   | review T41, low-medium; worker 55 |
