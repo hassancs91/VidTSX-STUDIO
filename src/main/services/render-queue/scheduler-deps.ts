@@ -39,6 +39,8 @@ export interface SchedulerDeps {
   now(): number;
   /** Free space on an output drive (T16); without it no disk floor applies. */
   freeSpace?: FreeSpaceReader;
+  /** Where the queue's paused state survives a restart (T18); without it the queue starts unpaused. */
+  pauseStore?: { read(): boolean; save(paused: boolean): void };
   /** Run fn after ms (default: an unref'd setTimeout). Rechecks held jobs. */
   later?(fn: () => void, ms: number): void;
   log?: { info(msg: string, meta?: Record<string, unknown>): void; error(msg: string, error?: unknown, meta?: Record<string, unknown>): void };

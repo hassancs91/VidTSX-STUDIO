@@ -16,6 +16,7 @@ import type {
   RenderQueueLimitsResponse,
   RenderQueueLimitsSetRequest,
   RenderQueueListRequest,
+  RenderQueuePausedRequest,
   RenderQueueListResponse,
   RenderQueueMoveRequest,
   RenderQueuePriorityRequest,
@@ -46,6 +47,8 @@ export const renderApi = {
     ipcRenderer.invoke(IPC.RENDER_QUEUE_MOVE, data),
   renderQueueSetPriority: (data: RenderQueuePriorityRequest): Promise<RenderQueueActionResponse> =>
     ipcRenderer.invoke(IPC.RENDER_QUEUE_SET_PRIORITY, data),
+  renderQueueSetPaused: (data: RenderQueuePausedRequest): Promise<RenderQueueActionResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_SET_PAUSED, data),
   renderQueueCancel: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>
     ipcRenderer.invoke(IPC.RENDER_QUEUE_CANCEL, data),
   renderQueueRetry: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>

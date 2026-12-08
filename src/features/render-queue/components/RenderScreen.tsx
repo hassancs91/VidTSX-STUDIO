@@ -22,7 +22,7 @@ const PlayIcon = () => (
 export function RenderScreen() {
   const {
     jobs, total, loadMore, cancelJob, retryJob, moveJob, setJobPriority, clearCompleted, openFile, openFolder,
-    loadState, notice, dismissNotice, reload: reloadQueue,
+    loadState, notice, dismissNotice, reload: reloadQueue, paused, setPaused,
   } = useRenderQueue();
   // Main's queue is the one record of what this screen lists (T97): a row
   // cleared by any caller (this button, the tray, the door) is gone here too.
@@ -43,12 +43,29 @@ export function RenderScreen() {
         <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">
           Render queue
         </span>
-        {hasClearableJobs && (
-          <Button variant="secondary" onClick={clearCompleted}>
-            Clear completed
+        <div className="flex items-center gap-2">
+          {/* Pause holds every job that has not started; running ones finish (T18). */}
+          <Button variant="secondary" onClick={() => void setPaused(!paused)} data-queue-pause={paused ? 'paused' : 'running'}>
+            {paused ? 'Resume queue' : 'Pause queue'}
           </Button>
-        )}
+          {hasClearableJobs && (
+            <Button variant="secondary" onClick={clearCompleted}>
+              Clear completed
+            </Button>
+          )}
+        </div>
       </div>
+
+      {paused && (
+        <div
+          role="status"
+          data-queue-paused
+          className="px-4 py-2 text-[12px] text-text-primary bg-app-surface"
+          style={{ borderBottom: '0.5px solid var(--color-border)' }}
+        >
+          The queue is paused. Renders already running finish; nothing new starts until you resume.
+        </div>
+      )}
 
       {notice && (
         <div

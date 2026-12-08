@@ -15,10 +15,15 @@ import { logEngine } from '../../../logging/log-engine';
 const log = logEngine.createLogger('RenderQueueEvents');
 
 export interface QueueEmitter {
-  changed(jobs: RenderQueueJob[]): void;
+  /** The queue changed; `state.paused` is the queue's paused flag (T18). */
+  changed(jobs: RenderQueueJob[], state?: QueueState): void;
   progress(event: RenderProgressEvent): void;
   complete(event: RenderCompleteEvent): void;
   thumbnail(event: ThumbnailReadyEvent): void;
+}
+
+export interface QueueState {
+  paused: boolean;
 }
 
 export type QueueListener = Partial<QueueEmitter>;
@@ -44,10 +49,10 @@ export function createWindowEmitter(): QueueEmitter & { subscribe(listener: Queu
     }
   };
   return {
-    changed(jobs) {
+    changed(jobs, state) {
       // Windows get a signal, not the rows: each reads the pages it shows (T17).
-      broadcast(IPC.RENDER_QUEUE_CHANGED, { total: jobs.length });
-      each('changed', (l) => l.changed?.(jobs));
+      broadcast(IPC.RENDER_QUEUE_CHANGED, { total: jobs.length, paused: state?.paused ?? false });
+      each('changed', (l) => l.changed?.(jobs, state));
     },
     progress(event) {
       broadcast(IPC.RENDER_PROGRESS, event);

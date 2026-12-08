@@ -8,7 +8,7 @@ export const QUEUE_PAGE_SIZE = 50;
 
 export type FetchPage = (req: RenderQueueListRequest) => Promise<RenderQueueListResponse>;
 
-export type QueuePagesResult = { ok: true; jobs: RenderQueueJob[]; total: number } | { ok: false };
+export type QueuePagesResult = { ok: true; jobs: RenderQueueJob[]; total: number; paused: boolean } | { ok: false };
 
 /**
  * Read the first `pages` pages. Rows that moved between two page reads are
@@ -18,10 +18,12 @@ export async function readQueuePages(fetchPage: FetchPage, pages: number, pageSi
   const seen = new Set<string>();
   const jobs: RenderQueueJob[] = [];
   let total = 0;
+  let paused = false;
   for (let page = 0; page < Math.max(1, pages); page++) {
     const res = await fetchPage({ offset: page * pageSize, limit: pageSize });
     if (res.error) return { ok: false };
     total = res.total;
+    paused = res.paused === true;
     for (const job of res.jobs) {
       if (!seen.has(job.id)) {
         seen.add(job.id);
@@ -30,5 +32,5 @@ export async function readQueuePages(fetchPage: FetchPage, pages: number, pageSi
     }
     if ((page + 1) * pageSize >= total) break;
   }
-  return { ok: true, jobs, total };
+  return { ok: true, jobs, total, paused };
 }

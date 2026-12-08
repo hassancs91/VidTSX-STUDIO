@@ -22,6 +22,10 @@ interface RenderQueueContextValue {
   jobs: RenderQueueJob[];
   /** Rows in the whole queue (more than `jobs` when pages are left to show). */
   total: number;
+  /** The whole queue is paused (T18). */
+  paused: boolean;
+  /** Pause or resume the whole queue. */
+  setPaused: (paused: boolean) => Promise<void>;
   /** Show the next page of rows. */
   loadMore: () => void;
   activeJob: RenderQueueJob | null;
@@ -52,6 +56,7 @@ const RESYNC_MS = 30_000;
 export function RenderQueueProvider({ children }: { children: ReactNode }) {
   const [jobs, setJobs] = useState<RenderQueueJob[]>([]);
   const [total, setTotal] = useState(0);
+  const [paused, setPausedState] = useState(false);
   const pagesRef = useRef(1);
   const readSeqRef = useRef(0);
   const [loadState, setLoadState] = useState<QueueLoadState>('loading');
@@ -101,6 +106,7 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
         }
         applyJobs(res.jobs);
         setTotal(res.total);
+        setPausedState(res.paused);
         setLoadState('ready');
       } catch {
         if (seq === readSeqRef.current) setLoadState('error');
@@ -188,6 +194,14 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
     }
   }, [report]);
 
+  const setPaused = useCallback(async (next: boolean) => {
+    try {
+      report(await window.api.renderQueueSetPaused({ paused: next }));
+    } catch {
+      setNotice(next ? 'Could not pause the queue. See the log for details.' : 'Could not resume the queue. See the log for details.');
+    }
+  }, [report]);
+
   const clearCompleted = useCallback(() => {
     void (async () => {
       try {
@@ -211,6 +225,8 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
   const value: RenderQueueContextValue = {
     jobs,
     total,
+    paused,
+    setPaused,
     loadMore,
     activeJob: jobs.find((j) => j.status === 'rendering') ?? null,
     activeCount: jobs.filter((j) => j.status === 'queued' || j.status === 'rendering').length,

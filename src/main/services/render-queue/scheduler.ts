@@ -47,6 +47,24 @@ export class RenderQueueScheduler {
 
   constructor(private readonly deps: SchedulerDeps) {
     this.disk = deps.freeSpace ? new DiskGuard(deps.freeSpace, deps.log) : null;
+    this.waits.paused = deps.pauseStore?.read() ?? false;
+  }
+
+  /** True while the queue is paused: nothing new starts (T18). */
+  get paused(): boolean {
+    return this.waits.paused;
+  }
+
+  /** Pause or resume the whole queue (T18, D7). A pause lets running jobs
+   *  finish; a resume starts the next jobs at once. Saved, so it survives a restart. */
+  setPaused(paused: boolean): QueueActionResult {
+    if (paused === this.waits.paused) return { success: true };
+    this.deps.pauseStore?.save(paused);
+    this.waits.paused = paused;
+    this.deps.log?.info(paused ? 'Render queue paused' : 'Render queue resumed', { running: this.running.size });
+    this.changed();
+    if (!paused) this.pump();
+    return { success: true };
   }
 
   /** Every job, with live progress folded into rendering rows (main only;
@@ -56,8 +74,8 @@ export class RenderQueueScheduler {
   }
 
   /** One page in screen order, with the whole queue's row count. */
-  page(offset: number, limit: number): { jobs: RenderQueueJob[]; total: number } {
-    return { jobs: this.deps.store.page(offset, limit).map((job) => this.view(job)), total: this.deps.store.count() };
+  page(offset: number, limit: number): { jobs: RenderQueueJob[]; total: number; paused: boolean } {
+    return { jobs: this.deps.store.page(offset, limit).map((job) => this.view(job)), total: this.deps.store.count(), paused: this.paused };
   }
 
   /** Move a waiting job up or down inside its priority level (T17). */
@@ -177,7 +195,8 @@ export class RenderQueueScheduler {
     const limits = this.deps.limits?.() ?? DEFAULT_QUEUE_LIMITS;
     // A job whose drive is under the floor waits; jobs on other drives go on (T16).
     const held = this.disk && !this.stopping ? this.disk.heldJobs(this.deps.store.list(), limits.diskFloorGb) : new Map<string, string>();
-    for (const lane of LANES) {
+    // A paused queue starts nothing, light jobs included (T18).
+    for (const lane of this.paused ? [] : LANES) {
       while (!this.stopping && this.running.count(lane) < laneLimit(limits, lane)) {
         const next = nextToStart(this.deps.store.list().filter((j) => laneOf(j) === lane && !held.has(j.id)));
         if (!next) break;
@@ -263,6 +282,6 @@ export class RenderQueueScheduler {
   }
 
   private changed(): void {
-    this.deps.emit.changed(this.list());
+    this.deps.emit.changed(this.list(), { paused: this.paused });
   }
 }

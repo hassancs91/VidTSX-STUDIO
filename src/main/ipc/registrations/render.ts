@@ -17,6 +17,7 @@ import {
   handleRenderQueueSetPriority,
 } from '../render-queue-handlers';
 import { handleRenderQueueLimitsGet, handleRenderQueueLimitsSet } from '../render-queue-limits-handlers';
+import { handleRenderQueueSetPaused } from '../render-queue-control-handlers';
 
 export function registerRenderIpc(): void {
   ipcMain.handle(IPC.RENDER_QUEUE_SUBMIT, handleRenderQueueSubmit);
@@ -26,6 +27,7 @@ export function registerRenderIpc(): void {
   ipcMain.handle(IPC.RENDER_QUEUE_CLEAR_FINISHED, handleRenderQueueClearFinished);
   ipcMain.handle(IPC.RENDER_QUEUE_MOVE, handleRenderQueueMove);
   ipcMain.handle(IPC.RENDER_QUEUE_SET_PRIORITY, handleRenderQueueSetPriority);
+  ipcMain.handle(IPC.RENDER_QUEUE_SET_PAUSED, handleRenderQueueSetPaused);
   ipcMain.handle(IPC.RENDER_QUEUE_LIMITS_GET, handleRenderQueueLimitsGet);
   ipcMain.handle(IPC.RENDER_QUEUE_LIMITS_SET, handleRenderQueueLimitsSet);
   ipcMain.handle(IPC.RENDER_QUEUE_GET, handleRenderQueueGet);

@@ -248,6 +248,8 @@ export interface RenderQueueListResponse {
   /** Rows in the whole queue. */
   total: number;
   offset: number;
+  /** The whole queue is paused (T18). */
+  paused?: boolean;
   error?: string;
 }
 
@@ -259,6 +261,11 @@ export interface RenderQueueMoveRequest {
 export interface RenderQueuePriorityRequest {
   id: string;
   priority: RenderJobPriority;
+}
+
+/** Pause or resume the whole queue (T18). */
+export interface RenderQueuePausedRequest {
+  paused: boolean;
 }
 
 export interface RenderQueueJobRequest {
@@ -301,6 +308,8 @@ export interface RenderQueueLimitsSetRequest {
  *  cleared. It carries no rows: each window reads the pages it shows. */
 export interface RenderQueueChangedEvent {
   total: number;
+  /** The whole queue is paused (T18). */
+  paused: boolean;
 }
 
 export interface RenderQueueSaveRequest {

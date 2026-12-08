@@ -20,6 +20,7 @@ import { readQueueLimits, saveQueueLimits, totalCores } from './queue-settings';
 import { createPriorityLowering } from './lower-priority';
 import type { QueueLimits } from './queue-limits';
 import { readFreeSpace } from './free-space';
+import { queuePauseStore } from './queue-pause-store';
 
 const log = logEngine.createLogger('RenderQueue');
 const emitter = createWindowEmitter();
@@ -75,6 +76,7 @@ export function getRenderQueue(): RenderQueueScheduler {
       ),
     onDone: recordHistory,
     freeSpace: readFreeSpace,
+    pauseStore: queuePauseStore,
     now: () => Date.now(),
     log,
   });

@@ -13,7 +13,7 @@ describe('readQueuePages (T17)', () => {
   it('reads one page by default, each request at most one page', async () => {
     const fetch = server(rows);
     const res = await readQueuePages(fetch, 1, 3);
-    expect(res).toEqual({ ok: true, jobs: rows.slice(0, 3), total: 7 });
+    expect(res).toEqual({ ok: true, jobs: rows.slice(0, 3), total: 7, paused: false });
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledWith({ offset: 0, limit: 3 });
   });
@@ -30,6 +30,11 @@ describe('readQueuePages (T17)', () => {
     const fetch: FetchPage = async ({ offset = 0 }) => ({ jobs: pages[offset / 2] ?? [], total: 4, offset });
     const res = await readQueuePages(fetch, 2, 2);
     expect(res.ok && res.jobs.map((j) => j.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('passes on the paused state main reports (T18)', async () => {
+    const fetch: FetchPage = async () => ({ jobs: [row('a')], total: 1, offset: 0, paused: true });
+    expect(await readQueuePages(fetch, 1)).toMatchObject({ ok: true, paused: true });
   });
 
   it('reports a failed read', async () => {
