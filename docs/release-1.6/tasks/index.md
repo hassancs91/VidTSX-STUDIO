@@ -52,7 +52,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T32 | Cancel rights, safe retries and the waiting cap          | M5        | build  | T29                               | done   |                    |
 | T33 | Download a finished render                               | M5        | build  | T29                               | done   |                    |
 | T34 | The MCP server and the Claude Code setup command         | M5        | build  | T29, T30, T31, T32, T33           | done   | worker 45; live model session = T121 (you) |
-| T35 | Review milestone 5                                       | M5        | review | T28, T29, T30, T31, T32, T33, T34 | todo   |                    |
+| T35 | Review milestone 5                                       | M5        | review | T28, T29, T30, T31, T32, T33, T34 | done   | worker 46: T122-T126 |
 | T36 | Run a project's own render command as a job              | M6        | build  | T35                               | todo   |                    |
 | T37 | Approve a new command once                               | M6        | build  | T36                               | todo   |                    |
 | T38 | The Claude Code hook that sends renders to the box       | M6        | build  | T36                               | todo   |                    |
@@ -138,4 +138,9 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T118 | An unknown update failure shows its raw error text        | M4        | fix    | none                              | done   | review T27, low; worker 41 |
 | T119 | User start lost while Windows starts the app minimized     | M4        | fix    | none                              | done   | review T27, medium-low; worker 41 |
 | T120 | Uninstalling leaves the Start with Windows entry behind    | M4        | fix    | none                              | done   | review T27, low; worker 41 |
-| T121 | Render from a real Claude Code session over MCP          | M5        | you    | T34                               | todo   | needs a model call (no budget); worker 45 |
+| T121 | Render from a real Claude Code session over MCP          | M5        | you    | T34                               | skipped | Hasan asleep; needs a model call (no budget) |
+| T122 | Door source can still read files outside itself (import check) | M5    | fix    | none                              | todo   | review T35, high; worker 46 |
+| T123 | Door "filePath" takes a network (UNC) path                | M5        | fix    | none                              | todo   | review T35, medium; worker 46 |
+| T124 | A caller-named output path replaces an existing file      | M5        | fix    | none                              | todo   | review T35, low-medium; worker 46 |
+| T125 | The shown door token is black on the dark surface         | M5        | fix    | none                              | todo   | review T35, low-medium; worker 46 |
+| T126 | No test forces Outside access loading/error states        | M5        | fix    | none                              | todo   | review T35, low; worker 46 |
