@@ -8,6 +8,7 @@ import { healthRoute } from './routes/health';
 import { rendersRoute } from './routes/renders';
 import { jobFollowRoute } from './routes/job-follow';
 import { cancelRoute } from './routes/cancel';
+import { downloadRoute } from './routes/download';
 import { realDoorQueue, type DoorQueue } from './door-queue';
 import { doorFolders } from './door-folders';
 import { doorSourceStore } from './door-sources';
@@ -25,6 +26,7 @@ export function doorRoutes(): DoorRoute[] {
     healthRoute(() => app.getVersion()),
     jobFollowRoute({ queue: sharedQueue }),
     cancelRoute({ queue: sharedQueue, log }),
+    downloadRoute({ queue: sharedQueue }),
     rendersRoute({
       queue: sharedQueue,
       submit: async () => ({

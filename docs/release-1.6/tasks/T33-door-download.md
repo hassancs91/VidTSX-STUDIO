@@ -9,11 +9,11 @@ A caller downloads the output of a finished job by its job id. This is how a cal
 Path & upload safety
 
 ## Done when
-- [ ] Download of a finished job streams the file with the right type and size
-- [ ] The call takes a job id only; no parameter is used as a file path
-- [ ] Download of a job that is not finished gets 409; of an unknown id, 404
-- [ ] If the file was deleted from disk, the call gets 410 with a plain message
-- [ ] A download that is cut off midway can be asked for again and completes
+- [x] Download of a finished job streams the file with the right type and size
+- [x] The call takes a job id only; no parameter is used as a file path
+- [x] Download of a job that is not finished gets 409; of an unknown id, 404
+- [x] If the file was deleted from disk, the call gets 410 with a plain message
+- [x] A download that is cut off midway can be asked for again and completes
 
 ## How to test
 - Code tests: each status code, a path-like id (`..%2F..`), the missing-file case.
