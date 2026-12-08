@@ -10,5 +10,5 @@ The scheduler's paused mark and the processes' real state always agree after any
 
 ## Done when
 - [x] Pause, Resume, Pause in quick succession with the first suspend failing ends with the queue's mark matching the processes.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "Pause, Resume, Pause in quick succession with the first suspend failing: the queue and the processes agree" (`src/main/services/render-queue/pause-m3-review.test.ts`) is removed, and the test passes.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure mark on "Pause, Resume, Pause in quick succession with the first suspend failing: the queue and the processes agree" (`src/main/services/render-queue/pause-m3-review.test.ts`) is removed, and the test passes.

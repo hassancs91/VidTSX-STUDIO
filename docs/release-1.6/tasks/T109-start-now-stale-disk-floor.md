@@ -10,5 +10,5 @@ Start now reads the job's drive afresh before forcing it, and refuses with the u
 
 ## Done when
 - [x] Start now refuses a job whose drive dropped under the floor since the last look.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "Start now refuses a job whose drive dropped under the floor since the last look" (`src/main/services/render-queue/scheduler-m3-review.test.ts`) is removed, and the test passes.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure mark on "Start now refuses a job whose drive dropped under the floor since the last look" (`src/main/services/render-queue/scheduler-m3-review.test.ts`) is removed, and the test passes.

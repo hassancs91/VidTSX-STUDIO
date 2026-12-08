@@ -13,5 +13,5 @@ A pid that has ended never makes the whole suspend or resume fail, and the call 
 ## Done when
 - [x] Suspending a tree whose last listed process has ended reports the live pids it suspended (Windows test with a real process).
 - [x] A pause whose suspend fails part-way leaves no process suspended.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure marks on "suspending a tree whose last listed process has just ended still reports the live ones it suspended" and "a pause whose suspend call fails part-way leaves no process suspended" (`src/main/services/render-queue/pause-m3-review.test.ts`) are removed, and the tests pass.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure marks on "suspending a tree whose last listed process has just ended still reports the live ones it suspended" and "a pause whose suspend call fails part-way leaves no process suspended" (`src/main/services/render-queue/pause-m3-review.test.ts`) are removed, and the tests pass.

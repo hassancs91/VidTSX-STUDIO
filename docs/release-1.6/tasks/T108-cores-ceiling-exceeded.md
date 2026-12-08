@@ -10,5 +10,5 @@ The cores given to renders running at the same time never add up to more than to
 
 ## Done when
 - [x] With the limit at 2 on 8 cores with 2 left free, the two renders' shares add up to 6 or less.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "two renders running together never get more cores than the cores left after \"cores to leave free\"" (`src/main/services/render-queue/scheduler-m3-review.test.ts`) is removed, and the test passes.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure mark on "two renders running together never get more cores than the cores left after \"cores to leave free\"" (`src/main/services/render-queue/scheduler-m3-review.test.ts`) is removed, and the test passes.
