@@ -3,6 +3,7 @@
 
 import type { RenderJobPriority, RenderQueueJob, RenderWaitReason } from '@shared/ipc/types';
 import { laneOfKind } from '@shared/render-job-lane';
+import { getFormatLabel } from './queue-manager';
 
 const SOURCE_LABELS: Record<NonNullable<RenderQueueJob['source']>, string> = {
   'tsx-creator': 'TSX Creator',
@@ -11,6 +12,12 @@ const SOURCE_LABELS: Record<NonNullable<RenderQueueJob['source']>, string> = {
   agent: 'Agent',
   outside: 'Outside',
 };
+
+/** The file format a row names: PNG for a still (its codec only names the
+ *  video settings the submit carries), else the codec's container (T112). */
+export function formatLabelOf(job: Pick<RenderQueueJob, 'kind' | 'codec'>): string {
+  return job.kind === 'still' ? 'PNG' : getFormatLabel(job.codec);
+}
 
 /** "TSX Creator", "Studio", "Flow", "Agent", or "Outside: <the caller's name>". */
 export function sourceLabel(job: Pick<RenderQueueJob, 'source' | 'callerName' | 'exportEngine'>): string {

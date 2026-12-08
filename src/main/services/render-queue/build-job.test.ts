@@ -1,5 +1,21 @@
 import { describe, it, expect } from 'vitest';
-import { buildJob } from './build-job';
+import { buildJob, stillOutputPath } from './build-job';
+
+describe('a still always writes a PNG (T112)', () => {
+  const base = { fileName: 's.tsx', filePath: 'D:/p/s.tsx', compositionId: 'S', codec: 'h264' as const, width: 640, height: 360, fps: 30 };
+  it('keeps a .png path and changes any other extension to .png', () => {
+    expect(stillOutputPath('D:/out/a.png')).toBe('D:/out/a.png');
+    expect(stillOutputPath('D:/out/a.PNG')).toBe('D:/out/a.PNG');
+    expect(stillOutputPath('D:/out/a.mp4')).toBe('D:/out/a.png');
+    expect(stillOutputPath('D:\\my.folder\\shot.webm')).toBe('D:\\my.folder\\shot.png');
+    expect(buildJob({ ...base, kind: 'still', outputPath: 'D:/out/s.mp4' }, 'D:/Videos', 1).outputPath).toBe('D:/out/s.png');
+    // A video keeps the path it was given.
+    expect(buildJob({ ...base, outputPath: 'D:/out/v.mp4' }, 'D:/Videos', 1).outputPath).toBe('D:/out/v.mp4');
+  });
+  it('adds .png to a name without an extension, also in a dotted folder', () => {
+    expect(stillOutputPath('D:/my.folder/shot')).toBe('D:/my.folder/shot.png');
+  });
+});
 
 describe('buildJob (T09: Studio export options)', () => {
   const base = { fileName: 'entry.tsx', filePath: 'D:/p/entry.tsx', compositionId: 'StudioTimeline', codec: 'h264' as const, width: 1920, height: 1080, fps: 30 };

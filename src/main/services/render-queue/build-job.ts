@@ -17,6 +17,14 @@ export function defaultJobOutputPath(
   return job.kind === 'still' ? video.replace(/\.[a-z0-9]+$/i, '.png') : video;
 }
 
+/** A still always writes a PNG (T112): another extension becomes .png, a
+ *  name without one gets .png added. */
+export function stillOutputPath(outputPath: string): string {
+  if (/\.png$/i.test(outputPath)) return outputPath;
+  const ext = /\.[^./\\]+$/;
+  return ext.test(outputPath) ? outputPath.replace(ext, '.png') : `${outputPath}.png`;
+}
+
 export function buildJob(req: RenderQueueSubmitRequest, videosDir: string, now: number): RenderQueueJob {
   return {
     id: req.id ?? randomUUID(),
@@ -24,7 +32,9 @@ export function buildJob(req: RenderQueueSubmitRequest, videosDir: string, now: 
     filePath: req.filePath,
     bundleUrl: req.bundleUrl,
     compositionId: req.compositionId,
-    outputPath: req.outputPath ?? defaultJobOutputPath(req, videosDir, new Date(now)),
+    outputPath: req.outputPath === undefined
+      ? defaultJobOutputPath(req, videosDir, new Date(now))
+      : req.kind === 'still' ? stillOutputPath(req.outputPath) : req.outputPath,
     codec: req.codec,
     width: req.width,
     height: req.height,

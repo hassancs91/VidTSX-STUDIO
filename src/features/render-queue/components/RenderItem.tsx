@@ -5,10 +5,10 @@ import { RenderProgress } from './RenderProgress';
 import { QueueOrderControls } from './QueueOrderControls';
 import { StartNowButton } from './StartNowButton';
 import { PauseRenderButton } from './PauseRenderButton';
-import { laneLabel, sourceLabel, waitReasonLabel } from '../services/job-labels';
+import { formatLabelOf, laneLabel, sourceLabel, waitReasonLabel } from '../services/job-labels';
 import { RenderItemDetails } from './RenderItemDetails';
 import { SyncCheckPanel } from './SyncCheckPanel';
-import { getFormatLabel, formatResolution, formatFileSize } from '../services/queue-manager';
+import { formatResolution, formatFileSize } from '../services/queue-manager';
 import { isSyncCheckableJob } from '../services/sync-check';
 import { isRetryable } from '../services/queue-retry';
 import { clampPercent } from '@shared/render-percent';
@@ -121,7 +121,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
     }
   };
 
-  const formatLabel = getFormatLabel(job.codec);
+  const formatLabel = formatLabelOf(job);
   const scale = job.scale ?? 1;
   const resolutionLabel = formatResolution(
     Math.round(job.width * scale),

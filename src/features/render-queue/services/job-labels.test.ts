@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { laneLabel, priorityOf, sourceLabel, waitReasonLabel } from './job-labels';
+import { formatLabelOf, laneLabel, priorityOf, sourceLabel, waitReasonLabel } from './job-labels';
+
+describe('formatLabelOf (T112)', () => {
+  it('names PNG for a still whatever codec its submit carried', () => {
+    expect(formatLabelOf({ kind: 'still', codec: 'h264' })).toBe('PNG');
+  });
+  it('names the container for a render, and for a job without a kind', () => {
+    expect(formatLabelOf({ kind: 'render', codec: 'h264' })).toBe('MP4');
+    expect(formatLabelOf({ codec: 'vp9' })).toBe('WebM');
+  });
+});
 
 describe('job labels (T17)', () => {
   it('names every source, with an outside caller its own name', () => {

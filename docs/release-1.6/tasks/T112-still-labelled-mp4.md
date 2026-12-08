@@ -9,6 +9,6 @@ Found by review T21 (worker 34, 2026-12-08), in the built app. A still (T15, `ki
 A still's row shows PNG as its format. A still's output file always ends in `.png` (main changes or refuses a different extension, with a plain message).
 
 ## Done when
-- [ ] A still's row reads "... / Light / PNG / ..."; a still submitted with a `.mp4` path is refused or saved as `.png`, with a unit test for each case.
+- [x] A still's row reads "... / Light / PNG / ..."; a still submitted with a `.mp4` path is refused or saved as `.png`, with a unit test for each case.
 - [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
 - [ ] The expected-failure mark on "T112: a still on the Queue screen is labelled as a PNG, not MP4" (`e2e/review-t21-screens.spec.ts`) is removed, and the test passes.

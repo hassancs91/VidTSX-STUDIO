@@ -108,7 +108,6 @@ test('T111: Enter in a Settings > Render queue field keeps keyboard focus on tha
 });
 
 test('T112: a still on the Queue screen is labelled as a PNG, not MP4', async () => {
-  test.fail(); // T112: today the row reads "TSX Creator / Light / MP4 / 360p" while the file is a .png.
   test.setTimeout(180_000);
   await withApp('still', async (_app, page, profile) => {
     const tsx = join(profile, 'review-t21.tsx');
