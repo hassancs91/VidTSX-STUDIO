@@ -9,5 +9,5 @@ Found by worker 51 (review T40). `docs/render-box/claude-code-hook/vidtsx-render
 Shell keywords (`do`, `then`, `else`, `elif`, `!`, `time`) are skipped before the program; `pnpm`/`yarn <bin>` is read like `pnpm exec <bin>`; a `name@version` package is read as `name`; common wrappers and their options (`nice`, `timeout`, `xargs`, `stdbuf`, `env -i`) are skipped; node/python valued options are skipped; `pythonX.Y` counts as python. Commands that only mention the words (grep, git commit -m, cat, node --check) still pass.
 
 ## Done when
-- [ ] The hook's matcher table test (`claude-code-hook.test.ts`) still passes.
-- [ ] The expected-failure mark on "each of these direct renders is blocked" (`src/main/services/own-command/claude-code-hook-bypass.test.ts`) is removed, and the test passes.
+- [x] The hook's matcher table test (`claude-code-hook.test.ts`) still passes.
+- [x] The expected-failure mark on "each of these direct renders is blocked" (`src/main/services/own-command/claude-code-hook-bypass.test.ts`) is removed, and the test passes.

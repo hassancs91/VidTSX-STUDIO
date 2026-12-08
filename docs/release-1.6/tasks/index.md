@@ -145,8 +145,8 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T125 | The shown door token is black on the dark surface         | M5        | fix    | none                              | done   | review T35, low-medium; worker 46 |
 | T126 | No test forces Outside access loading/error states        | M5        | fix    | none                              | done   | review T35, low; worker 46 |
 | T127 | Door source reads local media via the asset route         | M5        | fix    | none                              | done   | found by worker 47, high; worker 48 |
-| T128 | Approval for "bun run x" / "node --opt v x" covers any script | M6 | fix    | none                              | in-progress | review T40, high; worker 51; worker 52 |
-| T129 | Approved remotion-cli.js / npm-cli.js runs any code via args | M6  | fix    | none                              | in-progress | review T40, high (rule needs Hasan); worker 51; worker 52 |
-| T130 | Command output kept with no limit (memory and disk)       | M6        | fix    | none                              | todo   | review T40, medium; worker 51 |
-| T131 | Render hook misses everyday rewordings                    | M6        | fix    | none                              | todo   | review T40, low-medium; worker 51 |
-| T132 | Approval prompt can switch command under the user's click | M6       | fix    | none                              | todo   | review T40, low-medium; worker 51 |
+| T128 | Approval for "bun run x" / "node --opt v x" covers any script | M6 | fix    | none                              | done   | review T40, high; worker 51; done by worker 52 (exact-command rule) |
+| T129 | Approved remotion-cli.js / npm-cli.js runs any code via args | M6  | fix    | none                              | done   | review T40, high; worker 51; done by worker 52 (safer rule, Hasan may loosen) |
+| T130 | Command output kept with no limit (memory and disk)       | M6        | fix    | none                              | done   | review T40, medium; worker 51; done by worker 52 |
+| T131 | Render hook misses everyday rewordings                    | M6        | fix    | none                              | done   | review T40, low-medium; worker 51; done by worker 52 |
+| T132 | Approval prompt can switch command under the user's click | M6       | fix    | none                              | done   | review T40, low-medium; worker 51; done by worker 52 |

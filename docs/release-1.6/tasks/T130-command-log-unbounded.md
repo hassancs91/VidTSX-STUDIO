@@ -9,5 +9,5 @@ Found by worker 51 (review T40). `LogTail` (output-report.ts) keeps the unfinish
 The kept tail is bounded in lines and in characters per line (for example the last 50 lines, each cut to a few KB, with a mark that it was cut). The log file stops growing at a set size (with a closing note in the log) while the command keeps running and its output is still drained. Memory and main-thread time stay flat whatever the command prints.
 
 ## Done when
-- [ ] A test feeds the run a large output (one endless line, and many lines) and shows the log file stops at its limit while the job still ends normally.
-- [ ] The expected-failure mark on "the kept tail stays under 1 MB when a command prints 9.6 MB with no line break" (`src/main/services/own-command/log-tail-bound.test.ts`) is removed, and the test passes.
+- [x] A test feeds the run a large output (one endless line, and many lines) and shows the log file stops at its limit while the job still ends normally.
+- [x] The expected-failure mark on "the kept tail stays under 1 MB when a command prints 9.6 MB with no line break" (`src/main/services/own-command/log-tail-bound.test.ts`) is removed, and the test passes.

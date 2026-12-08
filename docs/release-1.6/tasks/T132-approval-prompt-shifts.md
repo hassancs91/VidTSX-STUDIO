@@ -9,5 +9,5 @@ Found by worker 51 (review T40), read from the code (not run: the worktree has n
 The prompt holds on to the job id the user is looking at; when that ask goes away the prompt says so and does not move to another ask under the cursor. When the shown command changes for any reason, Approve is disabled for a moment (about a second) so a click already on its way cannot land on the new one.
 
 ## Done when
-- [ ] First, an app test that shows the switch on today's code (three asks, Next to the second, cancel the first through the door, the prompt now shows the third), marked expected-failure.
-- [ ] After the fix that test shows the prompt keeps the second ask (or says it is gone) and Approve is not live on a command that just appeared; the mark is removed and the test passes.
+- [x] First, an app test that shows the switch on today's code (three asks, Next to the second, cancel the first through the door, the prompt now shows the third), marked expected-failure. *(Worker 52: e2e/own-command-approval-switch.spec.ts, commit 7f32254f; unmarked it failed at the check that the prompt still shows the second ask, receiving the third's id.)*
+- [x] After the fix that test shows the prompt keeps the second ask (or says it is gone) and Approve is not live on a command that just appeared; the mark is removed and the test passes.
