@@ -43,7 +43,7 @@ test('Claude Code over MCP: setup command, tools, a render that finishes, stale 
     const page = await mainWindow(app);
     mkdirSync(videos, { recursive: true });
     expect((await callApi<{ success: boolean }>(page, 'settingsSetOutputFolder', { path: videos })).success).toBe(true);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
 
     // Settings > Outside access: copy the setup command (main writes the clipboard).

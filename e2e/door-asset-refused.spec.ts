@@ -72,7 +72,7 @@ fetch(\`${assetUrl(png)}\`).then((r) => r.blob()).then((b) => { url = URL.create
   try {
     const page = await mainWindow(app);
     expect((await callApi<{ success: boolean }>(page, 'settingsSetOutputFolder', { path: videos })).success).toBe(true);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
     const submit = async (source: string): Promise<Job> => {
       const sent = await doorCall(port, '/v1/renders', { token, body: { source } });

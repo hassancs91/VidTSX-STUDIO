@@ -83,7 +83,7 @@ test('a project\'s own render command runs through the box', async () => {
   const cmd = (rest: string) => `"${node}" render.mjs ${rest}`;
   try {
     const page = await mainWindow(app);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
     const submit = (body: Record<string, unknown>) => doorCall(port, '/v1/commands', { token, body });
     const status = async (id: string) => (await doorCall(port, `/v1/renders/${id}`, { token })).json<{ job: Job }>().job;

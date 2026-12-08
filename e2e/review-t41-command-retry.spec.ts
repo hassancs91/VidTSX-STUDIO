@@ -20,7 +20,7 @@ test('T138: Retry on a refused command asks for approval again', async () => {
   const app = await launch(profile);
   try {
     const page = await mainWindow(app);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
     expect((await callApi<{ success: boolean }>(page, 'ownCommandsSet', { enabled: true, folders: [proj] })).success).toBe(true);
     const sent = await doorCall(port, '/v1/commands', { token, body: { folder: proj, command: `"${process.execPath}" quick.mjs` } });

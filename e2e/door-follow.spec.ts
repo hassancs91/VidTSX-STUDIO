@@ -56,7 +56,7 @@ test('a script waits on one door job and streams others to the end', async () =>
     const page = await mainWindow(app);
     mkdirSync(videos, { recursive: true });
     expect((await callApi<{ success: boolean }>(page, 'settingsSetOutputFolder', { path: videos })).success).toBe(true);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
     const submit = async (id: string, frames: number) => {
       const res = await doorCall(port, '/v1/renders', { token, body: { source: shot(id, frames) } });

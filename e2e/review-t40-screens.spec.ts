@@ -29,7 +29,7 @@ async function withAsks(name: string, body: (ctx: Ctx) => Promise<void>): Promis
   const app = await launch(profile, {});
   try {
     const page = await mainWindow(app);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
     expect((await callApi<{ success: boolean }>(page, 'ownCommandsSet', { enabled: true, folders: [proj] })).success).toBe(true);
     const submit = async (arg: string, extra: Record<string, unknown> = {}): Promise<string> => {

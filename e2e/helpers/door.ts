@@ -2,6 +2,7 @@
 // script would: plain HTTP to 127.0.0.1, the token as a Bearer header, never
 // an Origin header.
 import http from 'node:http';
+import net from 'node:net';
 import type { Page } from '@playwright/test';
 import { callApi } from './app';
 
@@ -49,8 +50,33 @@ export function listening(port: number): Promise<boolean> {
   });
 }
 
-/** A free-looking port for this run (the door refuses a busy one plainly anyway). */
-export const testPort = (): number => 47900 + Math.floor(Math.random() * 1000);
+/** True when 127.0.0.1:port can be listened on right now. */
+function canListen(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+    server.once('error', () => resolve(false));
+    server.listen({ host: '127.0.0.1', port, exclusive: true }, () => server.close(() => resolve(true)));
+  });
+}
+
+/** A port that is free now: a random one in 47900-48899, else one the system
+ *  picks. Windows can reserve whole port blocks with no listener shown
+ *  (seen 2026-12-08: 44620-48715), so a random guess alone is not enough. */
+export async function testPort(): Promise<number> {
+  for (let i = 0; i < 20; i++) {
+    const port = 47900 + Math.floor(Math.random() * 1000);
+    if (await canListen(port)) return port;
+  }
+  return new Promise((resolve, reject) => {
+    const server = net.createServer();
+    server.once('error', reject);
+    server.listen({ host: '127.0.0.1', port: 0 }, () => {
+      const address = server.address();
+      const port = typeof address === 'object' && address ? address.port : 0;
+      server.close(() => resolve(port));
+    });
+  });
+}
 
 /** Turn the door on through Settings' IPC and read the token through Show. */
 export async function openDoor(page: Page, port: number): Promise<string> {

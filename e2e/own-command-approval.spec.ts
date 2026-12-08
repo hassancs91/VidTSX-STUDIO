@@ -43,7 +43,7 @@ test('a new command is approved once in the app', async () => {
   const app = await launch(profile, { VIDTSX_E2E_TRAY: '1' });
   try {
     const page = await mainWindow(app);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
     const submit = async (folder: string, command: string): Promise<Job> => {
       const res = await doorCall(port, '/v1/commands', { token, body: { folder, command } });

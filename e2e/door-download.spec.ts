@@ -29,7 +29,7 @@ test('a script downloads a finished render by job id and it plays', async () => 
     const page = await mainWindow(app);
     mkdirSync(videos, { recursive: true });
     expect((await callApi<{ success: boolean }>(page, 'settingsSetOutputFolder', { path: videos })).success).toBe(true);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
 
     const id = (await doorCall(port, '/v1/renders', { token, body: { source: SOURCE } })).json<{ job: { id: string } }>().job.id;

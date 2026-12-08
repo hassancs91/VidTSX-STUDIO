@@ -48,7 +48,7 @@ test('a script submits a TSX file through the door and it renders', async () => 
     mkdirSync(videos, { recursive: true });
     const set = await callApi<{ success: boolean }>(page, 'settingsSetOutputFolder', { path: videos });
     expect(set.success).toBe(true);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
 
     // Bad requests name the field and queue nothing.

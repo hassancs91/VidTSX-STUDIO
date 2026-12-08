@@ -17,7 +17,7 @@ test('the door: off by default, health with the token, regenerate, busy port', a
   let blocker: http.Server | null = null;
   try {
     const page = await mainWindow(app);
-    const port = testPort();
+    const port = await testPort();
 
     // Off by default: nothing listens, no token.
     const first = await callApi<{ state: DoorState }>(page, 'doorStateGet');

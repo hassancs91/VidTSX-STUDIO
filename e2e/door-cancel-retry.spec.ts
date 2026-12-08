@@ -25,7 +25,7 @@ test('a script retries a submit safely and cannot cancel an in-app render', asyn
     const page = await mainWindow(app);
     mkdirSync(videos, { recursive: true });
     expect((await callApi<{ success: boolean }>(page, 'settingsSetOutputFolder', { path: videos })).success).toBe(true);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
 
     // A TSX Creator render (the in-app kind), long enough to still run.

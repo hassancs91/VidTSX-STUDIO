@@ -26,7 +26,7 @@ test('the approval prompt keeps the ask the user is reading', async () => {
   const app = await launch(profile, {});
   try {
     const page = await mainWindow(app);
-    const port = testPort();
+    const port = await testPort();
     const token = await openDoor(page, port);
     const submit = async (name: string): Promise<Job> => {
       const res = await doorCall(port, '/v1/commands', { token, body: { folder: proj, command: `"${node}" job.mjs ${name}` } });

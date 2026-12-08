@@ -21,7 +21,7 @@ test('the shown door token is readable (contrast at least 4.5:1)', async () => {
   const app = await launch(profile);
   try {
     const page = await mainWindow(app);
-    await callApi(page, 'doorSet', { port: testPort(), enabled: true });
+    await callApi(page, 'doorSet', { port: (await testPort()), enabled: true });
     await page.getByTitle('Settings').filter({ visible: true }).first().click();
     const row = page.locator('[data-outside-access="ready"]').filter({ visible: true });
     await expect(row).toBeVisible({ timeout: 15_000 });
