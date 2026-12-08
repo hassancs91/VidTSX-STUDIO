@@ -16,6 +16,8 @@ describe('job labels (T17)', () => {
     expect(sourceLabel({ source: 'tsx-creator' })).toBe('TSX Creator');
     expect(sourceLabel({ source: 'studio' })).toBe('Studio');
     expect(sourceLabel({ source: 'flow' })).toBe('Flow');
+    expect(sourceLabel({ source: 'flow', callerName: 'Interior staging' })).toBe('Flow: Interior staging');
+    expect(sourceLabel({ source: 'agent', callerName: 'x' })).toBe('Agent');
     expect(sourceLabel({ source: 'agent' })).toBe('Agent');
     expect(sourceLabel({ source: 'outside', callerName: 'my-script' })).toBe('Outside: my-script');
     expect(sourceLabel({ source: 'outside', callerName: '  ' })).toBe('Outside');

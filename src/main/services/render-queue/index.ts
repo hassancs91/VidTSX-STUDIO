@@ -24,6 +24,9 @@ import { queuePauseStore } from './queue-pause-store';
 import { runInJob, setJobHeld, trackJobSpawns } from './job-context';
 import { createJobPauser } from './job-pauser';
 import { createProcessSuspender } from './process-suspend';
+import { cancelAttached, runAttachedJob, type AttachedSlot, type AttachedSpec } from './attached-jobs';
+import { runInQueue, type RunInQueueOptions } from './queued-work';
+import { cappedConcurrency } from './core-share';
 
 const log = logEngine.createLogger('RenderQueue');
 const emitter = createWindowEmitter();
@@ -36,6 +39,11 @@ const pauser = createJobPauser({ suspender: createProcessSuspender(), onHeld: se
 
 async function runQueuedJob(job: RenderQueueJob, sink: Parameters<typeof runRenderJob>[2], isCancelled: () => boolean, coreShare?: number) {
   try {
+    // A feature's own work (a flow's render, builder stills) runs its body (T22/T23).
+    if (job.attached) {
+      const concurrency = coreShare === undefined ? undefined : cappedConcurrency(undefined, coreShare, totalCores());
+      return await runInJob(job.id, () => runAttachedJob(job, sink, typeof concurrency === 'number' ? concurrency : undefined));
+    }
     return await runInJob(job.id, () => runRenderJob(job.id, job, sink, isCancelled, coreShare));
   } finally {
     pauser.forget(job.id);
@@ -43,7 +51,7 @@ async function runQueuedJob(job: RenderQueueJob, sink: Parameters<typeof runRend
 }
 
 function recordHistory(job: RenderQueueJob): void {
-  if (!job.filePath || !job.outputPath) return;
+  if (!job.filePath || !job.outputPath || job.attached) return;
   try {
     appendHistoryEntry({
       filePath: job.filePath,
@@ -88,7 +96,7 @@ export function getRenderQueue(): RenderQueueScheduler {
     totalCores: totalCores(),
     onRunningCount: (count) => renderPriority.setActive(count > 0),
     // A Studio export owns its own signal (engine + audio pass + mux).
-    cancelEngine: (id) => cancelStudioExport(id) || cancelStill(id) || cancelRender(id),
+    cancelEngine: (id) => cancelAttached(id) || cancelStudioExport(id) || cancelStill(id) || cancelRender(id),
     freshOutputPath: async (job) =>
       uniqueOutputPath(
         defaultJobOutputPath(job, await getOutputFolder()),
@@ -106,6 +114,29 @@ export function getRenderQueue(): RenderQueueScheduler {
 /** Hear every queue event inside main (agent renders, tray, door). */
 export function subscribeRenderQueue(listener: QueueListener): () => void {
   return emitter.subscribe(listener);
+}
+
+/** Run a feature's own render work as a queue job and wait for it (T22/T23):
+ *  it shows on the Queue screen, obeys the limits and can be cancelled there. */
+export function runQueuedWork<T>(spec: AttachedSpec, body: (slot: AttachedSlot) => Promise<T>, opts: RunInQueueOptions): Promise<T> {
+  const queue = getRenderQueue();
+  // A caller's own id names the job only while no row has it.
+  const fresh = spec.id && queue.get(spec.id) ? { ...spec, id: undefined } : spec;
+  return runInQueue(
+    {
+      submit: (job) => {
+        queue.submit(job);
+      },
+      cancel: (id) => {
+        queue.cancel(id);
+      },
+      get: (id) => queue.get(id),
+      subscribe: (onChanged) => emitter.subscribe({ changed: () => onChanged() }),
+    },
+    fresh,
+    body,
+    opts,
+  );
 }
 
 /** Store a checked request as a new job. A known id returns the existing job

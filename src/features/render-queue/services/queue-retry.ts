@@ -1,8 +1,10 @@
 import type { RenderQueueJob } from '@shared/ipc/types';
 
-/** A row the user can send back to the queue: a failed or a cancelled render. */
-export function isRetryable(job: Pick<RenderQueueJob, 'status'>): boolean {
-  return job.status === 'error' || job.status === 'cancelled';
+/** A row the user can send back to the queue: a failed or a cancelled render.
+ *  A feature's own work (a flow's render, builder stills) is started again
+ *  from that feature, not from here (T22/T23). */
+export function isRetryable(job: Pick<RenderQueueJob, 'status'> & { attached?: boolean }): boolean {
+  return !job.attached && (job.status === 'error' || job.status === 'cancelled');
 }
 
 /**

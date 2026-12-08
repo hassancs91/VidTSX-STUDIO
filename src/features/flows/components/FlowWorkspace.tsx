@@ -8,6 +8,7 @@ import { FlowEditor } from './FlowEditor';
 import { RunControls } from './RunControls';
 import { RunFormView } from './RunFormView';
 import { RunHistoryDropdown } from './RunHistoryDropdown';
+import { WaitingRenderNotice } from '@features/render-queue';
 
 export type FlowView = 'run' | 'edit';
 
@@ -114,6 +115,12 @@ function FlowWorkspaceInner({ flowId, onBack, initialView = 'run', prefill, prop
 
         <div className="flex-1" />
         {error && <span className="text-[11px] text-accent-red mr-3">{error}</span>}
+        {/* This run's render waiting in the queue: why, and Start now (T22). */}
+        {isActive && runState.runId && (
+          <span className="mr-3 min-w-0">
+            <WaitingRenderNotice match={(j) => j.source === 'flow' && j.sourceRef === runState.runId} />
+          </span>
+        )}
         {status === 'ready' && (
           <>
             <RunHistoryDropdown runs={runs} activeRunId={runState.runId} onSelect={(id) => void hydrate(id)} disabled={isActive} />

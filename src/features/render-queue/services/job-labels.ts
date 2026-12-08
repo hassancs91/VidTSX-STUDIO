@@ -19,12 +19,13 @@ export function formatLabelOf(job: Pick<RenderQueueJob, 'kind' | 'codec'>): stri
   return job.kind === 'still' ? 'PNG' : getFormatLabel(job.codec);
 }
 
-/** "TSX Creator", "Studio", "Flow", "Agent", or "Outside: <the caller's name>". */
+/** "TSX Creator", "Studio", "Agent", "Flow: <the flow's name>" (T22), or
+ *  "Outside: <the caller's name>". */
 export function sourceLabel(job: Pick<RenderQueueJob, 'source' | 'callerName' | 'exportEngine'>): string {
   const source = job.source ?? (job.exportEngine ? 'studio' : 'tsx-creator');
   const label = SOURCE_LABELS[source] ?? 'TSX Creator';
   const name = job.callerName?.trim();
-  return source === 'outside' && name ? `${label}: ${name}` : label;
+  return (source === 'outside' || source === 'flow') && name ? `${label}: ${name}` : label;
 }
 
 const WAIT_LABELS: Record<RenderWaitReason, string> = {

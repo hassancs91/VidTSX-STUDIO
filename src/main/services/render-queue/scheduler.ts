@@ -102,6 +102,11 @@ export class RenderQueueScheduler {
     return this.deps.store.list().map((job) => this.view(job));
   }
 
+  /** One job's row as the screen sees it, or null when it is gone. */
+  get(id: string): RenderQueueJob | null {
+    return ((job) => (job ? this.view(job) : null))(this.deps.store.get(id));
+  }
+
   /** One page in screen order, with the whole queue's row count. */
   page(offset: number, limit: number): { jobs: RenderQueueJob[]; total: number; paused: boolean } {
     return { jobs: this.deps.store.page(offset, limit).map((job) => this.view(job)), total: this.deps.store.count(), paused: this.paused };

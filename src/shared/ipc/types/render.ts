@@ -166,8 +166,15 @@ export interface RenderQueueJob {
   completedAt?: number;
   /** Who asked for it (PLAN step 2's source label). */
   source?: RenderJobSource;
-  /** An outside caller's own name for itself (unverified: 1.6.0 has one token). */
+  /** An outside caller's own name for itself (unverified: 1.6.0 has one token),
+   *  or the name of the flow that asked (T22). */
   callerName?: string;
+  /** What inside the source the job belongs to, e.g. a flow run's id (T22). */
+  sourceRef?: string;
+  /** Work an in-app feature runs inside a queue slot (a flow's render, the
+   *  builder's stills, T22/T23). It cannot run again once its caller is gone,
+   *  so it has no Retry and fails if the app closed before it finished. */
+  attached?: boolean;
   /** 0 low, 1 normal, 2 high (PLAN step 2). */
   priority?: number;
   /** How many times the app closed while this job was rendering (PLAN step 1). */

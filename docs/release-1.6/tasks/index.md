@@ -39,7 +39,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T19 | Start now                                                | M3        | build  | T14, T18                          | done   | not past disk floor |
 | T20 | Pause a render that is already running                   | M3        | build  | T13, T19                          | done   | worker 32 |
 | T21 | Review milestone 3                                       | M3        | review | T14, T15, T16, T17, T18, T19, T20 | done   | worker 33: T105-T109; worker 34 (screens): T110-T112; worker 36: T114-T115 |
-| T22 | Flow renders go through the queue                        | M4        | build  | T21                               | todo   |                    |
+| T22 | Flow renders go through the queue                        | M4        | build  | T21                               | done   |                    |
 | T23 | Media renders and builder stills go through the queue    | M4        | build  | T15, T21                          | todo   |                    |
 | T24 | Close to the tray                                        | M4        | build  | T21                               | todo   |                    |
 | T25 | Start with Windows                                       | M4        | build  | T24                               | todo   |                    |

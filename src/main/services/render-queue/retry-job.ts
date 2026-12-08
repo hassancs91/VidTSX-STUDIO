@@ -5,6 +5,7 @@
 import type { RenderQueueJob } from '../../../shared/ipc/types';
 import type { JobStoreLike, QueueActionResult } from './scheduler-deps';
 import { retriedRecord } from './job-records';
+import { ATTACHED_NO_RETRY } from './attached-jobs';
 
 export const NOT_FOUND = 'This render is no longer in the queue.';
 
@@ -20,6 +21,8 @@ export interface RetryTargets {
 function refusal(t: RetryTargets, id: string): QueueActionResult | null {
   const job = t.store.get(id);
   if (!job) return { success: false, error: NOT_FOUND };
+  // A feature's own work has no body left to run (T22/T23).
+  if (job.attached) return { success: false, error: ATTACHED_NO_RETRY };
   if (t.retrying.has(id) || (job.status !== 'error' && job.status !== 'cancelled')) {
     return { success: false, error: 'Only a failed or cancelled render can be tried again.' };
   }

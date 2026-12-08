@@ -28,6 +28,8 @@ describe('retry in the render queue (Q2)', () => {
   it('a cancelled render can be retried, like a failed one', () => {
     expect(isRetryable(job('a', 'cancelled'))).toBe(true);
     expect(isRetryable(job('b', 'error'))).toBe(true);
+    // A flow's render or builder stills is started again from there (T22/T23).
+    expect(isRetryable({ ...job('c', 'error'), attached: true })).toBe(false);
   });
 
   it('queued, rendering and done rows are not retryable', () => {

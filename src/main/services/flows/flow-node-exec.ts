@@ -14,6 +14,7 @@ import { resolveNodeBrand } from '../agents/tools/session-brand';
 import { mapOutputs, type NodeOutputs } from './flow-args';
 import type { SettleJob } from './flow-jobs';
 import { RUN_FILES_DIR } from './flow-run-store';
+import { withRenderSource } from '../render-queue/render-source';
 
 export interface NodeExecDeps {
   invoke(def: RegisteredTool, args: unknown, ctx: AgentToolContext, options: InvokeToolOptions): Promise<AgentToolResult>;
@@ -70,8 +71,13 @@ export function buildNodeContext(input: NodeExecInput): AgentToolContext {
   };
 }
 
-/** Invoke, file, settle, map. A throwing tool becomes an error result. */
-export async function executeNode(deps: NodeExecDeps, input: NodeExecInput): Promise<NodeExecOutcome> {
+/** Invoke, file, settle, map. A throwing tool becomes an error result. A
+ *  render the step starts shows on the Queue screen as "Flow: <name>" (T22). */
+export function executeNode(deps: NodeExecDeps, input: NodeExecInput): Promise<NodeExecOutcome> {
+  return withRenderSource({ source: 'flow', name: input.doc.name, ref: input.runDoc.id }, () => executeNodeInner(deps, input));
+}
+
+async function executeNodeInner(deps: NodeExecDeps, input: NodeExecInput): Promise<NodeExecOutcome> {
   const ctx = buildNodeContext(input);
   let filed: AgentArtifact | null = null;
   let result: AgentToolResult;
