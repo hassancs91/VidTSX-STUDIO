@@ -6,7 +6,8 @@
 // heavy limit, gets && | ; and backticks as plain text, and reports its file,
 // size and time; a failing one returns its exit code and the end of its log;
 // cancel ends its whole process tree. Starts the BUILT app on its own
-// throwaway profile. The approved list is seeded (the approval itself: own-command-approval.spec.ts).
+// throwaway profile. The approved list is seeded (the approval itself: own-command-approval.spec.ts);
+// an approval binds the whole command (T128/T129), so each line run here is seeded.
 import { test, expect } from '@playwright/test';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -72,7 +73,12 @@ test('a project\'s own render command runs through the box', async () => {
   const real = realpathSync(proj);
   const node = process.execPath;
   const approvals = join(profile, 'approvals.json');
-  writeFileSync(approvals, JSON.stringify([{ id: 'seed', approvedAt: 1, folder: real, program: node, lead: ['render.mjs'], script: join(real, 'render.mjs'), args: ['render.mjs'] }]));
+  const seeded = (rest: string[], id: string) => ({ id, approvedAt: 1, folder: real, program: node, lead: ['render.mjs'], script: join(real, 'render.mjs'), args: ['render.mjs', ...rest] });
+  writeFileSync(approvals, JSON.stringify([
+    seeded(['E01', '&&', 'echo', 'hacked', '|', 'more', ';', '`whoami`'], 'seed1'),
+    seeded(['FAIL'], 'seed2'),
+    seeded(['HANG'], 'seed3'),
+  ]));
   const app = await launch(profile, { VIDTSX_E2E_COMMAND_APPROVALS: approvals });
   const cmd = (rest: string) => `"${node}" render.mjs ${rest}`;
   try {

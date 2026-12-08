@@ -26,7 +26,7 @@ export function OwnCommandApprovalsList({ groups, busy, onRemove }: Props) {
                 <li key={a.id} className="flex items-center justify-between gap-2 bg-app-surface border border-border rounded-md px-2 py-1" data-own-commands-approval={a.id}>
                   <span className="min-w-0 text-[11px] text-text-primary break-all">
                     <span className="font-mono">{a.command}</span>
-                    <span className="text-[10px] text-text-dim">{a.exact ? ' (exactly this)' : ' (any arguments after it)'}</span>
+                    <span className="text-[10px] text-text-dim"> (exactly this)</span>
                   </span>
                   <Button variant="secondary" disabled={busy} onClick={() => onRemove(a.id)} aria-label={`Remove approval of ${a.command}`}>
                     Remove

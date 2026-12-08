@@ -21,7 +21,7 @@ function setup(over: { enabled?: boolean; folders?: string[]; approvals?: Approv
   const settings = {
     enabled: () => over.enabled ?? true,
     folders: () => over.folders ?? [proj],
-    approvals: () => over.approvals ?? [approval(['scripts/render.mjs'])],
+    approvals: () => over.approvals ?? [approval(['scripts/render.mjs', '--scale=1', 'E01Short'])],
   };
   const deps: CommandSubmitDeps = {
     queue: fake.queue,

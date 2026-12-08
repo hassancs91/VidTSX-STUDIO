@@ -7,8 +7,10 @@ const id = (args: string[], folder = F, program = NODE) => commandIdentity(folde
 const same = (a: ReturnType<typeof id>, b: ReturnType<typeof id>) => sameCommand(a, b, 'win32');
 
 describe('the same command (program + script + folder)', () => {
-  it('lets the arguments after the script change', () => {
-    expect(same(id(['scripts/render-all.mjs', '--scale=1', 'E01']), id(['scripts\\render-all.mjs', 'E02', '--scale=2']))).toBe(true);
+  it('binds every argument (T128/T129); only the script word may be spelt another way', () => {
+    expect(same(id(['scripts/render-all.mjs', '--scale=1', 'E01']), id(['scripts\\render-all.mjs', 'E02', '--scale=2']))).toBe(false);
+    expect(same(id(['scripts/render-all.mjs', '--scale=1', 'E01']), id(['scripts\\render-all.mjs', '--scale=1', 'E01']))).toBe(true);
+    expect(same(id(['scripts/render-all.mjs', 'E01']), id(['scripts/render-all.mjs', 'e01']))).toBe(false);
     expect(same(id(['./scripts/render-all.mjs']), id(['C:\\PROJ\\Scripts\\Render-All.mjs']))).toBe(true);
   });
 
@@ -22,7 +24,8 @@ describe('the same command (program + script + folder)', () => {
 
   it('options before the script must match exactly', () => {
     expect(same(id(['x.mjs']), id(['-r', './evil.js', 'x.mjs']))).toBe(false);
-    expect(same(id(['--max-old-space-size=4096', 'x.mjs']), id(['--max-old-space-size=4096', 'x.mjs', 'more']))).toBe(true);
+    expect(same(id(['--max-old-space-size=4096', 'x.mjs']), id(['--max-old-space-size=4096', 'x.mjs']))).toBe(true);
+    expect(same(id(['--max-old-space-size=4096', 'x.mjs']), id(['--max-old-space-size=4096', 'x.mjs', 'more']))).toBe(false);
   });
 
   it('inline code must match exactly', () => {
@@ -49,7 +52,13 @@ describe('inline-code forms per program', () => {
     ['cmd.exe', ['/c', 'render.bat'], null],
     ['bash.exe', ['-c', 'echo hi'], null],
     ['bash.exe', ['render.sh'], 0],
-    ['ffmpeg.exe', ['-i', 'a.mp4', 'b.mp4'], 1],
+    ['ffmpeg.exe', ['-i', 'a.mp4', 'b.mp4'], null],
+    ['bun.exe', ['run', 'r.ts', 'x'], 1],
+    ['bun.exe', ['r.ts'], null],
+    ['deno.exe', ['run', '-A', '--config', 'deno.json', 'r.ts'], 4],
+    ['node.exe', ['--disable-warning', 'X', 'r.mjs'], 2],
+    ['node.exe', ['--some-new-option', 'X', 'r.mjs'], null],
+    ['python3.12.exe', ['--weird', 'r.py'], null],
   ])('%s %j -> script at %s', (program, args, expected) => {
     expect(scriptIndex(programFamily(program), args)).toBe(expected);
   });

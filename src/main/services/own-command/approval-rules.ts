@@ -50,16 +50,15 @@ export function withoutApproval(list: readonly ApprovedCommand[], id: string): A
   return kept.length === list.length ? null : kept;
 }
 
-/** How an approval shows in Settings: the program's name, then the
- *  arguments that must match (the script; later arguments may change). */
+/** How an approval shows in Settings: the program's name, then every
+ *  argument (an approval binds the whole command, T128/T129). */
 export function approvalView(a: ApprovedCommand): OwnCommandApprovalView {
   const program = path.win32.basename(a.program).replace(/\.(exe|com)$/i, '');
-  const exact = a.lead === null;
   return {
     id: a.id,
     folder: a.folder,
-    command: displayCommandLine(program, exact ? a.args : (a.lead ?? [])),
-    exact,
+    command: displayCommandLine(program, a.args),
+    exact: true,
     approvedAt: a.approvedAt,
   };
 }

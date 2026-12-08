@@ -66,8 +66,8 @@ export function CommandApprovalPrompt() {
       </code>
       <p className="text-[11px] text-text-secondary break-all">in {ask.folder}</p>
       <p className="text-[11px] text-text-dim">
-        After a yes, the same program and script in this folder run without asking, even with other arguments. Code written
-        inline (such as node -e) runs without asking only when it is exactly the same. Unanswered, it fails at {time(ask.expiresAt)}.
+        After a yes, only this exact command, with these same arguments in this folder, runs without asking. Any change
+        asks again. Unanswered, it fails at {time(ask.expiresAt)}.
       </p>
       {error && <p className="text-[11px] text-accent-red" role="alert">{error}</p>}
       <div className="flex flex-wrap items-center justify-end gap-2">

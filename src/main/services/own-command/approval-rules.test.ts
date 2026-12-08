@@ -35,11 +35,12 @@ describe('the ask and its 24 hours', () => {
 
 describe('the stored list', () => {
   const a = commandIdentity('C:\\p', NODE, ['r.mjs', 'E01']);
-  it('adds a command once; the same script with other arguments is already covered', () => {
+  it('adds a command once; the same script with other arguments is another approval (T128/T129)', () => {
     const one = withApproval([], a, 5, 'win32');
     expect(one).toHaveLength(1);
     expect(one[0]).toMatchObject({ approvedAt: 5, script: 'C:\\p\\r.mjs' });
-    expect(withApproval(one, commandIdentity('C:\\p', NODE, ['r.mjs', 'E02']), 6, 'win32')).toHaveLength(1);
+    expect(withApproval(one, commandIdentity('C:\\p', NODE, ['.\\r.mjs', 'E01']), 6, 'win32')).toHaveLength(1);
+    expect(withApproval(one, commandIdentity('C:\\p', NODE, ['r.mjs', 'E02']), 6, 'win32')).toHaveLength(2);
     expect(withApproval(one, commandIdentity('C:\\q', NODE, ['r.mjs']), 6, 'win32')).toHaveLength(2);
   });
 
@@ -56,12 +57,12 @@ describe('the stored list', () => {
     expect(withoutApproval(one, 'nope')).toBeNull();
   });
 
-  it('shows the script (later arguments free) or the exact inline command, grouped by folder', () => {
+  it('shows the whole command (an approval binds it all), grouped by folder', () => {
     const list = [
       ...withApproval([], a, 1, 'win32'),
       ...withApproval([], commandIdentity('C:\\a', NODE, ['-e', 'console.log(1)']), 2, 'win32'),
     ];
-    expect(approvalView(list[0])).toMatchObject({ command: 'node r.mjs', exact: false });
+    expect(approvalView(list[0])).toMatchObject({ command: 'node r.mjs E01', exact: true });
     expect(approvalView(list[1])).toMatchObject({ command: 'node -e console.log(1)', exact: true });
     expect(approvalsByFolder(list).map((g) => g.folder)).toEqual(['C:\\a', 'C:\\p']);
   });

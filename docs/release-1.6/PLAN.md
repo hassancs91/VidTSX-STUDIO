@@ -257,7 +257,12 @@ with the same request id returns the first job.
   waits as "needs approval" and the app asks the user, with a tray
   notification if the window is closed. After a yes, that command runs
   without asking. "The same command" means the same program and script file
-  in the same folder; the arguments after it may change. A command that
+  in the same folder; the arguments after it may change. *(Tightened
+  2026-12-08 by T128/T129 while the owner was away, see DECISIONS.md: an
+  approval binds the exact whole command, every argument included; only the
+  script word may be spelt another way. Commands that fetch packages (npx,
+  npm exec, pnpm dlx, bun x) or load code from outside the folder (`--config`,
+  node `-r`/`--import`) are refused.)* A command that
   carries code inline (for example `node -e` or `powershell -c`) must match
   exactly. Settings lists approved commands and can remove them. A job that
   waits for approval longer than 24 hours fails.

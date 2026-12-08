@@ -74,7 +74,7 @@ function harness() {
 }
 
 describe('approving a command once (T37)', () => {
-  it('a new command waits; yes runs it and stores it; the same script with other arguments then runs without asking', async () => {
+  it('a new command waits; yes runs it and stores it; the same command then runs without asking, other arguments ask again (T128/T129)', async () => {
     const h = harness();
     const first = await h.submit(proj, 'node scripts/render.mjs E01');
     expect(h.started).toEqual([]);
@@ -82,19 +82,23 @@ describe('approving a command once (T37)', () => {
     expect(await h.service.approve(first)).toEqual({ ok: true });
     expect(h.started).toEqual([first]);
     expect(h.store.list).toHaveLength(1);
-    const second = await h.submit(proj, 'node scripts/render.mjs E02 --scale=2');
+    const second = await h.submit(proj, 'node scripts/render.mjs E01');
     expect(h.queue.get(second)?.approvalAskedAt).toBeUndefined();
     expect(h.started).toContain(second);
+    const third = await h.submit(proj, 'node scripts/render.mjs E02 --scale=2');
+    expect(h.queue.get(third)?.waitReason).toBe('approval');
   });
 
   it('a yes also starts other waiting asks it covers, not ones it does not', async () => {
     const h = harness();
     const a = await h.submit(proj, 'node r.mjs A');
-    const b = await h.submit(proj, 'node r.mjs B');
+    const b = await h.submit(proj, 'node ./r.mjs A');
     const c = await h.submit(proj, 'node other.mjs');
+    const d = await h.submit(proj, 'node r.mjs B');
     await h.service.approve(a);
     expect(h.started).toEqual([a, b]);
     expect(h.queue.get(c)?.waitReason).toBe('approval');
+    expect(h.queue.get(d)?.waitReason).toBe('approval');
   });
 
   it('the same script in another folder asks again; inline code asks again unless exactly the same', async () => {

@@ -1,8 +1,9 @@
 // App test for a command's one approval (T37, D9). Throwaway folders hold a
 // tiny script I wrote (it writes out/<name>.txt and exits). Through the door:
 // a new command waits as "needs approval" and does not run; Approve in the
-// app-wide prompt runs it and stores it; the same script with other arguments
-// runs without asking; the same script in another folder asks again (and
+// app-wide prompt runs it and stores it; the exact same command runs without
+// asking and other arguments ask again (T128/T129: an approval binds the whole
+// command); the same script in another folder asks again (and
 // "Don't run" on its Queue row fails it with "not approved"); inline code
 // asks again unless exactly the same; with the window hidden a notification
 // is raised and its click shows the window with that ask; Settings lists the
@@ -83,12 +84,19 @@ test('a new command is approved once in the app', async () => {
     expect((await settle(first.id)).state).toBe('done');
     expect(existsSync(join(proj, 'out', 'A.txt'))).toBe(true);
     const state = await callApi<{ state: { approvals: { folder: string; approvals: { id: string; command: string; exact: boolean }[] }[] } }>(page, 'ownCommandsGet');
-    expect(state.state.approvals).toEqual([{ folder: realpathSync(proj), approvals: [expect.objectContaining({ command: 'node job.mjs', exact: false })] }]);
+    expect(state.state.approvals).toEqual([{ folder: realpathSync(proj), approvals: [expect.objectContaining({ command: 'node job.mjs A', exact: true })] }]);
 
-    // 3. Same program and script, other arguments: runs without asking.
-    const second = await submit(proj, `"${node}" job.mjs B --scale=2`);
+    // 3. The exact same command runs without asking; other arguments ask again.
+    const second = await submit(proj, `"${node}" job.mjs A`);
     expect(second.waitReason).not.toBe('approval');
     expect((await settle(second.id)).state).toBe('done');
+    const otherArgs = await submit(proj, `"${node}" job.mjs B --scale=2`);
+    expect(otherArgs.waitReason).toBe('approval');
+    expect((await callApi<{ success: boolean }>(page, 'ownCommandsDeny', { id: otherArgs.id })).success).toBe(true);
+    // A command that loads code from outside its folder is refused outright.
+    const outsideConfig = await doorCall(port, '/v1/commands', { token, body: { folder: proj, command: `"${node}" -r "${join(other, 'job.mjs')}" job.mjs A` } });
+    expect(outsideConfig.status).toBe(400);
+    expect(outsideConfig.json<{ error: string }>().error).toMatch(/outside the command's folder/);
 
     // 4. The same script in another folder asks again; "Don't run" on its row fails it.
     const elsewhere = await submit(other, `"${node}" job.mjs A`);
@@ -132,14 +140,14 @@ test('a new command is approved once in the app', async () => {
     // 7. Settings lists the approvals by folder; Remove makes the next submit ask again.
     await page.getByTitle('Settings').filter({ visible: true }).first().click();
     const ready = page.locator('[data-own-commands="ready"]').filter({ visible: true });
-    await expect(ready.locator('[data-own-commands-approvals]')).toContainText('node job.mjs');
-    await ready.getByRole('button', { name: 'Remove approval of node job.mjs' }).click();
-    await expect(ready.locator('[data-own-commands-approvals]')).not.toContainText('node job.mjs (any');
+    await expect(ready.locator('[data-own-commands-approvals]')).toContainText('node job.mjs A');
+    await ready.getByRole('button', { name: 'Remove approval of node job.mjs A' }).click();
+    await expect(ready.locator('[data-own-commands-approvals]')).not.toContainText('node job.mjs A');
     await page.keyboard.press('Escape');
-    const asksAgain = await submit(proj, `"${node}" job.mjs C`);
+    const asksAgain = await submit(proj, `"${node}" job.mjs A`);
     expect(asksAgain.waitReason).toBe('approval');
     expect((await callApi<{ success: boolean }>(page, 'ownCommandsDeny', { id: asksAgain.id })).success).toBe(true);
-    expect(existsSync(join(proj, 'out', 'C.txt'))).toBe(false);
+    expect(existsSync(join(proj, 'out', 'A.txt'))).toBe(true); // from step 2, not from this ask
 
     // 8. The prompt's error state: a failed read says so plainly, and Try again recovers.
     await app.evaluate(({ ipcMain }) => {

@@ -24,7 +24,8 @@ hand, with the steps below.
    so Claude Code has the `vidtsx` MCP server and its `submit_command` tool.
 2. In the same place, turn on "Let them run a project's own render command" and
    add the folders of your video projects. The first time a command is sent
-   from a folder, VidTSX asks you to approve it.
+   from a folder, VidTSX asks you to approve it. An approval covers that exact
+   command only: the same command with other arguments asks again.
 3. Node.js must be on your PATH (`node --version` in a terminal).
 
 ## Install (once)
