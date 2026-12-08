@@ -34,7 +34,10 @@ const isWindows = process.platform === 'win32';
 // (vitest's --retry runs a test again in the same process: T113).
 let spawnPauser: JobPauser | undefined;
 beforeAll(() => {
-  trackJobSpawns((jobId, pid) => spawnPauser?.noteSpawn(jobId, pid));
+  trackJobSpawns(
+    (jobId, pid) => spawnPauser?.noteSpawn(jobId, pid),
+    (jobId, pid) => spawnPauser?.noteExit(jobId, pid),
+  );
 });
 
 function startIdleNode(): childProcess.ChildProcess {
@@ -110,7 +113,7 @@ describe('review T21: pausing a running render', () => {
     expect(pauses.isPaused('job')).toBe(pauser.isPaused('job'));
   });
 
-  it.fails('a pause never suspends a process id the job used for a process that has already ended', async () => {
+  it('a pause never suspends a process id the job used for a process that has already ended', async () => {
     const rootsSeen: number[][] = [];
     const suspender: ProcessSuspender = {
       async suspendTrees(roots) {

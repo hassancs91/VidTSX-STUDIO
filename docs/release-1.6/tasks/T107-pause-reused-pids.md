@@ -9,6 +9,6 @@ Found by review T21 (worker 33, 2026-12-08), code read and unit test. `job-conte
 A pause suspends only processes that are still the job's own: ids of ended processes are dropped when they end (for example on the child's exit event), and a process that merely carries a reused id is never suspended.
 
 ## Done when
-- [ ] A pause never passes the id of a job process that has already ended.
+- [x] A pause never passes the id of a job process that has already ended.
 - [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
 - [ ] The expected-failure mark on "a pause never suspends a process id the job used for a process that has already ended" (`src/main/services/render-queue/pause-m3-review.test.ts`) is removed, and the test passes.

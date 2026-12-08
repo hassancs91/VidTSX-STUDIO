@@ -14,6 +14,8 @@ export interface JobPauserLog {
 export interface JobPauser {
   /** A process started by this job (from the spawn tracking). */
   noteSpawn(jobId: string, pid: number): void;
+  /** That process ended: its id may now belong to another program (T107). */
+  noteExit(jobId: string, pid: number): void;
   /** Suspend the job's processes. Throws when that failed (nothing stays suspended). */
   pause(jobId: string): Promise<void>;
   /** Resume what the pause suspended. */
@@ -73,6 +75,13 @@ export function createJobPauser(opts: JobPauserOptions): JobPauser {
           opts.log?.error('Could not suspend a process started by a paused render', err, { jobId, pid });
         }
       });
+    },
+
+    noteExit(jobId, pid) {
+      const s = jobs.get(jobId);
+      if (!s) return;
+      s.roots.delete(pid);
+      s.suspended.delete(pid);
     },
 
     pause(jobId) {

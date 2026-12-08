@@ -74,7 +74,10 @@ export function getRenderQueue(): RenderQueueScheduler {
   const outcome = recoverAfterRestart(store.list(), Date.now());
   for (const job of outcome.changed) store.put(job);
   if (outcome.changed.length > 0) log.info('Render queue recovered after a restart', { jobs: outcome.changed.length });
-  trackJobSpawns((jobId, pid) => pauser.noteSpawn(jobId, pid));
+  trackJobSpawns(
+    (jobId, pid) => pauser.noteSpawn(jobId, pid),
+    (jobId, pid) => pauser.noteExit(jobId, pid),
+  );
   scheduler = new RenderQueueScheduler({
     store,
     emit: emitter,

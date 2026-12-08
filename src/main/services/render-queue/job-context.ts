@@ -39,9 +39,11 @@ let installed = false;
  * Wrap `child_process.spawn` once, so every process started inside a job is
  * reported with that job's id. Remotion looks `spawn` up on the module at
  * each call (browser runner, compositor, ffmpeg), so the wrapper sees them.
- * Outside a job nothing changes. Returns false when already installed.
+ * Outside a job nothing changes. `onExit` hears when such a process ended,
+ * so its id (which the OS may hand to another program) is dropped (T107).
+ * Returns false when already installed.
  */
-export function trackJobSpawns(onSpawn: SpawnListener): boolean {
+export function trackJobSpawns(onSpawn: SpawnListener, onExit?: SpawnListener): boolean {
   if (installed) return false;
   installed = true;
   const original = childProcess.spawn;
@@ -49,10 +51,20 @@ export function trackJobSpawns(onSpawn: SpawnListener): boolean {
     const child = (original as (...a: unknown[]) => ReturnType<typeof original>).apply(this, args);
     const jobId = jobs.getStore();
     if (jobId && typeof child.pid === 'number') {
+      const pid = child.pid;
       try {
-        onSpawn(jobId, child.pid);
+        onSpawn(jobId, pid);
       } catch {
         // A listener failure must never break the spawn itself.
+      }
+      if (onExit) {
+        child.once('exit', () => {
+          try {
+            onExit(jobId, pid);
+          } catch {
+            // Same: never break the child's own exit handling.
+          }
+        });
       }
     }
     return child;

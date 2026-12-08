@@ -101,4 +101,27 @@ describe('treeBelow', () => {
     expect(treeBelow(rows, [10, 99]).sort()).toEqual([10, 11, 12]);
     expect(treeBelow(rows, [])).toEqual([]);
   });
+
+  it('T107: an ended process is dropped, a live one of the same job is still paused', async () => {
+    const s = fakeSuspender();
+    const pauser = createJobPauser({ suspender: s.suspender });
+    pauser.noteSpawn('a', 10);
+    pauser.noteSpawn('a', 11);
+    pauser.noteExit('a', 10);
+    await pauser.pause('a');
+    expect(s.calls).toEqual(['suspend 11']);
+    // An exit for a job the pauser never saw changes nothing and never throws.
+    expect(() => pauser.noteExit('nobody', 11)).not.toThrow();
+  });
+
+  it('T107: a suspended process that ends is not resumed by its id later', async () => {
+    const s = fakeSuspender();
+    const pauser = createJobPauser({ suspender: s.suspender });
+    pauser.noteSpawn('a', 10);
+    pauser.noteSpawn('a', 11);
+    await pauser.pause('a');
+    pauser.noteExit('a', 10);
+    await pauser.resume('a');
+    expect(s.calls).toEqual(['suspend 10,11', 'resume 11']);
+  });
 });
