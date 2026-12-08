@@ -26,7 +26,7 @@ import { initSystemMonitor } from './services/system-monitor';
 import { initDownloadEngine, restoreDownloads } from './services/download-manager';
 import { initUpdater } from './services/updater/updater-service';
 import { gracefulShutdown } from './services/shutdown';
-import { closeDecision, closeHeldByQuitQuestion, initBackground, installCloseToTray, installQuitQuestion, prepareStart, showMainWindow, showWindowAtStart } from './services/background';
+import { closeDecision, closeHeldByQuitQuestion, initBackground, installCloseToTray, installQuitQuestion, prepareStart, showMainWindow, showWindowAtStart, showWindowWhenReady } from './services/background';
 import {
   hasPendingPackage,
   packageFromArgv,
@@ -53,6 +53,8 @@ export interface BootMarks {
 }
 
 let mainWindow: BrowserWindow | null = null;
+/** startApp has made the main window once (T119). */
+let mainWindowMade = false;
 let splash: SplashHandle | null = null;
 
 /** Milliseconds since the OS created this process (Electron's own clock), or null. */
@@ -81,8 +83,10 @@ function queuePackageOpen(pkg: PendingPackage): void {
 export function handleSecondInstance(argv: string[]): void {
   const pkg = packageFromArgv(argv);
   if (pkg) queuePackageOpen(pkg);
-  // The window may be hidden in the tray (T24): bring it back.
+  // The window may be hidden in the tray (T24): bring it back. Before startApp
+  // has made it (a start by Windows still loading, T119) it shows once ready.
   if (mainWindow) showMainWindow();
+  else if (!mainWindowMade) showWindowWhenReady();
 }
 
 /** macOS hands file-association opens here rather than on argv. */
@@ -170,6 +174,7 @@ export function createMainWindow(): BrowserWindow {
   }
 
   mainWindow = win;
+  mainWindowMade = true;
   win.on('closed', () => {
     if (mainWindow === win) mainWindow = null;
   });

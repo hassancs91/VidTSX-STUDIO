@@ -38,6 +38,8 @@ let quitting = false;
 let noticesShown = 0;
 /** This run was started by Windows with Start minimized on: no window until asked for. */
 let hiddenStart = false;
+/** The user started the app themselves during this start (T119): it never stays hidden. */
+let userAskedForWindow = false;
 
 function snapshot(queue: RenderQueueModule): QueueSnapshot {
   const q = queue.getRenderQueue();
@@ -203,7 +205,7 @@ export async function setBackgroundSettings(change: unknown): Promise<{ success:
 export function prepareStart(): boolean {
   try {
     const settings = readBackgroundSettings();
-    hiddenStart = startsHidden(settings, startedByWindows(process.argv));
+    hiddenStart = !userAskedForWindow && startsHidden(settings, startedByWindows(process.argv));
     // Keep the entry pointing at this copy (an update can move it); never adds one that is off.
     if (settings.startWithWindows && canStartWithWindows()) {
       const result = applyLoginItem(electronLoginItem, true, true, process.execPath);
@@ -215,6 +217,15 @@ export function prepareStart(): boolean {
   }
   if (hiddenStart) log.info('Started by Windows: staying in the tray');
   return hiddenStart;
+}
+
+/** A user start (a second launch) arrived before the main window exists:
+ *  the window shows as soon as it is ready, even in a start by Windows (T119).
+ *  Makes no window itself, so startApp's window stays the only one. */
+export function showWindowWhenReady(): void {
+  userAskedForWindow = true;
+  if (hiddenStart) log.info('Started by the user during a start by Windows: the window will show');
+  hiddenStart = false;
 }
 
 /** Whether the main window shows when it is ready: always, unless this start stays in the tray and the tray icon exists. */

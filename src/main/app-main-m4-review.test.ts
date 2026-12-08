@@ -70,7 +70,7 @@ vi.mock('./services/shutdown', () => ({}));
 vi.mock('./services/packages/pending-open', () => ({ packageFromArgv: () => null }));
 
 describe('a user start during a start by Windows (T119)', () => {
-  it.fails('a second launch before the main window exists still makes the window show', async () => {
+  it('a second launch before the main window exists still makes the window show', async () => {
     const argv = process.argv;
     process.argv = [...argv, '--vidtsx-autostart'];
     try {
@@ -85,6 +85,21 @@ describe('a user start during a start by Windows (T119)', () => {
       // The window startApp makes next must show, and no second window is made.
       expect(createWindow).not.toHaveBeenCalled();
       expect(background.showWindowAtStart(), 'the user start was lost: the window stays hidden').toBe(true);
+    } finally {
+      process.argv = argv;
+    }
+  });
+
+  it('a start by Windows nobody clicks still stays in the tray (T119 fix keeps it)', async () => {
+    vi.resetModules();
+    const argv = process.argv;
+    process.argv = [...argv, '--vidtsx-autostart'];
+    try {
+      const background = await import('./services/background');
+      await import('./app-main');
+      expect(background.prepareStart()).toBe(true);
+      await background.initBackground({ getWindow: () => null, createWindow: vi.fn() });
+      expect(background.showWindowAtStart()).toBe(false);
     } finally {
       process.argv = argv;
     }

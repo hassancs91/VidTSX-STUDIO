@@ -10,6 +10,11 @@ Seen live in the built dev app (own profile, settings both on): launched with `-
 A second launch at any moment of a hidden start makes the window show once it exists, and never makes a second window. Starts by Windows with nobody clicking still stay in the tray.
 
 ## Done when
-- [ ] A user start that arrives before the window exists makes it show when ready; no second window is created.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "a second launch before the main window exists still makes the window show" (`src/main/app-main-m4-review.test.ts`) is removed, and the test passes.
+- [x] A user start that arrives before the window exists makes it show when ready; no second window is created.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure mark on "a second launch before the main window exists still makes the window show" (`src/main/app-main-m4-review.test.ts`) is removed, and the test passes.
+
+## Fix (worker 42, 2026-12-08)
+- `app-main.ts` `handleSecondInstance`: with no main window yet (never made), calls `background.showWindowWhenReady()`: marks a user start (prepareStart can no longer hide this start) and clears hiddenStart, so ready-to-show shows the window; it makes no window, so startApp's stays the only one. A launch after the window exists still shows it as before.
+- Tests: app-main-m4-review.test.ts mark removed, plus a test that a start by Windows nobody clicks still stays hidden. Not re-run live in the app (same code path as the unit test: handleSecondInstance -> showWindowAtStart).
+- `npm run check` (worker 42, 2026-12-08, tree with T117-T120): types PASS, unit tests PASS (7714 passed, 0 expected fail), secret scan PASS, smoke PASS (34 app tests incl. quit-and-update with the new busy-step words), dependency scan FAIL only on T93's GHSA-343g-5v7x-x325 and GHSA-5qxq-cgm8-6j7r.
