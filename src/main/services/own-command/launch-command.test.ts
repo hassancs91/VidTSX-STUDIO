@@ -30,7 +30,7 @@ for (let i = 0; i < 4; i++) new Worker(spin, { eval: true }).on('exit', () => {
 const TREE = `
 const { spawn } = require('child_process');
 const c = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore' });
-require('fs').writeFileSync(require('path').join(__dirname, 'grandchild.pid'), String(c.pid));
+require('fs').writeFileSync(require('path').join(__dirname, process.argv[2]), String(c.pid));
 setInterval(() => {}, 1000);`;
 
 function collect(run: LaunchedCommand): Promise<{ code: number | null; out: string; err: string }> {
@@ -79,18 +79,26 @@ describe.skipIf(!onWindows)('launchCommand on Windows', () => {
   }, 60_000);
 
   it('kill ends the program and the processes it started', async () => {
-    const run = launchCommand({ programFile: process.execPath, args: ['tree.js'], cwd: dir, totalCores: os.cpus().length });
+    // Each try writes its own pid file and always ends its tree: a slow first
+    // try (machine under load) must not hand its grandchild to the retry.
+    const name = `grandchild-${Date.now()}-${Math.random().toString(36).slice(2)}.pid`;
+    const run = launchCommand({ programFile: process.execPath, args: ['tree.js', name], cwd: dir, totalCores: os.cpus().length });
     const done = collect(run);
-    const pidFile = path.join(dir, 'grandchild.pid');
-    const until = Date.now() + 20_000;
-    while (!existsSync(pidFile) && Date.now() < until) await new Promise((r) => setTimeout(r, 200));
-    const grandchild = Number(readFileSync(pidFile, 'utf8'));
-    expect(alive(grandchild)).toBe(true);
-    run.kill();
-    await done;
-    const gone = Date.now() + 5_000;
-    while (alive(grandchild) && Date.now() < gone) await new Promise((r) => setTimeout(r, 100));
-    expect(alive(grandchild)).toBe(false);
+    try {
+      const pidFile = path.join(dir, name);
+      const until = Date.now() + 20_000;
+      while (!existsSync(pidFile) && Date.now() < until) await new Promise((r) => setTimeout(r, 200));
+      expect(existsSync(pidFile), 'the tree started its grandchild').toBe(true);
+      const grandchild = Number(readFileSync(pidFile, 'utf8'));
+      expect(alive(grandchild)).toBe(true);
+      run.kill();
+      await done;
+      const gone = Date.now() + 5_000;
+      while (alive(grandchild) && Date.now() < gone) await new Promise((r) => setTimeout(r, 100));
+      expect(alive(grandchild)).toBe(false);
+    } finally {
+      run.kill();
+    }
   }, 40_000);
 });
 

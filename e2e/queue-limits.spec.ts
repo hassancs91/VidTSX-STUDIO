@@ -80,11 +80,13 @@ test('render queue limits: refusals, two at once, raising starts the next, low p
     await expect.poll(() => statuses(page, ids), { timeout: 30_000 }).toEqual(['rendering', 'rendering', 'queued']);
 
     // The renders' processes run at below-normal priority (6), never normal (8).
+    // A row says "rendering" while it still bundles; under load (the full smoke
+    // run) its browser and ffmpeg start 20 s or more later, so the wait is long.
     const pid = app.process().pid as number;
     await expect.poll(() => {
       const procs = descendantPriorities(pid, /^(chrome-headless-shell|ffmpeg|remotion)\.exe$/i);
       return procs.length > 0 && procs.every((p) => p.priority < 8);
-    }, { timeout: 30_000, intervals: [1_000] }).toBe(true);
+    }, { timeout: 120_000, intervals: [1_000] }).toBe(true);
 
     // Raising the limit while one waits starts it at once.
     expect((await callApi<{ success: boolean }>(page, 'renderQueueLimitsSet', { heavyAtOnce: 3 })).success).toBe(true);
