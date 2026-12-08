@@ -9,6 +9,6 @@ Found by review T21 (worker 33, 2026-12-08), code read and unit test. `startNow`
 Start now reads the job's drive afresh before forcing it, and refuses with the usual plain message when the drive is under the floor. An unreadable drive keeps today's rule (start, and log).
 
 ## Done when
-- [ ] Start now refuses a job whose drive dropped under the floor since the last look.
+- [x] Start now refuses a job whose drive dropped under the floor since the last look.
 - [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
 - [ ] The expected-failure mark on "Start now refuses a job whose drive dropped under the floor since the last look" (`src/main/services/render-queue/scheduler-m3-review.test.ts`) is removed, and the test passes.

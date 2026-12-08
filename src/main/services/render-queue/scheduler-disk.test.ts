@@ -88,4 +88,16 @@ describe('disk floor (T16)', () => {
     expect(h.row('c')?.waitReason).toBe('limit');
     expect(h.row('a')).toMatchObject({ waitReason: 'disk', waitDrive: 'D:' });
   });
+
+  it('T109: Start now reads the drive afresh; a drive that cannot be read starts the job (and logs)', () => {
+    const free: Record<string, number | null> = { 'D:': 50 * GB };
+    const h = harness(free);
+    h.queue.submit(job('a', 'D:/out/a.mp4'));
+    h.queue.submit(job('b', 'D:/out/b.mp4'));
+    expect(h.row('b')?.waitReason).toBe('limit');
+    free['D:'] = null; // unreadable since the last look
+    expect(h.queue.startNow('b')).toEqual({ success: true });
+    expect(h.row('b')?.status).toBe('rendering');
+    expect(h.log.error).toHaveBeenCalled();
+  });
 });

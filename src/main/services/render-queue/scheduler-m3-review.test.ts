@@ -51,7 +51,7 @@ describe('review T21: scheduler', () => {
     expect(shares[0] + shares[1]).toBeLessThanOrEqual(6);
   });
 
-  it.fails('Start now refuses a job whose drive dropped under the floor since the last look', () => {
+  it('Start now refuses a job whose drive dropped under the floor since the last look', () => {
     const free = { bytes: 50 * GB };
     const h = harness({ heavyAtOnce: 1, free });
     h.queue.submit(job('a')); // runs

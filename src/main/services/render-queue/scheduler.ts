@@ -74,7 +74,9 @@ export class RenderQueueScheduler {
     const job = this.deps.store.get(id);
     if (!job) return { success: false, error: NOT_FOUND };
     if (this.stopping) return { success: false, error: 'The app is closing, so no render can start now.' };
-    const decision = forceDecision(this.view(job), this.waits.diskDriveOf(id), this.running.has(id));
+    // The drive is read afresh: it may have filled since the last look (T109).
+    const heldDrive = this.disk?.heldJobs([job], (this.deps.limits?.() ?? DEFAULT_QUEUE_LIMITS).diskFloorGb).get(id);
+    const decision = forceDecision(this.view(job), heldDrive, this.running.has(id));
     if (decision.kind === 'refuse') return { success: false, error: decision.error };
     if (decision.kind === 'start') {
       // A forced render runs alone: the other heavy renders pause until it ends (T20).

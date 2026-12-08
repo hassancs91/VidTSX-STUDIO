@@ -17,11 +17,6 @@ export class WaitReasons {
     return !same;
   }
 
-  /** The nearly full drive holding this waiting job, if any. */
-  diskDriveOf(id: string): string | undefined {
-    return this.disk.get(id);
-  }
-
   get anyDiskHold(): boolean {
     return this.disk.size > 0;
   }
