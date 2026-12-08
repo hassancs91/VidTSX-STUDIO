@@ -156,7 +156,7 @@
     "topojson-client": "3.1.0",
     "ulid": "2.4.0",
     "unbzip2-stream": "^1.4.3",
-    "unzipper": "0.12.3",
+    "unzipper": "0.12.5",
     "utf-8-validate": "^6.0.3",
     "world-atlas": "2.0.2",
     "zod": "4.6.7"

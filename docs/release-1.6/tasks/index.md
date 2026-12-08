@@ -121,4 +121,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T101 | Queue listener that throws is swallowed with no log line  | M2       | fix    | none                              | done   | review T12, low; worker 27 |
 | T102 | agent-service.ts grew to 472 lines with the render code   | M2       | fix    | none                              | done   | review T12, low; worker 27 |
 | T103 | Main window has no minimum size                           | M2       | fix    | none                              | done   | review T12, low; worker 27 |
-| T104 | Fix the high advisory in unzipper                       | M3        | fix    | none                              | todo   | found by worker 29 |
+| T104 | Fix the high advisory in unzipper                       | M3        | fix    | none                              | done   | found by worker 29; worker 32 |
