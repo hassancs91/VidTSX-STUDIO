@@ -71,7 +71,9 @@ hand, with the steps below.
 `render-commands.json` has three lists:
 
 - `tool`: a program and the words after it, e.g. `["remotion", "render"]`
-  (also caught through `npx`, `pnpm exec`, `bunx` and `node_modules/.bin`).
+  (also caught through `npx`, `pnpm exec`, `pnpm`/`yarn <tool>`, `bunx`,
+  `node_modules/.bin`, a pinned `tool@version`, wrappers such as `nice`,
+  `timeout`, `xargs`, `stdbuf`, `env`, and inside shell loops and `if`s).
 - `script`: a script file name run by `node`, `python`, `tsx`, `bun` or
   `deno`, in any folder, e.g. `"render-all.mjs"`.
 - `npmScript`: a `package.json` script run with `npm run`, `pnpm`, `yarn` or

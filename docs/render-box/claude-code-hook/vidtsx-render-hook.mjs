@@ -22,8 +22,25 @@ export const DEFAULT_PORT = 47811;
 
 const INTERPRETERS = new Set(['node', 'nodejs', 'python', 'python3', 'py', 'pythonw', 'tsx', 'ts-node', 'bun', 'deno', 'vite-node']);
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash', 'cmd', 'powershell', 'pwsh']);
-const WRAPPERS = new Set(['env', 'time', 'nice', 'sudo', 'nohup', 'cross-env', 'call', '&', '.', 'start-process', 'exec']);
+const WRAPPERS = new Set(['env', 'time', 'nice', 'sudo', 'nohup', 'cross-env', 'call', '&', '.', 'start-process', 'exec', 'timeout', 'xargs', 'stdbuf', 'ionice', 'chrt', 'taskset']);
+/** Wrapper options that take the next word as their value. */
+const WRAPPER_VALUES = {
+  nice: ['-n', '--adjustment'],
+  timeout: ['-s', '--signal', '-k', '--kill-after'],
+  xargs: ['-n', '-I', '-i', '-P', '-L', '-l', '-d', '-s', '-a', '-E', '--max-args', '--max-procs', '--delimiter', '--arg-file'],
+  stdbuf: ['-i', '-o', '-e'],
+  env: ['-u', '--unset', '-C', '--chdir', '-S', '--split-string'],
+  ionice: ['-c', '-n', '-p'],
+  chrt: [],
+  taskset: [],
+};
+/** Wrappers whose first plain word is theirs, not the program (timeout 600, taskset 0x3). */
+const WRAPPER_FIRST_WORD = new Set(['timeout', 'taskset', 'chrt']);
+/** Shell keywords that come before a command: `do npx remotion render`, `then ...`, `! cmd`. */
+const KEYWORDS = new Set(['do', 'then', 'else', 'elif', 'if', 'while', 'until', '!', 'time', 'coproc']);
 const RUNNERS = new Set(['npx', 'pnpx', 'bunx']);
+/** Interpreter options that take the next word as their value (node -r dotenv/config x.mjs). */
+const VALUED_OPTIONS = new Set(['-r', '--require', '--import', '--loader', '--experimental-loader', '-C', '--conditions', '--title', '--env-file', '-W', '-X', '--preload', '--cwd']);
 /** Node / Python options that read a file without running it. */
 const NOT_RUNNING = new Set(['--check', '-c', '--help', '-h', '--version', '-v']);
 
@@ -94,18 +111,41 @@ export function simpleCommands(line) {
 const base = (word) => word.replace(/\\/g, '/').split('/').pop().toLowerCase();
 const ALIASES = { '@remotion/cli': 'remotion', 'remotion-cli': 'remotion' };
 const programName = (word) => {
-  const name = base(word).replace(/\.(exe|cmd|bat|ps1|com|js|mjs|cjs)$/, '');
-  return ALIASES[word] ?? ALIASES[name] ?? name;
+  // A pinned package (remotion@4.0.435, @remotion/cli@4.0.435) is the package.
+  const unpinned = word.replace(/(.)@[^/@]*$/, '$1');
+  const name = base(unpinned).replace(/\.(exe|cmd|bat|ps1|com|js|mjs|cjs)$/, '');
+  if (/^python\d+(\.\d+)*$/.test(name)) return 'python3'; // python3.12
+  return ALIASES[unpinned] ?? ALIASES[name] ?? name;
 };
 const nonFlags = (words) => words.filter((w) => !w.startsWith('-'));
+/** The plain words of an interpreter's arguments, past options and their values. */
+function positional(words) {
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    if (!words[i].startsWith('-')) out.push(words[i]);
+    else if (VALUED_OPTIONS.has(words[i])) i++;
+  }
+  return out;
+}
+/** A wrapper's words dropped: its options (with their values) and, for some, its first plain word. */
+function skipWrapper(name, w) {
+  const valued = WRAPPER_VALUES[name] ?? [];
+  let i = 1;
+  while (i < w.length && w[i].startsWith('-') && w[i] !== '-') i += valued.includes(w[i]) ? 2 : 1;
+  if (WRAPPER_FIRST_WORD.has(name) && i < w.length) i++;
+  return w.slice(i);
+}
 
-/** Drop what runs the real program: env assignments, wrappers, npx & co. */
-function realCommand(words) {
+/** Drop what runs the real program: shell keywords, env assignments,
+ *  wrappers, npx & co, and `pnpm|yarn <tool>` (the local bin). */
+function realCommand(words, list) {
   let w = [...words];
   for (let guard = 0; guard < 10 && w.length > 0; guard++) {
     const first = programName(w[0]);
     if (/^[A-Za-z_][A-Za-z0-9_]*=/.test(w[0]) || w[0].startsWith('$env:')) w = w.slice(1);
-    else if (WRAPPERS.has(first)) w = w.slice(1);
+    else if (KEYWORDS.has(w[0])) w = w.slice(1);
+    else if (WRAPPERS.has(first)) w = skipWrapper(first, w);
+    else if ((first === 'pnpm' || first === 'yarn') && w[1] !== undefined && list.tool.some((t) => t[0] === programName(w[1]))) w = w.slice(1);
     else if (RUNNERS.has(first)) {
       w = w.slice(1);
       while (w.length > 0 && w[0].startsWith('-')) w = w.slice(w[0] === '-p' || w[0] === '--package' ? 2 : 1);
@@ -119,16 +159,16 @@ function realCommand(words) {
 }
 
 function matchesWords(words, list, depth) {
-  const w = realCommand(words);
+  const w = realCommand(words, list);
   if (w.length === 0) return false;
   let program = programName(w[0]);
   let rest = w.slice(1);
   // node node_modules/@remotion/cli/remotion-cli.js render: the tool run by node.
   if (INTERPRETERS.has(program)) {
-    const at = rest.findIndex((a) => !a.startsWith('-'));
-    if (at >= 0 && list.tool.some((t) => t[0] === programName(rest[at]))) {
-      program = programName(rest[at]);
-      rest = rest.slice(at + 1);
+    const first = positional(rest)[0];
+    if (first !== undefined && list.tool.some((t) => t[0] === programName(first))) {
+      program = programName(first);
+      rest = rest.slice(rest.indexOf(first) + 1);
     }
   }
   // A shell running a line of its own: look inside that line.
@@ -154,7 +194,7 @@ function matchesWords(words, list, depth) {
   if (INTERPRETERS.has(program)) {
     if (rest.some((a) => NOT_RUNNING.has(a)) && program !== 'python' && program !== 'python3' && program !== 'py') return false;
     if (rest.some((a) => a === '-c' || a === '-m' || a === '-e' || a === '--eval')) return false;
-    const args = nonFlags(rest).filter((a) => a !== 'run');
+    const args = positional(rest).filter((a) => a !== 'run');
     if (args[0] && list.script.includes(base(args[0]))) return true;
   }
   return false;

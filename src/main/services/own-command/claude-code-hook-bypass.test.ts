@@ -1,6 +1,6 @@
 // Review of M6 (T40, worker 51): everyday rewordings of a direct render that
 // the Claude Code hook (docs/render-box/claude-code-hook) lets through.
-// Expected-failure until T131.
+// Fixed by T131 (worker 52).
 import path from 'path';
 import { pathToFileURL } from 'url';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -26,11 +26,32 @@ const MUST_BLOCK = [
   'timeout 600 npx remotion render src/index.ts E01',
   'node -r dotenv/config scripts/render-all.mjs E01',
   'python3.12 bake.py',
+  'ls *.tsx | xargs -n 1 npx remotion render src/index.ts',
+  'stdbuf -oL npx remotion render src/index.ts E01',
+  'env -i PATH=/usr/bin npx remotion render src/index.ts E01',
+  '! npx remotion render src/index.ts E01',
+  'while true; do node scripts/render-all.mjs; done',
+  'npx @remotion/cli@4.0.435 render src/index.ts E01',
+];
+
+const MUST_PASS = [
+  'grep -r "remotion render" src',
+  'git commit -m "do npx remotion render later"',
+  'echo then npx remotion render',
+  'cat scripts/render-all.mjs',
+  'node --check scripts/render-all.mjs',
+  'timeout 5 node --version',
+  'pnpm install',
+  'yarn add remotion@4.0.435',
 ];
 
 describe('T131: the render hook catches everyday rewordings', () => {
-  it.fails('each of these direct renders is blocked', () => {
+  it('each of these direct renders is blocked', () => {
     const missed = MUST_BLOCK.filter((line) => hook.findRenderCommand(line) === null);
     expect(missed).toEqual([]);
+  });
+
+  it('commands that only mention the words still pass', () => {
+    expect(MUST_PASS.filter((line) => hook.findRenderCommand(line) !== null)).toEqual([]);
   });
 });
