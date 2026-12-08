@@ -4,6 +4,8 @@ import type { OwnCommandAsk } from '@shared/ipc/types';
 import { useCommandAsks } from '../hooks/useCommandAsks';
 import { useCommandApprovalActions } from '../hooks/useCommandApprovalActions';
 import { useShownAsk } from '../hooks/useShownAsk';
+import { usePromptFocus } from '../hooks/usePromptFocus';
+import { askAnnouncement } from '../services/shown-ask';
 
 const time = (ms: number) => new Date(ms).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 
@@ -44,6 +46,10 @@ export function CommandApprovalPrompt() {
     boxRef.current?.querySelector<HTMLButtonElement>('[data-command-approve]')?.focus();
   }, [focusFor, shownId, shown.held]);
 
+  const focus = usePromptFocus(boxRef, shown.gone);
+  // Read out politely whenever the number waiting changes; never takes focus (T134).
+  const announce = <p className="sr-only" aria-live="polite" data-command-ask-announce>{askAnnouncement(asks.length)}</p>;
+
   if (loadState === 'error') {
     return (
       <div className="fixed bottom-10 right-4 z-40 w-[min(380px,calc(100vw-32px))] rounded-[10px] border border-border bg-app-surface p-3 shadow-lg flex items-center justify-between gap-2" role="alert" data-command-asks="error">
@@ -53,13 +59,17 @@ export function CommandApprovalPrompt() {
     );
   }
   // Loading, or nothing waiting: nothing to show.
-  if (asks.length === 0 || shown.ask === null) return null;
+  if (asks.length === 0 || shown.ask === null) return announce;
   const ask: OwnCommandAsk = shown.ask;
   const held = shown.held;
 
   return (
+    <>
+    {announce}
     <section
       ref={boxRef}
+      onFocus={focus.onFocus}
+      onBlur={focus.onBlur}
       className="fixed bottom-10 right-4 z-40 w-[min(420px,calc(100vw-32px))] rounded-[10px] border border-accent bg-app-surface p-4 shadow-lg flex flex-col gap-2"
       aria-labelledby="command-ask-title"
       data-command-ask={ask.jobId}
@@ -92,7 +102,7 @@ export function CommandApprovalPrompt() {
       <div className="flex flex-wrap items-center justify-end gap-2">
         <Button variant="secondary" disabled={busy} onClick={() => setLater(new Set(all.map((a) => a.jobId)))} title="Hide this until another command asks; its Queue row still asks" data-command-later>Later</Button>
         {shown.gone ? (
-          <Button variant="secondary" disabled={busy} onClick={shown.next}>Show the next</Button>
+          <Button variant="secondary" disabled={busy} onClick={shown.next} data-command-show-next>Show the next</Button>
         ) : (
           asks.length > 1 && <Button variant="secondary" disabled={busy} onClick={shown.next}>Next</Button>
         )}
@@ -113,5 +123,6 @@ export function CommandApprovalPrompt() {
         </Button>
       </div>
     </section>
+    </>
   );
 }

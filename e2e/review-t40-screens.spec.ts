@@ -88,11 +88,17 @@ test('T134: when the shown ask goes away, keyboard focus stays in the approval p
     await expect(page.locator('[data-command-ask-gone]').filter({ visible: true })).toBeVisible();
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => !!document.activeElement?.closest('section[data-command-ask]'))).toBe(true);
+    expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-command-show-next'))).toBe(true);
+    // A new ask is announced politely, without taking focus.
+    const live = page.locator('[data-command-ask-announce]').filter({ hasText: /approval/ });
+    await expect(live.first()).toHaveAttribute('aria-live', 'polite');
+    await submit('THIRD');
+    await expect(live.first()).toHaveText('2 commands need your approval.');
+    expect(await page.evaluate(() => document.activeElement?.hasAttribute('data-command-show-next'))).toBe(true);
   });
 });
 
 test('T135: every text in the approval prompt has at least 4.5:1 contrast', async () => {
-  test.fail(); // T135: expected to fail on today's code (text-dim on the prompt's surface is about 3:1).
   test.setTimeout(180_000);
   await withAsks('contrast', async ({ page, submit }) => {
     await submit('FIRST');

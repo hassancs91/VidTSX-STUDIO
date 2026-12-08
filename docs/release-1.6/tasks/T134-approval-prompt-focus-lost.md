@@ -9,6 +9,6 @@ Found by worker 53 (review T40), run in the built app. With keyboard focus on th
 When the shown ask goes away, focus that was in the prompt stays in the prompt (for example moves to "Show the next"). A new ask appearing is announced to screen readers without stealing focus.
 
 ## Done when
-- [ ] Focus stays inside the prompt when the focused ask goes away
-- [ ] A new ask is announced (polite live region or equivalent)
-- [ ] The expected-failure mark on "T134: when the shown ask goes away, keyboard focus stays in the approval prompt" (e2e/review-t40-screens.spec.ts) is removed, and the test passes.
+- [x] Focus stays inside the prompt when the focused ask goes away
+- [x] A new ask is announced (polite live region or equivalent)
+- [x] The expected-failure mark on "T134: when the shown ask goes away, keyboard focus stays in the approval prompt" (e2e/review-t40-screens.spec.ts) is removed, and the test passes.

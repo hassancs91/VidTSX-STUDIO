@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OwnCommandAsk } from '@shared/ipc/types';
-import { nextAskId, shownAsk } from './shown-ask';
+import { askAnnouncement, nextAskId, shownAsk } from './shown-ask';
 
 const ask = (jobId: string): OwnCommandAsk => ({ jobId, command: `node job.mjs ${jobId}`, folder: 'C:\\p', askedAt: 1, expiresAt: 2 });
 const [a, b, c] = [ask('a'), ask('b'), ask('c')];
@@ -24,5 +24,16 @@ describe('the ask the approval prompt shows (T132)', () => {
     expect(nextAskId([a, b, c], 'c')).toBe('a');
     expect(nextAskId([a, c], 'b')).toBe('a');
     expect(nextAskId([], 'b')).toBeNull();
+  });
+});
+
+describe('what the live region reads out (T134)', () => {
+  it('names how many commands wait', () => {
+    expect(askAnnouncement(1)).toBe('A command needs your approval.');
+    expect(askAnnouncement(3)).toBe('3 commands need your approval.');
+  });
+  it('says nothing with nothing waiting', () => {
+    expect(askAnnouncement(0)).toBe('');
+    expect(askAnnouncement(-1)).toBe('');
   });
 });

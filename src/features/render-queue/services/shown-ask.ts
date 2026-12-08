@@ -31,3 +31,9 @@ export function nextAskId(asks: readonly OwnCommandAsk[], currentId: string | nu
   const at = asks.findIndex((a) => a.jobId === currentId);
   return asks[at < 0 ? 0 : (at + 1) % asks.length].jobId;
 }
+
+/** What the prompt's polite live region reads out (T134): empty with nothing waiting. */
+export function askAnnouncement(waiting: number): string {
+  if (waiting <= 0) return '';
+  return waiting === 1 ? 'A command needs your approval.' : `${waiting} commands need your approval.`;
+}
