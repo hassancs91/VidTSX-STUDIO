@@ -89,7 +89,6 @@ test('T110: at the smallest window a waiting Queue row keeps its file name reada
 });
 
 test('T111: Enter in a Settings > Render queue field keeps keyboard focus on that field, saved or refused', async () => {
-  test.fail(); // T111: today focus lands on <body> after Enter, so a keyboard user loses their place.
   test.setTimeout(180_000);
   await withApp('focus', async (_app, page) => {
     await page.getByTitle('Settings').filter({ visible: true }).first().click();
@@ -100,10 +99,14 @@ test('T111: Enter in a Settings > Render queue field keeps keyboard focus on tha
     await page.keyboard.press('Enter');
     await expect(page.getByRole('alert').filter({ hasText: 'whole number from 1 to 8' })).toBeVisible();
     await expect(field).toBeFocused();
+    // The refused field is marked invalid and read with its message.
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    await expect(field).toHaveAccessibleDescription(/whole number from 1 to 8/);
     await field.fill('2');
     await page.keyboard.press('Enter');
     await expect.poll(async () => (await callApi<{ limits: { heavyAtOnce: number } }>(page, 'renderQueueLimitsGet')).limits.heavyAtOnce).toBe(2);
     await expect(field).toBeFocused();
+    await expect(field).not.toHaveAttribute('aria-invalid', 'true');
   });
 });
 

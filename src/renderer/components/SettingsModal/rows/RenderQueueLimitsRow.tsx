@@ -7,20 +7,24 @@ function LimitInput({
   label,
   hint,
   value,
-  disabled,
+  busy,
+  invalid,
   onSave,
 }: {
   id: string;
   label: string;
   hint: string;
   value: number;
-  disabled: boolean;
+  /** A save runs: the field is read-only, not disabled, so it keeps keyboard focus (T111). */
+  busy: boolean;
+  /** This field's value was refused: it points at the message. */
+  invalid: boolean;
   onSave: (text: string) => Promise<boolean>;
 }) {
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
   const commit = async () => {
-    if (text.trim() === String(value)) return;
+    if (busy || text.trim() === String(value)) return;
     // Refused: show the saved value again (the message says why).
     if (!(await onSave(text))) setText(String(value));
   };
@@ -36,7 +40,10 @@ function LimitInput({
         inputMode="numeric"
         className="w-16 text-[12px] bg-app-surface border border-border rounded-md px-2 py-1 text-text-primary text-right"
         value={text}
-        disabled={disabled}
+        readOnly={busy}
+        aria-busy={busy || undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? LIMITS_ERROR_ID : undefined}
         onChange={(e) => setText(e.target.value)}
         onBlur={() => void commit()}
         onKeyDown={(e) => {
@@ -48,11 +55,18 @@ function LimitInput({
   );
 }
 
+const LIMITS_ERROR_ID = 'render-queue-limits-error';
+
 /** Settings › Render queue (T14, T15, T16): renders at once, stills at once, cores left free and free space to keep.
  *  Self-contained: reads and writes over its own IPC. */
 export function RenderQueueLimitsRow() {
   const { limits, loadError, saveError, saving, reload, save } = useRenderQueueLimits();
-  const onSave = (field: LimitsField) => (text: string) => save(field, text);
+  const [refused, setRefused] = useState<LimitsField | null>(null);
+  const onSave = (field: LimitsField) => async (text: string) => {
+    const ok = await save(field, text);
+    setRefused(ok ? null : field);
+    return ok;
+  };
 
   if (loadError) {
     return (
@@ -76,7 +90,8 @@ export function RenderQueueLimitsRow() {
         label="Renders at once"
         hint="How many renders and exports run together. The rest wait their turn."
         value={limits.heavyAtOnce}
-        disabled={saving}
+        busy={saving}
+        invalid={refused === 'heavyAtOnce' && saveError !== null}
         onSave={onSave('heavyAtOnce')}
       />
       <LimitInput
@@ -84,7 +99,8 @@ export function RenderQueueLimitsRow() {
         label="Stills at once"
         hint="Stills run beside the renders in their own lane, so a quick still never waits behind a long render."
         value={limits.lightAtOnce}
-        disabled={saving}
+        busy={saving}
+        invalid={refused === 'lightAtOnce' && saveError !== null}
         onSave={onSave('lightAtOnce')}
       />
       <LimitInput
@@ -92,7 +108,8 @@ export function RenderQueueLimitsRow() {
         label="Cores to leave free"
         hint={`Renders never use these cores, so the PC stays usable (this PC has ${limits.totalCores}). Renders also run at low priority.`}
         value={limits.coresFree}
-        disabled={saving}
+        busy={saving}
+        invalid={refused === 'coresFree' && saveError !== null}
         onSave={onSave('coresFree')}
       />
       <LimitInput
@@ -100,10 +117,11 @@ export function RenderQueueLimitsRow() {
         label="Free space to keep (GB)"
         hint="A render waits while the drive it writes to has less free space than this. Renders to other drives carry on."
         value={limits.diskFloorGb}
-        disabled={saving}
+        busy={saving}
+        invalid={refused === 'diskFloorGb' && saveError !== null}
         onSave={onSave('diskFloorGb')}
       />
-      {saveError && <div className="text-[10px] text-accent-red" role="alert">{saveError}</div>}
+      {saveError && <div id={LIMITS_ERROR_ID} className="text-[10px] text-accent-red" role="alert">{saveError}</div>}
     </div>
   );
 }
