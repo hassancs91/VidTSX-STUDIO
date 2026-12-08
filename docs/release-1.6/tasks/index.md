@@ -38,7 +38,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T18 | Pause and resume the queue                               | M3        | build  | T14                               | done   | saved in settings-db |
 | T19 | Start now                                                | M3        | build  | T14, T18                          | done   | not past disk floor |
 | T20 | Pause a render that is already running                   | M3        | build  | T13, T19                          | done   | worker 32 |
-| T21 | Review milestone 3                                       | M3        | review | T14, T15, T16, T17, T18, T19, T20 | in-progress | worker 33: T105-T109; worker 34 (screens): T110-T112; Creator/Studio notice + loading states left |
+| T21 | Review milestone 3                                       | M3        | review | T14, T15, T16, T17, T18, T19, T20 | done   | worker 33: T105-T109; worker 34 (screens): T110-T112; worker 36: T114-T115 |
 | T22 | Flow renders go through the queue                        | M4        | build  | T21                               | todo   |                    |
 | T23 | Media renders and builder stills go through the queue    | M4        | build  | T15, T21                          | todo   |                    |
 | T24 | Close to the tray                                        | M4        | build  | T21                               | todo   |                    |
@@ -131,3 +131,5 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T111 | Enter in a render-queue setting throws keyboard focus away | M3       | fix    | none                              | done   | review T21, low-medium; worker 34 ; fixed worker 35 |
 | T112 | A still is labelled MP4 on its Queue row                 | M3        | fix    | none                              | done   | review T21, low; worker 34 ; fixed worker 35 |
 | T113 | Check unit step red: T107's expected-fail test passes on retry | M3 | fix    | none                              | done   | review T21, high (check gate); worker 34; fixed worker 35 |
+| T114 | TSX Creator waiting notice cut off at the smallest window | M3   | fix    | none                              | todo   | review T21, low-medium; worker 36 |
+| T115 | Queue screen shows old rows as current when a re-read fails | M3    | fix    | none                              | todo   | review T21, low; worker 36 |

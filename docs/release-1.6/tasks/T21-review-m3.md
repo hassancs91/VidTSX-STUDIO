@@ -9,7 +9,7 @@ Queue options against plan step 2 and its gate: three queued jobs with the limit
 - [x] (Modularity) Each file has one job that can be said in one line, and no file has become a catch-all.
 - [x] (Separation) Screen code, business rules and data access live in separate places, and the rules can be tested without the screen.
 - [x] (Structured logs) The app logs errors and key events with a time, a level and a message, and never logs a secret or a password.
-- [ ] (Data modeling) Each kind of thing is stored once, related things are linked, and no fact is kept in two places that can disagree.
+- [x] (Data modeling) Each kind of thing is stored once, related things are linked, and no fact is kept in two places that can disagree.
 - [ ] Every rule in CLAUDE.md's "Rules every change follows" holds for this milestone's work
 - [ ] (Screens) Each screen this milestone built was opened in the real app at 1440×900 and at the smallest window the app allows. Nothing overflows, overlaps or is cut off, the text is readable, it is clear what to do next, and its empty, loading and error states show.
 
@@ -31,6 +31,9 @@ In the built app (own throwaway profile, Playwright as in e2e/): Settings > Rend
 - T113 (high, the check gate): `npm run check`'s unit step fails on 8ae217d0 because T107's expected-failure test passes on vitest's retry (`--retry=2`; the spawn hook installs once per process).
 Holding: axe reports no violation inside the Settings > Render queue row or on the new Queue controls (all buttons, the priority select and the inputs have names; focus rings show); the serious/critical axe hits are older app-wide items (sidebar text contrast, the Settings dialog's unnamed close button and unlabelled render-timeout input), not M3's. Queue empty state shows at both sizes; error state is forced by e2e/review-t12-queue-screen.spec.ts.
 
-## Not yet reviewed
-- The waiting-render notice with Start now on the TSX Creator and Studio screens (WaitingRenderNotice), opened at 1440x900 and 800x600.
-- The loading states of the Queue screen and the Settings > Render queue row, forced in the app (seen in code only), and that row's error state.
+## Review (worker 36, 2026-12-08)
+In the built app on 714b4101 (own throwaway profile and Studio root, Playwright as in e2e/), the two areas left: the waiting-render notice with Start now (WaitingRenderNotice) on the TSX Creator and Studio screens at 1440x900 and 800x600, and the loading and error states of the Queue screen and Settings > Render queue, forced by swapping the main-process handlers (slow, thrown, refused). Tests in `e2e/review-t21-notice-states.spec.ts`. Findings, as expected-failure tests there:
+- T114 (low-medium, Screens block): at 800x600 the TSX Creator's notice and Start now sit outside the ~190 px preview toolbar (Start now ends at x=872 in a 788 px window).
+- T115 (low, Screen states rule): with rows shown, a failed re-read keeps the old rows (cancelled renders still say rendering / waiting, with Start now and Pause offered) and shows no error.
+Holding (plain tests): both notices show the reason and Start now at 1440x900, Studio's also at 800x600; the Queue screen's loading ("Loading the render queue...") and error state with Try again; the Settings row's loading, its error for a refused and for a thrown read (plain message, no thrown text), and Try again recovering it.
+Blocks: Data modeling holds after T106's fix (one paused mark wins). The "every rule" and Screens boxes stay open until T114 and T115 land (T110-T112 are fixed).
