@@ -1,10 +1,10 @@
 // IPC for Settings > Outside access (T28). Main checks every value; the
 // token reaches the window only through Show (door:token:show).
 
-import type { IpcMainInvokeEvent } from 'electron';
+import { clipboard, type IpcMainInvokeEvent } from 'electron';
 import { logEngine } from '../../logging/log-engine';
 import { getDoor } from '../services/door';
-import type { DoorStateResponse, DoorTokenResponse } from '../../shared/ipc/types';
+import type { DoorSetupCopyResponse, DoorStateResponse, DoorTokenResponse } from '../../shared/ipc/types';
 
 const log = logEngine.createLogger('DoorIpc');
 
@@ -45,5 +45,20 @@ export async function handleDoorTokenRegenerate(): Promise<DoorTokenResponse> {
   } catch (err) {
     log.error('Making a new door token failed', err);
     return { success: false, error: 'Could not make a new token. See the log for details.' };
+  }
+}
+
+/** T34: puts the Claude Code setup command (it holds the token) on the
+ *  clipboard. The command is never logged or sent to the window. */
+export async function handleDoorSetupCopy(): Promise<DoorSetupCopyResponse> {
+  try {
+    const command = getDoor().copySetupCommand();
+    if (!command) return { success: false, error: 'There is no token yet. Turn the door on to make one.', state: getDoor().state() };
+    clipboard.writeText(command);
+    log.info('Claude Code setup command copied');
+    return { success: true, state: getDoor().state() };
+  } catch (err) {
+    log.error('Copying the Claude Code setup command failed', err);
+    return { success: false, error: 'Could not copy the setup command. See the log for details.' };
   }
 }

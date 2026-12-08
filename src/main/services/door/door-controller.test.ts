@@ -4,7 +4,7 @@ import { createDoorController, type DoorStoreLike } from './door-controller';
 import type { ListenResult } from './door-listen';
 
 function memoryStore(init: Partial<{ enabled: boolean; port: number }> = {}) {
-  const data = { enabled: init.enabled ?? false, port: init.port ?? 47811, token: null as { token: string; createdAt: number } | null };
+  const data = { enabled: init.enabled ?? false, port: init.port ?? 47811, token: null as { token: string; createdAt: number } | null, copied: null as string | null };
   const store: DoorStoreLike = {
     readEnabled: () => data.enabled,
     writeEnabled: (on) => {
@@ -17,6 +17,10 @@ function memoryStore(init: Partial<{ enabled: boolean; port: number }> = {}) {
     readToken: () => data.token,
     writeToken: (token, createdAt) => {
       data.token = { token, createdAt };
+    },
+    readCopiedSetup: () => data.copied,
+    writeCopiedSetup: (f) => {
+      data.copied = f;
     },
   };
   return { store, data };
@@ -141,6 +145,27 @@ describe('door controller', () => {
     await t.c.regenerate();
     const token = t.c.revealToken() ?? '';
     expect(t.lines.join('\n')).not.toContain(token);
+  });
+
+  it('the setup command: none before a token, current once copied, stale after a new token or port (T34)', async () => {
+    const t = setup();
+    expect(t.c.copySetupCommand()).toBeNull();
+    expect(t.c.state().setupCommand).toBe('never');
+    await t.c.set({ enabled: true });
+    expect(t.c.state().setupCommand).toBe('never');
+    const command = t.c.copySetupCommand() ?? '';
+    expect(command).toContain('127.0.0.1:47811/mcp');
+    expect(command).toContain(`Bearer ${t.c.revealToken()}`);
+    expect(t.data.copied).not.toContain(t.c.revealToken());
+    expect(t.c.state().setupCommand).toBe('current');
+    await t.c.regenerate();
+    expect(t.c.state().setupCommand).toBe('stale');
+    expect(t.c.copySetupCommand()).toContain(`Bearer ${t.c.revealToken()}`);
+    expect(t.c.state().setupCommand).toBe('current');
+    await t.c.set({ port: 50000 });
+    expect(t.c.state().setupCommand).toBe('stale');
+    expect(t.c.copySetupCommand()).toContain('127.0.0.1:50000/mcp');
+    expect(t.lines.join(' ')).not.toContain(t.c.revealToken() ?? 'x');
   });
 
   it('runs changes one at a time', async () => {

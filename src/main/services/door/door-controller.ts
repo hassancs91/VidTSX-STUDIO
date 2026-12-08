@@ -8,6 +8,7 @@ import type { DoorState } from '../../../shared/ipc/types';
 import { checkDoorPort } from './door-port';
 import type { ListenResult } from './door-listen';
 import { newDoorToken } from './door-token';
+import { claudeSetupCommand, setupFingerprint } from './mcp/setup-command';
 
 export interface DoorStoreLike {
   readEnabled(): boolean;
@@ -16,6 +17,9 @@ export interface DoorStoreLike {
   writePort(port: number): void;
   readToken(): { token: string; createdAt: number } | null;
   writeToken(token: string, createdAt: number): void;
+  /** setupFingerprint() of the last copied Claude Code command (T34). */
+  readCopiedSetup(): string | null;
+  writeCopiedSetup(fingerprint: string): void;
 }
 
 export interface DoorControllerDeps {
@@ -51,9 +55,17 @@ export function createDoorController(deps: DoorControllerDeps) {
     return token;
   };
 
+  /** never copied / matches the current port and token / copied before a change. */
+  const setupCommand = (t: { token: string } | null): DoorState['setupCommand'] => {
+    const copied = deps.store.readCopiedSetup();
+    if (!t || copied === null) return 'never';
+    return copied === setupFingerprint(deps.store.readPort(), t.token) ? 'current' : 'stale';
+  };
+
   const state = (): DoorState => {
     const t = loadToken();
     return {
+      setupCommand: setupCommand(t),
       enabled: deps.store.readEnabled(),
       running: server !== null,
       port: deps.store.readPort(),
@@ -145,6 +157,16 @@ export function createDoorController(deps: DoorControllerDeps) {
 
     /** The token, for Settings' Show button only. */
     revealToken: (): string | null => loadToken()?.token ?? null,
+
+    /** The Claude Code setup command for the current port and token (for the
+     *  clipboard only); remembers it was copied. Null before the first token. */
+    copySetupCommand: (): string | null => {
+      const t = loadToken();
+      if (!t) return null;
+      const port = deps.store.readPort();
+      deps.store.writeCopiedSetup(setupFingerprint(port, t.token));
+      return claudeSetupCommand(port, t.token);
+    },
 
     /** A new token; the old one stops working on the next request. */
     regenerate: (): Promise<DoorChange> =>

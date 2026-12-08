@@ -1,38 +1,25 @@
-// POST /v1/renders/:id/cancel (T32, decision D10): an outside caller cancels
-// only jobs that came from outside, waiting or running. An in-app job gets
-// 403 and carries on; an unknown id 404; a job that already ended 409.
+// POST /v1/renders/:id/cancel (T32, decision D10): the rule itself lives in
+// cancel-outside.ts (shared with the MCP cancel tool, T34).
 
 import type { DoorRoute } from '../door-app';
 import { sendError } from '../door-guard';
 import type { DoorQueue } from '../door-queue';
 import { doorJob } from '../job-view';
-import { hasEnded } from '../job-wait';
-import { jobOr404 } from './renders';
+import { cancelOutsideJob } from '../cancel-outside';
 
 export function cancelRoute(deps: { queue: () => Promise<DoorQueue>; log: { info(message: string, meta?: Record<string, unknown>): void } }): DoorRoute {
   return (v1) => {
     v1.post('/renders/:id/cancel', async (req, res, next) => {
       try {
-        const queue = await deps.queue();
-        const job = jobOr404(queue, req, res);
-        if (!job) return;
-        if (job.source !== 'outside') {
-          res.locals.refusal = 'in-app job';
-          sendError(res, 403, 'This job was started in the app. Only jobs sent from outside can be cancelled here.');
+        const id = String(req.params.id ?? '');
+        res.locals.jobId = id.slice(0, 64);
+        const outcome = cancelOutsideJob(await deps.queue(), id, deps.log);
+        if (!outcome.ok) {
+          if (outcome.refusal) res.locals.refusal = outcome.refusal;
+          sendError(res, outcome.status, outcome.error);
           return;
         }
-        if (hasEnded(job)) {
-          sendError(res, 409, `This job has already ended (${job.status}).`);
-          return;
-        }
-        const result = queue.cancel(job.id);
-        if (!result.success) {
-          deps.log.info('Door cancel refused by the queue', { jobId: job.id, reason: result.error });
-          sendError(res, 409, 'This job can no longer be cancelled.');
-          return;
-        }
-        const now = queue.get(job.id);
-        res.json({ job: doorJob(now ?? job) });
+        res.json({ job: doorJob(outcome.job) });
       } catch (err) {
         next(err);
       }

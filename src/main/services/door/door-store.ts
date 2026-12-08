@@ -8,6 +8,7 @@ import type { DoorStoreLike } from './door-controller';
 const ENABLED = 'doorEnabled';
 const PORT = 'doorPort';
 const TOKEN = 'doorToken';
+const COPIED_SETUP = 'doorCopiedSetup';
 
 export const doorStore: DoorStoreLike = {
   // Only an explicit true turns it on (secure default: off).
@@ -22,4 +23,9 @@ export const doorStore: DoorStoreLike = {
     return typeof token === 'string' && token.length >= 32 ? { token, createdAt: typeof createdAt === 'number' ? createdAt : 0 } : null;
   },
   writeToken: (token, createdAt) => setValue(TOKEN, { token, createdAt }),
+  readCopiedSetup: () => {
+    const v = getValue<unknown>(COPIED_SETUP);
+    return typeof v === 'string' ? v : null;
+  },
+  writeCopiedSetup: (fingerprint) => setValue(COPIED_SETUP, fingerprint),
 };

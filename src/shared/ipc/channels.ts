@@ -85,6 +85,8 @@ export const IPC = {
   DOOR_SET: 'door:set',
   DOOR_TOKEN_SHOW: 'door:token:show',
   DOOR_TOKEN_REGENERATE: 'door:token:regenerate',
+  /** T34: copy the Claude Code setup command (main writes the clipboard). */
+  DOOR_SETUP_COPY: 'door:setup:copy',
   RENDER_OPEN_FILE: 'render:open:file',
   RENDER_OPEN_FOLDER: 'render:open:folder',
   RENDER_GET_VIDEOS_DIR: 'render:get:videos:dir',

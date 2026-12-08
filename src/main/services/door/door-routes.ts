@@ -1,5 +1,5 @@
-// Every /v1 call the door answers, in one list (each call has its own file
-// under routes/).
+// Every call the door answers, in one list (each /v1 call has its own file
+// under routes/; the MCP server under mcp/).
 
 import { app } from 'electron';
 import { logEngine } from '../../../logging/log-engine';
@@ -13,6 +13,8 @@ import { realDoorQueue, type DoorQueue } from './door-queue';
 import { doorFolders } from './door-folders';
 import { doorSourceStore } from './door-sources';
 import { sqliteRequestIds, type RequestIdTable } from './request-ids';
+import { doorMcpRoute } from './mcp/door-mcp-route';
+import type { SubmitOnceDeps } from './submit-once';
 
 const log = logEngine.createLogger('Door');
 let queue: Promise<DoorQueue> | null = null;
@@ -20,6 +22,18 @@ const sharedQueue = (): Promise<DoorQueue> => (queue ??= realDoorQueue());
 let requests: Promise<RequestIdTable> | null = null;
 const requestIds = (): Promise<RequestIdTable> =>
   (requests ??= (async () => sqliteRequestIds((await import('../render-queue-db')).getDb()))());
+
+const submitDeps = async (): Promise<SubmitOnceDeps> => ({
+  queue: await sharedQueue(),
+  folders: doorFolders,
+  storeSource: (submit) => doorSourceStore().store(submit),
+  requests: await requestIds(),
+});
+
+/** Calls outside /v1: the MCP server (T34), same queue and rules. */
+export function doorRootRoutes(): DoorRoute[] {
+  return [doorMcpRoute({ queue: sharedQueue, submit: submitDeps, log, version: () => app.getVersion() })];
+}
 
 export function doorRoutes(): DoorRoute[] {
   return [
@@ -29,12 +43,7 @@ export function doorRoutes(): DoorRoute[] {
     downloadRoute({ queue: sharedQueue }),
     rendersRoute({
       queue: sharedQueue,
-      submit: async () => ({
-        queue: await sharedQueue(),
-        folders: doorFolders,
-        storeSource: (submit) => doorSourceStore().store(submit),
-        requests: await requestIds(),
-      }),
+      submit: submitDeps,
     }),
   ];
 }

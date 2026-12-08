@@ -58,7 +58,9 @@ test('curl submits TSX source through the door and it renders', async () => {
     expect((await callApi<{ success: boolean }>(page, 'settingsSetOutputFolder', { path: videos })).success).toBe(true);
     const userData = await app.evaluate(({ app: a }) => a.getPath('userData'));
     const sources = join(userData, 'door-sources');
-    const stored = () => (existsSync(sources) ? readdirSync(sources) : []);
+    // The bundler's short-lived _vidtsx_root_* wrapper can sit beside a source
+    // that already started rendering (an idle queue starts at once): not a stored source.
+    const stored = () => (existsSync(sources) ? readdirSync(sources).filter((f) => !f.startsWith('_vidtsx_root_')) : []);
     const port = testPort();
     const token = await openDoor(page, port);
 

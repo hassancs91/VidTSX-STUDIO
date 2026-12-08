@@ -9,6 +9,7 @@ export function useOutsideAccess() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [token, setToken] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -46,7 +47,10 @@ export function useOutsideAccess() {
     [run],
   );
   const setPort = useCallback(
-    (port: string) => run(() => window.api.doorSet({ port }), 'Could not change the port.'),
+    (port: string) => {
+      setCopied(false);
+      return run(() => window.api.doorSet({ port }), 'Could not change the port.');
+    },
     [run],
   );
   const showToken = useCallback(async () => {
@@ -62,8 +66,16 @@ export function useOutsideAccess() {
   const hideToken = useCallback(() => setToken(null), []);
   const regenerate = useCallback(async () => {
     setToken(null);
+    setCopied(false);
     return run(() => window.api.doorTokenRegenerate(), 'Could not make a new token.');
   }, [run]);
 
-  return { state, loadError, actionError, busy, token, reload: load, setEnabled, setPort, showToken, hideToken, regenerate };
+  /** T34: main copies the Claude Code setup command (with the token) itself. */
+  const copySetup = useCallback(async () => {
+    const ok = await run(() => window.api.doorSetupCopy(), 'Could not copy the setup command.');
+    setCopied(ok);
+    return ok;
+  }, [run]);
+
+  return { state, loadError, actionError, busy, token, copied, reload: load, setEnabled, setPort, showToken, hideToken, regenerate, copySetup };
 }

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@shared/components';
 import { useOutsideAccess } from '../../../hooks/useOutsideAccess';
+import { ClaudeSetupCommand } from './ClaudeSetupCommand';
 
 const ERROR_ID = 'outside-access-error';
 
 /** Settings > Outside access (T28): the door, a local API on this computer
  *  for scripts and Claude Code. Off by default. Self-contained over its own IPC. */
 export function OutsideAccessRow() {
-  const { state, loadError, actionError, busy, token, reload, setEnabled, setPort, showToken, hideToken, regenerate } = useOutsideAccess();
+  const { state, loadError, actionError, busy, token, copied, reload, setEnabled, setPort, showToken, hideToken, regenerate, copySetup } = useOutsideAccess();
   const [portText, setPortText] = useState('');
 
   useEffect(() => {
@@ -104,6 +105,13 @@ export function OutsideAccessRow() {
         </div>
         {state.hasToken && <div className="text-[10px] text-text-dim">A new token stops the old one at once.</div>}
       </div>
+
+      <ClaudeSetupCommand
+        setup={state.setupCommand}
+        copied={copied}
+        disabled={busy || !state.hasToken}
+        onCopy={() => void copySetup()}
+      />
 
       {problem && <div id={ERROR_ID} className="text-[10px] text-accent-red" role="alert" data-outside-access-problem>{problem}</div>}
     </div>

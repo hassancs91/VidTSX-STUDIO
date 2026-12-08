@@ -1,5 +1,5 @@
 // The door's HTTP app: the checks (door-guard.ts), the request log, the JSON
-// body (2 MB cap), the /v1 calls, and plain errors. Routes come from the caller
+// body (2 MB cap), the /v1 calls, /mcp (T34), and plain errors. Routes come from the caller
 // so each call lives in its own file under routes/.
 
 import express, { type ErrorRequestHandler, type Router } from 'express';
@@ -13,6 +13,8 @@ export interface DoorAppDeps {
   getToken: () => string | null;
   log: DoorLog & { warn(message: string, meta?: Record<string, unknown>): void };
   routes: DoorRoute[];
+  /** Calls outside /v1 (the MCP server at /mcp, T34); same checks. */
+  rootRoutes?: DoorRoute[];
 }
 
 export function createDoorApp(deps: DoorAppDeps): express.Express {
@@ -29,6 +31,9 @@ export function createDoorApp(deps: DoorAppDeps): express.Express {
   const v1 = express.Router();
   for (const route of deps.routes) route(v1);
   app.use('/v1', v1);
+  const root = express.Router();
+  for (const route of deps.rootRoutes ?? []) route(root);
+  app.use(root);
 
   app.use((_req, res) => sendError(res, 404, 'There is no such call.'));
   const onError: ErrorRequestHandler = (err: unknown, _req, res, _next) => {

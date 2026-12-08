@@ -164,6 +164,7 @@ export interface ElectronAPI {
   doorSet: (data: import('../../shared/ipc/types').DoorSetRequest) => Promise<import('../../shared/ipc/types').DoorStateResponse>;
   doorTokenShow: () => Promise<import('../../shared/ipc/types').DoorTokenResponse>;
   doorTokenRegenerate: () => Promise<import('../../shared/ipc/types').DoorTokenResponse>;
+  doorSetupCopy: () => Promise<import('../../shared/ipc/types').DoorSetupCopyResponse>;
 
   // App shell
   appGetInfo: () => Promise<import('../../shared/ipc/types').AppGetInfoResponse>;

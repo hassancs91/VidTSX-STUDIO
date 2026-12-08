@@ -8,7 +8,7 @@ import { createDoorController, type DoorController } from './door-controller';
 import { createDoorApp } from './door-app';
 import { closeServer, listenOnLocalhost } from './door-listen';
 import { doorStore } from './door-store';
-import { doorRoutes } from './door-routes';
+import { doorRootRoutes, doorRoutes } from './door-routes';
 import { watchStoredSources } from './door-sources';
 
 const log = logEngine.createLogger('Door');
@@ -25,7 +25,7 @@ export function getDoor(): DoorController {
         return false;
       }
     },
-    buildHandler: (getToken) => createDoorApp({ getToken, log, routes: doorRoutes() }),
+    buildHandler: (getToken) => createDoorApp({ getToken, log, routes: doorRoutes(), rootRoutes: doorRootRoutes() }),
     listen: listenOnLocalhost,
     close: closeServer,
     now: () => Date.now(),

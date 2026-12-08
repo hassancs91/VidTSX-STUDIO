@@ -12,6 +12,9 @@ export interface DoorState {
   hasToken: boolean;
   /** When the token was last made (ms since 1970), 0 if none. */
   tokenCreatedAt: number;
+  /** The Claude Code setup command (T34): never copied, copied for the
+   *  current port and token, or copied before one of them changed. */
+  setupCommand: 'never' | 'current' | 'stale';
   /** Why the door is off although it was asked to be on (a busy port). */
   problem?: string;
 }
@@ -26,6 +29,14 @@ export interface DoorStateResponse {
 export interface DoorSetRequest {
   enabled?: boolean;
   port?: unknown;
+}
+
+/** Settings' "Copy the Claude Code setup command": main puts the command on
+ *  the clipboard itself, so the token never reaches the window this way. */
+export interface DoorSetupCopyResponse {
+  success: boolean;
+  state?: DoorState;
+  error?: string;
 }
 
 export interface DoorTokenResponse {
