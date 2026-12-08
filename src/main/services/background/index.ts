@@ -229,7 +229,7 @@ export async function initBackground(access: WindowAccess): Promise<void> {
   updaterModule ??= await import('../updater/updater-service');
   const updater = updaterModule;
   configureQuitFlow({
-    running: () => queueModule?.peekRunningJobs() ?? 0,
+    running: () => queueModule?.peekRunningWork() ?? { queue: 0, attached: 0 },
     installing: () => updater.getUpdaterState().installing,
     window: () => windows?.getWindow() ?? null,
   });

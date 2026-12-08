@@ -18,6 +18,18 @@ describe('quit decision', () => {
     expect(quitQuestion(3).message).toBe('3 renders are still running');
     expect(quitQuestion(1).buttons).toEqual(['Keep rendering', 'Quit anyway']);
   });
+  it('promises a restart only to queue renders, and tells attached work to start again (T117)', () => {
+    const queueOnly = quitQuestion({ queue: 2, attached: 0 }).detail;
+    expect(queueOnly).toMatch(/goes back to the queue and starts again/);
+    expect(queueOnly).not.toMatch(/flow/);
+    const attachedOnly = quitQuestion({ queue: 0, attached: 1 }).detail;
+    expect(attachedOnly).not.toMatch(/back to the queue/);
+    expect(attachedOnly).toMatch(/not restarted: start it again from the flow, Studio or the builder/);
+    const both = quitQuestion({ queue: 1, attached: 1 });
+    expect(both.message).toBe('2 renders are still running');
+    expect(both.detail).toMatch(/Queue screen goes back to the queue/);
+    expect(both.detail).toMatch(/flow, Studio or the builder is not restarted/);
+  });
 });
 
 function setup(opts: { running?: number; answer?: QuitAnswer | 'throw'; bypass?: boolean; runningThrows?: boolean } = {}) {

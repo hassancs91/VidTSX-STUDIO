@@ -9,6 +9,12 @@ Found by review T27 (worker 41, 2026-12-08) on 75ba1e07. The quit question (`qui
 The words match what happens: renders started from the Queue screen (or the door) go back to the queue; work a flow, Studio or the builder started must be started again from there; other blockers (AI generation, downloads) are described truthfully or not promised anything. The counts may be split (the question can be given the running jobs, not only a number). Behaviour of the quit and the install is unchanged.
 
 ## Done when
-- [ ] The quit question and the "Install now" step do not promise a restart to attached work, and say what happens to it.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure marks on "the quit question does not promise every stopped render a restart" and "the update's \"Install now\" step does not promise every stopped render a restart" (`src/main/services/background/quit-text-m4-review.test.ts`) are removed, and the tests pass.
+- [x] The quit question and the "Install now" step do not promise a restart to attached work, and say what happens to it.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure marks on "the quit question does not promise every stopped render a restart" and "the update's \"Install now\" step does not promise every stopped render a restart" (`src/main/services/background/quit-text-m4-review.test.ts`) are removed, and the tests pass.
+
+## Fix (worker 42, 2026-12-08)
+- `quit-guard.ts` `quitQuestion(RunningWork | number)`: queue renders "go back to the queue and start again"; renders a flow, Studio or the builder started "are not restarted: start it again from the flow, Studio or the builder"; a bare count says both. `render-queue` `peekRunningWork()` gives the split ({queue, attached}); quit-flow asks with it (guard still decides on the total, behaviour unchanged).
+- `UpdateInstallConfirm.tsx` busy step: Queue-screen renders run again after the update; a flow/Studio/builder render, an AI generation or a download is not resumed: start it again after the update.
+- Tests: quit-guard.test.ts (three splits), quit-text-m4-review.test.ts marks removed, e2e/quit-and-update.spec.ts checks the new words.
+- `npm run check` (worker 42, 2026-12-08, tree with T117-T120): types PASS, unit tests PASS (7714 passed, 0 expected fail), secret scan PASS, smoke PASS (34 app tests incl. quit-and-update with the new busy-step words), dependency scan FAIL only on T93's GHSA-343g-5v7x-x325 and GHSA-5qxq-cgm8-6j7r.

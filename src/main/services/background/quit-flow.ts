@@ -4,25 +4,30 @@
 
 import type { BrowserWindow } from 'electron';
 import { logEngine } from '../../../logging/log-engine';
-import { createQuitGuard } from './quit-guard';
+import { createQuitGuard, type RunningWork } from './quit-guard';
 import { askBeforeQuit } from './quit-prompt';
 
 const log = logEngine.createLogger('Background');
 
 interface QuitFlowDeps {
-  running(): number;
+  /** Running renders, split by what a quit does to them (T117). */
+  running(): RunningWork;
   /** An update is installing: its quit never asks. */
   installing(): boolean;
   window(): BrowserWindow | null;
 }
 
-let deps: QuitFlowDeps = { running: () => 0, installing: () => false, window: () => null };
+let deps: QuitFlowDeps = { running: () => ({ queue: 0, attached: 0 }), installing: () => false, window: () => null };
 let sessionEnding = false;
 
 const guard = createQuitGuard({
-  running: () => deps.running(),
+  running: () => {
+    const work = deps.running();
+    return work.queue + work.attached;
+  },
   bypass: () => sessionEnding || deps.installing(),
-  ask: (running) => askBeforeQuit(running, deps.window()),
+  // Counted again when asking, for the split the words need.
+  ask: () => askBeforeQuit(deps.running(), deps.window()),
   log,
 });
 

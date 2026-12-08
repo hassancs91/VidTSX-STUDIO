@@ -23,13 +23,36 @@ export function decideQuit(inputs: QuitInputs): QuitDecision {
 
 export type QuitAnswer = 'keep' | 'quit';
 
-/** The words of the question, for the dialog. */
-export function quitQuestion(running: number): { message: string; detail: string; buttons: [string, string] } {
+/** Renders running right now, split by what happens to them after a quit:
+ *  `queue` ones go back to the queue and run again on the next launch;
+ *  `attached` ones (a flow, Studio or the builder started them) are failed
+ *  then and must be started again from where they were started (T117). */
+export interface RunningWork {
+  queue: number;
+  attached: number;
+}
+
+const QUEUE_RETURNS = 'goes back to the queue and starts again from the beginning the next time you open VidTSX Studio.';
+const ATTACHED_LOST = 'is not restarted: start it again from the flow, Studio or the builder.';
+
+/** The words of the question, for the dialog. A bare count (split unknown)
+ *  says what happens to each kind, so it never promises a restart to all. */
+export function quitQuestion(work: RunningWork | number): { message: string; detail: string; buttons: [string, string] } {
+  const split = typeof work === 'number' ? null : work;
+  const running = split ? split.queue + split.attached : work as number;
   const what = running === 1 ? 'A render is still running' : `${running} renders are still running`;
+  const stops = running === 1 ? 'Quitting stops it.' : 'Quitting stops them.';
+  let detail: string;
+  if (split && split.attached === 0) {
+    detail = `${stops} A stopped render ${QUEUE_RETURNS}`;
+  } else if (split && split.queue === 0) {
+    detail = `${stops} A render started from a flow, Studio or the builder ${ATTACHED_LOST}`;
+  } else {
+    detail = `${stops} A render started from the Queue screen ${QUEUE_RETURNS} A render started from a flow, Studio or the builder ${ATTACHED_LOST}`;
+  }
   return {
     message: what,
-    detail:
-      'Quitting stops it. A stopped render goes back to the queue and starts again from the beginning the next time you open VidTSX Studio.',
+    detail,
     // Index 0 is the default and the answer to Esc or closing the dialog.
     buttons: ['Keep rendering', 'Quit anyway'],
   };

@@ -178,6 +178,16 @@ export function peekRunningJobs(): number {
   return scheduler.list().filter((job) => job.status === 'rendering').length;
 }
 
+/** Renders running right now, split into queue renders (they run again
+ *  after a restart) and attached ones a feature started (they do not), for the
+ *  quit question's words (T117). Never opens the queue. */
+export function peekRunningWork(): { queue: number; attached: number } {
+  if (!scheduler) return { queue: 0, attached: 0 };
+  const running = scheduler.list().filter((job) => job.status === 'rendering');
+  const attached = running.filter((job) => job.attached === true).length;
+  return { queue: running.length - attached, attached };
+}
+
 /** At launch: put back what a dead app left half-done (on first use of the
  *  queue), then start waiting jobs. */
 export function startRenderQueue(): void {

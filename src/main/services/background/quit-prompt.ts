@@ -2,7 +2,7 @@
 // works while the window is hidden in the tray, and over any screen.
 
 import { app, BrowserWindow, dialog } from 'electron';
-import { quitQuestion, type QuitAnswer } from './quit-guard';
+import { quitQuestion, type QuitAnswer, type RunningWork } from './quit-guard';
 
 interface QuitAskHook {
   asks: number;
@@ -20,10 +20,10 @@ function testAnswer(): QuitAnswer | null {
   return answer;
 }
 
-export async function askBeforeQuit(running: number, parent: BrowserWindow | null): Promise<QuitAnswer> {
+export async function askBeforeQuit(work: RunningWork, parent: BrowserWindow | null): Promise<QuitAnswer> {
   const fake = testAnswer();
   if (fake) return fake;
-  const question = quitQuestion(running);
+  const question = quitQuestion(work);
   const options = {
     type: 'warning' as const,
     title: 'VidTSX Studio',

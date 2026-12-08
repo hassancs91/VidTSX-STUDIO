@@ -79,8 +79,10 @@ export function UpdateInstallConfirm() {
             {busy.join(', ')}. The update waits until it is done.
           </p>
           <p className="text-[12px] leading-relaxed text-text-secondary">
-            Install now stops it. A stopped render goes back to the queue and starts again from the
-            beginning after the update.
+            Install now stops it. A render started from the Queue screen goes back to the queue and
+            runs again from the beginning after the update. A render started from a flow, Studio or
+            the builder, an AI generation or a download is not resumed: start it again after the
+            update.
           </p>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={close} disabled={starting}>

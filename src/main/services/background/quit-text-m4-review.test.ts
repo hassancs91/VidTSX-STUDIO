@@ -20,11 +20,11 @@ describe('quit and update words vs work a feature started (T117)', () => {
     expect(changed[0]).toMatchObject({ status: 'error', error: ATTACHED_GONE });
   });
 
-  it.fails('the quit question does not promise every stopped render a restart', () => {
+  it('the quit question does not promise every stopped render a restart', () => {
     expect(promisesRestartToAll(quitQuestion(1).detail)).toBe(false);
   });
 
-  it.fails('the update\'s "Install now" step does not promise every stopped render a restart', () => {
+  it('the update\'s "Install now" step does not promise every stopped render a restart', () => {
     const file = path.resolve(__dirname, '..', '..', '..', 'renderer', 'components', 'UpdateInstallConfirm.tsx');
     const text = fs.readFileSync(file, 'utf8').replace(/\s+/g, ' ');
     const busyStep = text.slice(text.indexOf('data-update-install-busy'), text.indexOf('Install now', text.indexOf('data-update-install-busy') + 400));
