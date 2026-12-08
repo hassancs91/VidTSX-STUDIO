@@ -38,7 +38,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T18 | Pause and resume the queue                               | M3        | build  | T14                               | done   | saved in settings-db |
 | T19 | Start now                                                | M3        | build  | T14, T18                          | done   | not past disk floor |
 | T20 | Pause a render that is already running                   | M3        | build  | T13, T19                          | done   | worker 32 |
-| T21 | Review milestone 3                                       | M3        | review | T14, T15, T16, T17, T18, T19, T20 | todo   |                    |
+| T21 | Review milestone 3                                       | M3        | review | T14, T15, T16, T17, T18, T19, T20 | in-progress | worker 33: T105-T109; screens left |
 | T22 | Flow renders go through the queue                        | M4        | build  | T21                               | todo   |                    |
 | T23 | Media renders and builder stills go through the queue    | M4        | build  | T15, T21                          | todo   |                    |
 | T24 | Close to the tray                                        | M4        | build  | T21                               | todo   |                    |
@@ -122,3 +122,8 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T102 | agent-service.ts grew to 472 lines with the render code   | M2       | fix    | none                              | done   | review T12, low; worker 27 |
 | T103 | Main window has no minimum size                           | M2       | fix    | none                              | done   | review T12, low; worker 27 |
 | T104 | Fix the high advisory in unzipper                       | M3        | fix    | none                              | done   | found by worker 29; worker 32 |
+| T105 | A failed pause can leave a render's processes suspended  | M3        | fix    | none                              | todo   | review T21, high; worker 33 |
+| T106 | Quick Pause/Resume/Pause: render suspended, queue thinks it runs | M3 | fix    | none                              | todo   | review T21, medium; worker 33 |
+| T107 | Pause can suspend a program that reused a dead helper's pid | M3     | fix    | none                              | todo   | review T21, medium; worker 33 |
+| T108 | Two renders together exceed "Cores to leave free"        | M3        | fix    | none                              | todo   | review T21, medium; worker 33 |
+| T109 | Start now can force a render under a just-filled disk floor | M3     | fix    | none                              | todo   | review T21, low; worker 33 |
