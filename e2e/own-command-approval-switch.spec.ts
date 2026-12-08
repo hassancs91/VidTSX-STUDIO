@@ -4,6 +4,7 @@
 // prompt must keep showing the second ask (not slide the third into its
 // place), and when the shown command does change, Approve is not live at once.
 // Throwaway folders and a tiny script I wrote; the BUILT app on its own profile.
+// Was expected-failure on the code before the T132 fix.
 import { test, expect } from '@playwright/test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,7 +17,6 @@ const SCRIPT = `console.log('ran ' + process.argv.slice(2).join(' '));\n`;
 interface Job { id: string; state: string; waitReason?: string }
 
 test('the approval prompt keeps the ask the user is reading', async () => {
-  test.fail(); // T132: expected to fail on today's code (the prompt picks the ask by position).
   test.setTimeout(180_000);
   const profile = mkdtempSync(join(tmpdir(), 'vidtsx-own-switch-'));
   const proj = join(profile, 'proj');
