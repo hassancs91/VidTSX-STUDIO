@@ -4,6 +4,7 @@ export * from './ai-usage';
 export * from './app-shell';
 export * from './background';
 export * from './door';
+export * from './own-commands';
 export * from './audio';
 export * from './audio-generation';
 export * from './bundle';

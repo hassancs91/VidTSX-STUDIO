@@ -16,7 +16,13 @@ const SOURCE_LABELS: Record<NonNullable<RenderQueueJob['source']>, string> = {
 /** The file format a row names: PNG for a still (its codec only names the
  *  video settings the submit carries), else the codec's container (T112). */
 export function formatLabelOf(job: Pick<RenderQueueJob, 'kind' | 'codec'>): string {
+  if (job.kind === 'command') return 'Command';
   return job.kind === 'still' ? 'PNG' : getFormatLabel(job.codec);
+}
+
+/** A command job's folder name (its row has no size to show, T36). */
+export function commandFolderLabel(job: Pick<RenderQueueJob, 'filePath'>): string {
+  return job.filePath.split(/[\\/]/).filter(Boolean).pop() ?? job.filePath;
 }
 
 /** "TSX Creator", "Studio", "Agent", "Flow: <the flow's name>" (T22), or

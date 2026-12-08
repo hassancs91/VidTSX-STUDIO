@@ -2,6 +2,7 @@ import { contextBridge } from 'electron';
 import { appShellApi } from './api/app-shell';
 import { backgroundApi } from './api/background';
 import { doorApi } from './api/door';
+import { ownCommandsApi } from './api/own-commands';
 import { fileApi } from './api/file';
 import { bundleApi } from './api/bundle';
 import { renderApi } from './api/render';
@@ -61,6 +62,7 @@ const api = {
   ...renderApi,
   ...backgroundApi,
   ...doorApi,
+  ...ownCommandsApi,
   ...settingsApi,
   ...whisperApi,
   ...llmApi,

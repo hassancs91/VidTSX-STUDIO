@@ -15,6 +15,8 @@ import { doorSourceStore } from './door-sources';
 import { sqliteRequestIds, type RequestIdTable } from './request-ids';
 import { doorMcpRoute } from './mcp/door-mcp-route';
 import type { SubmitOnceDeps } from './submit-once';
+import { commandsRoute } from './routes/commands';
+import { commandSubmitDeps, type CommandSubmitDeps } from '../own-command';
 
 const log = logEngine.createLogger('Door');
 let queue: Promise<DoorQueue> | null = null;
@@ -30,9 +32,11 @@ const submitDeps = async (): Promise<SubmitOnceDeps> => ({
   requests: await requestIds(),
 });
 
+const commandDeps = async (): Promise<CommandSubmitDeps> => commandSubmitDeps(await submitDeps());
+
 /** Calls outside /v1: the MCP server (T34), same queue and rules. */
 export function doorRootRoutes(): DoorRoute[] {
-  return [doorMcpRoute({ queue: sharedQueue, submit: submitDeps, log, version: () => app.getVersion() })];
+  return [doorMcpRoute({ queue: sharedQueue, submit: submitDeps, commands: commandDeps, log, version: () => app.getVersion() })];
 }
 
 export function doorRoutes(): DoorRoute[] {
@@ -45,5 +49,6 @@ export function doorRoutes(): DoorRoute[] {
       queue: sharedQueue,
       submit: submitDeps,
     }),
+    commandsRoute({ submit: commandDeps }),
   ];
 }

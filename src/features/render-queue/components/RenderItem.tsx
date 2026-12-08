@@ -5,7 +5,9 @@ import { RenderProgress } from './RenderProgress';
 import { QueueOrderControls } from './QueueOrderControls';
 import { StartNowButton } from './StartNowButton';
 import { PauseRenderButton } from './PauseRenderButton';
-import { formatLabelOf, laneLabel, sourceLabel, waitReasonLabel } from '../services/job-labels';
+import { commandFolderLabel, formatLabelOf, laneLabel, sourceLabel, waitReasonLabel } from '../services/job-labels';
+import { CommandLogButton } from './CommandLogButton';
+import { CommandJobDetails } from './CommandJobDetails';
 import { RenderItemDetails } from './RenderItemDetails';
 import { SyncCheckPanel } from './SyncCheckPanel';
 import { formatResolution, formatFileSize } from '../services/queue-manager';
@@ -123,10 +125,8 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
 
   const formatLabel = formatLabelOf(job);
   const scale = job.scale ?? 1;
-  const resolutionLabel = formatResolution(
-    Math.round(job.width * scale),
-    Math.round(job.height * scale)
-  );
+  // A command job has no size of its own: its row names its folder (T36).
+  const resolutionLabel = job.kind === 'command' ? commandFolderLabel(job) : formatResolution(Math.round(job.width * scale), Math.round(job.height * scale));
 
   return (
     <div
@@ -251,6 +251,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
               )}
             </>
           )}
+          <CommandLogButton job={job} />
           {isRetryable(job) && (
             <Button variant="secondary" onClick={() => onRetry(job.id)}>
               Retry
@@ -293,8 +294,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
         onOpenReport={onOpenFile}
       />
 
-      {/* Expanded details panel */}
-      {expanded && <RenderItemDetails job={job} />}
+      {expanded && (job.kind === 'command' ? <CommandJobDetails job={job} /> : <RenderItemDetails job={job} />)}
     </div>
   );
 }

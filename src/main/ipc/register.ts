@@ -5,6 +5,7 @@ import { registerBundleIpc } from './registrations/bundle';
 import { registerRenderIpc } from './registrations/render';
 import { registerBackgroundIpc } from './registrations/background';
 import { registerDoorIpc } from './registrations/door';
+import { registerOwnCommandsIpc } from './registrations/own-commands';
 import { registerSettingsIpc } from './registrations/settings';
 import { registerWhisperIpc } from './registrations/whisper';
 import { registerLlmIpc } from './registrations/llm';
@@ -61,6 +62,7 @@ export function registerAllIPC(): void {
   registerRenderIpc();
   registerBackgroundIpc();
   registerDoorIpc();
+  registerOwnCommandsIpc();
   registerSettingsIpc();
   registerWhisperIpc();
   registerLlmIpc();

@@ -87,6 +87,11 @@ export const IPC = {
   DOOR_TOKEN_REGENERATE: 'door:token:regenerate',
   /** T34: copy the Claude Code setup command (main writes the clipboard). */
   DOOR_SETUP_COPY: 'door:setup:copy',
+  /** T36: own-command jobs - on/off, the allowed folders, a folder picker, a job's log. */
+  OWN_COMMANDS_GET: 'own-commands:get',
+  OWN_COMMANDS_SET: 'own-commands:set',
+  OWN_COMMANDS_PICK_FOLDER: 'own-commands:pick-folder',
+  RENDER_QUEUE_OPEN_LOG: 'render:queue:open-log',
   RENDER_OPEN_FILE: 'render:open:file',
   RENDER_OPEN_FOLDER: 'render:open:folder',
   RENDER_GET_VIDEOS_DIR: 'render:get:videos:dir',

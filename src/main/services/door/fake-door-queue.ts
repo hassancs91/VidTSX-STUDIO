@@ -34,6 +34,10 @@ export function fakeDoorQueue() {
       jobs.push(job);
       return job;
     },
+    submitJob: (job) => {
+      jobs.push(job);
+      return job;
+    },
     get: (id) => jobs.find((j) => j.id === id) ?? null,
     page: (offset, limit) => ({ jobs: jobs.slice(offset, offset + limit), total: jobs.length, paused: false }),
     waitingPlace: (id) => {

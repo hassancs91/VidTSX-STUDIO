@@ -80,7 +80,7 @@ ${list.out.trim()}`);
     const client = await mcpClient(url, header);
     clients.push(client);
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['cancel', 'list', 'status', 'submit', 'wait']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['cancel', 'list', 'status', 'submit', 'submit_command', 'wait']);
 
     await page.keyboard.press('Escape');
     await expect(section).toBeHidden();
@@ -118,7 +118,7 @@ ${list.out.trim()}`);
     const fresh = commandWords(await app.evaluate(({ clipboard }) => clipboard.readText()));
     const freshClient = await mcpClient(fresh[fresh.indexOf('vidtsx') + 1], fresh[fresh.indexOf('--header') + 1]);
     clients.push(freshClient);
-    expect((await freshClient.listTools()).tools).toHaveLength(5);
+    expect((await freshClient.listTools()).tools).toHaveLength(6);
 
     // Door off: the MCP address does not answer at all.
     await page.keyboard.press('Escape');

@@ -13,6 +13,7 @@ import type {
 import { isExportEngineId } from '../../../shared/studio/export-engines';
 import { isExportSource } from '../../../shared/studio/export-source';
 import type { PositionedJob, PositionSwap } from './job-order';
+import { parseOwnCommand } from './own-command-column';
 
 interface QueueRow {
   id: string;
@@ -50,6 +51,8 @@ interface QueueRow {
   still_frame: number | null;
   attached: number | null;
   source_ref: string | null;
+  command: string | null;
+  log_path: string | null;
   restarts: number;
   started_at: number | null;
   status: string;
@@ -123,10 +126,12 @@ function rowToJob(row: QueueRow): PositionedJob {
     callerName: undef(row.caller_name),
     priority: row.priority,
     position: row.position,
-    kind: row.kind === 'still' || row.kind === 'probe' ? row.kind : 'render',
+    kind: row.kind === 'still' || row.kind === 'probe' || row.kind === 'command' ? row.kind : 'render',
     stillFrame: undef(row.still_frame),
     attached: row.attached === 1 ? true : undefined,
     sourceRef: undef(row.source_ref),
+    command: parseOwnCommand(row.command),
+    logPath: undef(row.log_path),
     restarts: row.restarts,
     startedAt: undef(row.started_at),
     status: row.status as RenderQueueJobStatus,
@@ -176,6 +181,8 @@ function jobToParams(j: RenderQueueJob, position: number): Record<string, unknow
     still_frame: j.stillFrame ?? null,
     attached: j.attached ? 1 : null,
     source_ref: j.sourceRef ?? null,
+    command: j.command ? JSON.stringify(j.command) : null,
+    log_path: j.logPath ?? null,
     position,
     restarts: j.restarts ?? 0,
     started_at: j.startedAt ?? null,

@@ -189,10 +189,28 @@ export interface RenderQueueJob {
   stillFrame?: number;
   /** A rendering job that is paused (T20; worked out by main, never stored). */
   runPaused?: boolean;
+  /** kind 'command' (T36): the project's own command and the folder it runs in. */
+  command?: OwnCommandSpec;
+  /** kind 'command': the command's full log, kept beside the queue's data (T36). */
+  logPath?: string;
 }
 
-/** What a job makes: a video (heavy), or a still / builder probe (light, T15). */
-export type RenderJobKind = 'render' | 'still' | 'probe';
+/** A project's own render command (T36): run with no shell, in its folder. */
+export interface OwnCommandSpec {
+  /** The folder it runs in (an allowed folder or one below it). */
+  folder: string;
+  /** The program as the caller wrote it (`node`, `python`, a path to an .exe). */
+  program: string;
+  /** Every argument after the program, each passed as plain text. */
+  args: string[];
+  /** The file the caller says the command writes (absent: the newest video
+   *  written in the folder while it ran is reported). */
+  output?: string;
+}
+
+/** What a job makes: a video (heavy), or a still / builder probe (light, T15),
+ *  or a project's own render command (heavy, T36). */
+export type RenderJobKind = 'render' | 'still' | 'probe' | 'command';
 
 /** Where a job came from: the screen that submitted it, an agent or an outside caller. */
 export type RenderJobSource = 'tsx-creator' | 'studio' | 'flow' | 'agent' | 'outside';

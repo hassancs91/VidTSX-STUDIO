@@ -53,7 +53,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T33 | Download a finished render                               | M5        | build  | T29                               | done   |                    |
 | T34 | The MCP server and the Claude Code setup command         | M5        | build  | T29, T30, T31, T32, T33           | done   | worker 45; live model session = T121 (you) |
 | T35 | Review milestone 5                                       | M5        | review | T28, T29, T30, T31, T32, T33, T34 | done   | worker 46: T122-T126 |
-| T36 | Run a project's own render command as a job              | M6        | build  | T35                               | todo   |                    |
+| T36 | Run a project's own render command as a job              | M6        | build  | T35                               | done   | worker 49          |
 | T37 | Approve a new command once                               | M6        | build  | T36                               | todo   |                    |
 | T38 | The Claude Code hook that sends renders to the box       | M6        | build  | T36                               | todo   |                    |
 | T39 | Install the hook and approve the first command           | M6        | you    | T37, T38                          | todo   |                    |

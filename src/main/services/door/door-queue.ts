@@ -11,6 +11,8 @@ export interface DoorQueueListener {
 
 export interface DoorQueue {
   submit(req: RenderQueueSubmitRequest, extras: { callerName: string; defaultFolder: string }): Promise<RenderQueueJob>;
+  /** Queue a job already built and checked (an own-command job, T36). */
+  submitJob(job: RenderQueueJob): RenderQueueJob;
   get(id: string): RenderQueueJob | null;
   page(offset: number, limit: number): { jobs: RenderQueueJob[]; total: number; paused: boolean };
   waitingPlace(id: string): number | null;
@@ -28,6 +30,7 @@ export async function realDoorQueue(): Promise<DoorQueue> {
   const q = await import('../render-queue');
   return {
     submit: (req, extras) => q.submitRenderJob(req, extras),
+    submitJob: (job) => q.getRenderQueue().submit(job),
     get: (id) => q.getRenderQueue().get(id),
     page: (offset, limit) => q.getRenderQueue().page(offset, limit),
     waitingPlace: (id) => q.waitingPlace(id),

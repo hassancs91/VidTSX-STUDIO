@@ -16,6 +16,21 @@ export interface SubmitOnceDeps extends SubmitDeps {
   requests: RequestIdTable;
 }
 
+/** What one kind of submit is: how its body is checked (for the request id)
+ *  and how it is queued. Renders by default; own commands (T36) are the other. */
+export interface SubmitKind<D extends SubmitOnceDeps = SubmitOnceDeps> {
+  check(body: unknown): { ok: true; requestId?: string } | { ok: false; field: string; error: string };
+  submit(body: unknown, callerName: string, deps: D): Promise<SubmitOutcome>;
+}
+
+export const RENDER_SUBMIT: SubmitKind = {
+  check: (body) => {
+    const c = checkDoorSubmit(body);
+    return c.ok ? { ok: true, requestId: c.value.requestId } : c;
+  },
+  submit: submitOutsideRender,
+};
+
 let turn: Promise<void> = Promise.resolve();
 
 /** Runs submits one after another (each waits for the one before to end). */
@@ -33,10 +48,10 @@ async function inTurn<T>(work: () => Promise<T>): Promise<T> {
   }
 }
 
-async function submitNow(body: unknown, callerName: string, deps: SubmitOnceDeps): Promise<OnceOutcome> {
-  const checked = checkDoorSubmit(body);
+async function submitNow<D extends SubmitOnceDeps>(body: unknown, callerName: string, deps: D, kind: SubmitKind<D>): Promise<OnceOutcome> {
+  const checked = kind.check(body);
   if (!checked.ok) return { ok: false, status: 400, field: checked.field, error: checked.error };
-  const requestId = checked.value.requestId;
+  const requestId = checked.requestId;
   const hash = requestId ? bodyHash(body) : '';
   if (requestId) {
     const known = deps.requests.find(requestId);
@@ -52,11 +67,16 @@ async function submitNow(body: unknown, callerName: string, deps: SubmitOnceDeps
   if (deps.queue.waitingOutside() >= MAX_WAITING_OUTSIDE) {
     return { ok: false, status: 429, field: 'body', error: `${MAX_WAITING_OUTSIDE} outside jobs are already waiting. Send this one again when one of them has started.` };
   }
-  const outcome = await submitOutsideRender(body, callerName, deps);
+  const outcome = await kind.submit(body, callerName, deps);
   if (outcome.ok && requestId) deps.requests.save(requestId, { bodyHash: hash, jobId: outcome.job.id });
   return outcome;
 }
 
-export function submitOnce(body: unknown, callerName: string, deps: SubmitOnceDeps): Promise<OnceOutcome> {
-  return inTurn(() => submitNow(body, callerName, deps));
+export function submitOnce<D extends SubmitOnceDeps>(
+  body: unknown,
+  callerName: string,
+  deps: D,
+  kind: SubmitKind<D> = RENDER_SUBMIT as unknown as SubmitKind<D>,
+): Promise<OnceOutcome> {
+  return inTurn(() => submitNow(body, callerName, deps, kind));
 }

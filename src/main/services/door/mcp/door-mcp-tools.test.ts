@@ -15,6 +15,8 @@ import { fakeDoorQueue } from '../fake-door-queue';
 import { memoryRequestIds } from '../request-ids';
 import { doorMcpRoute } from './door-mcp-route';
 import { DOOR_TOOL_NAMES } from './door-mcp-tools';
+import { checkCommand, COMMANDS_OFF } from '../../own-command/command-gate';
+import type { CommandSubmitDeps } from '../../own-command';
 
 const TOKEN = 'm'.repeat(43);
 let dir: string;
@@ -40,7 +42,21 @@ beforeEach(async () => {
     getToken: () => TOKEN,
     log,
     routes: [],
-    rootRoutes: [doorMcpRoute({ queue: async () => fake.queue, submit: async () => ({ queue: fake.queue, folders, requests }), log, version: () => '9.9.9' })],
+    rootRoutes: [
+      doorMcpRoute({
+        queue: async () => fake.queue,
+        submit: async () => ({ queue: fake.queue, folders, requests }),
+        // Own commands with the settings at their defaults: off, no folders, nothing approved.
+        commands: async (): Promise<CommandSubmitDeps> => ({
+          queue: fake.queue, folders, requests,
+          gate: (spec) => checkCommand(spec, { settings: { enabled: () => false, folders: () => [], approvals: () => [] }, env: {} }),
+          logPathFor: (id) => path.join(dir, `${id}.log`),
+          now: () => 0,
+        }),
+        log,
+        version: () => '9.9.9',
+      }),
+    ],
   });
   const r = await listenOnLocalhost(app, 0);
   if (!r.ok) throw new Error(r.error);
@@ -66,7 +82,14 @@ const data = <T>(r: ToolReply) => JSON.parse(r.content[0].text) as T;
 const shot = () => path.join(dir, 'shot.tsx');
 
 describe('the tool list', () => {
-  it('has exactly submit, status, wait, cancel and list (no Start now, no command)', async () => {
+  it('submit_command is refused while commands are off, and queues nothing', async () => {
+    const r = await call(await connect(), 'submit_command', { folder: dir, command: 'node x.mjs' });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toBe(`${COMMANDS_OFF} (field: command)`);
+    expect(fake.jobs).toHaveLength(0);
+  });
+
+  it('has exactly submit, submit_command, status, wait, cancel and list (no Start now, no approve)', async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([...DOOR_TOOL_NAMES].sort());

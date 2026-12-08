@@ -6,6 +6,7 @@ import { RenderTimeoutRow } from './rows/RenderTimeoutRow';
 import { CpuUsageDefaultRow } from './rows/CpuUsageDefaultRow';
 import { RenderQueueLimitsRow } from './rows/RenderQueueLimitsRow';
 import { OutsideAccessRow } from './rows/OutsideAccessRow';
+import { OwnCommandsRow } from './rows/OwnCommandsRow';
 import { BackgroundRow } from './rows/BackgroundRow';
 import { GpuBackendDefaultRow } from './rows/GpuBackendDefaultRow';
 import { HardwareAccelerationDefaultRow } from './rows/HardwareAccelerationDefaultRow';
@@ -137,6 +138,7 @@ export function GeneralSettingsContent({
 
       <SectionHeader>Outside access</SectionHeader>
       <OutsideAccessRow />
+      <OwnCommandsRow />
 
       {/* Image models folder controls moved to the dedicated "AI Models" screen. */}
 

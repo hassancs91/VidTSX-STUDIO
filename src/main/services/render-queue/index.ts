@@ -29,6 +29,7 @@ import { runInQueue, type RunInQueueOptions } from './queued-work';
 import { cappedConcurrency } from './core-share';
 import { compareStartOrder, type PositionedJob } from './job-order';
 import { withClearedRows, type ClearedListener } from './cleared-rows';
+import { cancelCommand, runOwnCommandJob } from '../own-command';
 
 const log = logEngine.createLogger('RenderQueue');
 const emitter = createWindowEmitter();
@@ -47,6 +48,8 @@ async function runQueuedJob(job: RenderQueueJob, sink: Parameters<typeof runRend
       const concurrency = coreShare === undefined ? undefined : cappedConcurrency(undefined, coreShare, totalCores());
       return await runInJob(job.id, () => runAttachedJob(job, sink, typeof concurrency === 'number' ? concurrency : undefined));
     }
+    // A project's own command (T36): its whole tree is capped to the share.
+    if (job.kind === 'command') return await runInJob(job.id, () => runOwnCommandJob(job, sink, isCancelled, coreShare));
     return await runInJob(job.id, () => runRenderJob(job.id, job, sink, isCancelled, coreShare));
   } finally {
     pauser.forget(job.id);
@@ -101,9 +104,10 @@ export function getRenderQueue(): RenderQueueScheduler {
     totalCores: totalCores(),
     onRunningCount: (count) => renderPriority.setActive(count > 0),
     // A Studio export owns its own signal (engine + audio pass + mux).
-    cancelEngine: (id) => cancelAttached(id) || cancelStudioExport(id) || cancelStill(id) || cancelRender(id),
+    cancelEngine: (id) => cancelCommand(id) || cancelAttached(id) || cancelStudioExport(id) || cancelStill(id) || cancelRender(id),
+    // A command writes where it always writes; it gets no new name (T36).
     freshOutputPath: async (job) =>
-      uniqueOutputPath(
+      job.command ? (job.command.output ?? job.command.folder) : uniqueOutputPath(
         defaultJobOutputPath(job, await getOutputFolder()),
         takenOutputPaths(),
       ),

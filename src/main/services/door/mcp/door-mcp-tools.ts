@@ -1,8 +1,10 @@
 // The door's MCP tools (T34): submit, status, wait, cancel and list - the
 // same calls as the HTTP API with the same rules (the waiting cap and request
 // ids via submit-once.ts, cancel rights via cancel-outside.ts). There is no
-// Start now tool (D6) and no tool that runs a command. A refusal is a tool
-// error carrying the same plain message the HTTP call gives.
+// Start now tool (D6) and no tool that approves anything. submit_command
+// (T36) queues a project's own command under the same rules as POST
+// /v1/commands. A refusal is a tool error carrying the same plain message the
+// HTTP call gives.
 
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -14,12 +16,15 @@ import { hasEnded, waitForJob, WAIT_MAX_SECONDS } from '../job-wait';
 import { submitOnce, type SubmitOnceDeps } from '../submit-once';
 import { cancelOutsideJob, JOB_ID, NO_SUCH_JOB } from '../cancel-outside';
 import { PAGE_DEFAULT, PAGE_MAX } from '../routes/renders';
+import { COMMAND_SUBMIT, type CommandSubmitDeps } from '../../own-command';
 
-export const DOOR_TOOL_NAMES = ['submit', 'status', 'wait', 'cancel', 'list'] as const;
+export const DOOR_TOOL_NAMES = ['submit', 'submit_command', 'status', 'wait', 'cancel', 'list'] as const;
 
 export interface DoorToolDeps {
   queue: () => Promise<DoorQueue>;
   submit: () => Promise<SubmitOnceDeps>;
+  /** Own-command submits (T36); absent = no submit_command tool. */
+  commands?: () => Promise<CommandSubmitDeps>;
   log: { info(message: string, meta?: Record<string, unknown>): void };
 }
 
@@ -60,6 +65,32 @@ export function registerDoorTools(server: McpServer, deps: DoorToolDeps, callerN
       return reply({ job: doorJob(outcome.job), place: outcome.place, ...('repeated' in outcome ? { repeated: true } : {}) });
     },
   );
+
+  const commands = deps.commands;
+  if (commands) {
+    server.registerTool(
+      'submit_command',
+      {
+        description:
+          "Run a project's own render command (for example `node scripts/render-all.mjs E01`) through the VidTSX render box instead of running it yourself. It runs in the background in the given folder, one heavy job at a time, at low priority; use wait or status to follow it. The user must have turned commands on, listed the folder and approved the command in the app.",
+        inputSchema: {
+          folder: z.string().describe('The full path of the project folder the command runs in.'),
+          command: z.string().describe('The command line. It runs with no shell: && | ; and > are plain text.'),
+          outputPath: z.string().optional().describe('The file the command writes, inside the folder (default: the newest video it wrote there).'),
+          requestId: z.string().optional().describe('Send the same id again after a lost reply to get the first job back.'),
+        },
+      },
+      async (args) => {
+        const outcome = await submitOnce(args, callerName, await commands(), COMMAND_SUBMIT);
+        if (!outcome.ok) {
+          logCall('submit_command', String(outcome.status));
+          return refuse(`${outcome.error} (field: ${outcome.field})`);
+        }
+        logCall('submit_command', 'repeated' in outcome ? 'repeated' : 'queued', outcome.job.id);
+        return reply({ job: doorJob(outcome.job), place: outcome.place, ...('repeated' in outcome ? { repeated: true } : {}) });
+      },
+    );
+  }
 
   server.registerTool('status', { description: 'The current state of one render job.', inputSchema: { id: jobId } }, async ({ id }) => {
     const job = JOB_ID.test(id) ? (await deps.queue()).get(id) : null;

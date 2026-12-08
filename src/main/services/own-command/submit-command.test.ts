@@ -1,0 +1,104 @@
+// The command submit's refusals and its queued job, with the real gate over a
+// throwaway folder and in-memory settings (the HTTP route on top: commands.test.ts).
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'fs';
+import os from 'os';
+import path from 'path';
+import { fakeDoorQueue } from '../door/fake-door-queue';
+import { checkCommand, COMMANDS_OFF, NOT_APPROVED } from './command-gate';
+import { commandIdentity } from './command-identity';
+import { NOT_ALLOWED } from './folder-match';
+import type { ApprovedCommand } from './own-command-settings';
+import { submitCommand, type CommandSubmitDeps } from './submit-command';
+
+let root = '';
+let proj = '';
+const nodeDir = path.dirname(process.execPath);
+const env = { PATH: nodeDir, Path: nodeDir };
+
+function setup(over: { enabled?: boolean; folders?: string[]; approvals?: ApprovedCommand[] } = {}) {
+  const fake = fakeDoorQueue();
+  const settings = {
+    enabled: () => over.enabled ?? true,
+    folders: () => over.folders ?? [proj],
+    approvals: () => over.approvals ?? [approval(['scripts/render.mjs'])],
+  };
+  const deps: CommandSubmitDeps = {
+    queue: fake.queue,
+    folders: async () => ({ outside: root, allowed: [] }),
+    requests: { find: () => null, save: () => undefined },
+    gate: (spec) => checkCommand(spec, { settings, env }),
+    logPathFor: (id) => path.join(root, 'logs', `${id}.log`),
+    now: () => 1000,
+  };
+  return { deps, fake };
+}
+
+function approval(args: string[]): ApprovedCommand {
+  return { id: 'a1', approvedAt: 1, ...commandIdentity(realpathSync(proj), process.execPath, args) };
+}
+
+beforeAll(() => {
+  root = mkdtempSync(path.join(os.tmpdir(), 'vidtsx-cmd-submit-'));
+  proj = path.join(root, 'proj');
+  mkdirSync(path.join(proj, 'scripts'), { recursive: true });
+  mkdirSync(path.join(root, 'elsewhere'));
+});
+afterAll(() => rmSync(root, { recursive: true, force: true }));
+
+const body = (over: Record<string, unknown> = {}) => ({ folder: proj, command: 'node scripts/render.mjs --scale=1 E01Short', ...over });
+
+describe('submitCommand', () => {
+  it('queues an approved command as a heavy outside job showing its command line', async () => {
+    const { deps } = setup();
+    const r = await submitCommand(body(), 'claude', deps);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.job).toMatchObject({
+      kind: 'command',
+      source: 'outside',
+      callerName: 'claude',
+      status: 'queued',
+      fileName: 'node scripts/render.mjs --scale=1 E01Short',
+      command: { program: 'node', args: ['scripts/render.mjs', '--scale=1', 'E01Short'] },
+    });
+    expect(r.job.logPath).toBe(path.join(root, 'logs', `${r.job.id}.log`));
+  });
+
+  it('is refused with 403 while commands are off (the default)', async () => {
+    const { deps, fake } = setup({ enabled: false });
+    expect(await submitCommand(body(), 'x', deps)).toMatchObject({ ok: false, status: 403, error: COMMANDS_OFF });
+    expect(fake.jobs).toHaveLength(0);
+  });
+
+  it('is refused with 403 for a folder not on the list, or one reached by climbing with ..', async () => {
+    const { deps, fake } = setup();
+    expect(await submitCommand(body({ folder: path.join(root, 'elsewhere') }), 'x', deps)).toMatchObject({ status: 403, field: 'folder', error: NOT_ALLOWED });
+    expect(await submitCommand(body({ folder: `${proj}\\..\\elsewhere` }), 'x', deps)).toMatchObject({ status: 403, field: 'folder' });
+    expect(await submitCommand(body({ folder: `${proj}/scripts/..` }), 'x', deps)).toMatchObject({ status: 403, field: 'folder' });
+    expect(fake.jobs).toHaveLength(0);
+  });
+
+  it('is refused with 403 for a command that is not approved', async () => {
+    const { deps, fake } = setup();
+    expect(await submitCommand(body({ command: 'node scripts/other.mjs' }), 'x', deps)).toMatchObject({ status: 403, error: NOT_APPROVED });
+    expect(await submitCommand(body({ command: 'node -e "require(1)"' }), 'x', deps)).toMatchObject({ status: 403 });
+    expect(fake.jobs).toHaveLength(0);
+  });
+
+  it('refuses bad input with 400 and the field', async () => {
+    const { deps } = setup();
+    expect(await submitCommand(body({ extra: 1 }), 'x', deps)).toMatchObject({ status: 400, field: 'extra' });
+    expect(await submitCommand(body({ command: '' }), 'x', deps)).toMatchObject({ status: 400, field: 'command' });
+    expect(await submitCommand(body({ command: 'node "x' }), 'x', deps)).toMatchObject({ status: 400, field: 'command' });
+    expect(await submitCommand(body({ command: 'nothere-zz scripts/render.mjs' }), 'x', deps)).toMatchObject({ status: 400, field: 'command' });
+    expect(await submitCommand(body({ outputPath: '..\\x.mp4' }), 'x', deps)).toMatchObject({ status: 400, field: 'outputPath' });
+    expect(await submitCommand(body({ outputPath: path.join(root, 'x.mp4') }), 'x', deps)).toMatchObject({ status: 400, field: 'outputPath' });
+  });
+
+  it('keeps a declared output file inside the folder', async () => {
+    const { deps } = setup();
+    const r = await submitCommand(body({ outputPath: 'out/e01.mp4' }), 'x', deps);
+    expect(r.ok && r.job.outputPath).toBe(path.join(realpathSync(proj), 'out', 'e01.mp4'));
+  });
+});

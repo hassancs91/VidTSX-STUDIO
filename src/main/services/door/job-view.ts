@@ -20,6 +20,25 @@ export interface DoorJob {
   createdAt: number;
   startedAt?: number;
   completedAt?: number;
+  /** Own-command jobs (T36): the command line, its folder, the time it took,
+   *  and on failure the last 50 lines of its log. */
+  kind?: 'command';
+  command?: string;
+  folder?: string;
+  durationMs?: number;
+  logTail?: string;
+  note?: string;
+}
+
+function commandFields(job: RenderQueueJob): Partial<DoorJob> {
+  if (job.kind !== 'command') return {};
+  return {
+    kind: 'command',
+    command: job.fileName,
+    folder: job.filePath,
+    ...(job.startedAt && job.completedAt ? { durationMs: job.completedAt - job.startedAt } : {}),
+    ...(job.message ? (job.status === 'error' ? { logTail: job.message } : { note: job.message }) : {}),
+  };
 }
 
 export function doorJob(job: RenderQueueJob): DoorJob {
@@ -39,5 +58,6 @@ export function doorJob(job: RenderQueueJob): DoorJob {
     createdAt: job.createdAt,
     ...(job.startedAt ? { startedAt: job.startedAt } : {}),
     ...(job.completedAt ? { completedAt: job.completedAt } : {}),
+    ...commandFields(job),
   };
 }
