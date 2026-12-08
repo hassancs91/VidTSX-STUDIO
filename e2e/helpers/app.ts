@@ -12,7 +12,9 @@ function launchEnv(extra: Record<string, string> = {}): Record<string, string> {
   for (const [k, v] of Object.entries(process.env)) if (v !== undefined) env[k] = v;
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.ELECTRON_RENDERER_URL;
-  return { ...env, ...extra };
+  // Quitting with a render running asks first (T26); a test that does not
+  // test that question answers "Quit anyway" without a dialog, as before.
+  return { ...env, VIDTSX_E2E_QUIT_ANSWER: 'quit', ...extra };
 }
 
 export async function launch(profile: string, env: Record<string, string> = {}): Promise<ElectronApplication> {

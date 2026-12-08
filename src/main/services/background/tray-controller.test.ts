@@ -93,4 +93,20 @@ describe('tray controller', () => {
     expect(t.unsubscribe).toHaveBeenCalled();
     expect(t.controller.isReady()).toBe(false);
   });
+
+  it('adds and removes the ready update entry, before and after the icon exists', () => {
+    const t = setup();
+    t.controller.setUpdate({ version: '2.0.1' });
+    expect(t.shown).toHaveLength(0);
+    t.controller.ensure();
+    expect(t.controller.model()?.entries).toContainEqual({ kind: 'action', id: 'install-update', label: 'Restart to install update 2.0.1…' });
+    t.controller.setUpdate({ version: '2.0.1' });
+    expect(t.shown).toHaveLength(1);
+    t.emit({ jobs: [], paused: false });
+    expect(t.controller.model()?.entries.some((e) => e.kind === 'action' && e.id === 'install-update')).toBe(true);
+    t.controller.setUpdate(null);
+    expect(t.controller.model()?.entries.some((e) => e.kind === 'action' && e.id === 'install-update')).toBe(false);
+    t.click('install-update');
+    expect(t.run).toHaveBeenCalledWith('install-update');
+  });
 });

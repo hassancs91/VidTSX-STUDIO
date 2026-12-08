@@ -1,6 +1,6 @@
-// The app running without its window (release-1.6 step 4, T24/T25): the tray
+// The app running without its window (release-1.6 step 4, T24-T26): the tray
 // icon, the close-to-tray decision, the once-only notice, start with Windows,
-// and Settings > Background. app-main wires the main window in with initBackground().
+// the quit question, the tray's update entry, and Settings > Background. app-main wires the main window in with initBackground().
 
 import { app, Notification, type BrowserWindow } from 'electron';
 import { logEngine } from '../../../logging/log-engine';
@@ -14,11 +14,14 @@ import { decideClose, type CloseDecision } from './close-decision';
 import { createTrayNotice } from './tray-notice';
 import { createTrayController, type QueueSnapshot, type TrayController } from './tray-controller';
 import { makeElectronTray } from './electron-tray';
-import type { TrayAction } from './tray-menu-model';
+import type { TrayAction, TrayUpdate } from './tray-menu-model';
+import { configureQuitFlow, markSessionEnding, quitMayProceed, quitQuestionOpen } from './quit-flow';
+import { IPC } from '../../../shared/ipc/channels';
 
 const log = logEngine.createLogger('Background');
 
 type RenderQueueModule = typeof import('../render-queue');
+type UpdaterModule = typeof import('../updater/updater-service');
 
 interface WindowAccess {
   getWindow(): BrowserWindow | null;
@@ -27,6 +30,9 @@ interface WindowAccess {
 
 let windows: WindowAccess | null = null;
 let queueModule: RenderQueueModule | null = null;
+let updaterModule: UpdaterModule | null = null;
+/** The update the tray offers (T26): downloaded and not installing yet. */
+let readyUpdate: TrayUpdate = null;
 let controller: TrayController | null = null;
 let quitting = false;
 let noticesShown = 0;
@@ -49,11 +55,25 @@ export function showMainWindow(): void {
   win.focus();
 }
 
+/** The tray's update entry: the window, then the same confirm the app uses. */
+function openUpdateConfirm(): void {
+  showMainWindow();
+  const win = windows?.getWindow();
+  if (!win || win.isDestroyed()) return;
+  const send = (): void => win.webContents.send(IPC.UPDATER_OPEN_CONFIRM, { version: readyUpdate?.version ?? null });
+  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send);
+  else send();
+}
+
 function runAction(action: TrayAction): void {
   if (action === 'open') return showMainWindow();
+  if (action === 'install-update') {
+    log.info('Update install chosen from the tray');
+    return openUpdateConfirm();
+  }
   if (action === 'quit') {
+    // before-quit asks first when renders are running, and marks the quit.
     log.info('Quit chosen from the tray');
-    quitting = true;
     app.quit();
     return;
   }
@@ -75,6 +95,7 @@ function trayController(queue: RenderQueueModule): TrayController {
     run: runAction,
     log,
   });
+  controller.setUpdate(readyUpdate);
   return controller;
 }
 
@@ -124,6 +145,7 @@ export function installCloseToTray(win: BrowserWindow): void {
   // Windows signing out or shutting down: never hide, let the window close.
   win.on('query-session-end', () => {
     quitting = true;
+    markSessionEnding();
   });
   win.on('close', (event) => {
     if (closeDecision() !== 'hide') return;
@@ -132,6 +154,22 @@ export function installCloseToTray(win: BrowserWindow): void {
     log.info('Window closed to the tray');
     showTrayNoticeOnce();
   });
+}
+
+/** Closing the window with renders running asks first (T26). Installed after
+ *  the close-to-tray handler and before the quit-flush guard. */
+export function installQuitQuestion(win: BrowserWindow): void {
+  win.on('close', (event) => {
+    if (closeDecision() === 'hide') return;
+    quitMayProceed(event, () => {
+      if (!win.isDestroyed()) win.close();
+    });
+  });
+}
+
+/** A close the quit question holds: nothing to flush, the window stays. */
+export function closeHeldByQuitQuestion(): boolean {
+  return quitQuestionOpen();
 }
 
 export function isQuitting(): boolean {
@@ -187,9 +225,24 @@ export function showWindowAtStart(): boolean {
 /** At startup: remember the window, mark quits, and show the tray when it is on. */
 export async function initBackground(access: WindowAccess): Promise<void> {
   windows = access;
-  app.on('before-quit', () => {
+  queueModule ??= await import('../render-queue');
+  updaterModule ??= await import('../updater/updater-service');
+  const updater = updaterModule;
+  configureQuitFlow({
+    running: () => queueModule?.peekRunningJobs() ?? 0,
+    installing: () => updater.getUpdaterState().installing,
+    window: () => windows?.getWindow() ?? null,
+  });
+  app.on('before-quit', (event) => {
+    if (!quitMayProceed(event, () => app.quit())) return;
     quitting = true;
   });
+  const offerUpdate = (state: ReturnType<UpdaterModule['getUpdaterState']>): void => {
+    readyUpdate = state.status === 'downloaded' && !state.installing ? { version: state.availableVersion } : null;
+    controller?.setUpdate(readyUpdate);
+  };
+  offerUpdate(updater.getUpdaterState());
+  updater.subscribeUpdaterState(offerUpdate);
   app.on('will-quit', () => controller?.destroy());
   // App tests only (an unpackaged build with this variable set): the tray's
   // menu and notices, which no test can click on the real taskbar.

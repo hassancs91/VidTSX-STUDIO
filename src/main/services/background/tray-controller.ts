@@ -2,7 +2,7 @@
 // demand, rebuilds its menu when the queue changes, runs the menu's actions.
 // Electron is behind `makeTray`, so this is tested with a fake.
 
-import { buildTrayModel, countQueue, type TrayAction, type TrayModel } from './tray-menu-model';
+import { buildTrayModel, countQueue, type TrayAction, type TrayModel, type TrayUpdate } from './tray-menu-model';
 import type { RenderQueueJob } from '../../../shared/ipc/types';
 
 export interface TrayHandle {
@@ -33,12 +33,16 @@ export interface TrayController {
   model(): TrayModel | null;
   /** Run a menu action as a click would. */
   act(action: TrayAction): void;
+  /** A ready update to offer in the menu (T26), or null to remove the entry. */
+  setUpdate(update: TrayUpdate): void;
 }
 
 export function createTrayController(deps: TrayControllerDeps): TrayController {
   let handle: TrayHandle | null = null;
   let unsubscribe: (() => void) | null = null;
   let lastModel: TrayModel | null = null;
+  let lastSnapshot: QueueSnapshot = { jobs: [], paused: false };
+  let update: TrayUpdate = null;
 
   const act = (action: TrayAction): void => {
     try {
@@ -49,8 +53,9 @@ export function createTrayController(deps: TrayControllerDeps): TrayController {
   };
 
   const render = (snapshot: QueueSnapshot): void => {
+    lastSnapshot = snapshot;
     if (!handle) return;
-    lastModel = buildTrayModel(countQueue(snapshot.jobs, snapshot.paused));
+    lastModel = buildTrayModel(countQueue(snapshot.jobs, snapshot.paused), update);
     try {
       handle.show(lastModel, act);
     } catch (err) {
@@ -95,5 +100,10 @@ export function createTrayController(deps: TrayControllerDeps): TrayController {
     isReady: () => handle !== null,
     model: () => lastModel,
     act,
+    setUpdate(next) {
+      const same = next?.version === update?.version && (next === null) === (update === null);
+      update = next;
+      if (!same) render(lastSnapshot);
+    },
   };
 }

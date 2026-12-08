@@ -26,7 +26,7 @@ import { initSystemMonitor } from './services/system-monitor';
 import { initDownloadEngine, restoreDownloads } from './services/download-manager';
 import { initUpdater } from './services/updater/updater-service';
 import { gracefulShutdown } from './services/shutdown';
-import { closeDecision, initBackground, installCloseToTray, prepareStart, showMainWindow, showWindowAtStart } from './services/background';
+import { closeDecision, closeHeldByQuitQuestion, initBackground, installCloseToTray, installQuitQuestion, prepareStart, showMainWindow, showWindowAtStart } from './services/background';
 import {
   hasPendingPackage,
   packageFromArgv,
@@ -158,8 +158,10 @@ export function createMainWindow(): BrowserWindow {
   // Q10 quit-flush: defer the first close while the Studio editor flushes its
   // debounced autosave (the renderer acks instantly when nothing is dirty).
   // Close to the tray (T24) hides instead; the flush then waits for the real close.
+  // With renders running the close asks first (T26); a held close flushes nothing.
   installCloseToTray(win);
-  installQuitFlushGuard(win, () => closeDecision() === 'hide');
+  installQuitQuestion(win);
+  installQuitFlushGuard(win, () => closeDecision() === 'hide' || closeHeldByQuitQuestion());
 
   if (process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(process.env.ELECTRON_RENDERER_URL);

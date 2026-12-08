@@ -3,7 +3,10 @@
 
 import type { RenderQueueJob } from '../../../shared/ipc/types';
 
-export type TrayAction = 'open' | 'pause' | 'resume' | 'quit';
+export type TrayAction = 'open' | 'pause' | 'resume' | 'install-update' | 'quit';
+
+/** An update that is downloaded and ready to install (T26), or none. */
+export type TrayUpdate = { version: string | null } | null;
 
 export type TrayMenuEntry =
   | { kind: 'action'; id: TrayAction; label: string }
@@ -40,8 +43,13 @@ export function queueStatusText(counts: QueueCounts): string {
   return counts.paused ? `Queue paused · ${busy}` : busy;
 }
 
-export function buildTrayModel(counts: QueueCounts): TrayModel {
+export function updateLabel(update: NonNullable<TrayUpdate>): string {
+  return update.version ? `Restart to install update ${update.version}…` : 'Restart to install the update…';
+}
+
+export function buildTrayModel(counts: QueueCounts, update: TrayUpdate = null): TrayModel {
   const status = queueStatusText(counts);
+  const updateEntries: TrayMenuEntry[] = update ? [{ kind: 'action', id: 'install-update', label: updateLabel(update) }] : [];
   return {
     tooltip: `VidTSX Studio — ${status}`,
     entries: [
@@ -52,6 +60,7 @@ export function buildTrayModel(counts: QueueCounts): TrayModel {
         ? { kind: 'action', id: 'resume', label: 'Resume the queue' }
         : { kind: 'action', id: 'pause', label: 'Pause the queue' },
       { kind: 'separator' },
+      ...updateEntries,
       { kind: 'action', id: 'quit', label: 'Quit VidTSX Studio' },
     ],
   };

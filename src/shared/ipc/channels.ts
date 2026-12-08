@@ -14,6 +14,8 @@ export const IPC = {
   UPDATER_SET_PREFS: 'updater:set-prefs',
   /** Push: full UpdaterState on every transition. */
   UPDATER_STATE: 'updater:state',
+  /** Push: open the "Restart to update" confirm (the tray's update entry, T26). */
+  UPDATER_OPEN_CONFIRM: 'updater:open-confirm',
 
   // File operations
   FILE_READ: 'file:read',

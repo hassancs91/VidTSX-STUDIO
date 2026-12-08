@@ -171,6 +171,13 @@ export async function stopRenderQueueForQuit(): Promise<void> {
   await scheduler.stopForQuit();
 }
 
+/** Renders running right now, for the quit question and the update gate (T26).
+ *  0 when the queue was never opened this run; never opens it. */
+export function peekRunningJobs(): number {
+  if (!scheduler) return 0;
+  return scheduler.list().filter((job) => job.status === 'rendering').length;
+}
+
 /** At launch: put back what a dead app left half-done (on first use of the
  *  queue), then start waiting jobs. */
 export function startRenderQueue(): void {

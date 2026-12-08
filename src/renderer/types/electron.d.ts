@@ -592,9 +592,10 @@ export interface ElectronAPI {
   updaterCheck: (data?: import('../../shared/ipc/types').UpdaterCheckRequest) => Promise<import('../../shared/ipc/types').UpdaterCheckResponse>;
   updaterDownload: () => Promise<import('../../shared/ipc/types').UpdaterDownloadResponse>;
   updaterCancel: () => Promise<import('../../shared/ipc/types').UpdaterCancelResponse>;
-  updaterInstall: () => Promise<import('../../shared/ipc/types').UpdaterInstallResponse>;
+  updaterInstall: (data?: import('../../shared/ipc/types').UpdaterInstallRequest) => Promise<import('../../shared/ipc/types').UpdaterInstallResponse>;
   updaterSetPrefs: (data: import('../../shared/ipc/types').UpdaterSetPrefsRequest) => Promise<import('../../shared/ipc/types').UpdaterSetPrefsResponse>;
   onUpdaterState: (callback: (data: import('../../shared/ipc/types').UpdaterStateEvent) => void) => () => void;
+  onUpdaterOpenConfirm: (callback: (data: import('../../shared/ipc/types').UpdaterOpenConfirmEvent) => void) => () => void;
 
   // Asset library — index overlay, sizes, root override
   libraryIndexGet: () => Promise<import('../../shared/ipc/types').LibraryIndexGetResponse>;

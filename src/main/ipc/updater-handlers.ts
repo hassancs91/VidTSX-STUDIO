@@ -16,6 +16,8 @@ import {
   installUpdate,
   setPrefs,
 } from '../services/updater/updater-service';
+import { checkInstallRequest } from '../services/updater/install-request';
+import { logEngine } from '../../logging/log-engine';
 
 export async function handleUpdaterGetState(): Promise<UpdaterGetStateResponse> {
   return { state: getUpdaterState() };
@@ -56,14 +58,20 @@ export async function handleUpdaterCancel(): Promise<UpdaterCancelResponse> {
   }
 }
 
-export async function handleUpdaterInstall(): Promise<UpdaterInstallResponse> {
+export async function handleUpdaterInstall(
+  _event: Electron.IpcMainInvokeEvent,
+  data?: unknown
+): Promise<UpdaterInstallResponse> {
   try {
-    return await installUpdate();
+    const request = checkInstallRequest(data);
+    if (!request.ok) {
+      logEngine.warn('Updater', `Install request refused: ${request.error}`);
+      return { success: false, error: request.error };
+    }
+    return await installUpdate({ force: request.force });
   } catch (error) {
-    return {
-      success: false,
-      error: error instanceof Error ? error.message : 'Install failed',
-    };
+    logEngine.error('Updater', 'Install request failed', error);
+    return { success: false, error: "The update couldn't start. Try again from Settings → Updates." };
   }
 }
 

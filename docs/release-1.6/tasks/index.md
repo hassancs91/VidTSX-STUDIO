@@ -43,8 +43,8 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T23 | Media renders and builder stills go through the queue    | M4        | build  | T15, T21                          | done   |                    |
 | T24 | Close to the tray                                        | M4        | build  | T21                               | done   |                    |
 | T25 | Start with Windows                                       | M4        | build  | T24, T116                         | todo   | waits on T116 (packaged + real sign-in); code done, dev-proven |
-| T26 | Quit and updates while rendering                         | M4        | build  | T24                               | todo   |                    |
-| T27 | Review milestone 4                                       | M4        | review | T22, T23, T24, T25, T26           | todo   |                    |
+| T26 | Quit and updates while rendering                         | M4        | build  | T24                               | done   |                    |
+| T27 | Review milestone 4                                       | M4        | review | T22, T23, T24, T26                | todo   | reviews T25 as built (boxes 1-2 wait on T116) |
 | T28 | Turn the door on: port, token and refusals               | M5        | build  | T27                               | todo   |                    |
 | T29 | Submit a render by file path, and see the queue          | M5        | build  | T28                               | todo   |                    |
 | T30 | Submit TSX source instead of a file                      | M5        | build  | T29                               | todo   |                    |
@@ -133,4 +133,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T113 | Check unit step red: T107's expected-fail test passes on retry | M3 | fix    | none                              | done   | review T21, high (check gate); worker 34; fixed worker 35 |
 | T114 | TSX Creator waiting notice cut off at the smallest window | M3   | fix    | none                              | done   | review T21, low-medium; worker 36 ; fixed worker 37 |
 | T115 | Queue screen shows old rows as current when a re-read fails | M3    | fix    | none                              | done   | review T21, low; worker 36 ; fixed worker 37 |
-| T116 | Check Start with Windows on a real sign-in (packaged)    | M4        | you    | T25                               | todo   | Vagon or a PC where signing out is fine |
+| T116 | Check Start with Windows on a real sign-in (packaged)    | M4        | you    | T24                               | skipped | Hasan asleep; Vagon or a PC where signing out is fine |
