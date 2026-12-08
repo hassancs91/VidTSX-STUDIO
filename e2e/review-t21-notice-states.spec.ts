@@ -121,7 +121,6 @@ test('the TSX Creator shows the waiting notice with Start now at 1440x900', asyn
 });
 
 test('T114: at the smallest window the TSX Creator keeps the waiting notice and Start now inside the preview panel', async () => {
-  test.fail(true, 'T114: the notice and Start now overflow the 191 px preview toolbar at 800x600');
   test.setTimeout(240_000);
   await withApp('tsx-small', async (app, page, profile) => {
     await tsxProjectWaiting(app, page, profile);

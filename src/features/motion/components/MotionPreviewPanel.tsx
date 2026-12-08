@@ -213,9 +213,10 @@ export function MotionPreviewPanel({
 
   return (
     <div className="flex-1 flex flex-col min-w-0">
-      {/* Tab bar */}
+      {/* Tab bar. It wraps in a narrow panel so the waiting notice, its Start
+          now and Render stay inside (T114); at full width it is one 36 px row. */}
       <div
-        className="flex items-center h-[36px] px-2 gap-0.5 shrink-0 bg-app-base"
+        className="flex flex-wrap items-center min-h-[36px] px-2 py-1 gap-x-0.5 gap-y-1 shrink-0 bg-app-base"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
         {tabs.map((tab) => {
@@ -241,7 +242,7 @@ export function MotionPreviewPanel({
           );
         })}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 min-w-0 max-w-full">
           {project?.currentVersion && <WaitingRenderNotice match={(j) => sameFilePath(j.filePath, project?.currentVersion)} />}
           {output && (
             <span className="font-mono text-[10px] text-text-dim">

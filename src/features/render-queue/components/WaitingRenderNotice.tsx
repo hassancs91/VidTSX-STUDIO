@@ -19,8 +19,8 @@ export function WaitingRenderNotice({ match }: WaitingRenderNoticeProps) {
   const first = waiting[0];
   const reason = waitReasonLabel(first.waitReason, first.waitDrive) ?? 'Waiting in the render queue';
   return (
-    <span className="flex items-center gap-1.5 text-[10px] text-text-muted" role="status" data-waiting-render={first.id}>
-      <span className="truncate max-w-[260px]" title={reason}>
+    <span className="flex items-center gap-1.5 min-w-0 max-w-full text-[10px] text-text-muted" role="status" data-waiting-render={first.id}>
+      <span className="truncate min-w-0 max-w-[260px]" title={reason}>
         {waiting.length > 1 ? `${waiting.length} renders waiting. ${reason}` : reason}
       </span>
       <StartNowButton job={first} />

@@ -9,6 +9,6 @@ Found by review T21 (worker 36, 2026-12-08), in the built app on 714b4101. When 
 At 800 x 600, with a waiting render of the open project, the notice's reason (shortened or wrapped is fine, the full text in a tooltip) and its Start now are inside the preview panel and can be clicked and reached by Tab. For example: let the toolbar wrap to a second line, or put the notice on its own line under the tabs below a breakpoint. 1440 x 900 keeps its look.
 
 ## Done when
-- [ ] Checked at 800 x 600 and 1440 x 900 in the built app; the notice and Start now are visible and work.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "T114: at the smallest window the TSX Creator keeps the waiting notice and Start now inside the preview panel" (`e2e/review-t21-notice-states.spec.ts`) is removed, and the test passes.
+- [x] Checked at 800 x 600 and 1440 x 900 in the built app; the notice and Start now are visible and work.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure mark on "T114: at the smallest window the TSX Creator keeps the waiting notice and Start now inside the preview panel" (`e2e/review-t21-notice-states.spec.ts`) is removed, and the test passes.
