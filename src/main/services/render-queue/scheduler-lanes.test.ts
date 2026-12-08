@@ -89,7 +89,7 @@ describe('light and heavy lanes (T15)', () => {
     queue.submit(job('h1'));
     queue.submit(job('s1', 'still'));
     queue.submit(job('h2'));
-    expect(slots.get('h1')?.coreShare).toBe(8);
+    expect(slots.get('h1')?.coreShare).toBe(4);
     expect(slots.get('s1')?.coreShare).toBeUndefined();
     expect(slots.get('h2')?.coreShare).toBe(4);
   });

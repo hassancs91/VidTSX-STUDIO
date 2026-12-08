@@ -8,14 +8,13 @@ import type { RenderJobPriority, RenderQueueJob } from '../../../shared/ipc/type
 import type { RenderJobOutcome, RenderJobSink } from './run-render-job';
 import { isFinishedStatus } from './job-store';
 import { DEFAULT_QUEUE_LIMITS, type QueueLimits } from './queue-limits';
-import { coreShare } from './core-share';
 import { LiveProgressBook } from './live-progress';
 import { nextToStart } from './job-order';
 import { moveJob, setJobPriority, type OrderingResult } from './queue-ordering';
 import { cancelledRecord, putBackRecord } from './job-records';
 import { recordEnding } from './job-ending';
 import { forceDecision } from './force-rules';
-import { RunningSlots } from './run-slots';
+import { RunningSlots, type RunSlotState } from './run-slots';
 import { LANES, laneLimit, laneOf } from './job-lane';
 import { jobSink } from './job-sink';
 import { DiskGuard } from './disk-guard';
@@ -81,7 +80,7 @@ export class RenderQueueScheduler {
       // A forced render runs alone: the other heavy renders pause until it ends (T20).
       const pausedOthers = laneOf(job) === 'heavy' ? this.pausing.pauseOthersFor(id) : 0;
       this.deps.log?.info('Render job started now by the user', { jobId: id, running: this.running.size, paused: this.paused, pausedOthers });
-      this.start(job, this.deps.limits?.() ?? DEFAULT_QUEUE_LIMITS);
+      this.start(job, this.deps.limits?.() ?? DEFAULT_QUEUE_LIMITS, true);
     }
     return { success: true };
   }
@@ -235,16 +234,17 @@ export class RenderQueueScheduler {
     }
   }
 
-  private start(job: RenderQueueJob, limits: QueueLimits): void {
+  private start(job: RenderQueueJob, limits: QueueLimits, forced = false): void {
     const started: RenderQueueJob = { ...job, status: 'rendering', startedAt: this.deps.now(), error: undefined };
     this.deps.store.put(started);
     this.live.begin(job.id);
     const lane = laneOf(job);
-    const slot = { lane, cancelled: false, done: Promise.resolve() };
+    const slot: RunSlotState = { lane, cancelled: false, done: Promise.resolve() };
     this.running.set(job.id, slot);
     // Heavy renders share the cores; a still renders one frame and takes none.
     const total = this.deps.totalCores;
-    const share = total && lane === 'heavy' ? coreShare(total, limits.coresFree, this.pausing.activeHeavyCount()) : undefined;
+    const share = total && lane === 'heavy' ? this.pausing.shareFor(job.id, total, limits, forced) : undefined;
+    slot.coreShare = share;
     this.deps.log?.info('Render job started', { jobId: job.id, lane, coreShare: share, running: this.running.size });
     this.deps.onRunningCount?.(this.running.size);
     this.changed();

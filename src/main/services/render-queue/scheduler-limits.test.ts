@@ -74,8 +74,8 @@ describe('render queue limits', () => {
     const h = harness({ heavyAtOnce: 2, coresFree: 2, lightAtOnce: 2, diskFloorGb: 5 }, 8);
     h.queue.submit(job('a'));
     h.queue.submit(job('b'));
-    // The first started alone (6 cores left); the second shares (3 each).
-    expect(h.pending.get('a')?.slot.coreShare).toBe(6);
+    // Shared by the limit (T108): the first does not take all 6 while alone.
+    expect(h.pending.get('a')?.slot.coreShare).toBe(3);
     expect(h.pending.get('b')?.slot.coreShare).toBe(3);
   });
 

@@ -1,7 +1,24 @@
 // Core sharing (T14): cores left free are the ceiling for all renders, each
 // render gets the smaller of its own setting and its share.
 import { describe, expect, it } from 'vitest';
-import { cappedConcurrency, coreShare, ownCores } from './core-share';
+import { cappedConcurrency, coreShare, ownCores, startingShare } from './core-share';
+
+describe('startingShare (T108)', () => {
+  const base = { totalCores: 8, coresFree: 2, heavyLimit: 2, forced: false };
+  it('shares by the lane limit, so renders together never pass the usable cores', () => {
+    expect(startingShare({ ...base, running: 1, otherShares: [] })).toBe(3);
+    expect(startingShare({ ...base, running: 2, otherShares: [3] })).toBe(3);
+    expect(startingShare({ ...base, heavyLimit: 1, running: 1, otherShares: [] })).toBe(6);
+  });
+  it('a forced render takes what the others left, all of it when they are paused for it', () => {
+    expect(startingShare({ ...base, heavyLimit: 1, forced: true, running: 1, otherShares: [] })).toBe(6);
+    expect(startingShare({ ...base, forced: true, running: 2, otherShares: [3] })).toBe(3);
+  });
+  it('never gives under 1 core, even when the others hold them all', () => {
+    expect(startingShare({ ...base, heavyLimit: 1, forced: true, running: 2, otherShares: [6] })).toBe(1);
+    expect(startingShare({ ...base, running: 3, otherShares: [3, 3] })).toBe(1);
+  });
+});
 
 describe('coreShare', () => {
   it('splits the cores that remain between the running renders', () => {

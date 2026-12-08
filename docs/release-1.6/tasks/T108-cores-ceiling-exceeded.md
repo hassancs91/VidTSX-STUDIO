@@ -9,6 +9,6 @@ Found by review T21 (worker 33, 2026-12-08), code read and unit test. PLAN step 
 The cores given to renders running at the same time never add up to more than total cores minus cores left free (for example: share by the lane's limit, or by the renders that will run together), and each render still gets at least 1 core and at most its own setting. T14's test is corrected to match its done box.
 
 ## Done when
-- [ ] With the limit at 2 on 8 cores with 2 left free, the two renders' shares add up to 6 or less.
+- [x] With the limit at 2 on 8 cores with 2 left free, the two renders' shares add up to 6 or less.
 - [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
 - [ ] The expected-failure mark on "two renders running together never get more cores than the cores left after \"cores to leave free\"" (`src/main/services/render-queue/scheduler-m3-review.test.ts`) is removed, and the test passes.

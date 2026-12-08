@@ -7,6 +7,8 @@ export interface RunSlotState {
   lane: JobLane;
   cancelled: boolean;
   done: Promise<void>;
+  /** A heavy render's core share, fixed at its start (T108). */
+  coreShare?: number;
 }
 
 export class RunningSlots {

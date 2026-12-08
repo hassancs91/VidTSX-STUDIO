@@ -57,14 +57,14 @@ describe('Start now (T19)', () => {
     expect(h.statuses()).toMatchObject({ b: 'rendering', d: 'queued' });
   });
 
-  it('shares the cores across everything now running', () => {
+  it('a forced render without pausing takes only what the running ones left (at least 1 core)', () => {
     const h = harness();
     h.queue.submit(job('a'));
     h.queue.submit(job('b'));
     h.queue.startNow('b');
-    // 10 cores, 2 left free: alone a render gets 8; forced beside one, 4.
+    // 10 cores, 2 left free: a holds all 8 (limit 1); b gets the 1-core floor (T108).
     expect(h.pending.get('a')?.slot.coreShare).toBe(8);
-    expect(h.pending.get('b')?.slot.coreShare).toBe(4);
+    expect(h.pending.get('b')?.slot.coreShare).toBe(1);
   });
 
   it('works on a paused queue, and the queue stays paused', async () => {

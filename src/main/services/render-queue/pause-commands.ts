@@ -7,6 +7,8 @@ import type { JobStoreLike, QueueActionResult, SchedulerDeps } from './scheduler
 import type { RunningSlots } from './run-slots';
 import { RunningPauses } from './running-pauses';
 import { NOT_FOUND } from './retry-job';
+import { startingShare } from './core-share';
+import type { QueueLimits } from './queue-limits';
 
 export interface PauseCommandTargets {
   store: Pick<JobStoreLike, 'get'>;
@@ -39,6 +41,23 @@ export class PauseCommands {
   activeHeavyCount(): number {
     const heavy = this.runningHeavy();
     return heavy.length - this.pauses.countAmong(heavy);
+  }
+
+  /** The core share of heavy render `id`, starting now (T108). The others it
+   *  runs beside count with their own shares, a user-paused one too (it can
+   *  resume while this one runs); the ones a Start now job paused for itself
+   *  do not (they resume only when it ends). */
+  shareFor(id: string, totalCores: number, limits: QueueLimits, forced: boolean): number {
+    const pausedForIt = new Set(this.pauses.pausedBy(id));
+    const others = this.runningHeavy().filter((other) => other !== id && !pausedForIt.has(other));
+    return startingShare({
+      totalCores,
+      coresFree: limits.coresFree,
+      heavyLimit: limits.heavyAtOnce,
+      running: others.length + 1,
+      otherShares: others.map((other) => this.t.running.get(other)?.coreShare ?? 0),
+      forced,
+    });
   }
 
   /** The user pauses a running render: its processes are suspended, so it

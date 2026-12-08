@@ -41,7 +41,7 @@ function harness(opts: { heavyAtOnce: number; totalCores?: number; free?: { byte
 }
 
 describe('review T21: scheduler', () => {
-  it.fails('two renders running together never get more cores than the cores left after "cores to leave free"', () => {
+  it('two renders running together never get more cores than the cores left after "cores to leave free"', () => {
     // 8 cores, 2 left free: 6 usable for all renders together.
     const h = harness({ heavyAtOnce: 2, totalCores: 8 });
     h.queue.submit(job('a'));
