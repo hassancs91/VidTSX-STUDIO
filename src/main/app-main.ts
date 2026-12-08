@@ -26,7 +26,7 @@ import { initSystemMonitor } from './services/system-monitor';
 import { initDownloadEngine, restoreDownloads } from './services/download-manager';
 import { initUpdater } from './services/updater/updater-service';
 import { gracefulShutdown } from './services/shutdown';
-import { closeDecision, initBackground, installCloseToTray, showMainWindow } from './services/background';
+import { closeDecision, initBackground, installCloseToTray, prepareStart, showMainWindow, showWindowAtStart } from './services/background';
 import {
   hasPendingPackage,
   packageFromArgv,
@@ -128,7 +128,8 @@ export function createMainWindow(): BrowserWindow {
   });
 
   win.once('ready-to-show', () => {
-    win.show();
+    // A start by Windows with Start minimized on stays in the tray (T25).
+    if (showWindowAtStart()) win.show();
     // Show first, then drop the splash, so the desktop never flashes between them.
     if (splash) {
       splash.close();
@@ -307,6 +308,10 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   }
 
   splash?.setStatus('Opening VidTSX Studio…');
+  // Close to the tray (T24) and start with Windows (T25): decide whether this
+  // start stays in the tray, and make the tray icon, before the window exists.
+  prepareStart();
+  await initBackground({ getWindow: () => mainWindow, createWindow: createMainWindow });
   const win = createMainWindow();
 
   app.setAboutPanelOptions({
@@ -318,9 +323,6 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
 
   // Start system resource monitor (always-on, sends push events every 2s)
   initSystemMonitor(win);
-
-  // Close to the tray (T24): the tray icon shows while the setting is on.
-  await initBackground({ getWindow: () => mainWindow, createWindow: createMainWindow });
 
   // Auto-update: first check is delayed 30s so it never competes with startup.
   initUpdater(win);

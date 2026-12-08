@@ -7,22 +7,30 @@ import { backgroundFromStored, checkBackgroundChange, type BackgroundCheck } fro
 
 const KEYS: Record<keyof BackgroundSettings, string> = {
   closeToTray: 'backgroundCloseToTray',
+  startWithWindows: 'backgroundStartWithWindows',
+  startMinimized: 'backgroundStartMinimized',
 };
 
 const NOTICE_KEY = 'backgroundTrayNoticeShown';
 
 export function readBackgroundSettings(): BackgroundSettings {
-  return backgroundFromStored({ closeToTray: getValue<unknown>(KEYS.closeToTray) });
+  return backgroundFromStored({
+    closeToTray: getValue<unknown>(KEYS.closeToTray),
+    startWithWindows: getValue<unknown>(KEYS.startWithWindows),
+    startMinimized: getValue<unknown>(KEYS.startMinimized),
+  });
 }
 
-/** Check a change and save it only when every value is allowed. */
-export function saveBackgroundSettings(change: unknown): BackgroundCheck {
-  const checked = checkBackgroundChange(readBackgroundSettings(), change);
-  if (!checked.ok) return checked;
+/** Check a change without saving it. */
+export function checkBackgroundSettings(change: unknown): BackgroundCheck {
+  return checkBackgroundChange(readBackgroundSettings(), change);
+}
+
+/** Save checked settings. */
+export function writeBackgroundSettings(settings: BackgroundSettings): void {
   for (const field of Object.keys(KEYS) as Array<keyof BackgroundSettings>) {
-    setValue(KEYS[field], checked.settings[field]);
+    setValue(KEYS[field], settings[field]);
   }
-  return checked;
 }
 
 /** The "still running in the tray" notice is shown once per profile. */

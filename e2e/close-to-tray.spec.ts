@@ -135,7 +135,7 @@ test('setting on: close hides to the tray, the render finishes, tray menu, one n
     await expect.poll(async () => (await callApi<{ settings: { closeToTray: boolean } }>(page, 'backgroundSettingsGet')).settings.closeToTray).toBe(true);
     // A bad value from a caller is refused with a plain message and never saved.
     const bad = await callApi<{ success: boolean; error?: string }>(page, 'backgroundSettingsSet', { closeToTray: 'yes' });
-    expect(bad).toEqual({ success: false, error: 'Keep running in the tray must be on or off.' });
+    expect(bad).toMatchObject({ success: false, error: 'Keep running in the tray must be on or off.' });
     await page.keyboard.press('Escape');
 
     await expect.poll(() => trayModel(app)).not.toBeNull();

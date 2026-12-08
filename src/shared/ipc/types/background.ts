@@ -4,11 +4,17 @@
 export interface BackgroundSettings {
   /** Closing the window hides the app in the tray instead of quitting (off by default, D4). */
   closeToTray: boolean;
+  /** Start the installed app when the user signs in to Windows (off by default, T25). */
+  startWithWindows: boolean;
+  /** A start by Windows sits in the tray with no window (off; only with startWithWindows). */
+  startMinimized: boolean;
 }
 
 export interface BackgroundSettingsResponse {
   success: boolean;
   settings?: BackgroundSettings;
+  /** False in a development copy: Start with Windows is saved but registers nothing. */
+  canStartWithWindows?: boolean;
   error?: string;
 }
 

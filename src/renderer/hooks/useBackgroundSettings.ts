@@ -5,6 +5,7 @@ import type { BackgroundSettings } from '@shared/ipc/types';
  *  Main checks every value; a refusal comes back as a plain message. */
 export function useBackgroundSettings() {
   const [settings, setSettings] = useState<BackgroundSettings | null>(null);
+  const [canStartWithWindows, setCanStartWithWindows] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -13,8 +14,10 @@ export function useBackgroundSettings() {
     setLoadError(null);
     try {
       const res = await window.api.backgroundSettingsGet();
-      if (res.success && res.settings) setSettings(res.settings);
-      else setLoadError(res.error ?? 'Could not read the background settings.');
+      if (res.success && res.settings) {
+        setSettings(res.settings);
+        setCanStartWithWindows(res.canStartWithWindows === true);
+      } else setLoadError(res.error ?? 'Could not read the background settings.');
     } catch {
       setLoadError('Could not read the background settings.');
     }
@@ -31,6 +34,7 @@ export function useBackgroundSettings() {
       const res = await window.api.backgroundSettingsSet(change);
       if (res.success && res.settings) {
         setSettings(res.settings);
+        setCanStartWithWindows(res.canStartWithWindows === true);
         return true;
       }
       setSaveError(res.error ?? 'Could not save the background settings.');
@@ -43,5 +47,5 @@ export function useBackgroundSettings() {
     }
   }, []);
 
-  return { settings, loadError, saveError, saving, reload: load, save };
+  return { settings, canStartWithWindows, loadError, saveError, saving, reload: load, save };
 }

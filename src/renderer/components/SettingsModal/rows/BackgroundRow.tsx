@@ -4,26 +4,29 @@ import { useBackgroundSettings } from '../../../hooks/useBackgroundSettings';
 
 const BACKGROUND_ERROR_ID = 'background-settings-error';
 
-function Toggle({ id, label, hint, checked, busy, invalid, onChange }: {
+function Toggle({ id, label, hint, checked, busy, invalid, disabled = false, onChange }: {
   id: string;
   label: string;
   hint: ReactNode;
   checked: boolean;
   busy: boolean;
   invalid: boolean;
+  /** Greyed out (Start minimized while Start with Windows is off). */
+  disabled?: boolean;
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className={`flex items-center justify-between gap-3${disabled ? ' opacity-50' : ''}`}>
       <div className="min-w-0">
-        <label htmlFor={id} className="text-[11px] text-text-muted mb-1 block cursor-pointer">{label}</label>
+        <label htmlFor={id} className={`text-[11px] text-text-muted mb-1 block ${disabled ? 'cursor-not-allowed' : 'cursor-pointer'}`}>{label}</label>
         <div className="text-[10px] text-text-dim">{hint}</div>
       </div>
       <input
         id={id}
         type="checkbox"
-        className="w-4 h-4 accent-accent cursor-pointer shrink-0"
+        className="w-4 h-4 accent-accent cursor-pointer shrink-0 disabled:cursor-not-allowed"
         checked={checked}
+        disabled={disabled}
         aria-busy={busy || undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? BACKGROUND_ERROR_ID : undefined}
@@ -37,10 +40,10 @@ function Toggle({ id, label, hint, checked, busy, invalid, onChange }: {
   );
 }
 
-/** Settings > Background (T24): keep running in the tray when the window closes.
+/** Settings > Background (T24/T25): keep running in the tray when the window closes, start with Windows, start minimized.
  *  Self-contained: reads and writes over its own IPC. */
 export function BackgroundRow() {
-  const { settings, loadError, saveError, saving, reload, save } = useBackgroundSettings();
+  const { settings, canStartWithWindows, loadError, saveError, saving, reload, save } = useBackgroundSettings();
 
   if (loadError) {
     return (
@@ -67,6 +70,34 @@ export function BackgroundRow() {
         busy={saving}
         invalid={saveError !== null}
         onChange={(closeToTray) => void save({ closeToTray })}
+      />
+      <Toggle
+        id="background-start-with-windows"
+        label="Start with Windows"
+        hint={
+          canStartWithWindows ? (
+            'VidTSX Studio starts when you sign in to Windows, ready to render.'
+          ) : (
+            <>
+              VidTSX Studio starts when you sign in to Windows, ready to render.{' '}
+              <span data-background-dev-note>This development copy saves the setting but does not register with Windows; only the installed app does.</span>
+            </>
+          )
+        }
+        checked={settings.startWithWindows}
+        busy={saving}
+        invalid={saveError !== null}
+        onChange={(startWithWindows) => void save({ startWithWindows })}
+      />
+      <Toggle
+        id="background-start-minimized"
+        label="Start minimized"
+        hint="When Windows starts the app, it waits in the tray with no window. Starting it yourself always opens the window."
+        checked={settings.startMinimized}
+        busy={saving}
+        invalid={saveError !== null}
+        disabled={!settings.startWithWindows}
+        onChange={(startMinimized) => void save({ startMinimized })}
       />
       {saveError && <div id={BACKGROUND_ERROR_ID} className="text-[10px] text-accent-red" role="alert">{saveError}</div>}
     </div>

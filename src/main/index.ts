@@ -1,6 +1,7 @@
 import { app, BrowserWindow, Menu } from 'electron';
 import { initCrashReporting } from './services/crash-reporting';
 import { showSplash, type SplashHandle } from './splash-window';
+import { startedByWindows } from './services/background/start-rules';
 
 /**
  * Bootstrap. Keep this file's imports light: everything it imports statically
@@ -63,7 +64,8 @@ app.on('open-file', (event, filePath) => {
 async function boot(): Promise<void> {
   await app.whenReady();
   const ready = Date.now();
-  splash = await showSplash();
+  // A start by Windows at sign-in shows no splash (it may stay in the tray, T25).
+  splash = startedByWindows(process.argv) ? null : await showSplash();
   const splashPainted = Date.now();
   appMain = await import('./app-main');
   resolveAppMain(appMain);

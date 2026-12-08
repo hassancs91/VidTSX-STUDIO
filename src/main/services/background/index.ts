@@ -1,11 +1,15 @@
-// The app running without its window (release-1.6 step 4, T24): the tray
-// icon, the close-to-tray decision, the once-only notice, and Settings >
-// Background. app-main wires the main window in with initBackground().
+// The app running without its window (release-1.6 step 4, T24/T25): the tray
+// icon, the close-to-tray decision, the once-only notice, start with Windows,
+// and Settings > Background. app-main wires the main window in with initBackground().
 
 import { app, Notification, type BrowserWindow } from 'electron';
 import { logEngine } from '../../../logging/log-engine';
 import type { BackgroundSettings } from '../../../shared/ipc/types';
-import { readBackgroundSettings, saveBackgroundSettings, trayNoticeFlag } from './background-settings';
+import { checkBackgroundSettings, readBackgroundSettings, trayNoticeFlag, writeBackgroundSettings } from './background-settings';
+import { applyBackgroundChange } from './apply-change';
+import { applyLoginItem } from './login-item';
+import { electronLoginItem } from './electron-login-item';
+import { startedByWindows, startsHidden } from './start-rules';
 import { decideClose, type CloseDecision } from './close-decision';
 import { createTrayNotice } from './tray-notice';
 import { createTrayController, type QueueSnapshot, type TrayController } from './tray-controller';
@@ -26,6 +30,8 @@ let queueModule: RenderQueueModule | null = null;
 let controller: TrayController | null = null;
 let quitting = false;
 let noticesShown = 0;
+/** This run was started by Windows with Start minimized on: no window until asked for. */
+let hiddenStart = false;
 
 function snapshot(queue: RenderQueueModule): QueueSnapshot {
   const q = queue.getRenderQueue();
@@ -36,6 +42,7 @@ function snapshot(queue: RenderQueueModule): QueueSnapshot {
 export function showMainWindow(): void {
   if (!windows) return;
   const existing = windows.getWindow();
+  hiddenStart = false;
   const win = existing && !existing.isDestroyed() ? existing : windows.createWindow();
   if (win.isMinimized()) win.restore();
   if (!win.isVisible()) win.show();
@@ -71,9 +78,12 @@ function trayController(queue: RenderQueueModule): TrayController {
   return controller;
 }
 
-/** The tray icon exists exactly while "Keep running in the tray" is on. */
+/** The tray icon exists while "Keep running in the tray" is on, and while a
+ *  start minimized by Windows has not shown its window yet. */
 async function syncTray(settings: BackgroundSettings): Promise<void> {
-  if (!settings.closeToTray) {
+  const win = windows?.getWindow();
+  const stillHidden = hiddenStart && !(win && !win.isDestroyed() && win.isVisible());
+  if (!settings.closeToTray && !stillHidden) {
     controller?.destroy();
     return;
   }
@@ -132,16 +142,46 @@ export function getBackgroundSettings(): BackgroundSettings {
   return readBackgroundSettings();
 }
 
-/** Save a change (refused in plain words when not allowed), then add or remove the tray icon. */
+/** Only the installed app registers with Windows; a development copy saves the settings and says so. */
+export function canStartWithWindows(): boolean {
+  return app.isPackaged;
+}
+
+/** Save a change (refused in plain words when not allowed), register or remove the
+ *  start-up entry, then add or remove the tray icon. */
 export async function setBackgroundSettings(change: unknown): Promise<{ success: boolean; error?: string; settings?: BackgroundSettings }> {
-  const saved = saveBackgroundSettings(change);
-  if (!saved.ok) {
-    log.info('Background settings change refused', { reason: saved.error });
-    return { success: false, error: saved.error };
+  const result = applyBackgroundChange(change, {
+    current: readBackgroundSettings,
+    check: checkBackgroundSettings,
+    write: writeBackgroundSettings,
+    loginItem: (on) => applyLoginItem(electronLoginItem, on, canStartWithWindows(), process.execPath),
+    log,
+  });
+  if (result.success) await syncTray(result.settings);
+  return result;
+}
+
+/** Called before the main window is made: true when this start stays in the tray (T25). */
+export function prepareStart(): boolean {
+  try {
+    const settings = readBackgroundSettings();
+    hiddenStart = startsHidden(settings, startedByWindows(process.argv));
+    // Keep the entry pointing at this copy (an update can move it); never adds one that is off.
+    if (settings.startWithWindows && canStartWithWindows()) {
+      const result = applyLoginItem(electronLoginItem, true, true, process.execPath);
+      if (!result.ok) log.error('Could not refresh the start-with-Windows entry', undefined, { reason: result.error });
+    }
+  } catch (err) {
+    log.error('Could not read the background settings at startup; the window opens', err);
+    hiddenStart = false;
   }
-  log.info('Background settings changed', { ...saved.settings });
-  await syncTray(saved.settings);
-  return { success: true, settings: saved.settings };
+  if (hiddenStart) log.info('Started by Windows: staying in the tray');
+  return hiddenStart;
+}
+
+/** Whether the main window shows when it is ready: always, unless this start stays in the tray and the tray icon exists. */
+export function showWindowAtStart(): boolean {
+  return !(hiddenStart && (controller?.isReady() ?? false));
 }
 
 /** At startup: remember the window, mark quits, and show the tray when it is on. */
