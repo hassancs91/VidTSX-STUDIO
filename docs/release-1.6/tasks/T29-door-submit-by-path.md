@@ -9,16 +9,16 @@ An outside app submits a render: a TSX file on this machine, the composition, pr
 Background jobs, Guessable IDs, Path & upload safety, Pagination
 
 ## Done when
-- [ ] (Background jobs) Slow work the user does not watch runs outside the request. The user gets an immediate response and can see whether the job finished or failed.
-- [ ] A submitted file renders with its relative imports and assets, as it would from TSX Creator
-- [ ] (Guessable IDs) Ids in links and API responses are not counting numbers. Changing an id by one finds nothing.
-- [ ] Status for an unknown id gets 404
-- [ ] List shows every job, in-app ones included, with source, state and progress
-- [ ] (Pagination) Long lists load a page at a time. No request returns every row.
-- [ ] With no output path, the file is written under `Videos\VidTSX\outside`, and that folder is created if missing
-- [ ] (Path & upload safety) An output path outside the allowed folders, or one containing `..` that leaves them, is refused with 400 and nothing is written
-- [ ] A missing file, an unknown composition or a bad codec gets 400 with a message that names the field
-- [ ] The caller's name is shown on the row as given, cut to 60 characters
+- [x] (Background jobs) Slow work the user does not watch runs outside the request. The user gets an immediate response and can see whether the job finished or failed.
+- [x] A submitted file renders with its relative imports and assets, as it would from TSX Creator
+- [x] (Guessable IDs) Ids in links and API responses are not counting numbers. Changing an id by one finds nothing.
+- [x] Status for an unknown id gets 404
+- [x] List shows every job, in-app ones included, with source, state and progress
+- [x] (Pagination) Long lists load a page at a time. No request returns every row.
+- [x] With no output path, the file is written under `Videos\VidTSX\outside`, and that folder is created if missing
+- [x] (Path & upload safety) An output path outside the allowed folders, or one containing `..` that leaves them, is refused with 400 and nothing is written
+- [x] A missing file, an unknown composition or a bad codec gets 400 with a message that names the field
+- [x] The caller's name is shown on the row as given, cut to 60 characters
 
 ## How to test
 - Code tests: request validation for every field, output path rules, status and list, paging.

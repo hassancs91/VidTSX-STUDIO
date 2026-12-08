@@ -35,12 +35,13 @@ export function requireToken(getToken: () => string | null) {
   };
 }
 
-/** A declared length over the cap is refused before a byte is read. */
+/** A declared length over the cap is refused before the body is parsed (only
+ *  token holders get here; Node discards the unread rest, so the caller sees
+ *  the 413 instead of a reset). */
 export function refuseLargeBodies(req: Request, res: Response, next: NextFunction): void {
   const declared = Number(req.headers['content-length'] ?? 0);
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) {
     res.locals.refusal = 'size';
-    res.setHeader('Connection', 'close');
     sendError(res, 413, 'The request body is over 2 MB.');
     return;
   }

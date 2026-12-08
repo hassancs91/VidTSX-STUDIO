@@ -46,7 +46,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T26 | Quit and updates while rendering                         | M4        | build  | T24                               | done   |                    |
 | T27 | Review milestone 4                                       | M4        | review | T22, T23, T24, T26                | done   | reviews T25 as built (boxes 1-2 wait on T116) |
 | T28 | Turn the door on: port, token and refusals               | M5        | build  | T27                               | done   |                    |
-| T29 | Submit a render by file path, and see the queue          | M5        | build  | T28                               | todo   |                    |
+| T29 | Submit a render by file path, and see the queue          | M5        | build  | T28                               | done   |                    |
 | T30 | Submit TSX source instead of a file                      | M5        | build  | T29                               | todo   |                    |
 | T31 | Wait for a job and follow its progress                   | M5        | build  | T29                               | todo   |                    |
 | T32 | Cancel rights, safe retries and the waiting cap          | M5        | build  | T29                               | todo   |                    |

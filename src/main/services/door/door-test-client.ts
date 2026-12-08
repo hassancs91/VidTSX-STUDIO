@@ -26,7 +26,13 @@ export function rawRequest(
         });
       },
     );
-    req.on('error', reject);
+    // The server may answer (413) and close before the whole body is sent:
+    // the answer counts, the reset after it does not.
+    let answered: RawResponse | null = null;
+    req.on('response', (res) => {
+      answered = { status: res.statusCode ?? 0, headers: res.headers, body: '', json: () => ({}) };
+    });
+    req.on('error', (err) => (answered ? resolve(answered) : reject(err)));
     if (opts.body !== undefined) req.write(opts.body);
     req.end();
   });

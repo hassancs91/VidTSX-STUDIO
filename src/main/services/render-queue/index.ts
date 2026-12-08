@@ -27,6 +27,7 @@ import { createProcessSuspender } from './process-suspend';
 import { cancelAttached, runAttachedJob, type AttachedSlot, type AttachedSpec } from './attached-jobs';
 import { runInQueue, type RunInQueueOptions } from './queued-work';
 import { cappedConcurrency } from './core-share';
+import { compareStartOrder, type PositionedJob } from './job-order';
 
 const log = logEngine.createLogger('RenderQueue');
 const emitter = createWindowEmitter();
@@ -139,9 +140,17 @@ export function runQueuedWork<T>(spec: AttachedSpec, body: (slot: AttachedSlot) 
   );
 }
 
+/** Main-only extras for a submit: the door's caller name and its own default
+ *  folder (T29). */
+export interface SubmitExtras {
+  callerName?: string;
+  /** Where a job without an output path writes (default: the output folder). */
+  defaultFolder?: string;
+}
+
 /** Store a checked request as a new job. A known id returns the existing job
  *  instead, so a repeated submit never renders twice. */
-export async function submitRenderJob(req: RenderQueueSubmitRequest): Promise<RenderQueueJob> {
+export async function submitRenderJob(req: RenderQueueSubmitRequest, extras: SubmitExtras = {}): Promise<RenderQueueJob> {
   const queue = getRenderQueue();
   if (req.id) {
     const existing = queue.list().find((j) => j.id === req.id);
@@ -155,7 +164,8 @@ export async function submitRenderJob(req: RenderQueueSubmitRequest): Promise<Re
   });
   try {
     await previous;
-    const job = buildJob(req, await getOutputFolder(), Date.now());
+    const job = buildJob(req, extras.defaultFolder ?? (await getOutputFolder()), Date.now());
+    if (extras.callerName) job.callerName = extras.callerName;
     // A default name steps around a job or a file that already has it (T96).
     if (!req.outputPath) job.outputPath = await uniqueOutputPath(job.outputPath, takenOutputPaths());
     return queue.submit(job);
@@ -210,4 +220,15 @@ export function setRenderQueueLimits(change: unknown): { success: boolean; error
   log.info('Render queue limits changed', { ...saved.limits });
   getRenderQueue().pump();
   return { success: true, limits: getRenderQueueLimits() };
+}
+
+/** A waiting job's place in the start order (1 = next), or null when it is
+ *  not waiting (the door's submit reply, T29). */
+export function waitingPlace(id: string): number | null {
+  const waiting = getRenderQueue()
+    .list()
+    .filter((job) => job.status === 'queued') as PositionedJob[];
+  waiting.sort(compareStartOrder);
+  const index = waiting.findIndex((job) => job.id === id);
+  return index < 0 ? null : index + 1;
 }
