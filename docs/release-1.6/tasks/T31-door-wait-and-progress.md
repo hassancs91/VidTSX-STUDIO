@@ -9,12 +9,12 @@ A caller can wait for a job: the call returns as soon as the job ends, or after 
 Realtime updates
 
 ## Done when
-- [ ] Wait on a running job returns within a second of the job ending, with its final state
-- [ ] Wait returns after 60 seconds at most with the current state when the job is still running
-- [ ] Wait on a job that already ended returns at once
-- [ ] The stream sends progress, state changes and the final result for a job
-- [ ] (Realtime updates) A change made in one window appears in another within seconds without a refresh, and the connection recovers after it drops.
-- [ ] Wait or stream for an unknown id gets 404; closing the stream leaves no listener behind
+- [x] Wait on a running job returns within a second of the job ending, with its final state
+- [x] Wait returns after 60 seconds at most with the current state when the job is still running
+- [x] Wait on a job that already ended returns at once
+- [x] The stream sends progress, state changes and the final result for a job
+- [x] (Realtime updates) A change made in one window appears in another within seconds without a refresh, and the connection recovers after it drops.
+- [x] Wait or stream for an unknown id gets 404; closing the stream leaves no listener behind
 
 ## How to test
 - Code tests: the wait timeout with a fake clock, the stream's events in order, reconnect, listener cleanup.
