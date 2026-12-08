@@ -16,6 +16,8 @@ export interface DoorQueue {
   waitingPlace(id: string): number | null;
   /** Outside jobs waiting to start (the cap, T32). */
   waitingOutside(): number;
+  /** Output paths of jobs waiting or rendering (T124: never written over). */
+  outputsInUse(): string[];
   cancel(id: string): { success: boolean; error?: string };
   /** Hear queue events; the returned function stops listening. */
   subscribe(listener: DoorQueueListener): () => void;
@@ -30,6 +32,7 @@ export async function realDoorQueue(): Promise<DoorQueue> {
     page: (offset, limit) => q.getRenderQueue().page(offset, limit),
     waitingPlace: (id) => q.waitingPlace(id),
     waitingOutside: () => q.getRenderQueue().list().filter((job) => job.status === 'queued' && job.source === 'outside').length,
+    outputsInUse: () => q.getRenderQueue().list().filter((job) => job.status === 'queued' || job.status === 'rendering').map((job) => job.outputPath),
     cancel: (id) => q.getRenderQueue().cancel(id),
     subscribe: (listener) =>
       q.subscribeRenderQueue({

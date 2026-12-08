@@ -9,6 +9,9 @@ Found by review T35 (worker 46, 2026-12-08) on 4a3e1e20. An outside submit with 
 A submit never replaces an existing file or another job's output: either refuse it (409, naming `outputPath`) or step to a free name the way default names do, and say which in the reply. The rule is the same for HTTP and MCP.
 
 ## Done when
-- [ ] A named output path that already exists, or belongs to a queued or running job, is refused or moved to a free name; the reply says which.
+- [x] A named output path that already exists, or belongs to a queued or running job, is refused or moved to a free name; the reply says which.
 - [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "does not write over a file already at the named output path" (`src/main/services/door/submit-reach.test.ts`) is removed, and the test passes.
+- [x] The expected-failure mark on "does not write over a file already at the named output path" (`src/main/services/door/submit-reach.test.ts`) is removed, and the test passes.
+
+## Done (worker 47, 2026-12-08)
+- Refused, not renamed: `door/output-claim.ts` holds a caller-named path from the check until its job is queued; a path with a file there (any lstat result but ENOENT), a waiting or rendering job writing it (`DoorQueue.outputsInUse`, case-insensitive on Windows) or a racing submit gets 409 on `outputPath` with a message saying so and how to get a free name. Same code for HTTP and MCP (`submitOutsideRender`). Tests in `submit-reach.test.ts` (existing file, queued job, race).

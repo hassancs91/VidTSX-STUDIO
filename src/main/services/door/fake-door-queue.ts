@@ -41,6 +41,7 @@ export function fakeDoorQueue() {
       const i = waiting.findIndex((j) => j.id === id);
       return i < 0 ? null : i + 1;
     },
+    outputsInUse: () => jobs.filter((j) => j.status === 'queued' || j.status === 'rendering').map((j) => j.outputPath),
     waitingOutside: () => jobs.filter((j) => j.status === 'queued' && j.source === 'outside').length,
     cancel: (id) => {
       const job = jobs.find((j) => j.id === id);

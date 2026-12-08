@@ -9,6 +9,7 @@ import type { RenderQueueJob, RenderQueueSubmitRequest } from '../../../shared/i
 import { checkDoorSubmit, type DoorSubmit } from './submit-check';
 import { compositionIn, readCompositionFile, type CompositionCheck } from './composition-file';
 import { checkOutputPath } from './output-path';
+import { claimOutputPath, OUTPUT_TAKEN } from './output-claim';
 import type { DoorQueue } from './door-queue';
 
 export interface SubmitDeps {
@@ -34,6 +35,23 @@ export async function submitOutsideRender(body: unknown, callerName: string, dep
   const folders = await deps.folders();
   const output = checkOutputPath(submit.outputPath, submit.codec, folders);
   if (!output.ok) return fail('outputPath', output.error);
+  // A named path is held from here until its job is queued (T124).
+  const release = output.path ? await claimOutputPath(output.path, deps.queue) : () => {};
+  if (!release) return fail('outputPath', OUTPUT_TAKEN, 409);
+  try {
+    return await queueChecked(submit, output.path, folders, callerName, deps);
+  } finally {
+    release();
+  }
+}
+
+async function queueChecked(
+  submit: DoorSubmit,
+  outputPath: string | undefined,
+  folders: { outside: string; allowed: string[] },
+  callerName: string,
+  deps: SubmitDeps,
+): Promise<SubmitOutcome> {
 
   let filePath: string;
   let composition: CompositionCheck;
@@ -51,7 +69,7 @@ export async function submitOutsideRender(body: unknown, callerName: string, dep
   }
   if (!composition.ok) return fail(composition.field, composition.error);
 
-  await fs.mkdir(output.path ? path.dirname(output.path) : folders.outside, { recursive: true });
+  await fs.mkdir(outputPath ? path.dirname(outputPath) : folders.outside, { recursive: true });
   const req: RenderQueueSubmitRequest = {
     filePath,
     fileName: path.basename(filePath),
@@ -61,7 +79,7 @@ export async function submitOutsideRender(body: unknown, callerName: string, dep
     height: composition.config.height,
     fps: composition.config.fps,
     source: 'outside',
-    ...(output.path ? { outputPath: output.path } : {}),
+    ...(outputPath ? { outputPath } : {}),
     ...(submit.props ? { inputProps: submit.props } : {}),
     ...(submit.crf !== undefined ? { crf: submit.crf } : {}),
     ...(submit.scale !== undefined ? { scale: submit.scale } : {}),

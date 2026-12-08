@@ -36,10 +36,32 @@ describe('door submit stays on the box (T123)', () => {
 });
 
 describe('door submit never replaces an existing file (T124)', () => {
-  it.fails('does not write over a file already at the named output path', async () => {
+  const shot = () => path.join(dir, 'shot.tsx');
+
+  it('does not write over a file already at the named output path', async () => {
     const existing = path.join(dir, 'outside', 'keep.mp4');
-    writeFileSync(existing, 'someone else\'s render');
-    const outcome = await submitOutsideRender({ filePath: path.join(dir, 'shot.tsx'), outputPath: 'keep.mp4' }, 'test', deps());
+    writeFileSync(existing, "someone else's render");
+    const outcome = await submitOutsideRender({ filePath: shot(), outputPath: 'keep.mp4' }, 'test', deps());
     expect(outcome.ok && path.resolve(outcome.job.outputPath).toLowerCase() === existing.toLowerCase()).toBe(false);
+    expect(outcome).toMatchObject({ ok: false, status: 409, field: 'outputPath' });
+  });
+
+  it('refuses a path a waiting job will write, and takes a free one', async () => {
+    const d = deps();
+    const first = await submitOutsideRender({ filePath: shot(), outputPath: 'mine.mp4' }, 'a', d);
+    expect(first.ok).toBe(true);
+    const second = await submitOutsideRender({ filePath: shot(), outputPath: 'MINE.mp4' }, 'b', d);
+    expect(second).toMatchObject({ ok: false, status: 409, field: 'outputPath' });
+    if (!second.ok) expect(second.error).toContain('already exists or another job is writing');
+  });
+
+  it('lets only one of two submits racing for the same free path through', async () => {
+    const d = deps();
+    const both = await Promise.all([
+      submitOutsideRender({ filePath: shot(), outputPath: 'race.mp4' }, 'a', d),
+      submitOutsideRender({ filePath: shot(), outputPath: 'race.mp4' }, 'b', d),
+    ]);
+    expect(both.filter((o) => o.ok)).toHaveLength(1);
+    expect(both.filter((o) => !o.ok && o.status === 409)).toHaveLength(1);
   });
 });
