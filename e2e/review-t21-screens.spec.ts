@@ -61,7 +61,6 @@ async function withApp(name: string, body: (app: ElectronApplication, page: Page
 }
 
 test('T110: at the smallest window a waiting Queue row keeps its file name readable and its label line clear of the priority box', async () => {
-  test.fail(); // T110: today the name is ~30-55 px wide ("revi…") and "MP4 / 360p" runs under the priority box.
   test.setTimeout(240_000);
   await withApp('row', async (app, page, profile) => {
     const tsx = join(profile, 'review-t21.tsx');

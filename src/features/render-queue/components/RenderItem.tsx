@@ -136,7 +136,8 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
       data-render-status={job.status}
       data-render-paused={job.runPaused ? 'true' : undefined}
     >
-      <div className="flex items-center gap-3 px-3 py-2.5">
+      {/* Below lg: two lines, notice/bar/status/actions under the name (T110) */}
+      <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-1.5 px-3 py-2.5">
         {/* Expand toggle */}
         <button
           onClick={() => setExpanded((v) => !v)}
@@ -162,7 +163,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
           <div className="text-[12px] font-semibold text-text-primary truncate">
             {job.fileName}
           </div>
-          <div className="flex items-center gap-2 font-mono text-[10px] text-text-dim">
+          <div className="flex flex-wrap items-center gap-x-2 font-mono text-[10px] text-text-dim [&>span]:whitespace-nowrap">
             <span data-render-source>{sourceLabel(job)}</span>
             <span className="text-text-ghost">/</span>
             <span data-render-lane title="Light jobs (stills) run beside the renders, with their own limit">{laneLabel(job)}</span>
@@ -186,7 +187,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
             )}
           </div>
           {job.status === 'queued' && waitReasonLabel(job.waitReason, job.waitDrive) && (
-            <div className="text-[10px] text-text-secondary truncate" data-render-wait={job.waitReason}>
+            <div className="text-[10px] text-text-secondary break-words" data-render-wait={job.waitReason}>
               {waitReasonLabel(job.waitReason, job.waitDrive)}
             </div>
           )}
@@ -194,6 +195,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
 
         {job.status === 'queued' && <QueueOrderControls job={job} onMove={onMove} onPriority={onPriority} />}
 
+        <div className="flex items-center justify-end gap-3 basis-full min-w-0 lg:contents">
         {/* Engine notice — the full text on hover and in the details panel */}
         {note && (
           <span
@@ -264,6 +266,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
               </button>
             </>
           )}
+        </div>
         </div>
       </div>
 
