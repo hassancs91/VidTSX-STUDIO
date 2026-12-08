@@ -63,6 +63,10 @@ async function ntCall(fn: 'NtSuspendProcess' | 'NtResumeProcess', pids: number[]
     `foreach ($id in @(${safe.join(',')})) {`,
     `  try { $p = Get-Process -Id $id -ErrorAction Stop; if ([VidTsxPause.Nt]::${fn}($p.Handle) -eq 0) { "$id" } } catch { }`,
     '}',
+    // A pid that ended since the listing leaves $? false after its caught
+    // error; without this the call exits 1 although the live pids were
+    // reached (T105).
+    'exit 0',
   ].join('\n');
   const out = await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script]);
   return out.split(/\r?\n/).map((l) => Number(l.trim())).filter(isPid);
@@ -86,7 +90,15 @@ export function createProcessSuspender(list: () => Promise<ProcRow[]> = listAll)
     async suspendTrees(roots, skip) {
       const pids = treeBelow(await list(), roots).filter((pid) => !skip.has(pid) && pid !== process.pid);
       if (pids.length === 0) return [];
-      return process.platform === 'win32' ? ntCall('NtSuspendProcess', pids) : signal(pids, 'SIGSTOP');
+      if (process.platform !== 'win32') return signal(pids, 'SIGSTOP');
+      try {
+        return await ntCall('NtSuspendProcess', pids);
+      } catch (err) {
+        // The call failed part-way: a pid it reached stays suspended unless
+        // resumed here (none was suspended before: `skip` held those).
+        await ntCall('NtResumeProcess', pids).catch(() => undefined);
+        throw err;
+      }
     },
     async resume(pids) {
       if (pids.length === 0) return;

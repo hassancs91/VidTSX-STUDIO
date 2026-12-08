@@ -85,10 +85,12 @@ export function createJobPauser(opts: JobPauserOptions): JobPauser {
           const now = await suspendMore(jobId, s);
           opts.log?.info('Render processes suspended', { jobId, pids: now });
         } catch (err) {
-          // Undo whatever part of the pause went through.
+          // Undo whatever part of the pause went through. A failed call never
+          // says which pids it reached, so the job's own processes are resumed
+          // too (resuming a process that runs changes nothing). T105.
           s.paused = false;
           opts.onHeld?.(jobId, false);
-          const back = [...s.suspended];
+          const back = [...new Set([...s.suspended, ...s.roots])];
           s.suspended.clear();
           await opts.suspender.resume(back).catch(() => undefined);
           throw err;

@@ -11,7 +11,7 @@ Found by review T21 (worker 33, 2026-12-08), code read and measurement on the de
 A pid that has ended never makes the whole suspend or resume fail, and the call reports exactly the pids it reached. A pause that does fail leaves no process suspended: everything the failed call reached is resumed. The `JobPauser.pause` contract ("throws when that failed; nothing stays suspended") holds.
 
 ## Done when
-- [ ] Suspending a tree whose last listed process has ended reports the live pids it suspended (Windows test with a real process).
-- [ ] A pause whose suspend fails part-way leaves no process suspended.
+- [x] Suspending a tree whose last listed process has ended reports the live pids it suspended (Windows test with a real process).
+- [x] A pause whose suspend fails part-way leaves no process suspended.
 - [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
 - [ ] The expected-failure marks on "suspending a tree whose last listed process has just ended still reports the live ones it suspended" and "a pause whose suspend call fails part-way leaves no process suspended" (`src/main/services/render-queue/pause-m3-review.test.ts`) are removed, and the tests pass.

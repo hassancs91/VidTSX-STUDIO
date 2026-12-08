@@ -45,7 +45,7 @@ function startIdleNode(): childProcess.ChildProcess {
 }
 
 describe('review T21: pausing a running render', () => {
-  it.runIf(isWindows).fails('suspending a tree whose last listed process has just ended still reports the live ones it suspended', async () => {
+  it.runIf(isWindows)('suspending a tree whose last listed process has just ended still reports the live ones it suspended', async () => {
     const child = startIdleNode();
     const pid = child.pid as number;
     // The listing still shows a helper (pid 999_999, under the child) that has since ended.
@@ -62,7 +62,7 @@ describe('review T21: pausing a running render', () => {
     }
   }, 20_000);
 
-  it.fails('a pause whose suspend call fails part-way leaves no process suspended', async () => {
+  it('a pause whose suspend call fails part-way leaves no process suspended', async () => {
     // A suspender that reached pid 10 and then failed on the call as a whole
     // (what process-suspend does when its last pid is gone).
     const suspended = new Set<number>();
