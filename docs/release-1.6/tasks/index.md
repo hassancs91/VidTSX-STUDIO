@@ -44,7 +44,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T24 | Close to the tray                                        | M4        | build  | T21                               | done   |                    |
 | T25 | Start with Windows                                       | M4        | build  | T24, T116                         | todo   | waits on T116 (packaged + real sign-in); code done, dev-proven |
 | T26 | Quit and updates while rendering                         | M4        | build  | T24                               | done   |                    |
-| T27 | Review milestone 4                                       | M4        | review | T22, T23, T24, T26                | todo   | reviews T25 as built (boxes 1-2 wait on T116) |
+| T27 | Review milestone 4                                       | M4        | review | T22, T23, T24, T26                | done   | reviews T25 as built (boxes 1-2 wait on T116) |
 | T28 | Turn the door on: port, token and refusals               | M5        | build  | T27                               | todo   |                    |
 | T29 | Submit a render by file path, and see the queue          | M5        | build  | T28                               | todo   |                    |
 | T30 | Submit TSX source instead of a file                      | M5        | build  | T29                               | todo   |                    |
@@ -134,3 +134,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T114 | TSX Creator waiting notice cut off at the smallest window | M3   | fix    | none                              | done   | review T21, low-medium; worker 36 ; fixed worker 37 |
 | T115 | Queue screen shows old rows as current when a re-read fails | M3    | fix    | none                              | done   | review T21, low; worker 36 ; fixed worker 37 |
 | T116 | Check Start with Windows on a real sign-in (packaged)    | M4        | you    | T24                               | skipped | Hasan asleep; Vagon or a PC where signing out is fine |
+| T117 | Quit/update words promise a restart attached work never gets | M4 | fix    | none                              | todo   | review T27, medium-low; worker 41 |
+| T118 | An unknown update failure shows its raw error text        | M4        | fix    | none                              | todo   | review T27, low; worker 41 |
+| T119 | User start lost while Windows starts the app minimized     | M4        | fix    | none                              | todo   | review T27, medium-low; worker 41 |
+| T120 | Uninstalling leaves the Start with Windows entry behind    | M4        | fix    | none                              | todo   | review T27, low; worker 41 |
