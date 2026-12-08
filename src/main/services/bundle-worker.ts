@@ -1,5 +1,6 @@
-import path from 'path';
 import { bundle } from '@remotion/bundler';
+import type { BundleConfine } from './bundle-confine';
+import { makeWebpackOverride } from './bundle-webpack-override';
 
 /**
  * Utility-process entry: runs @remotion/bundler's webpack compile off the main
@@ -25,6 +26,8 @@ export interface BundleWorkerRequest {
   /** Remotion's publicPath: the URL path the bundle is served under
    *  (`/bundles/<id>/`), baked into index.html and staticFile(). */
   publicPath: string;
+  /** Door source (T122): the bundle may read only these files and the app's packages. */
+  confine?: BundleConfine;
 }
 
 export type BundleWorkerReply =
@@ -52,24 +55,7 @@ async function run(request: BundleWorkerRequest): Promise<void> {
       // re-bundle 0.8 s), into node_modules/.cache in dev and into the install
       // folder (`<resources>/.cache`) in a packaged app.
       enableCaching: false,
-      webpackOverride: (config) => {
-        config.resolve = config.resolve || {};
-        config.resolve.modules = [
-          ...(config.resolve.modules || ['node_modules']),
-          path.join(request.appPath, 'node_modules'),
-        ];
-        // App-source path aliases, mirroring electron.vite.config — let
-        // generated render entries resolve app `@shared/...`/`@features/...`
-        // imports. Harmless for Creator user-TSX bundling — user code never
-        // uses these prefixes, so nothing else resolves differently.
-        config.resolve.alias = {
-          ...(config.resolve.alias || {}),
-          '@shared': path.join(request.appPath, 'src', 'shared'),
-          '@features': path.join(request.appPath, 'src', 'features'),
-          '@renderer': path.join(request.appPath, 'src', 'renderer'),
-        };
-        return config;
-      },
+      webpackOverride: makeWebpackOverride({ appPath: request.appPath, confine: request.confine }),
       onProgress: (percent) => reply({ type: 'progress', percent }),
     });
     reply({ type: 'done', bundlePath });

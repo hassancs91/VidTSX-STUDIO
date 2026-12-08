@@ -5,14 +5,19 @@ import * as esbuild from 'esbuild';
 
 export type CompileCheck = { ok: true } | { ok: false; error: string };
 
+/** The first esbuild error of a failed build or transform, in one plain line. */
+export function firstCompileError(err: unknown): string {
+  const first = (err as Partial<esbuild.TransformFailure> | undefined)?.errors?.[0];
+  if (!first) return 'The source does not compile.';
+  const place = first.location ? ` (line ${first.location.line}, column ${first.location.column + 1})` : '';
+  return `The source does not compile: ${first.text.slice(0, 300)}${place}`;
+}
+
 export async function compileSource(code: string): Promise<CompileCheck> {
   try {
     await esbuild.transform(code, { loader: 'tsx', jsx: 'automatic', logLevel: 'silent' });
     return { ok: true };
   } catch (err) {
-    const first = (err as Partial<esbuild.TransformFailure>).errors?.[0];
-    if (!first) return { ok: false, error: 'The source does not compile.' };
-    const place = first.location ? ` (line ${first.location.line}, column ${first.location.column + 1})` : '';
-    return { ok: false, error: `The source does not compile: ${first.text.slice(0, 300)}${place}` };
+    return { ok: false, error: firstCompileError(err) };
   }
 }

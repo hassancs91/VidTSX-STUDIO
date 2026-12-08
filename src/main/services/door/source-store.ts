@@ -85,7 +85,7 @@ export function createSourceStore(deps: SourceStoreDeps): SourceStore {
     owns,
     async store(submit) {
       const text = submit.source ?? '';
-      const badImport = badSourceImport(text);
+      const badImport = await badSourceImport(text);
       if (badImport) return { ok: false, field: 'source', error: badImport };
       const compiled = await compile(text);
       if (!compiled.ok) return { ok: false, field: 'source', error: compiled.error };

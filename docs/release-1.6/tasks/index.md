@@ -139,7 +139,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T119 | User start lost while Windows starts the app minimized     | M4        | fix    | none                              | done   | review T27, medium-low; worker 41 |
 | T120 | Uninstalling leaves the Start with Windows entry behind    | M4        | fix    | none                              | done   | review T27, low; worker 41 |
 | T121 | Render from a real Claude Code session over MCP          | M5        | you    | T34                               | skipped | Hasan asleep; needs a model call (no budget) |
-| T122 | Door source can still read files outside itself (import check) | M5    | fix    | none                              | todo   | review T35, high; worker 46 |
+| T122 | Door source can still read files outside itself (import check) | M5    | fix    | none                              | done   | review T35, high; worker 46 |
 | T123 | Door "filePath" takes a network (UNC) path                | M5        | fix    | none                              | todo   | review T35, medium; worker 46 |
 | T124 | A caller-named output path replaces an existing file      | M5        | fix    | none                              | todo   | review T35, low-medium; worker 46 |
 | T125 | The shown door token is black on the dark surface         | M5        | fix    | none                              | todo   | review T35, low-medium; worker 46 |

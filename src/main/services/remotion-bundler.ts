@@ -18,6 +18,7 @@ import { registerFontProxy } from './font-proxy';
 import { ASSET_ROOT_ROUTE, serveAssetRoot } from './asset-roots';
 import { ASSET_ROUTE_EXTENSIONS } from './asset-route-extensions';
 import { getAppRoot } from '../utils/paths';
+import { doorSourceConfine, isDoorSourceEntry } from './door-source-confine';
 import {
   BUNDLE_ROUTE,
   bundleIdFromUrl,
@@ -284,6 +285,8 @@ export async function bundleComposition(
     // For user TSX files that are just components, generate a wrapper
     let entryPoint = renderEntry;
     let wrapperPath: string | null = null;
+    // Door source (T122) may read only its own files and the app's packages.
+    const confineFiles = isDoorSourceEntry(entryFilePath) ? [entryFilePath, renderEntry] : null;
 
     if (!options?.skipWrapper) {
       // Construct tone audio URL if extraction was done
@@ -301,6 +304,7 @@ export async function bundleComposition(
       });
       wrapperPath = wrapper.wrapperPath;
       entryPoint = wrapperPath;
+      confineFiles?.push(wrapper.wrapperPath, wrapper.importedPath);
     }
 
     // Bundle the composition using the entry point
@@ -316,6 +320,7 @@ export async function bundleComposition(
           rootDir: getAppRoot(),
           appPath: app.getAppPath(),
           publicPath,
+          ...(confineFiles ? { confine: doorSourceConfine(confineFiles) } : {}),
         },
         options?.onProgress,
         options?.signal,
@@ -338,7 +343,8 @@ export async function bundleComposition(
       // aren't reliably on user PATH, and node_modules sits inside app.asar.
       // Re-throw so the real error surfaces to the UI instead of being masked by
       // a misleading "npm error could not determine executable to run".
-      if (app.isPackaged) {
+      // A confined bundle never falls back: the CLI would bundle it unconfined.
+      if (app.isPackaged || confineFiles) {
         throw bundleError;
       }
       bundlePath = await bundleWithCLI(entryPoint, outDir, publicPath);
