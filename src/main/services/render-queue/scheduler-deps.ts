@@ -39,6 +39,9 @@ export interface SchedulerDeps {
   cancelEngine(id: string): boolean;
   /** A fresh output path for a retried job. */
   freshOutputPath(job: RenderQueueJob): Promise<string>;
+  /** A retried job must wait for the user's yes again (T138: a command not
+   *  approved); without it a retried job never waits for an answer. */
+  retryNeedsApproval?(job: RenderQueueJob): Promise<boolean>;
   /** Told once per job that finished successfully (render history). */
   onDone?(job: RenderQueueJob): void;
   now(): number;

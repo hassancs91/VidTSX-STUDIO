@@ -29,7 +29,7 @@ import { runInQueue, type RunInQueueOptions } from './queued-work';
 import { cappedConcurrency } from './core-share';
 import { compareStartOrder, type PositionedJob } from './job-order';
 import { withClearedRows, type ClearedListener } from './cleared-rows';
-import { cancelCommand, runOwnCommandJob } from '../own-command';
+import { cancelCommand, commandGate, runOwnCommandJob } from '../own-command';
 
 const log = logEngine.createLogger('RenderQueue');
 const emitter = createWindowEmitter();
@@ -111,6 +111,12 @@ export function getRenderQueue(): RenderQueueScheduler {
         defaultJobOutputPath(job, await getOutputFolder()),
         takenOutputPaths(),
       ),
+    // A command not approved (any more) waits for the user's yes again (T138).
+    retryNeedsApproval: async (job) => {
+      if (!job.command) return false;
+      const gate = await commandGate(job.command);
+      return gate.ok && !gate.approved;
+    },
     onDone: recordHistory,
     freeSpace: readFreeSpace,
     pauseStore: queuePauseStore,

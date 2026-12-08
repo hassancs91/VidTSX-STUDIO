@@ -109,7 +109,7 @@ describe('runInQueue (T22/T23)', () => {
     expect(changed.map((j) => [j.status, j.error])).toEqual([['error', ATTACHED_GONE], ['error', ATTACHED_GONE]]);
     const store = memoryJobStore();
     store.put({ ...job, status: 'error' });
-    const result = await retryJob({ store, freshOutputPath: async () => 'x', retrying: new Set(), isRunning: () => false }, 'gone');
+    const result = await retryJob({ store, freshOutputPath: async () => 'x', retrying: new Set(), isRunning: () => false, now: () => 0 }, 'gone');
     expect(result).toEqual({ success: false, error: ATTACHED_NO_RETRY });
   });
 });

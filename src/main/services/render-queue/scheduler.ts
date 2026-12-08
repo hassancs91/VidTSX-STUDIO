@@ -173,8 +173,8 @@ export class RenderQueueScheduler {
 
   /** Try a failed or cancelled job again as a fresh attempt (T99, retry-job.ts). */
   async retry(id: string): Promise<QueueActionResult> {
-    const { store, freshOutputPath } = this.deps;
-    const result = await retryJob({ store, freshOutputPath, retrying: this.retrying, isRunning: (j) => this.running.has(j) }, id);
+    const { store, freshOutputPath, retryNeedsApproval, now } = this.deps;
+    const result = await retryJob({ store, freshOutputPath, needsApproval: retryNeedsApproval, now, retrying: this.retrying, isRunning: (j) => this.running.has(j) }, id);
     if (result.success) {
       this.changed();
       this.pump();

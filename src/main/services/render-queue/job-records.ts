@@ -32,8 +32,9 @@ export function finishedRecord(
   };
 }
 
-/** A failed or cancelled job made ready to run again from the start (T99). */
-export function retriedRecord(job: RenderQueueJob, outputPath: string): RenderQueueJob {
+/** A failed or cancelled job made ready to run again from the start (T99);
+ *  approvalAskedAt set = it waits for the user's yes from that time (T138). */
+export function retriedRecord(job: RenderQueueJob, outputPath: string, approvalAskedAt?: number): RenderQueueJob {
   return {
     ...job,
     status: 'queued',
@@ -48,6 +49,7 @@ export function retriedRecord(job: RenderQueueJob, outputPath: string): RenderQu
     startedAt: undefined,
     completedAt: undefined,
     outputPath,
+    approvalAskedAt,
   };
 }
 

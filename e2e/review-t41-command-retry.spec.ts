@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { launch, mainWindow, closeApp, callApi, listJobs } from './helpers/app';
 import { doorCall, openDoor, testPort } from './helpers/door';
 
-test.fail('T138: Retry on a refused command asks for approval again', async () => {
+test('T138: Retry on a refused command asks for approval again', async () => {
   test.setTimeout(120_000);
   const profile = mkdtempSync(join(tmpdir(), 'vidtsx-t138-'));
   const proj = join(profile, 'proj');
