@@ -9,7 +9,7 @@
 // main's esbuild 0.25.0 JS meets a 0.28.1 binary. This test reads the shipped
 // (non-dev) tree from package-lock.json: every packaged @esbuild/win32-x64 must
 // have esbuild's own version, or the binary main is pointed at can be the
-// wrong one. Expected failure until T140 lands.
+// wrong one. Fixed by T140 (esbuild pinned to Remotion's 0.28.1: one version ships).
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -19,7 +19,7 @@ const ROOT = resolve(__dirname, '..', '..');
 interface LockEntry { version?: string; dev?: boolean; devOptional?: boolean }
 
 describe('review T41: the packaged esbuild binary matches the esbuild main loads', () => {
-  it.fails('every shipped @esbuild/win32-x64 has the version of the shipped esbuild package', () => {
+  it('every shipped @esbuild/win32-x64 has the version of the shipped esbuild package', () => {
     const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8')) as { packages: Record<string, LockEntry> };
     const host = lock.packages['node_modules/esbuild']?.version;
     expect(host).toBeDefined();

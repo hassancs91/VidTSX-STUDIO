@@ -12,7 +12,7 @@
 import { randomBytes } from 'crypto';
 import * as esbuild from 'esbuild';
 import { isShippedPackage } from './shipped-packages';
-import { firstCompileError } from './source-compile';
+import { compileRefusal } from './source-compile';
 
 /** Webpack features that read files without an import statement. */
 const REACH_OUTS = [
@@ -37,7 +37,7 @@ const hasDotSegment = (spec: string) => spec.split('/').some((part) => part === 
 const shown = (spec: string) => spec.slice(0, 120);
 
 /** Every import the parsed source makes, and the reach-outs it uses. */
-async function readImports(code: string): Promise<{ ok: true; specs: string[]; reachOuts: string[] } | { ok: false; error: string }> {
+async function readImports(code: string): Promise<{ ok: true; specs: string[]; reachOuts: string[] } | { ok: false; error: string; status?: number }> {
   const nonce = randomBytes(6).toString('hex');
   const marker = (i: number) => `__vidtsx_reach_${nonce}_${i}__`;
   const define = Object.fromEntries(REACH_OUTS.map((name, i) => [name, marker(i)]));
@@ -68,14 +68,25 @@ async function readImports(code: string): Promise<{ ok: true; specs: string[]; r
     const out = result.outputFiles?.[0]?.text ?? '';
     return { ok: true, specs, reachOuts: REACH_OUTS.filter((_, i) => out.includes(marker(i))) };
   } catch (err) {
-    return { ok: false, error: firstCompileError(err) };
+    return compileRefusal(err, 'read imports');
   }
 }
 
 /** null when every import is allowed, else a message naming the first bad one. */
 export async function badSourceImport(code: string): Promise<string | null> {
+  return (await sourceImportRefusal(code))?.error ?? null;
+}
+
+/** null when every import is allowed, else the refusal: 400 for the source,
+ *  500 (status set) when the compiler itself did not run (T140). */
+export async function sourceImportRefusal(code: string): Promise<{ error: string; status?: number } | null> {
   const read = await readImports(code);
-  if (!read.ok) return read.error;
+  if (!read.ok) return { error: read.error, status: read.status };
+  const error = importError(read);
+  return error ? { error } : null;
+}
+
+function importError(read: { specs: string[]; reachOuts: string[] }): string | null {
   for (const spec of read.specs) {
     if (isFileLike(spec)) {
       return `The import "${shown(spec)}" points to another file. Source must be one self-contained file: put that code in it, and give media by URL.`;

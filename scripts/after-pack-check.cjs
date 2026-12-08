@@ -41,6 +41,7 @@ module.exports = async function afterPackCheck(context) {
   }
   console.log(`after-pack-check: ok, ${packages.length} builder-library packages unpacked`);
   await checkEmbeddingRuntime(context);
+  checkEsbuildPair(context);
 };
 
 function filesUnder(dir, base = dir) {
@@ -65,4 +66,26 @@ async function checkEmbeddingRuntime(context) {
     throw new Error(`after-pack-check: ${problems.length} embedding-runtime problem(s): ${problems.join('; ')}`);
   }
   console.log('after-pack-check: ok, library-search embedding runtime ships (transformers + onnxruntime-node + sharp)');
+}
+
+// T140: the main bundle points ESBUILD_BINARY_PATH at the unpacked
+// @esbuild/<platform>-<arch> binary by name, so the esbuild JS main loads and
+// that binary must be one version ("Host version ... does not match binary").
+function checkEsbuildPair(context) {
+  if (context.electronPlatformName !== 'win32') return;
+  const arch = { 0: 'ia32', 1: 'x64', 3: 'arm64' }[context.arch] ?? String(context.arch);
+  const modules = path.join(resourcesDir(context), 'app.asar.unpacked', 'node_modules');
+  const versionOf = (dir) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(modules, dir, 'package.json'), 'utf8')).version;
+    } catch {
+      return undefined;
+    }
+  };
+  const host = versionOf('esbuild');
+  const binary = versionOf(path.join('@esbuild', `win32-${arch}`));
+  if (!host || host !== binary) {
+    throw new Error(`after-pack-check: esbuild ${host ?? 'missing'} ships with @esbuild/win32-${arch} ${binary ?? 'missing'}; they must be one version (T140)`);
+  }
+  console.log(`after-pack-check: ok, esbuild ${host} ships with its own win32-${arch} binary`);
 }

@@ -157,4 +157,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T137 | An MCP caller cannot reach the file it rendered          | M6        | fix    | none                              | done   | review T41, medium-low; worker 55; done by worker 56 |
 | T138 | Retry on a refused command fails at once, never asks again | M6     | fix    | none                              | done   | review T41, low-medium; worker 55; done by worker 56 |
 | T139 | No automated accessibility scan runs in the check        | M6        | fix    | none                              | todo   | review T41, medium; worker 57 |
-| T140 | Packaged build: door TSX source submits fail (esbuild mismatch) | M6 | fix    | none                              | todo   | review T41, high; worker 57 |
+| T140 | Packaged build: door TSX source submits fail (esbuild mismatch) | M6 | fix    | none                              | done   | review T41, high; worker 57 |

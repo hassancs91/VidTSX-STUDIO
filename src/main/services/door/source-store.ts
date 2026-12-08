@@ -8,10 +8,10 @@ import fs from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
 import type { DoorSubmit } from './submit-check';
-import { badSourceImport } from './source-imports';
+import { sourceImportRefusal } from './source-imports';
 import { compileSource, type CompileCheck } from './source-compile';
 
-export type StoreOutcome = { ok: true; filePath: string; text: string } | { ok: false; field: string; error: string };
+export type StoreOutcome = { ok: true; filePath: string; text: string } | { ok: false; field: string; error: string; status?: number };
 
 export interface SourceStore {
   store(submit: DoorSubmit): Promise<StoreOutcome>;
@@ -85,10 +85,10 @@ export function createSourceStore(deps: SourceStoreDeps): SourceStore {
     owns,
     async store(submit) {
       const text = submit.source ?? '';
-      const badImport = await badSourceImport(text);
-      if (badImport) return { ok: false, field: 'source', error: badImport };
+      const badImport = await sourceImportRefusal(text);
+      if (badImport) return { ok: false, field: 'source', ...badImport };
       const compiled = await compile(text);
-      if (!compiled.ok) return { ok: false, field: 'source', error: compiled.error };
+      if (!compiled.ok) return { ok: false, field: 'source', error: compiled.error, status: compiled.status };
       const folder = deps.folder();
       const filePath = path.join(folder, storedSourceName(submit.sourceName));
       if (!owns(filePath)) return { ok: false, field: 'sourceName', error: '"sourceName" is not a usable name.' };

@@ -18,7 +18,7 @@ export interface SubmitDeps {
   folders: () => Promise<{ outside: string; allowed: string[] }>;
   /** Checks inline TSX source and stores it as a file (T30); absent = source refused.
    *  A compile error refuses the submit (400) with the compiler's first error. */
-  storeSource?: (submit: DoorSubmit) => Promise<{ ok: true; filePath: string; text: string } | { ok: false; field: string; error: string }>;
+  storeSource?: (submit: DoorSubmit) => Promise<{ ok: true; filePath: string; text: string } | { ok: false; field: string; error: string; status?: number }>;
 }
 
 export type SubmitOutcome =
@@ -61,7 +61,7 @@ async function queueChecked(
     composition = compositionIn(submit.source, submit.compositionId);
     if (!composition.ok) return fail(composition.field, composition.error);
     const stored = await deps.storeSource(submit);
-    if (!stored.ok) return fail(stored.field, stored.error);
+    if (!stored.ok) return fail(stored.field, stored.error, stored.status);
     filePath = stored.filePath;
   } else {
     filePath = path.resolve(submit.filePath as string);

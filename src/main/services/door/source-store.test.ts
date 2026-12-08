@@ -64,6 +64,13 @@ describe('source store', () => {
     expect(existsSync(folder)).toBe(false);
   });
 
+  it('passes on a compiler that did not run as a 500, not a compile refusal, and stores nothing (T140)', async () => {
+    const broken = createSourceStore({ folder: () => folder, compile: async () => ({ ok: false, error: 'compiler did not run', status: 500 }) });
+    const r = await broken.store(submit({}));
+    expect(r).toEqual({ ok: false, field: 'source', error: 'compiler did not run', status: 500 });
+    expect(existsSync(folder)).toBe(false);
+  });
+
   it('removes stored files on request and never a file outside its folder', async () => {
     const s = store();
     const a = await s.store(submit({}));
