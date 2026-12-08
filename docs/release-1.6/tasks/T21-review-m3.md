@@ -10,8 +10,8 @@ Queue options against plan step 2 and its gate: three queued jobs with the limit
 - [x] (Separation) Screen code, business rules and data access live in separate places, and the rules can be tested without the screen.
 - [x] (Structured logs) The app logs errors and key events with a time, a level and a message, and never logs a secret or a password.
 - [x] (Data modeling) Each kind of thing is stored once, related things are linked, and no fact is kept in two places that can disagree.
-- [ ] Every rule in CLAUDE.md's "Rules every change follows" holds for this milestone's work
-- [ ] (Screens) Each screen this milestone built was opened in the real app at 1440×900 and at the smallest window the app allows. Nothing overflows, overlaps or is cut off, the text is readable, it is clear what to do next, and its empty, loading and error states show.
+- [x] Every rule in CLAUDE.md's "Rules every change follows" holds for this milestone's work
+- [x] (Screens) Each screen this milestone built was opened in the real app at 1440×900 and at the smallest window the app allows. Nothing overflows, overlaps or is cut off, the text is readable, it is clear what to do next, and its empty, loading and error states show.
 
 ## Review (worker 33, 2026-12-08)
 Code read of every M3 commit (e6fc5152..fd20469b) in main, IPC, preload and the Queue / Settings screens, plus unit tests and one measurement of the Windows suspend call. Findings, as expected-failure tests in `src/main/services/render-queue/pause-m3-review.test.ts` and `scheduler-m3-review.test.ts`:
@@ -37,3 +37,6 @@ In the built app on 714b4101 (own throwaway profile and Studio root, Playwright 
 - T115 (low, Screen states rule): with rows shown, a failed re-read keeps the old rows (cancelled renders still say rendering / waiting, with Start now and Pause offered) and shows no error.
 Holding (plain tests): both notices show the reason and Start now at 1440x900, Studio's also at 800x600; the Queue screen's loading ("Loading the render queue...") and error state with Try again; the Settings row's loading, its error for a refused and for a thrown read (plain message, no thrown text), and Try again recovering it.
 Blocks: Data modeling holds after T106's fix (one paused mark wins). The "every rule" and Screens boxes stay open until T114 and T115 land (T110-T112 are fixed).
+
+## Boxes closed (worker 37, 2026-12-08)
+T114 (ba72cd7b) and T115 (a986824e) landed; with T105-T113 already fixed, every finding of this review is fixed. Their tests in `e2e/review-t21-notice-states.spec.ts` are plain passes (T114: Start now inside the preview tab bar at 800x600, checked by screenshot and a click there; 1440x900 keeps the one 36 px row. T115: the stale-list message shows, Try again clears it and the rows read "cancelled"). So the Screens box holds (every M3 screen at both sizes, with its empty, loading and error states) and the "every rule" box holds for M3's work (the serious axe hits worker 34 found are older app-wide items, not M3's). `npm run check`: every step passes except the dependency scan's known T93 tar ids.
