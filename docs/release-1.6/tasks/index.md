@@ -57,7 +57,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T37 | Approve a new command once                               | M6        | build  | T36                               | done   | worker 50          |
 | T38 | The Claude Code hook that sends renders to the box       | M6        | build  | T36                               | done   | worker 50          |
 | T39 | Install the hook and approve the first command           | M6        | you    | T37, T38                          | skipped | Hasan asleep; live hook install + first approval |
-| T40 | Review milestone 6                                       | M6        | review | T36, T37, T38                     | in-progress | worker 51: T128-T132; screens not yet opened |
+| T40 | Review milestone 6                                       | M6        | review | T36, T37, T38                     | done   | worker 51: T128-T132; worker 53: screens, T133-T136 |
 | T41 | Review the whole app against the plan                    | M6        | review | T40                               | todo   |                    |
 | T42 | Give the go for release 1.6.0                            | M6        | you    | T41                               | todo   |                    |
 | T43 | Release 1.6.0                                            | M6        | build  | T42                               | todo   |                    |
@@ -150,3 +150,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T130 | Command output kept with no limit (memory and disk)       | M6        | fix    | none                              | done   | review T40, medium; worker 51; done by worker 52 |
 | T131 | Render hook misses everyday rewordings                    | M6        | fix    | none                              | done   | review T40, low-medium; worker 51; done by worker 52 |
 | T132 | Approval prompt can switch command under the user's click | M6       | fix    | none                              | done   | review T40, low-medium; worker 51; done by worker 52 |
+| T133 | Approved command's "outputPath" hands any folder file to the door | M6 | fix    | none                              | todo   | review T40, medium-high; worker 53 |
+| T134 | Focus drops to the page when the shown ask goes away       | M6        | fix    | none                              | todo   | review T40, low-medium; worker 53 |
+| T135 | Approval prompt's terms and count are low contrast          | M6        | fix    | none                              | todo   | review T40, low; worker 53 |
+| T136 | Back to an ask read before makes Approve live at once        | M6        | fix    | none                              | todo   | review T40, low; worker 53 |
