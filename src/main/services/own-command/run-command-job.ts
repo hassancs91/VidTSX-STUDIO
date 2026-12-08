@@ -2,7 +2,7 @@
 // the program through the launcher (no shell, low priority, the slot's core
 // share as a CPU cap for the whole tree), its output into the job's log, a
 // percent it prints as progress, and the report when it ends. Cancel ends
-// the whole process tree.
+// the whole process tree. The log file and the kept tail are bounded (T130).
 
 import type { Writable } from 'stream';
 import type { RenderQueueJob } from '../../../shared/ipc/types';
@@ -11,7 +11,9 @@ import type { LaunchedCommand, LaunchSpec } from './launch-command';
 import type { GateResult } from './command-gate';
 import { NOT_APPROVED } from './command-gate';
 import { displayCommandLine } from './command-line';
-import { formatDuration, LogTail, percentIn } from './output-report';
+import { formatDuration, percentIn } from './output-report';
+import { LogTail } from './log-tail';
+import { boundedLog } from './bounded-log';
 
 export interface CommandJobDeps {
   gate(job: RenderQueueJob): Promise<GateResult>;
@@ -21,6 +23,8 @@ export interface CommandJobDeps {
   declaredOutput(file: string, folder: string): Promise<{ file: string; size: number } | null>;
   totalCores: number;
   now(): number;
+  /** The log file's size limit (bounded-log's MAX_LOG_BYTES when missing). */
+  maxLogBytes?: number;
 }
 
 const running = new Map<string, () => void>();
@@ -57,6 +61,7 @@ export async function runCommandJob(
   const log = deps.openLog(job.logPath);
   log.on('error', () => undefined); // A full disk must not crash the run; the tail is still kept.
   const tail = new LogTail();
+  const logOut = boundedLog(log, deps.maxLogBytes);
   const started = deps.now();
   log.write(`# ${new Date(started).toISOString()}  ${displayCommandLine(spec.program, spec.args)}\n# in ${gate.folder}\n`);
   sink.progress(0, 'rendering', 'Running the command');
@@ -64,7 +69,7 @@ export async function runCommandJob(
   const run = deps.launch({ programFile: gate.programFile, args: spec.args, cwd: gate.folder, cores: coreShare, totalCores: deps.totalCores });
   running.set(job.id, () => run.kill());
   const take = (chunk: Buffer) => {
-    log.write(chunk);
+    logOut.write(chunk);
     const text = chunk.toString('utf8');
     tail.push(text);
     const pct = percentIn(text);
@@ -90,11 +95,11 @@ export async function runCommandJob(
       message: tail.text(),
     };
   }
-  const output = spec.output ? await deps.declaredOutput(spec.output, gate.folder) : await deps.findOutput(gate.folder, started);
-  if (spec.output && !output) {
+  const made = spec.output ? await deps.declaredOutput(spec.output, gate.folder) : await deps.findOutput(gate.folder, started);
+  if (spec.output && !made) {
     return { success: false, error: `The command ended without writing "${spec.output}".`, message: tail.text() };
   }
   const tookText = `Took ${formatDuration(took)}.`;
-  if (!output) return { success: true, message: `${tookText} No new video file was found in its folder.` };
-  return { success: true, outputPath: output.file, fileSize: output.size, message: tookText };
+  if (!made) return { success: true, message: `${tookText} No new video file was found in its folder.` };
+  return { success: true, outputPath: made.file, fileSize: made.size, message: tookText };
 }

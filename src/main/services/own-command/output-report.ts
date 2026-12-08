@@ -1,13 +1,13 @@
 // What an own-command job reports when it ends (T36): the output file, its
 // size and the time taken on success; the exit code and the last lines of
-// its log on failure. A command that names no output file is read by looking
-// for the newest video file written in its folder while it ran.
+// its log on failure (kept by log-tail.ts). A command that names no output
+// file is read by looking for the newest video file written in its folder
+// while it ran.
 
 import fs from 'fs/promises';
 import path from 'path';
 import { isInside } from './folder-match';
 
-export const TAIL_LINES = 50;
 const MEDIA = new Set(['.mp4', '.mov', '.webm', '.mkv', '.m4v', '.avi', '.gif', '.webp']);
 const SKIP_DIRS = new Set(['node_modules', '.git']);
 const MAX_ENTRIES = 5000;
@@ -20,26 +20,6 @@ export function formatDuration(ms: number): string {
   const m = Math.floor(s / 60);
   if (m < 60) return `${m} min ${s % 60} s`;
   return `${Math.floor(m / 60)} h ${m % 60} min`;
-}
-
-/** Keeps the last `max` lines of a stream of text chunks. */
-export class LogTail {
-  private lines: string[] = [];
-  private partial = '';
-
-  constructor(private readonly max = TAIL_LINES) {}
-
-  push(chunk: string): void {
-    const parts = (this.partial + chunk).split(/\r?\n|\r/);
-    this.partial = parts.pop() ?? '';
-    this.lines.push(...parts);
-    if (this.lines.length > this.max) this.lines = this.lines.slice(-this.max);
-  }
-
-  text(): string {
-    const all = this.partial ? [...this.lines, this.partial] : this.lines;
-    return all.slice(-this.max).join('\n');
-  }
 }
 
 /** The last percent a line of output shows ("Rendered 40%"), or null. */

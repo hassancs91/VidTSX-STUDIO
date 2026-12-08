@@ -14,7 +14,7 @@ const job: RenderQueueJob = {
 };
 const okGate: GateResult = { ok: true, folder: 'C:\\p', programFile: 'C:\\n\\node.exe', approved: true, identity: { folder: 'C:\\p', program: 'C:\\n\\node.exe', lead: ['r.mjs'], script: 'C:\\p\\r.mjs', args: ['r.mjs'] } };
 
-function harness(opts: { lines?: string[]; code?: number | null; gate?: GateResult; found?: { file: string; size: number } | null; hang?: boolean } = {}) {
+function harness(opts: { lines?: string[]; chunks?: string[]; code?: number | null; gate?: GateResult; found?: { file: string; size: number } | null; hang?: boolean } = {}) {
   const logged: string[] = [];
   const log = new Writable({ write: (c, _e, cb) => (logged.push(String(c)), cb()) });
   const launched: LaunchSpec[] = [];
@@ -32,6 +32,7 @@ function harness(opts: { lines?: string[]; code?: number | null; gate?: GateResu
       kill.mockImplementation(() => end(null));
       setTimeout(() => {
         for (const l of opts.lines ?? []) stdout.write(`${l}\n`);
+        for (const c of opts.chunks ?? []) stdout.write(c);
         stderr.write('warn line\n');
         clock = 65_000;
         if (!opts.hang) setTimeout(() => end(opts.code ?? 0), 5);
@@ -69,6 +70,30 @@ describe('runCommandJob', () => {
     expect(tail[0]).toBe('line 31');
     expect(tail[49]).toBe('warn line');
     expect(h.logged.join('')).toContain('line 0');
+  });
+
+  it('stops the log file at its limit with a note, while the job still ends normally (T130)', async () => {
+    const limit = 64 * 1024;
+    // One endless line (2 MB, no line break) ...
+    const endless = harness({ chunks: Array.from({ length: 32 }, () => 'x'.repeat(64 * 1024)), code: 2 });
+    endless.deps.maxLogBytes = limit;
+    const a = await runCommandJob(job, endless.sink, () => false, 1, endless.deps);
+    expect(a).toMatchObject({ success: false, error: 'The command ended with exit code 2.' });
+    const logA = endless.logged.join('');
+    expect(logA.length).toBeLessThan(limit + 1024);
+    expect(logA).toContain('the log stops here');
+    expect(logA).toContain('# ended with exit code 2');
+    expect((a.message ?? '').length).toBeLessThan(10 * 1024);
+    // ... and many short lines: the run still reports its output file.
+    const many = harness({ lines: Array.from({ length: 20_000 }, (_, i) => `frame ${i} Rendered ${i % 100}%`) });
+    many.deps.maxLogBytes = limit;
+    const b = await runCommandJob(job, many.sink, () => false, 1, many.deps);
+    expect(b).toMatchObject({ success: true, outputPath: 'C:\\p\\out\\e01.mp4' });
+    const logB = many.logged.join('');
+    expect(logB.length).toBeLessThan(limit + 1024);
+    expect(logB).toContain('the log stops here');
+    expect(logB).toContain('# ended with exit code 0');
+    expect(many.sink.progress).toHaveBeenCalledWith(99, 'rendering');
   });
 
   it('cancel ends the process tree and the job reads as cancelled', async () => {
