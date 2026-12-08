@@ -9,5 +9,5 @@ Found by worker 53 (review T40), measured in the built app. The prompt's terms (
 Every enabled text in the approval prompt reaches at least 4.5:1 against its background (for example `text-text-secondary` for the terms and the count), at the same look otherwise.
 
 ## Done when
-- [ ] The terms and the count reach 4.5:1
-- [ ] The expected-failure mark on "T135: every text in the approval prompt has at least 4.5:1 contrast" (e2e/review-t40-screens.spec.ts) is removed, and the test passes.
+- [x] The terms and the count reach 4.5:1
+- [x] The expected-failure mark on "T135: every text in the approval prompt has at least 4.5:1 contrast" (e2e/review-t40-screens.spec.ts) is removed, and the test passes.

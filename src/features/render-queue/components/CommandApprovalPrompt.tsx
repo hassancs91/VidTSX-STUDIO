@@ -77,19 +77,19 @@ export function CommandApprovalPrompt() {
       <div className="flex items-center justify-between gap-2">
         <h2 id="command-ask-title" className="text-[13px] font-semibold text-text-primary">A command needs your approval</h2>
         {shown.gone ? (
-          <span className="text-[10px] text-text-dim">{asks.length} waiting</span>
+          <span className="text-[10px] text-text-secondary">{asks.length} waiting</span>
         ) : (
-          asks.length > 1 && <span className="text-[10px] text-text-dim">{shown.place} of {asks.length}</span>
+          asks.length > 1 && <span className="text-[10px] text-text-secondary">{shown.place} of {asks.length}</span>
         )}
       </div>
       <p className="text-[12px] text-text-secondary">
         {ask.callerName ? <strong className="text-text-primary">{ask.callerName}</strong> : 'An outside caller'} wants to run
       </p>
-      <code className={`block max-h-24 overflow-auto rounded-md border border-border bg-app-base px-2 py-1 font-mono text-[11px] break-all ${shown.gone ? 'text-text-dim line-through' : 'text-text-primary'}`} data-command-ask-line>
+      <code className={`block max-h-24 overflow-auto rounded-md border border-border bg-app-base px-2 py-1 font-mono text-[11px] break-all ${shown.gone ? 'text-text-secondary line-through' : 'text-text-primary'}`} data-command-ask-line>
         {ask.command}
       </code>
       <p className="text-[11px] text-text-secondary break-all">in {ask.folder}</p>
-      <p className="text-[11px] text-text-dim">
+      <p className="text-[11px] text-text-secondary">
         After a yes, only this exact command, with these same arguments in this folder, runs without asking. Any change
         asks again. Unanswered, it fails at {time(ask.expiresAt)}.
       </p>
