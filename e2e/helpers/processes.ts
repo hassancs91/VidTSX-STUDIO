@@ -68,3 +68,53 @@ export function descendantPriorities(rootPid: number, pattern: RegExp): Array<{ 
   }
   return found;
 }
+
+export interface RenderProcState {
+  pid: number;
+  name: string;
+  /** CPU seconds used so far. */
+  cpu: number;
+  /** Every thread is suspended (T20's pause). */
+  suspended: boolean;
+}
+
+const STATE_SCRIPT = (pids: number[]) => [
+  `foreach ($id in @(${pids.join(',')})) {`,
+  '  try {',
+  '    $p = Get-Process -Id $id -ErrorAction Stop',
+  "    $all = @($p.Threads).Count -gt 0 -and @($p.Threads | Where-Object { $_.WaitReason -ne 'Suspended' }).Count -eq 0",
+  '    "$($p.Id)|$($p.ProcessName)|$($p.TotalProcessorTime.TotalSeconds)|$all"',
+  '  } catch { }',
+  '}',
+  'exit 0',
+].join('\n');
+
+/** CPU use and suspended state of these processes (gone ones are left out). */
+export function processStates(pids: number[]): RenderProcState[] {
+  if (pids.length === 0) return [];
+  const out = execFileSync('powershell.exe', ['-NoProfile', '-Command', STATE_SCRIPT(pids)], { encoding: 'utf8' });
+  return out.split(/\r?\n/).filter(Boolean).map((line) => {
+    const [pid, name, cpu, all] = line.trim().split('|');
+    return { pid: Number(pid), name, cpu: Number(cpu.replace(',', '.')), suspended: all === 'True' };
+  });
+}
+
+/** Pids of the render processes (browser, ffmpeg, compositor) below `rootPid`. */
+export function renderPidsBelow(rootPid: number): number[] {
+  const procs = allProcesses();
+  const found: number[] = [];
+  const seen = new Set<number>([rootPid]);
+  let frontier = [rootPid];
+  while (frontier.length > 0) {
+    const next: number[] = [];
+    for (const p of procs) {
+      if (frontier.includes(p.ParentProcessId) && !seen.has(p.ProcessId)) {
+        seen.add(p.ProcessId);
+        if (/^(chrome-headless-shell|ffmpeg|ffprobe|remotion)\.exe$/i.test(p.Name)) found.push(p.ProcessId);
+        next.push(p.ProcessId);
+      }
+    }
+    frontier = next;
+  }
+  return found;
+}

@@ -51,6 +51,10 @@ export const renderApi = {
     ipcRenderer.invoke(IPC.RENDER_QUEUE_SET_PAUSED, data),
   renderQueueStartNow: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>
     ipcRenderer.invoke(IPC.RENDER_QUEUE_START_NOW, data),
+  renderQueuePauseJob: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_PAUSE_JOB, data),
+  renderQueueResumeJob: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>
+    ipcRenderer.invoke(IPC.RENDER_QUEUE_RESUME_JOB, data),
   renderQueueCancel: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>
     ipcRenderer.invoke(IPC.RENDER_QUEUE_CANCEL, data),
   renderQueueRetry: (data: RenderQueueJobRequest): Promise<RenderQueueActionResponse> =>

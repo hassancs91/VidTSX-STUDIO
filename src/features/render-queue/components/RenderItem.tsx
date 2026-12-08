@@ -4,6 +4,7 @@ import type { RenderJobPriority, RenderQueueJob } from '@shared/ipc/types';
 import { RenderProgress } from './RenderProgress';
 import { QueueOrderControls } from './QueueOrderControls';
 import { StartNowButton } from './StartNowButton';
+import { PauseRenderButton } from './PauseRenderButton';
 import { laneLabel, sourceLabel, waitReasonLabel } from '../services/job-labels';
 import { RenderItemDetails } from './RenderItemDetails';
 import { SyncCheckPanel } from './SyncCheckPanel';
@@ -94,6 +95,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
   const getStatusText = () => {
     switch (job.status) {
       case 'rendering': {
+        if (job.runPaused) return `Paused at ${clampPercent(progress)}%`;
         const phase = liveProgress?.phase;
         if (phase && phase !== 'rendering') {
           const label =
@@ -132,6 +134,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
       style={{ borderColor: 'var(--color-border)' }}
       data-render-job={job.id}
       data-render-status={job.status}
+      data-render-paused={job.runPaused ? 'true' : undefined}
     >
       <div className="flex items-center gap-3 px-3 py-2.5">
         {/* Expand toggle */}
@@ -219,6 +222,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
             so the bar and the status sit at the same x in every row state */}
         <div className="flex items-center justify-end gap-1.5 ml-2 min-w-[200px] shrink-0">
           {job.status === 'queued' && <StartNowButton job={job} />}
+          <PauseRenderButton job={job} />
           {(job.status === 'rendering' || job.status === 'queued') && (
             <Button variant="secondary" onClick={() => onCancel(job.id)}>
               Cancel

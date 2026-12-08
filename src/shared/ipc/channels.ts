@@ -69,6 +69,9 @@ export const IPC = {
   RENDER_QUEUE_SET_PAUSED: 'render:queue:set-paused',
   /** Start now (T19): in-app only; the door and agents have no such call. */
   RENDER_QUEUE_START_NOW: 'render:queue:start-now',
+  /** Pause / resume one running render (T20): in-app only. */
+  RENDER_QUEUE_PAUSE_JOB: 'render:queue:pause-job',
+  RENDER_QUEUE_RESUME_JOB: 'render:queue:resume-job',
   RENDER_QUEUE_CHANGED: 'render:queue:changed',
   RENDER_QUEUE_LIMITS_GET: 'render:queue:limits:get',
   RENDER_QUEUE_LIMITS_SET: 'render:queue:limits:set',

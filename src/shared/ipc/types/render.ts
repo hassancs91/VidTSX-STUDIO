@@ -180,6 +180,8 @@ export interface RenderQueueJob {
   kind?: RenderJobKind;
   /** A still: the frame it shows. */
   stillFrame?: number;
+  /** A rendering job that is paused (T20; worked out by main, never stored). */
+  runPaused?: boolean;
 }
 
 /** What a job makes: a video (heavy), or a still / builder probe (light, T15). */

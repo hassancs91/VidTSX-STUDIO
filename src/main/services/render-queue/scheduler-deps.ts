@@ -8,6 +8,11 @@ import type { QueueLimits } from './queue-limits';
 import type { PositionedJob, PositionSwap } from './job-order';
 import type { FreeSpaceReader } from './disk-guard';
 
+export interface QueueActionResult {
+  success: boolean;
+  error?: string;
+}
+
 export interface JobStoreLike {
   list(): PositionedJob[];
   get(id: string): RenderQueueJob | null;
@@ -41,6 +46,10 @@ export interface SchedulerDeps {
   freeSpace?: FreeSpaceReader;
   /** Where the queue's paused state survives a restart (T18); without it the queue starts unpaused. */
   pauseStore?: { read(): boolean; save(paused: boolean): void };
+  /** Suspend / resume a running job's processes (T20); without them a
+   *  running render cannot be paused. */
+  pauseEngine?(id: string): Promise<void>;
+  resumeEngine?(id: string): Promise<void>;
   /** Run fn after ms (default: an unref'd setTimeout). Rechecks held jobs. */
   later?(fn: () => void, ms: number): void;
   log?: { info(msg: string, meta?: Record<string, unknown>): void; error(msg: string, error?: unknown, meta?: Record<string, unknown>): void };

@@ -58,6 +58,9 @@ export interface StallGuardOptions {
   totalFrames?: number;
   settleGraceMs?: number;
   checkEveryMs?: number;
+  /** True while the render is paused on purpose (T20): the clock stops, and
+   *  starts again from the moment it is resumed. */
+  isHeld?: () => boolean;
 }
 
 export interface StallGuard {
@@ -97,6 +100,10 @@ export function createStallGuard(options: StallGuardOptions): StallGuard {
       );
       const stalled = new Promise<Outcome<T>>((resolve) => {
         interval = setInterval(() => {
+          if (options.isHeld?.()) {
+            lastActivity = Date.now();
+            return;
+          }
           const idleMs = Date.now() - lastActivity;
           if (idleMs >= options.stallAfterMs) resolve({ kind: 'stalled', idleMs });
         }, checkEveryMs);

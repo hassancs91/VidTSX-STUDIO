@@ -8,6 +8,7 @@ import { withBt709FilterTags } from './remotion-color-args';
 import { describeRenderError, offthreadRenderOptions, shouldRetryAfterStarvation } from './remotion-offthread-retry';
 import { resolveGpuBackend } from './gl-backend-probe';
 import { createStallGuard, stallAfterMsFor } from './render-stall-guard';
+import { currentJobId, isJobHeld } from './render-queue/job-context';
 import { x264PresetFor } from './render-encoder-preset';
 import type {
   RenderCodec,
@@ -284,9 +285,13 @@ export async function renderComposition(
 
     // A dead encoder can leave renderMedia() unsettled forever (A4): no new
     // frame for the per-frame timeout + 2 min → cancel and fail the job.
+    // The queue job this render belongs to (a Studio export's inner renders
+    // carry their own ids): while it is paused, the guard's clock stops (T20).
+    const queueJobId = currentJobId();
     const stallGuard = createStallGuard({
       stallAfterMs: stallAfterMsFor(PER_FRAME_TIMEOUT_MS),
       cancel,
+      isHeld: () => isJobHeld(queueJobId),
       totalFrames: options.frameRange ? options.frameRange[1] - options.frameRange[0] + 1 : totalFrames,
     });
 

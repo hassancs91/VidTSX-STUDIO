@@ -12,7 +12,7 @@ import { coreShare } from './core-share';
 import { LiveProgressBook } from './live-progress';
 import { nextToStart } from './job-order';
 import { moveJob, setJobPriority, type OrderingResult } from './queue-ordering';
-import { cancelledRecord, putBackRecord, retriedRecord } from './job-records';
+import { cancelledRecord, putBackRecord } from './job-records';
 import { recordEnding } from './job-ending';
 import { forceDecision } from './force-rules';
 import { RunningSlots } from './run-slots';
@@ -20,15 +20,11 @@ import { LANES, laneLimit, laneOf } from './job-lane';
 import { jobSink } from './job-sink';
 import { DiskGuard } from './disk-guard';
 import { WaitReasons } from './wait-reasons';
-import type { SchedulerDeps, RunSlot } from './scheduler-deps';
-export type { JobStoreLike, SchedulerDeps, RunSlot } from './scheduler-deps';
+import { PauseCommands } from './pause-commands';
+import { NOT_FOUND, retryJob } from './retry-job';
+import type { SchedulerDeps, RunSlot, QueueActionResult } from './scheduler-deps';
+export type { JobStoreLike, SchedulerDeps, RunSlot, QueueActionResult } from './scheduler-deps';
 
-export interface QueueActionResult {
-  success: boolean;
-  error?: string;
-}
-
-const NOT_FOUND = 'This render is no longer in the queue.';
 /** How often jobs held by a nearly full drive look again (T16). */
 export const DISK_RECHECK_MS = 10_000;
 
@@ -46,10 +42,13 @@ export class RenderQueueScheduler {
   private readonly waits = new WaitReasons();
   private readonly disk: DiskGuard | null;
   private recheckPending = false;
+  private readonly pausing: PauseCommands;
 
   constructor(private readonly deps: SchedulerDeps) {
     this.disk = deps.freeSpace ? new DiskGuard(deps.freeSpace, deps.log) : null;
     this.waits.paused = deps.pauseStore?.read() ?? false;
+    const targets = { store: deps.store, running: this.running, log: deps.log, cancelEngine: deps.cancelEngine, changed: () => this.changed() };
+    this.pausing = new PauseCommands(targets, deps);
   }
 
   /** True while the queue is paused: nothing new starts (T18). */
@@ -79,10 +78,21 @@ export class RenderQueueScheduler {
     const decision = forceDecision(this.view(job), this.waits.diskDriveOf(id), this.running.has(id));
     if (decision.kind === 'refuse') return { success: false, error: decision.error };
     if (decision.kind === 'start') {
-      this.deps.log?.info('Render job started now by the user', { jobId: id, running: this.running.size, paused: this.paused });
+      // A forced render runs alone: the other heavy renders pause until it ends (T20).
+      const pausedOthers = laneOf(job) === 'heavy' ? this.pausing.pauseOthersFor(id) : 0;
+      this.deps.log?.info('Render job started now by the user', { jobId: id, running: this.running.size, paused: this.paused, pausedOthers });
       this.start(job, this.deps.limits?.() ?? DEFAULT_QUEUE_LIMITS);
     }
     return { success: true };
+  }
+
+  /** Pause / resume a running render (T20, pause-commands.ts). */
+  pauseJob(id: string): Promise<QueueActionResult> {
+    return this.pausing.pause(id);
+  }
+
+  resumeJob(id: string): Promise<QueueActionResult> {
+    return this.pausing.resume(id);
   }
 
   /** Every job, with live progress folded into rendering rows (main only;
@@ -117,7 +127,7 @@ export class RenderQueueScheduler {
 
   /** A row as the screen sees it: live progress, and why a waiting job waits. */
   private view(job: RenderQueueJob): RenderQueueJob {
-    return this.waits.view(this.live.withLive(job));
+    return this.pausing.pauses.view(this.waits.view(this.live.withLive(job)));
   }
 
   /** Add a job (already validated, with its id and output path) and start it if the queue is idle. */
@@ -139,43 +149,23 @@ export class RenderQueueScheduler {
     const slot = this.running.get(id);
     if (slot) {
       slot.cancelled = true;
-      this.deps.cancelEngine(id);
+      // A suspended render cannot hear its cancel: resume it first (T20).
+      this.pausing.cancelRunning(id);
     }
     this.deps.log?.info('Render job cancelled', { jobId: id, wasRunning: Boolean(slot) });
     this.changed();
     return { success: true };
   }
 
-  /** Try a failed or cancelled job again as a fresh attempt (T99): its
-   *  restart count starts at 0, and a second Retry of a row already waiting
-   *  or rendering (a double click) is refused and changes nothing. */
+  /** Try a failed or cancelled job again as a fresh attempt (T99, retry-job.ts). */
   async retry(id: string): Promise<QueueActionResult> {
-    const refused = this.retryRefusal(id);
-    if (refused) return refused;
-    this.retrying.add(id);
-    let outputPath: string;
-    try {
-      outputPath = await this.deps.freshOutputPath(this.deps.store.get(id) as RenderQueueJob);
-    } finally {
-      this.retrying.delete(id);
+    const { store, freshOutputPath } = this.deps;
+    const result = await retryJob({ store, freshOutputPath, retrying: this.retrying, isRunning: (j) => this.running.has(j) }, id);
+    if (result.success) {
+      this.changed();
+      this.pump();
     }
-    // Read again after the wait: the row may have been cleared meanwhile.
-    const job = this.deps.store.get(id);
-    if (!job) return { success: false, error: NOT_FOUND };
-    this.deps.store.put(retriedRecord(job, outputPath));
-    this.changed();
-    this.pump();
-    return { success: true };
-  }
-
-  private retryRefusal(id: string): QueueActionResult | null {
-    const job = this.deps.store.get(id);
-    if (!job) return { success: false, error: NOT_FOUND };
-    if (this.retrying.has(id) || (job.status !== 'error' && job.status !== 'cancelled')) {
-      return { success: false, error: 'Only a failed or cancelled render can be tried again.' };
-    }
-    if (this.running.has(id)) return { success: false, error: 'This render is still stopping. Try again in a moment.' };
-    return null;
+    return result;
   }
 
   /** Remove finished rows. Their output files stay where they are. */
@@ -199,8 +189,11 @@ export class RenderQueueScheduler {
       if (job) this.deps.store.put(putBackRecord(job));
       const slot = this.running.get(id);
       if (slot) slot.cancelled = true;
-      this.deps.cancelEngine(id);
     }
+    // A suspended render cannot hear its cancel, and must never be left
+    // suspended behind the app (T20): resume every paused one first.
+    if (this.pausing.pauses.ids().length > 0) await this.pausing.resumeAll();
+    for (const id of ids) this.deps.cancelEngine(id);
     if (ids.length > 0) this.deps.log?.info('Render jobs put back to waiting for the quit', { jobs: ids.length });
     await this.idle();
     return ids.length;
@@ -251,7 +244,7 @@ export class RenderQueueScheduler {
     this.running.set(job.id, slot);
     // Heavy renders share the cores; a still renders one frame and takes none.
     const total = this.deps.totalCores;
-    const share = total && lane === 'heavy' ? coreShare(total, limits.coresFree, this.running.count('heavy')) : undefined;
+    const share = total && lane === 'heavy' ? coreShare(total, limits.coresFree, this.pausing.activeHeavyCount()) : undefined;
     this.deps.log?.info('Render job started', { jobId: job.id, lane, coreShare: share, running: this.running.size });
     this.deps.onRunningCount?.(this.running.size);
     this.changed();
@@ -267,8 +260,25 @@ export class RenderQueueScheduler {
     }
     this.running.delete(job.id);
     this.deps.onRunningCount?.(this.running.size);
-    this.finish(job.id, outcome);
+    // Renders this one paused by Start now go on (T20).
+    this.pausing.resumePausedBy(job.id);
+    if (!outcome.success && !slot.cancelled && !this.stopping && this.pausing.pauses.takeCasualty(job.id)) this.putBackCasualty(job.id, outcome);
+    else {
+      this.pausing.pauses.forget(job.id);
+      this.finish(job.id, outcome);
+    }
     this.pump();
+  }
+
+  /** Failed while paused or just after a resume: most likely Remotion's frame
+   *  timeout, which counted through the pause. Back to waiting, once (T20). */
+  private putBackCasualty(id: string, outcome: RenderJobOutcome): void {
+    this.live.end(id);
+    this.pausing.pauses.forget(id, true);
+    const job = this.deps.store.get(id);
+    if (job) this.deps.store.put(putBackRecord(job));
+    this.deps.log?.info('Render failed right after a pause; put back to waiting to run again', { jobId: id, error: outcome.error });
+    this.changed();
   }
 
   private finish(id: string, outcome: RenderJobOutcome): void {

@@ -42,6 +42,9 @@ interface RenderQueueContextValue {
   setJobPriority: (id: string, priority: RenderJobPriority) => Promise<void>;
   /** Start now (T19): a waiting job starts at once, over the limit and on a paused queue. */
   startJobNow: (id: string) => Promise<void>;
+  /** Pause / resume one running render (T20). */
+  pauseJob: (id: string) => Promise<void>;
+  resumeJob: (id: string) => Promise<void>;
   clearCompleted: () => void;
   openFile: (outputPath: string) => Promise<void>;
   openFolder: (outputPath: string) => Promise<void>;
@@ -183,6 +186,10 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
     command(() => window.api.renderQueueSetPriority({ id, priority }), 'Could not change the priority. See the log for details.'), [command]);
   const startJobNow = useCallback((id: string) =>
     command(() => window.api.renderQueueStartNow({ id }), 'Could not start the render now. See the log for details.'), [command]);
+  const pauseJob = useCallback((id: string) =>
+    command(() => window.api.renderQueuePauseJob({ id }), 'Could not pause the render. See the log for details.'), [command]);
+  const resumeJob = useCallback((id: string) =>
+    command(() => window.api.renderQueueResumeJob({ id }), 'Could not resume the render. See the log for details.'), [command]);
   const setPaused = useCallback((next: boolean) =>
     command(
       () => window.api.renderQueueSetPaused({ paused: next }),
@@ -227,6 +234,8 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
     moveJob,
     setJobPriority,
     startJobNow,
+    pauseJob,
+    resumeJob,
     clearCompleted,
     openFile,
     openFolder,

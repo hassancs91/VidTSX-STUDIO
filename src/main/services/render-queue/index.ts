@@ -21,12 +21,26 @@ import { createPriorityLowering } from './lower-priority';
 import type { QueueLimits } from './queue-limits';
 import { readFreeSpace } from './free-space';
 import { queuePauseStore } from './queue-pause-store';
+import { runInJob, setJobHeld, trackJobSpawns } from './job-context';
+import { createJobPauser } from './job-pauser';
+import { createProcessSuspender } from './process-suspend';
 
 const log = logEngine.createLogger('RenderQueue');
 const emitter = createWindowEmitter();
 let scheduler: RenderQueueScheduler | null = null;
 let submitting: Promise<void> = Promise.resolve();
 const renderPriority = createPriorityLowering({ rootPid: process.pid, log });
+// Pause a running render (T20): each job's processes are known by the spawns
+// made inside it, and only those are suspended.
+const pauser = createJobPauser({ suspender: createProcessSuspender(), onHeld: setJobHeld, log });
+
+async function runQueuedJob(job: RenderQueueJob, sink: Parameters<typeof runRenderJob>[2], isCancelled: () => boolean, coreShare?: number) {
+  try {
+    return await runInJob(job.id, () => runRenderJob(job.id, job, sink, isCancelled, coreShare));
+  } finally {
+    pauser.forget(job.id);
+  }
+}
 
 function recordHistory(job: RenderQueueJob): void {
   if (!job.filePath || !job.outputPath) return;
@@ -60,10 +74,13 @@ export function getRenderQueue(): RenderQueueScheduler {
   const outcome = recoverAfterRestart(store.list(), Date.now());
   for (const job of outcome.changed) store.put(job);
   if (outcome.changed.length > 0) log.info('Render queue recovered after a restart', { jobs: outcome.changed.length });
+  trackJobSpawns((jobId, pid) => pauser.noteSpawn(jobId, pid));
   scheduler = new RenderQueueScheduler({
     store,
     emit: emitter,
-    run: (job, sink, isCancelled, slot) => runRenderJob(job.id, job, sink, isCancelled, slot.coreShare),
+    run: (job, sink, isCancelled, slot) => runQueuedJob(job, sink, isCancelled, slot.coreShare),
+    pauseEngine: (id) => pauser.pause(id),
+    resumeEngine: (id) => pauser.resume(id),
     limits: readQueueLimits,
     totalCores: totalCores(),
     onRunningCount: (count) => renderPriority.setActive(count > 0),
