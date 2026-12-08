@@ -55,7 +55,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T35 | Review milestone 5                                       | M5        | review | T28, T29, T30, T31, T32, T33, T34 | done   | worker 46: T122-T126 |
 | T36 | Run a project's own render command as a job              | M6        | build  | T35                               | done   | worker 49          |
 | T37 | Approve a new command once                               | M6        | build  | T36                               | done   | worker 50          |
-| T38 | The Claude Code hook that sends renders to the box       | M6        | build  | T36                               | todo   |                    |
+| T38 | The Claude Code hook that sends renders to the box       | M6        | build  | T36                               | done   | worker 50          |
 | T39 | Install the hook and approve the first command           | M6        | you    | T37, T38                          | todo   |                    |
 | T40 | Review milestone 6                                       | M6        | review | T36, T37, T38, T39                | todo   |                    |
 | T41 | Review the whole app against the plan                    | M6        | review | T40                               | todo   |                    |
