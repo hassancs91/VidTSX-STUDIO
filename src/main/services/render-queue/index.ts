@@ -28,11 +28,13 @@ import { cancelAttached, runAttachedJob, type AttachedSlot, type AttachedSpec } 
 import { runInQueue, type RunInQueueOptions } from './queued-work';
 import { cappedConcurrency } from './core-share';
 import { compareStartOrder, type PositionedJob } from './job-order';
+import { withClearedRows, type ClearedListener } from './cleared-rows';
 
 const log = logEngine.createLogger('RenderQueue');
 const emitter = createWindowEmitter();
 let scheduler: RenderQueueScheduler | null = null;
 let submitting: Promise<void> = Promise.resolve();
+const clearedListeners = new Set<ClearedListener>();
 const renderPriority = createPriorityLowering({ rootPid: process.pid, log });
 // Pause a running render (T20): each job's processes are known by the spawns
 // made inside it, and only those are suspended.
@@ -79,7 +81,9 @@ export function getRenderQueue(): RenderQueueScheduler {
   if (scheduler) return scheduler;
   // Recovery runs once, before this process can start any job: run later, it
   // would mistake a render this run already started for one a dead app left.
-  const store = new RenderJobStore(getDb());
+  const store = withClearedRows(new RenderJobStore(getDb()), () => clearedListeners, (err) =>
+    log.error('A cleared-rows listener failed', err),
+  );
   const outcome = recoverAfterRestart(store.list(), Date.now());
   for (const job of outcome.changed) store.put(job);
   if (outcome.changed.length > 0) log.info('Render queue recovered after a restart', { jobs: outcome.changed.length });
@@ -115,6 +119,12 @@ export function getRenderQueue(): RenderQueueScheduler {
 /** Hear every queue event inside main (agent renders, tray, door). */
 export function subscribeRenderQueue(listener: QueueListener): () => void {
   return emitter.subscribe(listener);
+}
+
+/** Hear which rows "Clear finished" removed (the door's stored sources, T30). */
+export function onRowsCleared(listener: ClearedListener): () => void {
+  clearedListeners.add(listener);
+  return () => clearedListeners.delete(listener);
 }
 
 /** Run a feature's own render work as a queue job and wait for it (T22/T23):

@@ -292,3 +292,9 @@ export function getBuiltinTemplatesDir(): string {
 export function getTemplateWorkDir(): string {
   return path.join(app.getPath('userData'), 'template-work');
 }
+
+/** `{userData}/door-sources` — TSX source sent through the door (T30), stored
+ *  under generated names, away from the app's own files. */
+export function getDoorSourcesDir(): string {
+  return path.join(app.getPath('userData'), 'door-sources');
+}

@@ -9,11 +9,11 @@ A caller on another machine has no file on the box, so it can send the TSX sourc
 Path & upload safety
 
 ## Done when
-- [ ] A self-contained TSX source renders to a file
-- [ ] (Path & upload safety) The source is stored under a generated name in the box's own work folder, away from the app's source files, and a caller-given name containing `../` cannot escape that folder
-- [ ] Source that imports a relative file or a package the app does not ship fails with a message that names the import
-- [ ] Source that does not compile fails the job with the compiler's first error, not a stack trace
-- [ ] The stored source file is removed when the job's row is cleared
+- [x] A self-contained TSX source renders to a file
+- [x] (Path & upload safety) The source is stored under a generated name in the box's own work folder, away from the app's source files, and a caller-given name containing `../` cannot escape that folder
+- [x] Source that imports a relative file or a package the app does not ship fails with a message that names the import
+- [x] Source that does not compile fails the job with the compiler's first error, not a stack trace
+- [x] The stored source file is removed when the job's row is cleared
 
 ## How to test
 - Code tests: storage name and folder, the import check, the compile error path, cleanup.

@@ -9,6 +9,7 @@ import { createDoorApp } from './door-app';
 import { closeServer, listenOnLocalhost } from './door-listen';
 import { doorStore } from './door-store';
 import { doorRoutes } from './door-routes';
+import { watchStoredSources } from './door-sources';
 
 const log = logEngine.createLogger('Door');
 let controller: DoorController | null = null;
@@ -35,6 +36,11 @@ export function getDoor(): DoorController {
 
 /** At launch: open the door if the user left it on. */
 export async function startDoorAtLaunch(): Promise<void> {
+  try {
+    await watchStoredSources();
+  } catch (err) {
+    log.error('Could not tidy the stored door sources', err);
+  }
   try {
     const state = await getDoor().startAtLaunch();
     if (state.problem) log.warn('The door stayed off at launch', { port: state.port });

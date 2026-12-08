@@ -7,6 +7,7 @@ import { healthRoute } from './routes/health';
 import { rendersRoute } from './routes/renders';
 import { realDoorQueue, type DoorQueue } from './door-queue';
 import { doorFolders } from './door-folders';
+import { doorSourceStore } from './door-sources';
 
 let queue: Promise<DoorQueue> | null = null;
 const sharedQueue = (): Promise<DoorQueue> => (queue ??= realDoorQueue());
@@ -16,7 +17,11 @@ export function doorRoutes(): DoorRoute[] {
     healthRoute(() => app.getVersion()),
     rendersRoute({
       queue: sharedQueue,
-      submit: async () => ({ queue: await sharedQueue(), folders: doorFolders }),
+      submit: async () => ({
+        queue: await sharedQueue(),
+        folders: doorFolders,
+        storeSource: (submit) => doorSourceStore().store(submit),
+      }),
     }),
   ];
 }

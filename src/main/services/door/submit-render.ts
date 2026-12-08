@@ -15,7 +15,8 @@ export interface SubmitDeps {
   queue: DoorQueue;
   /** <output folder>/outside, and the step 6 allowed folders. */
   folders: () => Promise<{ outside: string; allowed: string[] }>;
-  /** Turns inline TSX source into a stored file (T30); absent = source refused. */
+  /** Checks inline TSX source and stores it as a file (T30); absent = source refused.
+   *  A compile error refuses the submit (400) with the compiler's first error. */
   storeSource?: (submit: DoorSubmit) => Promise<{ ok: true; filePath: string; text: string } | { ok: false; field: string; error: string }>;
 }
 
@@ -38,10 +39,12 @@ export async function submitOutsideRender(body: unknown, callerName: string, dep
   let composition: CompositionCheck;
   if (submit.source !== undefined) {
     if (!deps.storeSource) return fail('source', '"source" is not accepted yet.');
+    // The composition is checked before anything is stored.
+    composition = compositionIn(submit.source, submit.compositionId);
+    if (!composition.ok) return fail(composition.field, composition.error);
     const stored = await deps.storeSource(submit);
     if (!stored.ok) return fail(stored.field, stored.error);
     filePath = stored.filePath;
-    composition = compositionIn(stored.text, submit.compositionId);
   } else {
     filePath = path.resolve(submit.filePath as string);
     composition = await readCompositionFile(filePath, submit.compositionId);
