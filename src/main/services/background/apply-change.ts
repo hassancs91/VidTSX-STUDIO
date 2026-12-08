@@ -31,6 +31,11 @@ export function applyBackgroundChange(change: unknown, deps: ApplyChangeDeps): A
     deps.log.info(registered.registered ? 'Registered to start with Windows' : 'Start with Windows entry not registered', {
       startWithWindows: checked.settings.startWithWindows,
     });
+    if (!registered.confirmed) {
+      deps.log.error('Windows did not confirm the start-with-Windows change on read-back; the change is kept', undefined, {
+        startWithWindows: checked.settings.startWithWindows,
+      });
+    }
   }
   deps.write(checked.settings);
   deps.log.info('Background settings changed', { ...checked.settings });

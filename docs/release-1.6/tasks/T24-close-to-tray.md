@@ -26,4 +26,4 @@ None
 ## Proof (worker 39)
 - Code tests: `src/main/services/background/*.test.ts` (close decision per setting value, tray menu state text, once-only notice, tray controller incl. a tray that cannot be made), `src/main/ipc/background-handlers.test.ts`, `src/main/ipc/flush-guard.test.ts`.
 - App test (built dev app): `e2e/close-to-tray.spec.ts` - setting off quits; a tray forced to fail quits and logs the reason; setting on (turned on by keyboard in Settings): close hides, the render finishes hidden, tray pause/resume/open/quit, one notice over two closes, a second launch shows the hidden window and exits itself; the Settings row's loading and error states (forced) and Try again.
-- Packaged build: checked together with T25/T26 (see T26's proof), not separately.
+- Packaged build (worker 39, dist/win-unpacked on a throwaway profile, deleted after): with the setting on, closing the window during a render hid it, the render finished hidden, and a second launch (exit 0) showed the window. The tray menu itself is not clickable by a test on a packaged build (its test hook is unpackaged-only).
