@@ -41,6 +41,14 @@ export function fakeDoorQueue() {
       const i = waiting.findIndex((j) => j.id === id);
       return i < 0 ? null : i + 1;
     },
+    waitingOutside: () => jobs.filter((j) => j.status === 'queued' && j.source === 'outside').length,
+    cancel: (id) => {
+      const job = jobs.find((j) => j.id === id);
+      if (!job || ['done', 'error', 'cancelled'].includes(job.status)) return { success: false, error: 'Not cancellable.' };
+      job.status = 'cancelled';
+      for (const l of [...listeners]) l.changed?.();
+      return { success: true };
+    },
     subscribe: (listener) => {
       listeners.add(listener);
       return () => {

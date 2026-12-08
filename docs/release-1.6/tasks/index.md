@@ -49,7 +49,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T29 | Submit a render by file path, and see the queue          | M5        | build  | T28                               | done   |                    |
 | T30 | Submit TSX source instead of a file                      | M5        | build  | T29                               | done   |                    |
 | T31 | Wait for a job and follow its progress                   | M5        | build  | T29                               | done   |                    |
-| T32 | Cancel rights, safe retries and the waiting cap          | M5        | build  | T29                               | todo   |                    |
+| T32 | Cancel rights, safe retries and the waiting cap          | M5        | build  | T29                               | done   |                    |
 | T33 | Download a finished render                               | M5        | build  | T29                               | todo   |                    |
 | T34 | The MCP server and the Claude Code setup command         | M5        | build  | T29, T30, T31, T32, T33           | todo   |                    |
 | T35 | Review milestone 5                                       | M5        | review | T28, T29, T30, T31, T32, T33, T34 | todo   |                    |

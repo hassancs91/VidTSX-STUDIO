@@ -8,6 +8,7 @@ import { closeServer, listenOnLocalhost } from '../door-listen';
 import { rawRequest } from '../door-test-client';
 import { fakeDoorQueue } from '../fake-door-queue';
 import { rendersRoute } from './renders';
+import { memoryRequestIds } from '../request-ids';
 
 const TOKEN = 't'.repeat(43);
 let dir: string;
@@ -24,11 +25,12 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
 beforeEach(async () => {
   fake = fakeDoorQueue();
+  const requests = memoryRequestIds();
   const folders = async () => ({ outside: path.join(dir, 'outside'), allowed: [path.join(dir, 'allowed')] });
   const app = createDoorApp({
     getToken: () => TOKEN,
     log: quiet,
-    routes: [rendersRoute({ queue: async () => fake.queue, submit: async () => ({ queue: fake.queue, folders }) })],
+    routes: [rendersRoute({ queue: async () => fake.queue, submit: async () => ({ queue: fake.queue, folders, requests }) })],
   });
   const r = await listenOnLocalhost(app, 0);
   if (!r.ok) throw new Error(r.error);

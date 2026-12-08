@@ -11,6 +11,7 @@ import { rawRequest } from '../door-test-client';
 import { fakeDoorQueue } from '../fake-door-queue';
 import { createSourceStore } from '../source-store';
 import { rendersRoute } from './renders';
+import { memoryRequestIds } from '../request-ids';
 
 const TOKEN = 't'.repeat(43);
 const SHOT = `import React from 'react';
@@ -28,12 +29,13 @@ const stored = () => (existsSync(sourcesDir()) ? readdirSync(sourcesDir()) : [])
 beforeEach(async () => {
   dir = mkdtempSync(path.join(os.tmpdir(), 'door-source-'));
   fake = fakeDoorQueue();
+  const requests = memoryRequestIds();
   const sources = createSourceStore({ folder: sourcesDir });
   const folders = async () => ({ outside: path.join(dir, 'outside'), allowed: [] });
   const app = createDoorApp({
     getToken: () => TOKEN,
     log: { info: () => undefined, warn: () => undefined },
-    routes: [rendersRoute({ queue: async () => fake.queue, submit: async () => ({ queue: fake.queue, folders, storeSource: (s) => sources.store(s) }) })],
+    routes: [rendersRoute({ queue: async () => fake.queue, submit: async () => ({ queue: fake.queue, folders, storeSource: (s) => sources.store(s), requests }) })],
   });
   const r = await listenOnLocalhost(app, 0);
   if (!r.ok) throw new Error(r.error);

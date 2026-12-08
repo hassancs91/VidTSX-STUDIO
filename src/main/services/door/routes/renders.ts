@@ -1,7 +1,8 @@
 // POST /v1/renders (submit), GET /v1/renders/:id (status), GET /v1/renders
 // (one page of the whole queue) - T29. Ids are random UUIDs; an unknown one
 // gets 404. The submit reply's `place` is the job's place in the start order
-// (1 = next), or null when it already started.
+// (1 = next), or null when it already started. Repeats and the waiting cap:
+// submit-once.ts (T32).
 
 import type { Request, Response } from 'express';
 import type { DoorRoute } from '../door-app';
@@ -9,7 +10,7 @@ import { sendError } from '../door-guard';
 import { callerNameOf } from '../door-request-log';
 import { doorJob } from '../job-view';
 import type { DoorQueue } from '../door-queue';
-import { submitOutsideRender, type SubmitDeps } from '../submit-render';
+import { submitOnce, type SubmitOnceDeps } from '../submit-once';
 
 export const PAGE_DEFAULT = 50;
 export const PAGE_MAX = 100;
@@ -32,16 +33,21 @@ export function jobOr404(queue: DoorQueue, req: Request, res: Response) {
   return job;
 }
 
-export function rendersRoute(deps: { queue: () => Promise<DoorQueue>; submit: () => Promise<SubmitDeps> }): DoorRoute {
+export function rendersRoute(deps: { queue: () => Promise<DoorQueue>; submit: () => Promise<SubmitOnceDeps> }): DoorRoute {
   return (v1) => {
     v1.post('/renders', async (req, res, next) => {
       try {
-        const outcome = await submitOutsideRender(req.body, callerNameOf(req), await deps.submit());
+        const outcome = await submitOnce(req.body, callerNameOf(req), await deps.submit());
         if (!outcome.ok) {
           res.status(outcome.status).json({ error: outcome.error, field: outcome.field });
           return;
         }
         res.locals.jobId = outcome.job.id;
+        // A repeated request id: the job it made the first time (200, not a new 202).
+        if ('repeated' in outcome) {
+          res.status(200).json({ job: doorJob(outcome.job), place: outcome.place, repeated: true });
+          return;
+        }
         res.status(202).json({ job: doorJob(outcome.job), place: outcome.place });
       } catch (err) {
         next(err);

@@ -73,7 +73,7 @@ describe('render queue migrations', () => {
   it('builds a fresh database that the store can use', () => {
     const db = openTestDb();
     expect(runMigrations(db)).toEqual(RENDER_QUEUE_MIGRATIONS.map((m) => m.version));
-    expect(schemaVersion(db)).toBe(5);
+    expect(schemaVersion(db)).toBe(6);
     const store = new RenderJobStore(db);
     store.put(job('a'));
     expect(store.list().map((j) => j.id)).toEqual(['a']);
