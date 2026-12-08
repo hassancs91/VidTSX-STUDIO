@@ -22,6 +22,15 @@ export class RunningPauses {
   private readonly resumedAt = new Map<string, number>();
   /** Jobs already put back once as a pause casualty. */
   private readonly retried = new Set<string>();
+  /** Bumped by every Pause / Resume of a job, so an older step's failure
+   *  never undoes a newer step's mark (T106). */
+  private readonly steps = new Map<string, number>();
+
+  private nextStep(id: string): number {
+    const n = (this.steps.get(id) ?? 0) + 1;
+    this.steps.set(id, n);
+    return n;
+  }
 
   constructor(
     private readonly engine: PauseEngine | undefined,
@@ -56,21 +65,24 @@ export class RunningPauses {
   }
 
   /** Mark paused at once (the screen and the core share see it), then
-   *  suspend. A failed suspend unmarks it and rethrows. */
+   *  suspend. A failed suspend unmarks it and rethrows, unless a newer
+   *  Pause or Resume of the job came since (that step owns the mark). */
   async pause(id: string, by?: string): Promise<void> {
     if (!this.engine) throw new Error('Pausing a running render is not available.');
     if (this.paused.has(id)) return;
     this.paused.set(id, by);
+    const step = this.nextStep(id);
     try {
       await this.engine.pauseEngine(id);
     } catch (err) {
-      this.paused.delete(id);
+      if (this.steps.get(id) === step) this.paused.delete(id);
       throw err;
     }
   }
 
   async resume(id: string): Promise<void> {
     if (!this.engine || !this.paused.has(id)) return;
+    this.nextStep(id);
     this.paused.delete(id);
     this.resumedAt.set(id, this.now());
     await this.engine.resumeEngine(id);
@@ -90,6 +102,7 @@ export class RunningPauses {
   forget(id: string, keepRetryMark = false): void {
     this.paused.delete(id);
     this.resumedAt.delete(id);
+    this.steps.delete(id);
     if (!keepRetryMark) this.retried.delete(id);
   }
 }

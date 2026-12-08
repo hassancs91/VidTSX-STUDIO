@@ -82,7 +82,7 @@ describe('review T21: pausing a running render', () => {
     expect([...suspended]).toEqual([]);
   });
 
-  it.fails('Pause, Resume, Pause in quick succession with the first suspend failing: the queue and the processes agree', async () => {
+  it('Pause, Resume, Pause in quick succession with the first suspend failing: the queue and the processes agree', async () => {
     let calls = 0;
     const suspended = new Set<number>();
     const suspender: ProcessSuspender = {
