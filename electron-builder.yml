@@ -401,6 +401,8 @@ nsis:
   displayLanguageSelector: false
   menuCategory: false
   runAfterFinish: true
+  # customUnInstall removes the Start with Windows entry on uninstall, not on update (T120).
+  include: resources/installer.nsh
 mac:
   target:
     - target: dmg

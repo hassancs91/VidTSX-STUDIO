@@ -9,7 +9,7 @@ The app's own renders and the tray against plan steps 3 and 4 and their gates. I
 - [x] (Modularity) Each file has one job that can be said in one line, and no file has become a catch-all.
 - [x] (Separation) Screen code, business rules and data access live in separate places, and the rules can be tested without the screen.
 - [x] (Structured logs) The app logs errors and key events with a time, a level and a message, and never logs a secret or a password.
-- [ ] Every rule in CLAUDE.md's "Rules every change follows" holds for this milestone's work
+- [x] Every rule in CLAUDE.md's "Rules every change follows" holds for this milestone's work
 - [x] (Screens) Each screen this milestone built was opened in the real app at 1440×900 and at the smallest window the app allows. Nothing overflows, overlaps or is cut off, the text is readable, it is clear what to do next, and its empty, loading and error states show.
 
 ## Review (worker 41, 2026-12-08, on 75ba1e07)
@@ -18,3 +18,4 @@ Live (built dev app, own profiles under D:	mp-w41, all deleted): Settings > Back
 Not done: packaged build (C: 17 GB, D: 12 GB free; workers 39 and 40 ran the packaged gate checks), sign-out during a render (not allowed on this laptop), registration with Windows (T116).
 Findings: T117 (medium-low) quit / update words promise a restart attached work never gets; T119 (medium-low) a user start during a minimized start by Windows is lost; T118 (low) unknown update failures show raw text; T120 (low) uninstall leaves the Run entry.
 Box "Every rule ... holds" stays open: (Error handling) T118, plain truthful messages T117, T25's user-start rule T119.
+Box "Every rule ... holds" ticked by worker 42 (2026-12-08): T117, T118, T119, T120 fixed and their tests pass; npm run check passes every step except T93's dependency-scan ids. T25's own boxes 1-2 still wait on T116.

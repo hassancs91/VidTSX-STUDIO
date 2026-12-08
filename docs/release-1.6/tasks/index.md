@@ -134,7 +134,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T114 | TSX Creator waiting notice cut off at the smallest window | M3   | fix    | none                              | done   | review T21, low-medium; worker 36 ; fixed worker 37 |
 | T115 | Queue screen shows old rows as current when a re-read fails | M3    | fix    | none                              | done   | review T21, low; worker 36 ; fixed worker 37 |
 | T116 | Check Start with Windows on a real sign-in (packaged)    | M4        | you    | T24                               | skipped | Hasan asleep; Vagon or a PC where signing out is fine |
-| T117 | Quit/update words promise a restart attached work never gets | M4 | fix    | none                              | todo   | review T27, medium-low; worker 41 |
-| T118 | An unknown update failure shows its raw error text        | M4        | fix    | none                              | todo   | review T27, low; worker 41 |
-| T119 | User start lost while Windows starts the app minimized     | M4        | fix    | none                              | todo   | review T27, medium-low; worker 41 |
-| T120 | Uninstalling leaves the Start with Windows entry behind    | M4        | fix    | none                              | todo   | review T27, low; worker 41 |
+| T117 | Quit/update words promise a restart attached work never gets | M4 | fix    | none                              | done | review T27, medium-low; worker 41 |
+| T118 | An unknown update failure shows its raw error text        | M4        | fix    | none                              | done   | review T27, low; worker 41 |
+| T119 | User start lost while Windows starts the app minimized     | M4        | fix    | none                              | done   | review T27, medium-low; worker 41 |
+| T120 | Uninstalling leaves the Start with Windows entry behind    | M4        | fix    | none                              | done   | review T27, low; worker 41 |

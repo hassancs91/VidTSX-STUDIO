@@ -11,7 +11,7 @@ import { LOGIN_ITEM_NAME } from './start-rules';
 const ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 
 describe('uninstall removes the start-with-Windows entry (T120)', () => {
-  it.fails('the NSIS uninstaller deletes the Run value the app registers', () => {
+  it('the NSIS uninstaller deletes the Run value the app registers', () => {
     const yml = fs.readFileSync(path.join(ROOT, 'electron-builder.yml'), 'utf8');
     const nsis = yml.slice(yml.indexOf('\nnsis:'));
     const include = /\n {2}include:\s*"?([^"\n]+)"?/.exec(nsis.slice(0, nsis.indexOf('\n', 1) + 2000))?.[1];
@@ -20,5 +20,12 @@ describe('uninstall removes the start-with-Windows entry (T120)', () => {
     expect(script).toMatch(/customUnInstall/);
     expect(script).toMatch(/DeleteRegValue\s+HKCU\s+"Software\\Microsoft\\Windows\\CurrentVersion\\Run"/);
     expect(script).toContain(LOGIN_ITEM_NAME);
+  });
+
+  it('keeps the entry on an update (the delete is skipped when the uninstaller runs for an update)', () => {
+    const script = fs.readFileSync(path.join(ROOT, 'resources', 'installer.nsh'), 'utf8');
+    const body = script.slice(script.indexOf('!macro customUnInstall'), script.indexOf('!macroend'));
+    expect(body.indexOf('${ifNot} ${isUpdated}')).toBeGreaterThan(-1);
+    expect(body.indexOf('${ifNot} ${isUpdated}')).toBeLessThan(body.indexOf('DeleteRegValue'));
   });
 });

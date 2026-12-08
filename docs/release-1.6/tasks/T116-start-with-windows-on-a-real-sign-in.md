@@ -26,7 +26,10 @@ cannot start the Vagon test machine.
 8. Open the app's log (Settings > About > Open logs folder, newest file) and
    search for "did not confirm": tell the next worker if that line is there
    (it means Electron's read-back of the entry disagreed; the entry still works if steps 3-5 passed).
-9. Write the result (each step pass/fail) in this file under "Result", and tick T25's first two boxes if steps 3-5 and 7 passed.
+9. (T120, only on a test machine where uninstalling is fine) Turn "Start with Windows" on again, then
+   update the app once (install a newer build over it) and run the reg query from step 3: the value is
+   still there. Then uninstall the app (Settings > Apps) and run the reg query: the value is not found.
+10. Write the result (each step pass/fail) in this file under "Result", and tick T25's first two boxes if steps 3-5 and 7 passed.
 
 ## Result
 (not run yet)
