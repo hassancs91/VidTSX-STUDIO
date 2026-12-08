@@ -61,6 +61,7 @@ export function RenderTimeoutRow({
             }}
             disabled={settingsLoading}
             className="w-[80px] text-right"
+            aria-label="Per-frame render timeout in seconds"
           />
           <span className="text-[11px] text-text-muted">s</span>
         </div>

@@ -28,6 +28,7 @@ export function GpuBackendDefaultRow({
           <div className="text-[10px] text-text-dim mt-1 italic">{hint}</div>
         </div>
         <NativeSelect
+          aria-label="Default GPU backend"
           wrapperClassName="shrink-0" className="text-[12px]"
           value={renderDefaultGpuBackend}
           onChange={(e) => void setRenderDefaultGpuBackend(e.target.value as RenderGpuBackend)}

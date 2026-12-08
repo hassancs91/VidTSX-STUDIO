@@ -59,6 +59,7 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
           <h2 className="font-display text-[13px] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="text-text-muted hover:text-text-primary transition-colors p-1 -m-1 rounded hover:bg-app-hover"
           >
             <CloseIcon />

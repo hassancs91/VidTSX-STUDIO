@@ -109,7 +109,7 @@ export function StatusBar() {
       className="h-12 bg-app-deep flex items-center px-3 gap-4 min-w-0 overflow-hidden"
       style={{ borderTop: '0.5px solid var(--color-border)' }}
     >
-      <span className="text-text-dim font-mono" style={{ fontSize: '12px' }}>
+      <span className="text-text-muted font-mono" style={{ fontSize: '12px' }}>
         v{version}
       </span>
       <span
@@ -130,7 +130,7 @@ export function StatusBar() {
       {/* CPU metric */}
       {current && (
         <div className="flex items-center gap-1.5">
-          <span className="text-text-dim" style={{ fontSize: '11px' }}>CPU</span>
+          <span className="text-text-muted" style={{ fontSize: '11px' }}>CPU</span>
           <span className="hidden lg:block"><TinySparkline data={cpuHistory} /></span>
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '34px', textAlign: 'right' }}>
             {current.cpuPercent}%
@@ -141,7 +141,7 @@ export function StatusBar() {
       {/* System RAM metric */}
       {current && (
         <div className="flex items-center gap-1.5">
-          <span className="text-text-dim" style={{ fontSize: '11px' }}>RAM</span>
+          <span className="text-text-muted" style={{ fontSize: '11px' }}>RAM</span>
           <span className="hidden lg:block"><TinySparkline data={ramHistory} /></span>
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '34px', textAlign: 'right' }}>
             {ramPercent}%
@@ -152,7 +152,7 @@ export function StatusBar() {
       {/* App Memory metric */}
       {current && (
         <div className="flex items-center gap-1.5">
-          <span className="text-text-dim" style={{ fontSize: '11px' }}>MEM</span>
+          <span className="text-text-muted" style={{ fontSize: '11px' }}>MEM</span>
           <span className="hidden lg:block"><TinySparkline data={appRamHistory} max={Math.max(512, ...appRamHistory)} /></span>
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '52px', textAlign: 'right' }}>
             {appRamMB} MB
@@ -163,7 +163,7 @@ export function StatusBar() {
       {/* GPU metric */}
       {gpuAvailable && (
         <div className="flex items-center gap-1.5">
-          <span className="text-text-dim" style={{ fontSize: '11px' }}>GPU</span>
+          <span className="text-text-muted" style={{ fontSize: '11px' }}>GPU</span>
           <span className="hidden lg:block"><TinySparkline data={gpuHistory} /></span>
           <span className="text-text-secondary font-mono" style={{ fontSize: '12px', minWidth: '34px', textAlign: 'right' }}>
             {current!.gpu.usagePercent}%

@@ -58,6 +58,7 @@ export function LibrarySearchRow() {
             </Button>
           )}
           <NativeSelect
+            aria-label="Library search"
             wrapperClassName="min-w-0 flex-1" className="text-[12px]"
             value={status?.choice ?? 'auto'}
             onChange={(e) => void setChoice(e.target.value as LibrarySearchChoice)}

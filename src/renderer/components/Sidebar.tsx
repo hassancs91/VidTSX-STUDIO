@@ -87,7 +87,7 @@ function NavButton({
         {item.icon}
       </span>
       <span
-        className={`text-[10px] leading-none ${isActive ? "text-text-primary" : "text-text-dim"}`}
+        className={`text-[10px] leading-none ${isActive ? "text-text-primary" : "text-text-muted"}`}
       >
         {item.label}
       </span>

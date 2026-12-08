@@ -19,7 +19,7 @@ export function StartNowButton({ job }: StartNowButtonProps) {
       variant="secondary"
       onClick={() => void startJobNow(job.id)}
       title="Start this render now, beside the ones running, even if the queue is paused"
-      aria-label={`Start ${job.fileName} now`}
+      aria-label={`Start now: ${job.fileName}`}
       data-queue-start-now
     >
       Start now

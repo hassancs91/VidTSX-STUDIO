@@ -32,6 +32,7 @@ export function CrashReportingRow({
         <input
           type="checkbox"
           className="w-4 h-4 accent-accent cursor-pointer shrink-0 disabled:cursor-not-allowed"
+          aria-label="Send crash reports"
           checked={crashReportingEnabled}
           onChange={(e) => void setCrashReportingEnabled(e.target.checked)}
           disabled={settingsLoading || !crashReportingAvailable}

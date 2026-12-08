@@ -126,6 +126,7 @@ export function ProxyGpuEncoderRow() {
           <input
             type="checkbox"
             className="w-4 h-4 accent-accent cursor-pointer shrink-0 disabled:cursor-not-allowed"
+            aria-label="Faster proxy generation (GPU encoder)"
             checked={status?.enabled === true}
             onChange={(e) => void toggle(e.target.checked)}
             disabled={!detected}

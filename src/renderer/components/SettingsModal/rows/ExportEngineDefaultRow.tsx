@@ -31,6 +31,7 @@ export function ExportEngineDefaultRow({
           <div className="text-[10px] text-text-dim mt-1 italic">{current.description}</div>
         </div>
         <NativeSelect
+          aria-label="Default Studio export"
           wrapperClassName="shrink-0" className="text-[12px]"
           value={renderDefaultExportEngine}
           onChange={(e) => void setRenderDefaultExportEngine(e.target.value as ExportEngineId)}

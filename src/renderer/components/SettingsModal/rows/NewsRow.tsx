@@ -40,6 +40,7 @@ export function NewsRow() {
         <input
           type="checkbox"
           className="w-4 h-4 accent-accent cursor-pointer shrink-0 disabled:cursor-not-allowed"
+          aria-label="Show news and announcements"
           checked={enabled === true}
           onChange={(e) => toggle(e.target.checked)}
           disabled={enabled === null}

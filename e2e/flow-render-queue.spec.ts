@@ -129,7 +129,7 @@ test('flow renders go through the queue: wait their turn, Start now on the flow 
     await page.locator(`[data-flow-card="${flowId}"]`).filter({ visible: true }).first().click();
     const notice = page.locator(`[data-waiting-render="${job2.id}"]`).filter({ visible: true });
     await expect(notice).toContainText('Waiting for a free place');
-    await notice.getByRole('button', { name: /^Start .* now$/ }).click();
+    await notice.getByRole('button', { name: /^Start now: / }).click();
     await expect.poll(() => status(page, job2.id), { timeout: 30_000 }).not.toBe('queued');
     expect(await status(page, second)).toBe('rendering');
     await expect.poll(async () => (await runOf(page, run2))?.status, { timeout: 180_000, intervals: [500] }).toBe('success');

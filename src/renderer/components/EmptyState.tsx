@@ -23,7 +23,7 @@ export function EmptyState({
       <h2 className="font-display font-semibold text-text-secondary mt-4" style={{ fontSize: 14 }}>
         {title}
       </h2>
-      <p className="text-text-dim mt-1" style={{ fontSize: 12 }}>
+      <p className="text-text-muted mt-1" style={{ fontSize: 12 }}>
         {description}
       </p>
       {actionLabel && onAction && (

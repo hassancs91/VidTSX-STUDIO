@@ -203,6 +203,7 @@ export function UpdateSection() {
           <input
             type="checkbox"
             className="w-4 h-4 accent-accent cursor-pointer shrink-0"
+            aria-label="Download updates automatically"
             checked={state.autoDownload}
             onChange={(e) => void setAutoDownload(e.target.checked)}
           />
@@ -220,6 +221,7 @@ export function UpdateSection() {
           <input
             type="checkbox"
             className="w-4 h-4 accent-accent cursor-pointer shrink-0"
+            aria-label="Receive beta releases"
             checked={state.channel === 'beta'}
             onChange={(e) => void setChannel(e.target.checked ? 'beta' : 'stable')}
           />

@@ -101,7 +101,7 @@ async function tsxProjectWaiting(app: ElectronApplication, page: Page, profile: 
   await expect(page.getByText('notice-test / v1.tsx').filter({ visible: true })).toBeVisible({ timeout: 15_000 });
   await submit(page, join(profile, 'projects', 'notice-test', 'v1.tsx'), 'notice', join(profile, 'waiting.mp4'));
   await expect(notice(page)).toBeVisible({ timeout: 10_000 });
-  await expect(notice(page).getByRole('button', { name: 'Start v1.tsx now' })).toBeAttached();
+  await expect(notice(page).getByRole('button', { name: 'Start now: v1.tsx' })).toBeAttached();
 }
 
 function seedTsx(profile: string): void {

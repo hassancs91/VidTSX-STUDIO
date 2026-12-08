@@ -29,6 +29,7 @@ export function CpuUsageDefaultRow({
           </div>
         </div>
         <NativeSelect
+          aria-label="Default CPU usage"
           className="text-[12px]"
           value={renderDefaultCpuUsage}
           onChange={(e) => void setRenderDefaultCpuUsage(e.target.value as RenderCpuUsage)}

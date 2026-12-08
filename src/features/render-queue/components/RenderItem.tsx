@@ -78,10 +78,10 @@ const InfoIcon = () => (
 
 const statusColors: Record<string, string> = {
   rendering: 'var(--color-accent)',
-  queued: 'var(--color-text-dim)',
+  queued: 'var(--color-text-muted)',
   done: 'var(--color-accent-green)',
   error: 'var(--color-accent-red)',
-  cancelled: 'var(--color-text-dim)',
+  cancelled: 'var(--color-text-muted)',
 };
 
 export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, onMove, onPriority }: RenderItemProps) {
@@ -164,7 +164,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
           <div className="text-[12px] font-semibold text-text-primary truncate">
             {job.fileName}
           </div>
-          <div className="flex flex-wrap items-center gap-x-2 font-mono text-[10px] text-text-dim [&>span]:whitespace-nowrap">
+          <div className="flex flex-wrap items-center gap-x-2 font-mono text-[10px] text-text-muted [&>span]:whitespace-nowrap">
             <span data-render-source>{sourceLabel(job)}</span>
             <span className="text-text-ghost">/</span>
             <span data-render-lane title="Light jobs (stills) run beside the renders, with their own limit">{laneLabel(job)}</span>

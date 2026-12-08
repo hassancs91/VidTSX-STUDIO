@@ -41,6 +41,7 @@ export function ExportOutputDefaultRow({
             onChange={(e) => void setRenderDefaultExportOutput({ resolution: e.target.value as ResolutionPresetId, quality: renderDefaultExportQuality })}
             disabled={settingsLoading}
             data-export-default-resolution
+            aria-label="Default Studio export resolution"
           >
             <option value="original">Full (project size)</option>
             {EXPORT_RESOLUTION_PRESETS.map((p) => (
@@ -53,6 +54,7 @@ export function ExportOutputDefaultRow({
             onChange={(e) => void setRenderDefaultExportOutput({ resolution: renderDefaultExportResolution, quality: e.target.value as RenderQualityLevel })}
             disabled={settingsLoading}
             data-export-default-quality
+            aria-label="Default Studio export quality"
           >
             {RENDER_QUALITY_OPTIONS.map((q) => (
               <option key={q.value} value={q.value}>{q.label}</option>

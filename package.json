@@ -30,6 +30,7 @@
     "check:smoke": "node scripts/check/smoke.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "@rollup/rollup-win32-x64-msvc": "^4.59.0",
     "@secretlint/core": "13.1.0",

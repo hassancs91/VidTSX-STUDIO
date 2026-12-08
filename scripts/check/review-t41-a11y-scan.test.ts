@@ -3,7 +3,7 @@
 // `npm run check` runs one. No accessibility scanner is a dependency and no
 // app test scans a screen, so a serious problem (an unnamed button, a field
 // with no label, unreadable contrast) reaches the release unseen.
-// Expected failure until T139 lands; then the mark is removed and it passes.
+// T139 landed (e2e/a11y-scan.spec.ts); the expected-failure mark is removed.
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 const ROOT = resolve(__dirname, '..', '..');
 
 describe('review T41: the check runs an automated accessibility scan', () => {
-  it.fails('an accessibility scanner is installed and an app test runs it on the release screens', () => {
+  it('an accessibility scanner is installed and an app test runs it on the release screens', () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, string>;
       devDependencies?: Record<string, string>;
