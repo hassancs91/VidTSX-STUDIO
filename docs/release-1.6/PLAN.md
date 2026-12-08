@@ -367,6 +367,33 @@ None. The one result that still decides scope is the pause spike in step 2.
   shown once and kept only as a hash. (left to Claude, while writing the
   tasks)
 
+Left to Claude, during the build (release-1.6 run, 2026-12-07..09):
+
+- Render-queue schema lives in numbered migrations (version in `PRAGMA user_version`); migration 1 is all "if not exists" so a 1.5.3 file passes through. (T08)
+- New jobs get a random UUID from main; 1.5.3 rows keep their old ids; a row's id no longer changes when it starts. (T08)
+- Windows stay in step via a full snapshot on change plus a re-read on focus and every 30 s. (T08)
+- The window-side render IPC (start, cancel, queue save/load, history append, encoder resolved) is removed; main writes history and the encoder. (T08)
+- Remotion's headless Chrome was copied from the release-1.5.3 worktree instead of downloaded again. (T08)
+- The T08 app test submits through the same IPC call as TSX Creator's Render button instead of clicking through a seeded project. (T08)
+- App tests launch the app folder, not `out/main/index.js`, so a Studio export's bundle resolves `@shared`. (T09)
+- Crash recovery runs at the queue's first creation, not 3 s after launch, so a render started in the first seconds is not marked interrupted. (T10)
+- The T11 app test proves "runs again from the start" by restarts=1 and a fresh startedAt, not by progress. (T11)
+- A render's core share is fixed when it starts (Remotion cannot change concurrency mid-render), shared over the renders running then. (T14)
+- The queue-changed push carries only a row count; windows re-read their pages (50 default, 100 max); in-process listeners still get every row. (T17)
+- Job source 'app' is split into 'tsx-creator' and 'studio' (migration 3, plus caller_name); windows may not send 'flow' or 'outside'. (T17)
+- A still is a queue job of kind 'still' (migration 4); 'probe' is reserved as light; a still takes no core share. (T15)
+- Start now gives only the forced job a share counted over everything running; running renders keep theirs. (T19)
+- One `npm run check` covered the five fix commits T105–T109; boxes ticked in one follow-up docs commit. (T105–T109)
+- Builder stills and the in-order check are light queue jobs; work asked for inside a job runs in its slot; developer-only spikes keep direct engine calls, guarded by `engine-callers.test.ts`. (T23)
+- If the quit question cannot be shown, the quit goes on (logged); the stopped render returns to the queue. (T26)
+- The update gate counts renders as max(engine active, queue running); app tests use unpackaged-only env seams for quit/update. (T26)
+- Door sources live in `userData/door-sources`; a cleared job's source and its thumbnail are removed; a launch sweep removes orphans. (T30)
+- Door wait = `GET /v1/renders/:id/wait`, stream = server-sent events at `/events` (keep-alive 15 s, reconnect starts from current state). (T31)
+- Door submits run one at a time so a double click cannot pass the id check or the cap twice; cancel = `POST /v1/renders/:id/cancel`. (T32)
+- MCP at `POST /mcp` is stateless (new server per request) behind the same checks; the SDK loads on first call. (T34)
+- An own-command's script word is recognised only for node/python/bash/powershell -File and bun/deno run; otherwise the match is purely exact. (T128)
+- The approval-prompt test flake was fixed in the test (wait for painted frames), not the app. (T40)
+
 ## 12. Challenge notes
 
 Challenge of 2026-12-04, on the whole plan.
