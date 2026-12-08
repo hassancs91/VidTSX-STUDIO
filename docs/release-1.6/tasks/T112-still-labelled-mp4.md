@@ -10,5 +10,5 @@ A still's row shows PNG as its format. A still's output file always ends in `.pn
 
 ## Done when
 - [x] A still's row reads "... / Light / PNG / ..."; a still submitted with a `.mp4` path is refused or saved as `.png`, with a unit test for each case.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "T112: a still on the Queue screen is labelled as a PNG, not MP4" (`e2e/review-t21-screens.spec.ts`) is removed, and the test passes.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure mark on "T112: a still on the Queue screen is labelled as a PNG, not MP4" (`e2e/review-t21-screens.spec.ts`) is removed, and the test passes.

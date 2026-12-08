@@ -9,6 +9,6 @@ Found by review T21 (worker 34, 2026-12-08), in the built app. In Settings > Ren
 After Enter, saved or refused, keyboard focus stays on the field that was saved (for example: make the inputs read-only instead of disabled while saving, or put focus back afterwards). A refused field is marked invalid and points at its message.
 
 ## Done when
-- [ ] Enter with a good and with a bad value leaves focus on that field; the refused field has `aria-invalid="true"` and is described by the message.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "T111: Enter in a Settings > Render queue field keeps keyboard focus on that field, saved or refused" (`e2e/review-t21-screens.spec.ts`) is removed, and the test passes.
+- [x] Enter with a good and with a bad value leaves focus on that field; the refused field has `aria-invalid="true"` and is described by the message.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure mark on "T111: Enter in a Settings > Render queue field keeps keyboard focus on that field, saved or refused" (`e2e/review-t21-screens.spec.ts`) is removed, and the test passes.

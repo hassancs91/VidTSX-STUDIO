@@ -10,5 +10,5 @@ At 800 x 600 every Queue row state (waiting with its order controls, running, ru
 
 ## Done when
 - [x] Each row state above checked at 800 x 600 and 1440 x 900 in the built app; nothing overlaps or is cut off.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "T110: at the smallest window a waiting Queue row keeps its file name readable and its label line clear of the priority box" (`e2e/review-t21-screens.spec.ts`) is removed, and the test passes.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure mark on "T110: at the smallest window a waiting Queue row keeps its file name readable and its label line clear of the priority box" (`e2e/review-t21-screens.spec.ts`) is removed, and the test passes.

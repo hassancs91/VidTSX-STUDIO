@@ -127,7 +127,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T107 | Pause can suspend a program that reused a dead helper's pid | M3     | fix    | none                              | done   | review T21, medium; worker 33 ; fixed worker 35 |
 | T108 | Two renders together exceed "Cores to leave free"        | M3        | fix    | none                              | done   | review T21, medium; worker 33 ; fixed worker 35 |
 | T109 | Start now can force a render under a just-filled disk floor | M3     | fix    | none                              | done   | review T21, low; worker 33 ; fixed worker 35 |
-| T110 | Queue rows at the smallest window cut off and overlap     | M3        | fix    | none                              | in-progress | review T21, medium; worker 34 |
-| T111 | Enter in a render-queue setting throws keyboard focus away | M3       | fix    | none                              | in-progress | review T21, low-medium; worker 34 |
-| T112 | A still is labelled MP4 on its Queue row                 | M3        | fix    | none                              | in-progress | review T21, low; worker 34 |
+| T110 | Queue rows at the smallest window cut off and overlap     | M3        | fix    | none                              | done   | review T21, medium; worker 34 ; fixed worker 35 |
+| T111 | Enter in a render-queue setting throws keyboard focus away | M3       | fix    | none                              | done   | review T21, low-medium; worker 34 ; fixed worker 35 |
+| T112 | A still is labelled MP4 on its Queue row                 | M3        | fix    | none                              | done   | review T21, low; worker 34 ; fixed worker 35 |
 | T113 | Check unit step red: T107's expected-fail test passes on retry | M3 | fix    | none                              | done   | review T21, high (check gate); worker 34; fixed worker 35 |
