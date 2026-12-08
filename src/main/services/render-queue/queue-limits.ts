@@ -10,16 +10,26 @@ export interface QueueLimits {
   coresFree: number;
   /** Stills and builder probes at once, beside the heavy renders (default 2, T15). */
   lightAtOnce: number;
+  /** Free space (GB) a job's output drive must keep before the job starts (default 5, T16). */
+  diskFloorGb: number;
 }
 
-export const DEFAULT_QUEUE_LIMITS: QueueLimits = { heavyAtOnce: 1, coresFree: 2, lightAtOnce: 2 };
+export const DEFAULT_QUEUE_LIMITS: QueueLimits = { heavyAtOnce: 1, coresFree: 2, lightAtOnce: 2, diskFloorGb: 5 };
 export const MAX_HEAVY_AT_ONCE = 8;
 export const MAX_LIGHT_AT_ONCE = 8;
+/** 100 TB: far above any drive, so a floor can never be set by mistake to a silly value. */
+export const MAX_DISK_FLOOR_GB = 100_000;
+const DISK_FLOOR_ERROR = `Free space to keep must be a number of GB from 0 to ${MAX_DISK_FLOOR_GB}.`;
 
 export type LimitsCheck = { ok: true; limits: QueueLimits } | { ok: false; error: string };
 
 function wholeNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isInteger(value) ? value : null;
+}
+
+/** A disk floor: any finite number from 0 to the maximum (fractions allowed). */
+function diskFloor(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= MAX_DISK_FLOOR_GB ? value : null;
 }
 
 /** Apply a change to the current limits, or refuse it in plain words. */
@@ -49,6 +59,11 @@ export function checkLimitsChange(current: QueueLimits, change: unknown, totalCo
     }
     next.coresFree = n;
   }
+  if ('diskFloorGb' in raw) {
+    const n = diskFloor(raw.diskFloorGb);
+    if (n === null) return { ok: false, error: DISK_FLOOR_ERROR };
+    next.diskFloorGb = n;
+  }
   return { ok: true, limits: next };
 }
 
@@ -57,7 +72,9 @@ export function limitsFromStored(stored: Partial<Record<keyof QueueLimits, unkno
   const heavy = wholeNumber(stored.heavyAtOnce);
   const free = wholeNumber(stored.coresFree);
   const light = wholeNumber(stored.lightAtOnce);
+  const floor = diskFloor(stored.diskFloorGb);
   return {
+    diskFloorGb: floor ?? DEFAULT_QUEUE_LIMITS.diskFloorGb,
     lightAtOnce: light !== null && light >= 1 && light <= MAX_LIGHT_AT_ONCE ? light : DEFAULT_QUEUE_LIMITS.lightAtOnce,
     heavyAtOnce: heavy !== null && heavy >= 1 && heavy <= MAX_HEAVY_AT_ONCE ? heavy : DEFAULT_QUEUE_LIMITS.heavyAtOnce,
     coresFree: free !== null && free >= 0 && free <= Math.max(0, totalCores - 1) ? free : Math.min(DEFAULT_QUEUE_LIMITS.coresFree, Math.max(0, totalCores - 1)),

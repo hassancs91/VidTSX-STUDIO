@@ -23,11 +23,13 @@ export function sourceLabel(job: Pick<RenderQueueJob, 'source' | 'callerName' | 
 const WAIT_LABELS: Record<RenderWaitReason, string> = {
   limit: 'Waiting for a free place (renders at once)',
   paused: 'Waiting: the queue is paused',
-  disk: 'Waiting: the output drive is nearly full',
+  disk: 'Waiting for disk space: the output drive is nearly full',
   approval: 'Waiting for your approval',
 };
 
-export function waitReasonLabel(reason: RenderWaitReason | undefined): string | null {
+/** The row's wait line; a nearly full drive is named (T16). */
+export function waitReasonLabel(reason: RenderWaitReason | undefined, drive?: string): string | null {
+  if (reason === 'disk' && drive) return `Waiting for disk space: drive ${drive} is nearly full`;
   return reason ? WAIT_LABELS[reason] : null;
 }
 

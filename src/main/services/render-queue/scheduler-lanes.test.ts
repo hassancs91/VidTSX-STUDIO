@@ -20,7 +20,7 @@ function job(id: string, kind: RenderJobKind = 'render'): RenderQueueJob {
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
-function harness(limits: QueueLimits = { heavyAtOnce: 1, coresFree: 2, lightAtOnce: 2 }) {
+function harness(limits: QueueLimits = { heavyAtOnce: 1, coresFree: 2, lightAtOnce: 2, diskFloorGb: 5 }) {
   const pending = new Map<string, (o: RenderJobOutcome) => void>();
   const slots = new Map<string, RunSlot>();
   const store = memoryJobStore();
@@ -65,7 +65,7 @@ describe('light and heavy lanes (T15)', () => {
   });
 
   it('a heavy job never takes a light place, and a light job never takes a heavy place', async () => {
-    const { queue, finish, status } = harness({ heavyAtOnce: 1, coresFree: 2, lightAtOnce: 2 });
+    const { queue, finish, status } = harness({ heavyAtOnce: 1, coresFree: 2, lightAtOnce: 2, diskFloorGb: 5 });
     queue.submit(job('h1'));
     queue.submit(job('h2'));
     // Two light places are free, yet the second render waits.
@@ -85,7 +85,7 @@ describe('light and heavy lanes (T15)', () => {
   });
 
   it('a still takes no core share; the heavy renders keep theirs', () => {
-    const { queue, slots } = harness({ heavyAtOnce: 2, coresFree: 2, lightAtOnce: 2 });
+    const { queue, slots } = harness({ heavyAtOnce: 2, coresFree: 2, lightAtOnce: 2, diskFloorGb: 5 });
     queue.submit(job('h1'));
     queue.submit(job('s1', 'still'));
     queue.submit(job('h2'));

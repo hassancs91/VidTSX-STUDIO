@@ -7,53 +7,19 @@
 import type { RenderJobPriority, RenderQueueJob } from '../../../shared/ipc/types';
 import type { RenderJobOutcome, RenderJobSink } from './run-render-job';
 import { isFinishedStatus } from './job-store';
-import type { QueueEmitter } from './queue-emitter';
 import { DEFAULT_QUEUE_LIMITS, type QueueLimits } from './queue-limits';
 import { coreShare } from './core-share';
 import { LiveProgressBook } from './live-progress';
-import { nextToStart, type PositionedJob, type PositionSwap } from './job-order';
+import { nextToStart } from './job-order';
 import { moveJob, setJobPriority, type OrderingResult } from './queue-ordering';
-import { finishedRecord, putBackRecord, retriedRecord } from './job-records';
+import { cancelledRecord, finishedRecord, putBackRecord, retriedRecord } from './job-records';
 import { RunningSlots } from './run-slots';
 import { LANES, laneLimit, laneOf } from './job-lane';
-
-export interface JobStoreLike {
-  list(): PositionedJob[];
-  get(id: string): RenderQueueJob | null;
-  put(job: RenderQueueJob): void;
-  clearFinished(): number;
-  /** One page in screen order. */
-  page(offset: number, limit: number): RenderQueueJob[];
-  count(): number;
-  /** Two jobs swap places, both or neither. */
-  swapPositions(swap: PositionSwap): void;
-}
-
-export interface SchedulerDeps {
-  store: JobStoreLike;
-  emit: QueueEmitter;
-  run(job: RenderQueueJob, sink: RenderJobSink, isCancelled: () => boolean, slot: RunSlot): Promise<RenderJobOutcome>;
-  /** Settings › Render queue, read at every decision (default: one at a time). */
-  limits?(): QueueLimits;
-  /** Cores on this PC; without it no core share is given. */
-  totalCores?: number;
-  /** Told how many renders run whenever that changes (priority lowering). */
-  onRunningCount?(count: number): void;
-  /** Stop a running engine; false when nothing was running under that id. */
-  cancelEngine(id: string): boolean;
-  /** A fresh output path for a retried job. */
-  freshOutputPath(job: RenderQueueJob): Promise<string>;
-  /** Told once per job that finished successfully (render history). */
-  onDone?(job: RenderQueueJob): void;
-  now(): number;
-  log?: { info(msg: string, meta?: Record<string, unknown>): void; error(msg: string, error?: unknown, meta?: Record<string, unknown>): void };
-}
-
-/** What the scheduler gives a starting render. */
-export interface RunSlot {
-  /** The most cores this render may use (its share of the cores left free). */
-  coreShare?: number;
-}
+import { jobSink } from './job-sink';
+import { DiskGuard } from './disk-guard';
+import { WaitReasons } from './wait-reasons';
+import type { SchedulerDeps, RunSlot } from './scheduler-deps';
+export type { JobStoreLike, SchedulerDeps, RunSlot } from './scheduler-deps';
 
 export interface QueueActionResult {
   success: boolean;
@@ -61,6 +27,12 @@ export interface QueueActionResult {
 }
 
 const NOT_FOUND = 'This render is no longer in the queue.';
+/** How often jobs held by a nearly full drive look again (T16). */
+export const DISK_RECHECK_MS = 10_000;
+
+function defaultLater(fn: () => void, ms: number): void {
+  setTimeout(fn, ms).unref?.();
+}
 
 export class RenderQueueScheduler {
   private readonly running = new RunningSlots();
@@ -69,8 +41,13 @@ export class RenderQueueScheduler {
   private readonly retrying = new Set<string>();
   /** Set by a normal quit: nothing starts and no ending is recorded (T98). */
   private stopping = false;
+  private readonly waits = new WaitReasons();
+  private readonly disk: DiskGuard | null;
+  private recheckPending = false;
 
-  constructor(private readonly deps: SchedulerDeps) {}
+  constructor(private readonly deps: SchedulerDeps) {
+    this.disk = deps.freeSpace ? new DiskGuard(deps.freeSpace, deps.log) : null;
+  }
 
   /** Every job, with live progress folded into rendering rows (main only;
    *  windows read pages). */
@@ -104,8 +81,7 @@ export class RenderQueueScheduler {
 
   /** A row as the screen sees it: live progress, and why a waiting job waits. */
   private view(job: RenderQueueJob): RenderQueueJob {
-    const withLive = this.live.withLive(job);
-    return job.status === 'queued' ? { ...withLive, waitReason: 'limit' } : withLive;
+    return this.waits.view(this.live.withLive(job));
   }
 
   /** Add a job (already validated, with its id and output path) and start it if the queue is idle. */
@@ -123,15 +99,7 @@ export class RenderQueueScheduler {
     if (isFinishedStatus(job.status)) {
       return { success: false, error: 'This render already finished, so there is nothing to cancel.' };
     }
-    const live = this.live.get(id);
-    this.deps.store.put({
-      ...job,
-      status: 'cancelled',
-      progress: live?.percent ?? job.progress,
-      framesRendered: live?.framesRendered ?? job.framesRendered,
-      totalFrames: live?.totalFrames ?? job.totalFrames,
-      completedAt: this.deps.now(),
-    });
+    this.deps.store.put(cancelledRecord(job, this.live.get(id), this.deps.now()));
     const slot = this.running.get(id);
     if (slot) {
       slot.cancelled = true;
@@ -207,13 +175,27 @@ export class RenderQueueScheduler {
    *  can never both take the last free place. */
   pump(): void {
     const limits = this.deps.limits?.() ?? DEFAULT_QUEUE_LIMITS;
+    // A job whose drive is under the floor waits; jobs on other drives go on (T16).
+    const held = this.disk && !this.stopping ? this.disk.heldJobs(this.deps.store.list(), limits.diskFloorGb) : new Map<string, string>();
     for (const lane of LANES) {
       while (!this.stopping && this.running.count(lane) < laneLimit(limits, lane)) {
-        const next = nextToStart(this.deps.store.list().filter((j) => laneOf(j) === lane));
+        const next = nextToStart(this.deps.store.list().filter((j) => laneOf(j) === lane && !held.has(j.id)));
         if (!next) break;
         this.start(next, limits);
       }
     }
+    if (this.waits.setDiskHolds(held)) this.changed();
+    if (held.size > 0) this.recheckLater();
+  }
+
+  /** Held jobs look again on their own, so freed space starts them without a click. */
+  private recheckLater(): void {
+    if (this.recheckPending || this.stopping) return;
+    this.recheckPending = true;
+    (this.deps.later ?? defaultLater)(() => {
+      this.recheckPending = false;
+      this.pump();
+    }, DISK_RECHECK_MS);
   }
 
   /** Resolves when every running job has ended (tests, shutdown). */
@@ -277,18 +259,7 @@ export class RenderQueueScheduler {
   }
 
   private sinkFor(jobId: string): RenderJobSink {
-    return {
-      progress: (percent, phase, message, framesRendered, totalFrames) => {
-        const next = this.live.tick(jobId, percent, phase, message, framesRendered, totalFrames);
-        this.deps.emit.progress({ jobId, ...next });
-      },
-      encoderResolved: (encoderName, hardwareAccelerated) => {
-        const job = this.deps.store.get(jobId);
-        if (job) this.deps.store.put({ ...job, encoderName, encoderHardwareAccelerated: hardwareAccelerated });
-        this.changed();
-      },
-      thumbnailReady: (tsxFilePath, thumbnailPath) => this.deps.emit.thumbnail({ jobId, tsxFilePath, thumbnailPath }),
-    };
+    return jobSink(jobId, { live: this.live, store: this.deps.store, emit: this.deps.emit, changed: () => this.changed() });
   }
 
   private changed(): void {

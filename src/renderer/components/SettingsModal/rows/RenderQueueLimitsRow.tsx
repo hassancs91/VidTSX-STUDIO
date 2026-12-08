@@ -48,7 +48,7 @@ function LimitInput({
   );
 }
 
-/** Settings › Render queue (T14, T15): renders at once, stills at once and cores left free.
+/** Settings › Render queue (T14, T15, T16): renders at once, stills at once, cores left free and free space to keep.
  *  Self-contained: reads and writes over its own IPC. */
 export function RenderQueueLimitsRow() {
   const { limits, loadError, saveError, saving, reload, save } = useRenderQueueLimits();
@@ -94,6 +94,14 @@ export function RenderQueueLimitsRow() {
         value={limits.coresFree}
         disabled={saving}
         onSave={onSave('coresFree')}
+      />
+      <LimitInput
+        id="render-queue-disk-floor"
+        label="Free space to keep (GB)"
+        hint="A render waits while the drive it writes to has less free space than this. Renders to other drives carry on."
+        value={limits.diskFloorGb}
+        disabled={saving}
+        onSave={onSave('diskFloorGb')}
       />
       {saveError && <div className="text-[10px] text-accent-red" role="alert">{saveError}</div>}
     </div>

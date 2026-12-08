@@ -181,9 +181,9 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
               </>
             )}
           </div>
-          {job.status === 'queued' && waitReasonLabel(job.waitReason) && (
+          {job.status === 'queued' && waitReasonLabel(job.waitReason, job.waitDrive) && (
             <div className="text-[10px] text-text-secondary truncate" data-render-wait={job.waitReason}>
-              {waitReasonLabel(job.waitReason)}
+              {waitReasonLabel(job.waitReason, job.waitDrive)}
             </div>
           )}
         </div>

@@ -174,6 +174,8 @@ export interface RenderQueueJob {
   restarts?: number;
   /** A waiting job: why it has not started yet (worked out by main, never stored). */
   waitReason?: RenderWaitReason;
+  /** waitReason 'disk': the nearly full drive the job writes to ('D:'). */
+  waitDrive?: string;
   /** 'render' (heavy) unless a still or a builder probe (light lane, T15). */
   kind?: RenderJobKind;
   /** A still: the frame it shows. */
@@ -276,6 +278,8 @@ export interface RenderQueueLimits {
   coresFree: number;
   /** Stills and builder probes running at once beside the renders (T15). */
   lightAtOnce: number;
+  /** Free space (GB) an output drive must keep before a job on it starts (T16). */
+  diskFloorGb: number;
   /** Cores on this PC (read only). */
   totalCores: number;
 }
@@ -290,6 +294,7 @@ export interface RenderQueueLimitsSetRequest {
   heavyAtOnce?: number;
   coresFree?: number;
   lightAtOnce?: number;
+  diskFloorGb?: number;
 }
 
 /** Pushed to every window whenever a job is added, starts, ends, moves or is

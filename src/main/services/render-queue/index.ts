@@ -19,6 +19,7 @@ import { uniqueOutputPath } from './unique-output-path';
 import { readQueueLimits, saveQueueLimits, totalCores } from './queue-settings';
 import { createPriorityLowering } from './lower-priority';
 import type { QueueLimits } from './queue-limits';
+import { readFreeSpace } from './free-space';
 
 const log = logEngine.createLogger('RenderQueue');
 const emitter = createWindowEmitter();
@@ -73,6 +74,7 @@ export function getRenderQueue(): RenderQueueScheduler {
         takenOutputPaths(),
       ),
     onDone: recordHistory,
+    freeSpace: readFreeSpace,
     now: () => Date.now(),
     log,
   });

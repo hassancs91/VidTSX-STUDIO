@@ -22,6 +22,7 @@ describe('job labels (T17)', () => {
     expect(waitReasonLabel('disk')).toMatch(/nearly full/);
     expect(waitReasonLabel('approval')).toMatch(/approval/);
     expect(waitReasonLabel(undefined)).toBeNull();
+    expect(waitReasonLabel('disk', 'D:')).toBe('Waiting for disk space: drive D: is nearly full');
   });
 
   it('reads an unknown priority as normal', () => {

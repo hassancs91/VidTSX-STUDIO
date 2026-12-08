@@ -55,3 +55,15 @@ export function retriedRecord(job: RenderQueueJob, outputPath: string): RenderQu
 export function putBackRecord(job: RenderQueueJob): RenderQueueJob {
   return { ...job, status: 'queued', progress: 0, framesRendered: 0, startedAt: undefined, error: undefined, message: undefined };
 }
+
+/** A job the user cancelled, keeping the last progress it reached. */
+export function cancelledRecord(job: RenderQueueJob, live: LiveProgress | undefined, now: number): RenderQueueJob {
+  return {
+    ...job,
+    status: 'cancelled',
+    progress: live?.percent ?? job.progress,
+    framesRendered: live?.framesRendered ?? job.framesRendered,
+    totalFrames: live?.totalFrames ?? job.totalFrames,
+    completedAt: now,
+  };
+}

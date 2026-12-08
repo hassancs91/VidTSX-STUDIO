@@ -33,7 +33,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T13 | Spike: can a running render be paused?                   | M3        | build  | T12                               | done   | PASS, byte-identical; pause-spike.md |
 | T14 | Limits: renders at once and cores left free              | M3        | build  | T12                               | done   |                    |
 | T15 | Light jobs run beside a heavy render                     | M3        | build  | T14                               | done   | stills at once: Settings |
-| T16 | Renders wait when the disk is nearly full                | M3        | build  | T14                               | todo   |                    |
+| T16 | Renders wait when the disk is nearly full                | M3        | build  | T14                               | done   | default 5 GB, recheck 10 s |
 | T17 | Priority, reorder and where a job came from              | M3        | build  | T12                               | done   | page 50, max 100 |
 | T18 | Pause and resume the queue                               | M3        | build  | T14                               | todo   |                    |
 | T19 | Start now                                                | M3        | build  | T14, T18                          | todo   |                    |
@@ -121,3 +121,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T101 | Queue listener that throws is swallowed with no log line  | M2       | fix    | none                              | done   | review T12, low; worker 27 |
 | T102 | agent-service.ts grew to 472 lines with the render code   | M2       | fix    | none                              | done   | review T12, low; worker 27 |
 | T103 | Main window has no minimum size                           | M2       | fix    | none                              | done   | review T12, low; worker 27 |
+| T104 | Fix the high advisory in unzipper                       | M3        | fix    | none                              | todo   | found by worker 29 |

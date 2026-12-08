@@ -5,7 +5,7 @@ import os from 'os';
 import { getValue, setValue } from '../settings-db';
 import { checkLimitsChange, limitsFromStored, type LimitsCheck, type QueueLimits } from './queue-limits';
 
-const KEYS = { heavyAtOnce: 'renderQueueHeavyAtOnce', coresFree: 'renderQueueCoresFree', lightAtOnce: 'renderQueueLightAtOnce' } as const;
+const KEYS = { heavyAtOnce: 'renderQueueHeavyAtOnce', coresFree: 'renderQueueCoresFree', lightAtOnce: 'renderQueueLightAtOnce', diskFloorGb: 'renderQueueDiskFloorGb' } as const;
 
 export function totalCores(): number {
   return typeof os.availableParallelism === 'function' ? os.availableParallelism() : os.cpus().length;
@@ -17,6 +17,7 @@ export function readQueueLimits(): QueueLimits {
       heavyAtOnce: getValue<unknown>(KEYS.heavyAtOnce),
       coresFree: getValue<unknown>(KEYS.coresFree),
       lightAtOnce: getValue<unknown>(KEYS.lightAtOnce),
+      diskFloorGb: getValue<unknown>(KEYS.diskFloorGb),
     },
     totalCores(),
   );
@@ -29,5 +30,6 @@ export function saveQueueLimits(change: unknown): LimitsCheck {
   setValue(KEYS.heavyAtOnce, checked.limits.heavyAtOnce);
   setValue(KEYS.coresFree, checked.limits.coresFree);
   setValue(KEYS.lightAtOnce, checked.limits.lightAtOnce);
+  setValue(KEYS.diskFloorGb, checked.limits.diskFloorGb);
   return checked;
 }
