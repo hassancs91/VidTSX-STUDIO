@@ -75,6 +75,9 @@ export const IPC = {
   RENDER_QUEUE_CHANGED: 'render:queue:changed',
   RENDER_QUEUE_LIMITS_GET: 'render:queue:limits:get',
   RENDER_QUEUE_LIMITS_SET: 'render:queue:limits:set',
+  /** Settings > Background (T24/T25): close to the tray, start with Windows. */
+  BACKGROUND_SETTINGS_GET: 'background:settings:get',
+  BACKGROUND_SETTINGS_SET: 'background:settings:set',
   RENDER_OPEN_FILE: 'render:open:file',
   RENDER_OPEN_FOLDER: 'render:open:folder',
   RENDER_GET_VIDEOS_DIR: 'render:get:videos:dir',

@@ -158,6 +158,8 @@ export interface ElectronAPI {
   renderQueueLimitsGet: () => Promise<import('../../shared/ipc/types').RenderQueueLimitsResponse>;
   renderQueueLimitsSet: (data: import('../../shared/ipc/types').RenderQueueLimitsSetRequest) => Promise<import('../../shared/ipc/types').RenderQueueLimitsResponse>;
   onRenderQueueChanged: (callback: (data: import('../../shared/ipc/types').RenderQueueChangedEvent) => void) => () => void;
+  backgroundSettingsGet: () => Promise<import('../../shared/ipc/types').BackgroundSettingsResponse>;
+  backgroundSettingsSet: (data: import('../../shared/ipc/types').BackgroundSettingsSetRequest) => Promise<import('../../shared/ipc/types').BackgroundSettingsResponse>;
 
   // App shell
   appGetInfo: () => Promise<import('../../shared/ipc/types').AppGetInfoResponse>;

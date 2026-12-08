@@ -26,6 +26,7 @@ import { initSystemMonitor } from './services/system-monitor';
 import { initDownloadEngine, restoreDownloads } from './services/download-manager';
 import { initUpdater } from './services/updater/updater-service';
 import { gracefulShutdown } from './services/shutdown';
+import { closeDecision, initBackground, installCloseToTray, showMainWindow } from './services/background';
 import {
   hasPendingPackage,
   packageFromArgv,
@@ -80,10 +81,8 @@ function queuePackageOpen(pkg: PendingPackage): void {
 export function handleSecondInstance(argv: string[]): void {
   const pkg = packageFromArgv(argv);
   if (pkg) queuePackageOpen(pkg);
-  if (mainWindow) {
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.focus();
-  }
+  // The window may be hidden in the tray (T24): bring it back.
+  if (mainWindow) showMainWindow();
 }
 
 /** macOS hands file-association opens here rather than on argv. */
@@ -157,7 +156,9 @@ export function createMainWindow(): BrowserWindow {
 
   // Q10 quit-flush: defer the first close while the Studio editor flushes its
   // debounced autosave (the renderer acks instantly when nothing is dirty).
-  installQuitFlushGuard(win);
+  // Close to the tray (T24) hides instead; the flush then waits for the real close.
+  installCloseToTray(win);
+  installQuitFlushGuard(win, () => closeDecision() === 'hide');
 
   if (process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(process.env.ELECTRON_RENDERER_URL);
@@ -317,6 +318,9 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
 
   // Start system resource monitor (always-on, sends push events every 2s)
   initSystemMonitor(win);
+
+  // Close to the tray (T24): the tray icon shows while the setting is on.
+  await initBackground({ getWindow: () => mainWindow, createWindow: createMainWindow });
 
   // Auto-update: first check is delayed 30s so it never competes with startup.
   initUpdater(win);

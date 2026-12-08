@@ -2,6 +2,7 @@
 export * from './agents';
 export * from './ai-usage';
 export * from './app-shell';
+export * from './background';
 export * from './audio';
 export * from './audio-generation';
 export * from './bundle';

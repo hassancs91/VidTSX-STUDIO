@@ -40,10 +40,13 @@ function requestStudioFlush(contents: WebContents): Promise<void> {
   });
 }
 
-/** Defer the first close long enough for the renderer to flush pending edits. */
-export function installQuitFlushGuard(win: BrowserWindow): void {
+/** Defer the first close long enough for the renderer to flush pending edits.
+ *  `keepsOpen` says a close only hides the window (close to the tray, T24):
+ *  nothing to flush then, and the guard stays armed for the real close later. */
+export function installQuitFlushGuard(win: BrowserWindow, keepsOpen: () => boolean = () => false): void {
   let state: 'idle' | 'flushing' | 'done' = 'idle';
   win.on('close', (event) => {
+    if (state !== 'flushing' && keepsOpen()) return;
     if (state === 'done') return;
     event.preventDefault();
     if (state === 'flushing') return;

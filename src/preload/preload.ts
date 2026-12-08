@@ -1,5 +1,6 @@
 import { contextBridge } from 'electron';
 import { appShellApi } from './api/app-shell';
+import { backgroundApi } from './api/background';
 import { fileApi } from './api/file';
 import { bundleApi } from './api/bundle';
 import { renderApi } from './api/render';
@@ -57,6 +58,7 @@ const api = {
   ...fileApi,
   ...bundleApi,
   ...renderApi,
+  ...backgroundApi,
   ...settingsApi,
   ...whisperApi,
   ...llmApi,

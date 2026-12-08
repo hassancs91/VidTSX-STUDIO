@@ -41,7 +41,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T21 | Review milestone 3                                       | M3        | review | T14, T15, T16, T17, T18, T19, T20 | done   | worker 33: T105-T109; worker 34 (screens): T110-T112; worker 36: T114-T115 |
 | T22 | Flow renders go through the queue                        | M4        | build  | T21                               | done   |                    |
 | T23 | Media renders and builder stills go through the queue    | M4        | build  | T15, T21                          | done   |                    |
-| T24 | Close to the tray                                        | M4        | build  | T21                               | todo   |                    |
+| T24 | Close to the tray                                        | M4        | build  | T21                               | done   |                    |
 | T25 | Start with Windows                                       | M4        | build  | T24                               | todo   |                    |
 | T26 | Quit and updates while rendering                         | M4        | build  | T24                               | todo   |                    |
 | T27 | Review milestone 4                                       | M4        | review | T22, T23, T24, T25, T26           | todo   |                    |

@@ -3,6 +3,7 @@ import { registerAppShellIpc } from './registrations/app-shell';
 import { registerFileIpc } from './registrations/file';
 import { registerBundleIpc } from './registrations/bundle';
 import { registerRenderIpc } from './registrations/render';
+import { registerBackgroundIpc } from './registrations/background';
 import { registerSettingsIpc } from './registrations/settings';
 import { registerWhisperIpc } from './registrations/whisper';
 import { registerLlmIpc } from './registrations/llm';
@@ -57,6 +58,7 @@ export function registerAllIPC(): void {
   registerFileIpc();
   registerBundleIpc();
   registerRenderIpc();
+  registerBackgroundIpc();
   registerSettingsIpc();
   registerWhisperIpc();
   registerLlmIpc();

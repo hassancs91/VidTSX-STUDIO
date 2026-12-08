@@ -5,6 +5,7 @@ import { AppInfoSection } from './AppInfoSection';
 import { RenderTimeoutRow } from './rows/RenderTimeoutRow';
 import { CpuUsageDefaultRow } from './rows/CpuUsageDefaultRow';
 import { RenderQueueLimitsRow } from './rows/RenderQueueLimitsRow';
+import { BackgroundRow } from './rows/BackgroundRow';
 import { GpuBackendDefaultRow } from './rows/GpuBackendDefaultRow';
 import { HardwareAccelerationDefaultRow } from './rows/HardwareAccelerationDefaultRow';
 import { ExportEngineDefaultRow } from './rows/ExportEngineDefaultRow';
@@ -129,6 +130,9 @@ export function GeneralSettingsContent({
 
       <SectionHeader>Render queue</SectionHeader>
       <RenderQueueLimitsRow />
+
+      <SectionHeader>Background</SectionHeader>
+      <BackgroundRow />
 
       {/* Image models folder controls moved to the dedicated "AI Models" screen. */}
 
