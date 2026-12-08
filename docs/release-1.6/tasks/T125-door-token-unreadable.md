@@ -9,6 +9,9 @@ Found by review T35 (worker 46, 2026-12-08) on 4a3e1e20, in the built app at 144
 The shown token uses the theme's primary text colour (or another token colour with at least 4.5:1 on its background) in both window sizes.
 
 ## Done when
-- [ ] The token is readable after Show (contrast at least 4.5:1).
+- [x] The token is readable after Show (contrast at least 4.5:1).
 - [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "the shown door token is readable (contrast at least 4.5:1)" (`e2e/door-token-contrast.spec.ts`) is removed, and the test passes.
+- [x] The expected-failure mark on "the shown door token is readable (contrast at least 4.5:1)" (`e2e/door-token-contrast.spec.ts`) is removed, and the test passes.
+
+## Done (worker 47, 2026-12-08)
+- The shown token's `<code>` now uses `text-text-primary` (the theme's primary text colour). `e2e/door-token-contrast.spec.ts` passes without its expected-failure mark (contrast measured from computed colours in the built app).

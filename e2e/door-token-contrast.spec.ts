@@ -1,6 +1,6 @@
-// Review T35, finding T125 (expected failure until fixed): after Show, Settings >
-// Outside access draws the token in black on the dark surface (about 1.1:1),
-// so the user cannot read the one value they came to copy. WCAG AA needs 4.5:1.
+// Review T35, finding T125 (fixed by T125): after Show, Settings > Outside
+// access drew the token in black on the dark surface (about 1.1:1), so the
+// user could not read the one value they came to copy. WCAG AA needs 4.5:1.
 import { test, expect } from '@playwright/test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,7 +17,6 @@ function luminance(rgb: string): number {
 }
 
 test('the shown door token is readable (contrast at least 4.5:1)', async () => {
-  test.fail(true, 'T125: the token is drawn in black on the dark surface');
   const profile = mkdtempSync(join(tmpdir(), 'vidtsx-door-contrast-'));
   const app = await launch(profile);
   try {

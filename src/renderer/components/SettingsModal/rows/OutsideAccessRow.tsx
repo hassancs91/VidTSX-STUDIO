@@ -85,7 +85,7 @@ export function OutsideAccessRow() {
       <div className="flex flex-col gap-2">
         <div className="text-[11px] text-text-muted">Token</div>
         {token ? (
-          <code className="text-[11px] break-all bg-app-surface border border-border rounded-md px-2 py-1 select-all" data-outside-access-token>
+          <code className="text-[11px] text-text-primary break-all bg-app-surface border border-border rounded-md px-2 py-1 select-all" data-outside-access-token>
             {token}
           </code>
         ) : (

@@ -142,5 +142,5 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T122 | Door source can still read files outside itself (import check) | M5    | fix    | none                              | done   | review T35, high; worker 46 |
 | T123 | Door "filePath" takes a network (UNC) path                | M5        | fix    | none                              | done   | review T35, medium; worker 46 |
 | T124 | A caller-named output path replaces an existing file      | M5        | fix    | none                              | done   | review T35, low-medium; worker 46 |
-| T125 | The shown door token is black on the dark surface         | M5        | fix    | none                              | todo   | review T35, low-medium; worker 46 |
+| T125 | The shown door token is black on the dark surface         | M5        | fix    | none                              | done   | review T35, low-medium; worker 46 |
 | T126 | No test forces Outside access loading/error states        | M5        | fix    | none                              | todo   | review T35, low; worker 46 |
