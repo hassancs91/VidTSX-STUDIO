@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, mainWindow, closeApp, callApi, openQueue, row } from './helpers/app';
 import { doorCall, openDoor, testPort } from './helpers/door';
+import { untilPainting } from './helpers/window-paint';
 
 const SCRIPT = `import fs from 'node:fs';
 const [name = 'none'] = process.argv.slice(2);
@@ -136,6 +137,8 @@ test('a new command is approved once in the app', async () => {
     await expect(shownAsk.locator('[data-command-approve]')).toBeFocused();
     await page.keyboard.press('Enter');
     expect((await settle(hidden.id)).state).toBe('done');
+    // The test (not a real notification click) shows the window, so Windows may keep it behind others, unpainted.
+    await untilPainting(app, page);
 
     // 7. Settings lists the approvals by folder; Remove makes the next submit ask again.
     await page.getByTitle('Settings').filter({ visible: true }).first().click();
