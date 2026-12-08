@@ -81,6 +81,22 @@ export function RenderScreen() {
         </div>
       )}
 
+      {/* A re-read failed while rows are shown: they may be old (T115).
+          Cleared by the next good read. */}
+      {loadState === 'error' && displayJobs.length > 0 && (
+        <div
+          role="alert"
+          data-queue-stale
+          className="flex items-center justify-between gap-3 px-4 py-2 text-[12px] text-text-primary bg-app-surface"
+          style={{ borderBottom: '0.5px solid var(--color-border)' }}
+        >
+          <span>The render queue could not be read. The list may be out of date.</span>
+          <Button variant="secondary" onClick={reloadQueue}>
+            Try again
+          </Button>
+        </div>
+      )}
+
       {displayJobs.length === 0 ? (
         <div className="flex-1 flex items-center justify-center" data-queue-state={loadState === 'ready' ? 'empty' : loadState}>
           {loadState === 'loading' ? (

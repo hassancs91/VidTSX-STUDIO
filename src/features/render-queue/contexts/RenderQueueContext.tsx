@@ -2,6 +2,9 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef, us
 import type { RenderJobPriority, RenderQueueJob, RenderPhase } from '@shared/ipc/types';
 import type { AddJobOptions } from '../types';
 import { readQueuePages } from '../services/queue-pages';
+import { createRendererLogger } from '@renderer/utils/logger';
+
+const log = createRendererLogger('render-queue');
 
 // The Queue screen's view of the main-process render queue (release-1.6 PLAN
 // step 1). Main owns the jobs, starts them and saves them; this context only
@@ -106,6 +109,8 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
         const res = await readQueuePages((req) => window.api.renderQueueList(req), pagesRef.current);
         if (seq !== readSeqRef.current) return;
         if (!res.ok) {
+          // Main logged the cause; the screen says the list may be old (T115).
+          log.warn('Render queue read refused; the shown list may be out of date');
           setLoadState('error');
           return;
         }
@@ -113,7 +118,8 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
         setTotal(res.total);
         setPausedState(res.paused);
         setLoadState('ready');
-      } catch {
+      } catch (err) {
+        log.error('Render queue read failed; the shown list may be out of date', err);
         if (seq === readSeqRef.current) setLoadState('error');
       }
     })();

@@ -1,8 +1,8 @@
 // Review T21 (worker 36): the waiting-render notice on the TSX Creator and
 // Studio screens, and the Queue screen's states, opened in the BUILT app on its
 // own throwaway profile (its own Studio root: the user's projects are never
-// opened). Each finding is marked as an expected failure until its fix task
-// lands (then the mark is removed and the test passes).
+// opened). The two findings were expected failures until T114 and T115 fixed
+// them; they now pass as plain tests.
 //   T114: at the smallest window the TSX Creator's waiting notice and its
 //         Start now sit outside the preview panel, cut off.
 //   T115: when the Queue screen already shows rows and a re-read fails, it keeps
@@ -200,7 +200,6 @@ test('the Queue screen and Settings > Render queue show their loading and error 
 });
 
 test('T115: when a re-read of a Queue screen with rows fails, it says so instead of showing the old rows as current', async () => {
-  test.fail(true, 'T115: the old rows stay (rendering, queued) with no error after the renders were cancelled');
   test.setTimeout(240_000);
   await withApp('stale', async (app, page, profile) => {
     writeFileSync(join(profile, 'blocker.tsx'), TSX, 'utf8');
@@ -220,5 +219,12 @@ test('T115: when a re-read of a Queue screen with rows fails, it says so instead
       const told = [...document.querySelectorAll('[role=alert]')].some((e) => (e as HTMLElement).offsetParent !== null && /could not be read|could not read/i.test(e.textContent ?? ''));
       return !stale || told;
     }), { timeout: 10_000 }).toBe(true);
+    // A good read clears the message and shows the rows as they are now.
+    const stale = page.locator('[data-queue-stale]').filter({ visible: true });
+    await expect(stale).not.toContainText('forced');
+    await swapHandler(app, 'render:queue:list', 'restore');
+    await stale.getByRole('button', { name: 'Try again' }).click();
+    await expect(page.locator('[data-queue-stale]')).toHaveCount(0);
+    await expect(page.locator(`[data-render-job="${ids[1]}"]`).filter({ visible: true })).toHaveAttribute('data-render-status', 'cancelled');
   });
 });

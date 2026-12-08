@@ -9,6 +9,6 @@ Found by review T21 (worker 36, 2026-12-08), in the built app on 714b4101 with t
 When a re-read fails while rows are shown, the screen says so in plain words (for example the queue notice bar: "The render queue could not be read. The list may be out of date." with Try again), and clears it when a read succeeds. Rows may stay, marked or not, but the user is told they may be old. Nothing raw (the thrown text) reaches the screen; the failure is logged.
 
 ## Done when
-- [ ] A failed re-read with rows shown shows the message; a good read clears it.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "T115: when a re-read of a Queue screen with rows fails, it says so instead of showing the old rows as current" (`e2e/review-t21-notice-states.spec.ts`) is removed, and the test passes.
+- [x] A failed re-read with rows shown shows the message; a good read clears it.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure mark on "T115: when a re-read of a Queue screen with rows fails, it says so instead of showing the old rows as current" (`e2e/review-t21-notice-states.spec.ts`) is removed, and the test passes.

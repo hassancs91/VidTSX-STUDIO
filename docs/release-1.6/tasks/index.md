@@ -131,5 +131,5 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T111 | Enter in a render-queue setting throws keyboard focus away | M3       | fix    | none                              | done   | review T21, low-medium; worker 34 ; fixed worker 35 |
 | T112 | A still is labelled MP4 on its Queue row                 | M3        | fix    | none                              | done   | review T21, low; worker 34 ; fixed worker 35 |
 | T113 | Check unit step red: T107's expected-fail test passes on retry | M3 | fix    | none                              | done   | review T21, high (check gate); worker 34; fixed worker 35 |
-| T114 | TSX Creator waiting notice cut off at the smallest window | M3   | fix    | none                              | todo   | review T21, low-medium; worker 36 |
-| T115 | Queue screen shows old rows as current when a re-read fails | M3    | fix    | none                              | todo   | review T21, low; worker 36 |
+| T114 | TSX Creator waiting notice cut off at the smallest window | M3   | fix    | none                              | done   | review T21, low-medium; worker 36 ; fixed worker 37 |
+| T115 | Queue screen shows old rows as current when a re-read fails | M3    | fix    | none                              | done   | review T21, low; worker 36 ; fixed worker 37 |
