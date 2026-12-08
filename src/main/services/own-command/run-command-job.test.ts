@@ -42,6 +42,7 @@ function harness(opts: { lines?: string[]; chunks?: string[]; code?: number | nu
     openLog: () => log,
     findOutput: async () => (opts.found === undefined ? { file: 'C:\\p\\out\\e01.mp4', size: 4321 } : opts.found),
     declaredOutput: async () => null,
+    fileTime: async () => null,
     totalCores: 8,
     now: () => clock,
   };
@@ -120,7 +121,7 @@ describe('runCommandJob', () => {
   it('a declared output that is missing fails the job; none found is still a success with a note', async () => {
     const declared = harness();
     const withOutput = { ...job, command: { ...job.command!, output: 'C:\\p\\out.mp4' } };
-    expect(await runCommandJob(withOutput, declared.sink, () => false, 1, declared.deps)).toMatchObject({ success: false, error: 'The command ended without writing "C:\\p\\out.mp4".' });
+    expect(await runCommandJob(withOutput, declared.sink, () => false, 1, declared.deps)).toMatchObject({ success: false, error: 'The command ended without writing "C:\\p\\out.mp4" during this run.' });
     const none = harness({ found: null });
     expect(await runCommandJob(job, none.sink, () => false, 1, none.deps)).toMatchObject({ success: true, message: 'Took 1 min 5 s. No new video file was found in its folder.' });
   });

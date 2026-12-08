@@ -45,7 +45,6 @@ async function withAsks(name: string, body: (ctx: Ctx) => Promise<void>): Promis
 }
 
 test('T133: an approved command re-sent with another file as "outputPath" does not hand that file to the door caller', async () => {
-  test.fail(); // T133: expected to fail on today's code (the declared output is any existing file in the folder).
   test.setTimeout(180_000);
   await withAsks('read', async ({ page, port, token, proj, submit }) => {
     writeFileSync(join(proj, 'secret.txt'), 'NOT-FOR-THE-DOOR');
@@ -57,11 +56,23 @@ test('T133: an approved command re-sent with another file as "outputPath" does n
     const file = await doorCall(port, `/v1/renders/${id}/file`, { token });
     expect(file.body.toString('utf8')).not.toContain('NOT-FOR-THE-DOOR');
     expect(file.status).not.toBe(200);
+    expect((await doorCall(port, `/v1/renders/${id}`, { token })).json<{ job: { state: string; error?: string } }>().job).toMatchObject({ state: 'error', error: expect.stringContaining('during this run') });
+    // The normal case: a command that really writes its declared output still reports and hands it over.
+    writeFileSync(join(proj, 'writer.mjs'), `import { writeFileSync } from 'node:fs';
+writeFileSync(process.argv[2], 'MADE-BY-THE-COMMAND');
+`);
+    const ask = await doorCall(port, '/v1/commands', { token, body: { folder: proj, command: `"${process.execPath}" writer.mjs made.mp4`, outputPath: 'made.mp4' } });
+    expect(ask.status).toBe(202);
+    const made = ask.json<{ job: { id: string } }>().job.id;
+    expect((await callApi<{ success: boolean }>(page, 'ownCommandsApprove', { id: made })).success).toBe(true);
+    await expect.poll(async () => (await doorCall(port, `/v1/renders/${made}`, { token })).json<{ job: { state: string } }>().job.state, { timeout: 60_000 }).toBe('done');
+    const got = await doorCall(port, `/v1/renders/${made}/file`, { token });
+    expect(got.status).toBe(200);
+    expect(got.body.toString('utf8')).toBe('MADE-BY-THE-COMMAND');
   });
 });
 
 test('T134: when the shown ask goes away, keyboard focus stays in the approval prompt', async () => {
-  test.fail(); // T134: expected to fail on today's code (the focused button is disabled, focus drops to the page).
   test.setTimeout(180_000);
   await withAsks('focus', async ({ page, submit }) => {
     const first = await submit('FIRST');

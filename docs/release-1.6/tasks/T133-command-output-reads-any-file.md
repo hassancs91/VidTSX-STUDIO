@@ -9,6 +9,6 @@ Found by worker 53 (review T40), run in the built app. `outputPath` on `POST /v1
 A command job's reported output, and so the door download, is only a file the command itself wrote during this run (for example: refuse an `outputPath` that already exists at submit, as T124 does for renders, and check the file was written after the job started), or the declared output is shown in the approval and bound by it. A file that was already there is never handed to the caller.
 
 ## Done when
-- [ ] An approved command re-sent with an existing file as `outputPath` does not return that file through the door (refused at submit, or the job fails with a plain message)
-- [ ] A command that really writes its declared output still reports and downloads it
-- [ ] The expected-failure mark on "T133: an approved command re-sent with another file as "outputPath" does not hand that file to the door caller" (e2e/review-t40-screens.spec.ts) is removed, and the test passes.
+- [x] An approved command re-sent with an existing file as `outputPath` does not return that file through the door (refused at submit, or the job fails with a plain message)
+- [x] A command that really writes its declared output still reports and downloads it
+- [x] The expected-failure mark on "T133: an approved command re-sent with another file as "outputPath" does not hand that file to the door caller" (e2e/review-t40-screens.spec.ts) is removed, and the test passes.

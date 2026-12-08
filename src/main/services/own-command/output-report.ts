@@ -61,12 +61,26 @@ export async function newestOutput(folder: string, since: number): Promise<{ fil
   return found ? { file: found.file, size: found.size } : null;
 }
 
+/** The change time of a file, or null when there is none (T133: taken
+ *  before the run, so a file the command leaves alone is told apart). */
+export async function fileTime(file: string): Promise<number | null> {
+  try {
+    return (await fs.stat(file)).mtimeMs;
+  } catch {
+    return null;
+  }
+}
+
 /** A declared output file after the run: its size, or null when it is
- *  missing, empty, or really (through a link) outside the folder. */
-export async function declaredOutput(file: string, folder: string): Promise<{ file: string; size: number } | null> {
+ *  missing, empty, really (through a link) outside the folder, or a file that
+ *  was already there (`before`, its time before the run) and that the run did
+ *  not change. Such a file is never reported (T133): the door would hand it
+ *  to the caller. */
+export async function declaredOutput(file: string, folder: string, before: number | null): Promise<{ file: string; size: number } | null> {
   try {
     if (!isInside(await fs.realpath(file), await fs.realpath(folder))) return null;
     const st = await fs.stat(file);
+    if (before !== null && st.mtimeMs <= before) return null;
     return st.isFile() && st.size > 0 ? { file, size: st.size } : null;
   } catch {
     return null;

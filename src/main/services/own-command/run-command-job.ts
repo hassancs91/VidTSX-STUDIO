@@ -20,7 +20,9 @@ export interface CommandJobDeps {
   launch(spec: LaunchSpec): LaunchedCommand;
   openLog(file: string): Writable;
   findOutput(folder: string, since: number): Promise<{ file: string; size: number } | null>;
-  declaredOutput(file: string, folder: string): Promise<{ file: string; size: number } | null>;
+  declaredOutput(file: string, folder: string, before: number | null): Promise<{ file: string; size: number } | null>;
+  /** A file's change time, or null when it does not exist. */
+  fileTime(file: string): Promise<number | null>;
   totalCores: number;
   now(): number;
   /** The log file's size limit (bounded-log's MAX_LOG_BYTES when missing). */
@@ -58,6 +60,8 @@ export async function runCommandJob(
   if (!gate.approved) return { success: false, error: NOT_APPROVED };
   if (isCancelled()) return { success: false, error: 'Cancelled' };
 
+  // The declared output as it was before the run: only a change by this run counts (T133).
+  const before = spec.output ? await deps.fileTime(spec.output) : null;
   const log = deps.openLog(job.logPath);
   log.on('error', () => undefined); // A full disk must not crash the run; the tail is still kept.
   const tail = new LogTail();
@@ -95,9 +99,9 @@ export async function runCommandJob(
       message: tail.text(),
     };
   }
-  const made = spec.output ? await deps.declaredOutput(spec.output, gate.folder) : await deps.findOutput(gate.folder, started);
+  const made = spec.output ? await deps.declaredOutput(spec.output, gate.folder, before) : await deps.findOutput(gate.folder, started);
   if (spec.output && !made) {
-    return { success: false, error: `The command ended without writing "${spec.output}".`, message: tail.text() };
+    return { success: false, error: `The command ended without writing "${spec.output}" during this run.`, message: tail.text() };
   }
   const tookText = `Took ${formatDuration(took)}.`;
   if (!made) return { success: true, message: `${tookText} No new video file was found in its folder.` };

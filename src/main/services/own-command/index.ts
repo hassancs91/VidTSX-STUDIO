@@ -11,7 +11,7 @@ import { getRenderQueueDir } from '../render-queue-db';
 import { totalCores } from '../render-queue/queue-settings';
 import { checkCommand, type GateResult } from './command-gate';
 import { launchCommand } from './launch-command';
-import { declaredOutput, newestOutput } from './output-report';
+import { declaredOutput, fileTime, newestOutput } from './output-report';
 import { ownCommandSettings } from './own-command-settings';
 import { runCommandJob } from './run-command-job';
 import type { CommandSubmitDeps } from './submit-command';
@@ -56,6 +56,7 @@ export function runOwnCommandJob(
     },
     findOutput: newestOutput,
     declaredOutput,
+    fileTime,
     totalCores: totalCores(),
     now: () => Date.now(),
   });
