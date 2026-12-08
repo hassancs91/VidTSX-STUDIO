@@ -9,5 +9,10 @@ Found by worker 55 (review T41, plan read line by line). Plan step 5 says the MC
 An MCP caller can reach a finished job's file by the job id alone, with the door's rules kept (job id only, never a path from the caller; only a job the box ran; the token). For example a download tool, or a finished job's view that names the door's download address for it. Either way the reply never lets a caller name a path.
 
 ## Done when
-- [ ] An MCP caller can get a finished render's file (or its door download address) from its job id
-- [ ] The expected-failure mark on "T137: the MCP tools offer a download, or a finished job says where its file is" (src/main/services/door/mcp/review-t41-mcp-result.test.ts) is removed, and the test passes.
+- [x] An MCP caller can get a finished render's file (or its door download address) from its job id
+- [x] The expected-failure mark on "T137: the MCP tools offer a download, or a finished job says where its file is" (src/main/services/door/mcp/review-t41-mcp-result.test.ts) is removed, and the test passes.
+
+## Done (worker 56)
+- New MCP tool `download` (job id only): returns `downloadPath` (`/v1/renders/<id>/file`, the door's download address: same host, port and Authorization header as /mcp, so it works through a tunnel), the file's name, type and size, and `localPath` (its full path on the box, for a caller on the same computer). Unknown or path-like id, unfinished job (409 text) and file gone (410 text) are refused with the HTTP call's plain messages. A finished job's view (HTTP and MCP) also carries `download`.
+- The rule lives in `door/finished-file.ts`, shared with GET /v1/renders/:id/file.
+- Tests: door-mcp-tools.test.ts "download (T137)" (normal + refusals, the address served with the token, 401 without), review-t41-mcp-result.test.ts (mark removed), e2e/door-mcp.spec.ts (built app: download tool, then the address serves the rendered file's bytes).

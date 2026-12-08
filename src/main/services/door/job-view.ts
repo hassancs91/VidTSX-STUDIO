@@ -2,6 +2,7 @@
 // internal (no bundle URLs, no props).
 
 import path from 'path';
+import { downloadAddress } from './finished-file';
 import type { RenderQueueJob } from '../../../shared/ipc/types';
 
 export interface DoorJob {
@@ -13,6 +14,8 @@ export interface DoorJob {
   compositionId: string;
   fileName: string;
   outputFile: string;
+  /** A finished job (T137): the door address that serves its file. */
+  download?: string;
   codec: string;
   fileSize?: number;
   error?: string;
@@ -55,6 +58,7 @@ export function doorJob(job: RenderQueueJob): DoorJob {
     compositionId: job.compositionId,
     fileName: job.fileName,
     outputFile: path.basename(job.outputPath),
+    ...(job.status === 'done' ? { download: downloadAddress(job.id) } : {}),
     codec: job.codec,
     ...(job.fileSize !== undefined ? { fileSize: job.fileSize } : {}),
     ...(job.error ? { error: job.error } : {}),

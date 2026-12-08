@@ -32,7 +32,7 @@ const done: RenderQueueJob = {
 };
 
 describe('T137: an MCP caller can reach the file it rendered', () => {
-  it.fails('the MCP tools offer a download, or a finished job says where its file is', () => {
+  it('the MCP tools offer a download, or a finished job says where its file is', () => {
     const view = JSON.stringify(doorJob(done));
     const hasDownloadTool = (DOOR_TOOL_NAMES as readonly string[]).some((n) => /download|file/.test(n));
     const viewLeadsToFile = view.includes('/v1/renders/job-1/file') || view.includes(JSON.stringify(done.outputPath).slice(1, -1));

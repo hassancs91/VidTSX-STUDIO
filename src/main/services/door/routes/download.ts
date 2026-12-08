@@ -3,12 +3,12 @@
 // streamed with its type and size, and Range requests let a cut-off download
 // carry on. Not finished: 409. Unknown id: 404. File gone from disk: 410.
 
-import fs from 'fs/promises';
 import path from 'path';
 import type { DoorRoute } from '../door-app';
 import { sendError } from '../door-guard';
 import type { DoorQueue } from '../door-queue';
 import { jobOr404 } from './renders';
+import { finishedFile } from '../finished-file';
 
 const CONTENT_TYPES: Record<string, string> = {
   '.mp4': 'video/mp4',
@@ -38,22 +38,12 @@ export function downloadRoute(deps: { queue: () => Promise<DoorQueue> }): DoorRo
       try {
         const job = jobOr404(await deps.queue(), req, res);
         if (!job) return;
-        if (job.status !== 'done') {
-          sendError(res, 409, `This job has not finished (it is ${job.status}), so there is no file to download yet.`);
+        const found = await finishedFile(job);
+        if (!found.ok) {
+          sendError(res, found.status, found.error);
           return;
         }
-        const file = job.outputPath;
-        let size = -1;
-        try {
-          const stat = await fs.stat(file);
-          if (stat.isFile()) size = stat.size;
-        } catch {
-          // Treated as gone below.
-        }
-        if (size < 0) {
-          sendError(res, 410, 'The rendered file is no longer on this computer (it was moved or deleted).');
-          return;
-        }
+        const file = found.file;
         res.setHeader('Content-Type', contentTypeOf(file));
         res.setHeader('Content-Disposition', `attachment; filename="${downloadName(file)}"`);
         res.sendFile(file, { acceptRanges: true, cacheControl: false, lastModified: true, dotfiles: 'allow', headers: { 'Content-Type': contentTypeOf(file) } }, (err) => {

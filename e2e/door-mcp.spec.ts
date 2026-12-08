@@ -1,12 +1,13 @@
 // App test for the door's MCP server (T34): Settings copies the Claude Code
 // setup command; the real Claude Code CLI registers it on a throwaway config
 // and connects (no model call); an MCP client using exactly the copied URL and
-// header lists the five tools, submits a render that shows on the Queue
-// screen and finishes. A new token marks the command stale and stops the old
+// header lists the seven tools, submits a render that shows on the Queue
+// screen and finishes, and downloads it from the address the download tool
+// names (T137). A new token marks the command stale and stops the old
 // one; with the door off /mcp does not answer. Starts the BUILT app on its own
 // throwaway profile.
 import { test, expect } from '@playwright/test';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -76,11 +77,11 @@ ${list.out.trim()}`);
       test.info().annotations.push({ type: 'claude-cli', description: 'not installed: skipped the CLI check' });
     }
 
-    // A client with exactly the copied URL and header sees the five tools.
+    // A client with exactly the copied URL and header sees the seven tools.
     const client = await mcpClient(url, header);
     clients.push(client);
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name).sort()).toEqual(['cancel', 'list', 'status', 'submit', 'submit_command', 'wait']);
+    expect(tools.map((t) => t.name).sort()).toEqual(['cancel', 'download', 'list', 'status', 'submit', 'submit_command', 'wait']);
 
     await page.keyboard.press('Escape');
     await expect(section).toBeHidden();
@@ -99,6 +100,16 @@ ${list.out.trim()}`);
     }
     expect(ended).toMatchObject({ ended: true, job: { state: 'done' } });
     await expect(row(page, jobId)).toHaveAttribute('data-render-status', 'done', { timeout: 15_000 });
+    // The download tool names the door address and the file; that address serves it with the same header (T137).
+    const dl = (await client.callTool({ name: 'download', arguments: { id: jobId } })) as ToolReply;
+    expect(dl.isError, dl.content[0]?.text).toBeFalsy();
+    const where = JSON.parse(dl.content[0].text) as { downloadPath: string; localPath: string; size: number };
+    expect(where.downloadPath).toBe(`/v1/renders/${jobId}/file`);
+    expect(statSync(where.localPath).size).toBe(where.size);
+    const [hName, ...hValue] = header.split(':');
+    const fetched = await fetch(new URL(where.downloadPath, url), { headers: { [hName.trim()]: hValue.join(':').trim() } });
+    expect(fetched.status).toBe(200);
+    expect((await fetched.arrayBuffer()).byteLength).toBe(where.size);
     // The same request id returns that job, not a second render.
     const again = (await client.callTool({ name: 'submit', arguments: { source: SHOT, requestId: 'mcp-e2e-1' } })) as ToolReply;
     expect(JSON.parse(again.content[0].text)).toMatchObject({ repeated: true, job: { id: jobId } });
@@ -118,7 +129,7 @@ ${list.out.trim()}`);
     const fresh = commandWords(await app.evaluate(({ clipboard }) => clipboard.readText()));
     const freshClient = await mcpClient(fresh[fresh.indexOf('vidtsx') + 1], fresh[fresh.indexOf('--header') + 1]);
     clients.push(freshClient);
-    expect((await freshClient.listTools()).tools).toHaveLength(6);
+    expect((await freshClient.listTools()).tools).toHaveLength(7);
 
     // Door off: the MCP address does not answer at all.
     await page.keyboard.press('Escape');

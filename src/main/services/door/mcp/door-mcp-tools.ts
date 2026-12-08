@@ -1,10 +1,12 @@
-// The door's MCP tools (T34): submit, status, wait, cancel and list - the
+// The door's MCP tools (T34): submit, status, wait, cancel, list and
+// download (T137) - the
 // same calls as the HTTP API with the same rules (the waiting cap and request
 // ids via submit-once.ts, cancel rights via cancel-outside.ts). There is no
 // Start now tool (D6) and no tool that approves anything. submit_command
 // (T36) queues a project's own command under the same rules as POST
 // /v1/commands. A refusal is a tool error carrying the same plain message the
-// HTTP call gives.
+// HTTP call gives. download takes a job id only (never a path) and names the
+// door address that serves the file plus where it lies on this computer.
 
 import { z } from 'zod';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
@@ -15,10 +17,12 @@ import { doorJob } from '../job-view';
 import { hasEnded, waitForJob, WAIT_MAX_SECONDS } from '../job-wait';
 import { submitOnce, type SubmitOnceDeps } from '../submit-once';
 import { cancelOutsideJob, JOB_ID, NO_SUCH_JOB } from '../cancel-outside';
+import { contentTypeOf, downloadName } from '../routes/download';
+import { downloadAddress, finishedFile } from '../finished-file';
 import { PAGE_DEFAULT, PAGE_MAX } from '../routes/renders';
 import { COMMAND_SUBMIT, type CommandSubmitDeps } from '../../own-command';
 
-export const DOOR_TOOL_NAMES = ['submit', 'submit_command', 'status', 'wait', 'cancel', 'list'] as const;
+export const DOOR_TOOL_NAMES = ['submit', 'submit_command', 'status', 'wait', 'cancel', 'list', 'download'] as const;
 
 export interface DoorToolDeps {
   queue: () => Promise<DoorQueue>;
@@ -47,7 +51,7 @@ const submitShape = {
   requestId: z.string().optional().describe('Send the same id again after a lost reply to get the first job back instead of a second render.'),
 };
 
-/** Adds the five tools to a server made for one request from one caller. */
+/** Adds the tools to a server made for one request from one caller. */
 export function registerDoorTools(server: McpServer, deps: DoorToolDeps, callerName: string): void {
   const logCall = (tool: string, result: string, id?: string) =>
     deps.log.info('Door MCP call', { caller: callerName, tool, ...(id ? { jobId: id.slice(0, 64) } : {}), result });
@@ -144,6 +148,33 @@ export function registerDoorTools(server: McpServer, deps: DoorToolDeps, callerN
       const page = (await deps.queue()).page(o, l);
       logCall('list', 'ok');
       return reply({ jobs: page.jobs.map(doorJob), total: page.total, offset: o, limit: l, paused: page.paused });
+    },
+  );
+
+  server.registerTool(
+    'download',
+    {
+      description:
+        'Where to get the file a finished job rendered. Returns "downloadPath": GET it on the same address as this MCP server, with the same Authorization header (Range requests work), which also works through a tunnel; and "localPath": the file on the computer VidTSX runs on, for a caller on that computer. Only a finished job of this queue has a file.',
+      inputSchema: { id: jobId },
+    },
+    async ({ id }) => {
+      const job = JOB_ID.test(id) ? (await deps.queue()).get(id) : null;
+      if (!job) {
+        logCall('download', '404', id);
+        return refuse(NO_SUCH_JOB);
+      }
+      const found = await finishedFile(job);
+      logCall('download', found.ok ? 'ok' : String(found.status), id);
+      if (!found.ok) return refuse(found.error);
+      return reply({
+        id: job.id,
+        downloadPath: downloadAddress(job.id),
+        fileName: downloadName(found.file),
+        contentType: contentTypeOf(found.file),
+        size: found.size,
+        localPath: found.file,
+      });
     },
   );
 }

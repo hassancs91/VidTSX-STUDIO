@@ -3,7 +3,7 @@
 // give (token, Origin, cancel rights, waiting cap, request ids).
 import { afterEach, beforeAll, afterAll, beforeEach, describe, expect, it } from 'vitest';
 import type http from 'http';
-import { mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import os from 'os';
 import path from 'path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -14,6 +14,7 @@ import { rawRequest } from '../door-test-client';
 import { fakeDoorQueue } from '../fake-door-queue';
 import { memoryRequestIds } from '../request-ids';
 import { doorMcpRoute } from './door-mcp-route';
+import { downloadRoute } from '../routes/download';
 import { DOOR_TOOL_NAMES } from './door-mcp-tools';
 import { checkCommand, COMMANDS_OFF } from '../../own-command/command-gate';
 import type { CommandSubmitDeps } from '../../own-command';
@@ -41,7 +42,7 @@ beforeEach(async () => {
   const app = createDoorApp({
     getToken: () => TOKEN,
     log,
-    routes: [],
+    routes: [downloadRoute({ queue: async () => fake.queue })],
     rootRoutes: [
       doorMcpRoute({
         queue: async () => fake.queue,
@@ -89,7 +90,7 @@ describe('the tool list', () => {
     expect(fake.jobs).toHaveLength(0);
   });
 
-  it('has exactly submit, submit_command, status, wait, cancel and list (no Start now, no approve)', async () => {
+  it('has exactly submit, submit_command, status, wait, cancel, list and download (no Start now, no approve)', async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([...DOOR_TOOL_NAMES].sort());
@@ -205,5 +206,39 @@ describe('wait and cancel', () => {
     expect(data(await call(client, 'cancel', { id: job.id }))).toMatchObject({ job: { id: job.id, state: 'cancelled' } });
     expect((await call(client, 'cancel', { id: job.id })).content[0].text).toContain('already ended');
     expect((await call(client, 'cancel', { id: 'nope' })).content[0].text).toBe('There is no job with this id.');
+  });
+});
+
+describe('download (T137)', () => {
+  it('a finished job names its door address and file; the address serves the file with the token', async () => {
+    const client = await connect();
+    const { job } = data<{ job: { id: string } }>(await call(client, 'submit', { filePath: shot() }));
+    const out = fake.jobs[0].outputPath;
+    mkdirSync(path.dirname(out), { recursive: true });
+    writeFileSync(out, 'video-bytes');
+    fake.update(job.id, { status: 'done', progress: 100 });
+    const got = data<{ downloadPath: string; localPath: string; size: number; fileName: string }>(await call(client, 'download', { id: job.id }));
+    expect(got).toMatchObject({ downloadPath: `/v1/renders/${job.id}/file`, localPath: out, size: 11, fileName: path.basename(out) });
+    expect(data<{ job: { download: string } }>(await call(client, 'status', { id: job.id })).job.download).toBe(got.downloadPath);
+    const file = await rawRequest(port, { method: 'GET', path: got.downloadPath, headers: { Authorization: `Bearer ${TOKEN}` } });
+    expect(file).toMatchObject({ status: 200, body: 'video-bytes' });
+    expect((await rawRequest(port, { method: 'GET', path: got.downloadPath })).status).toBe(401);
+    expect(lines).toContainEqual(expect.objectContaining({ tool: 'download', jobId: job.id, result: 'ok' }));
+  });
+
+  it('refuses an unknown or path-like id, an unfinished job and a file gone from disk', async () => {
+    const client = await connect();
+    expect((await call(client, 'download', { id: 'nope' })).content[0].text).toBe('There is no job with this id.');
+    expect((await call(client, 'download', { id: '../../etc/passwd' })).content[0].text).toBe('There is no job with this id.');
+    expect((await call(client, 'download', { id: 'C:\Windows\win.ini' })).isError).toBe(true);
+    const { job } = data<{ job: { id: string; download?: string } }>(await call(client, 'submit', { filePath: shot() }));
+    expect(job.download).toBeUndefined();
+    const early = await call(client, 'download', { id: job.id });
+    expect(early).toMatchObject({ isError: true });
+    expect(early.content[0].text).toContain('has not finished (it is queued)');
+    fake.update(job.id, { status: 'done', progress: 100 });
+    const gone = await call(client, 'download', { id: job.id });
+    expect(gone).toMatchObject({ isError: true });
+    expect(gone.content[0].text).toContain('no longer on this computer');
   });
 });
