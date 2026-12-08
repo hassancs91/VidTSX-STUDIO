@@ -47,6 +47,14 @@ async function runShutdown(): Promise<void> {
     logEngine.error('Shutdown', 'Could not put running renders back to waiting', err);
   }
 
+  // Close the door first so no outside call lands mid-teardown (T28).
+  try {
+    const { stopDoorForQuit } = await import('./door');
+    await stopDoorForQuit();
+  } catch (err) {
+    logEngine.error('Shutdown', 'Could not close the door', err);
+  }
+
   stopSystemMonitor();
 
   // Stop update polling first — a check firing mid-teardown would push state to a

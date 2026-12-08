@@ -4,6 +4,7 @@ import { registerFileIpc } from './registrations/file';
 import { registerBundleIpc } from './registrations/bundle';
 import { registerRenderIpc } from './registrations/render';
 import { registerBackgroundIpc } from './registrations/background';
+import { registerDoorIpc } from './registrations/door';
 import { registerSettingsIpc } from './registrations/settings';
 import { registerWhisperIpc } from './registrations/whisper';
 import { registerLlmIpc } from './registrations/llm';
@@ -59,6 +60,7 @@ export function registerAllIPC(): void {
   registerBundleIpc();
   registerRenderIpc();
   registerBackgroundIpc();
+  registerDoorIpc();
   registerSettingsIpc();
   registerWhisperIpc();
   registerLlmIpc();

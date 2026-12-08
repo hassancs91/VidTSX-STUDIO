@@ -343,6 +343,11 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
       .catch((err) => logEngine.error('RenderQueue', 'Could not start the render queue', err));
   }, 3000);
 
+  // The door (T28): open it if the user left it on in Settings > Outside access.
+  void import('./services/door')
+    .then(({ startDoorAtLaunch }) => startDoorAtLaunch())
+    .catch((err) => logEngine.error('Door', 'Could not open the door', err));
+
   const splashShownAt = splashHandle?.shownAt() ?? null;
   logEngine.info(
     'Startup',

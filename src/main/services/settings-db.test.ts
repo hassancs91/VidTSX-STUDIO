@@ -105,6 +105,14 @@ describe('settings-db encryption at rest', () => {
     expect(getValue('llmProviders')).toEqual([{ id: 'kimi', apiKey: 'sk-kimi' }]);
   });
 
+  it("stores the door's token encrypted (T28)", () => {
+    const token = 'door-token-' + 'x'.repeat(40);
+    setValue('doorToken', { token, createdAt: 1 });
+    expect(rawValue('doorToken')).toContain('enc.v1:');
+    expect(rawValue('doorToken')).not.toContain(token);
+    expect(getValue('doorToken')).toEqual({ token, createdAt: 1 });
+  });
+
   it('leaves non-sensitive keys in plaintext JSON', () => {
     setValue('outputFolder', 'C:/videos');
     expect(rawValue('outputFolder')).toBe('"C:/videos"');
