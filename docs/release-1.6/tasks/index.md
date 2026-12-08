@@ -56,8 +56,8 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T36 | Run a project's own render command as a job              | M6        | build  | T35                               | done   | worker 49          |
 | T37 | Approve a new command once                               | M6        | build  | T36                               | done   | worker 50          |
 | T38 | The Claude Code hook that sends renders to the box       | M6        | build  | T36                               | done   | worker 50          |
-| T39 | Install the hook and approve the first command           | M6        | you    | T37, T38                          | todo   |                    |
-| T40 | Review milestone 6                                       | M6        | review | T36, T37, T38, T39                | todo   |                    |
+| T39 | Install the hook and approve the first command           | M6        | you    | T37, T38                          | skipped | Hasan asleep; live hook install + first approval |
+| T40 | Review milestone 6                                       | M6        | review | T36, T37, T38                     | in-progress | worker 51: T128-T132; screens not yet opened |
 | T41 | Review the whole app against the plan                    | M6        | review | T40                               | todo   |                    |
 | T42 | Give the go for release 1.6.0                            | M6        | you    | T41                               | todo   |                    |
 | T43 | Release 1.6.0                                            | M6        | build  | T42                               | todo   |                    |
@@ -145,3 +145,8 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T125 | The shown door token is black on the dark surface         | M5        | fix    | none                              | done   | review T35, low-medium; worker 46 |
 | T126 | No test forces Outside access loading/error states        | M5        | fix    | none                              | done   | review T35, low; worker 46 |
 | T127 | Door source reads local media via the asset route         | M5        | fix    | none                              | done   | found by worker 47, high; worker 48 |
+| T128 | Approval for "bun run x" / "node --opt v x" covers any script | M6 | fix    | none                              | todo   | review T40, high; worker 51 |
+| T129 | Approved remotion-cli.js / npm-cli.js runs any code via args | M6  | fix    | none                              | todo   | review T40, high (rule needs Hasan); worker 51 |
+| T130 | Command output kept with no limit (memory and disk)       | M6        | fix    | none                              | todo   | review T40, medium; worker 51 |
+| T131 | Render hook misses everyday rewordings                    | M6        | fix    | none                              | todo   | review T40, low-medium; worker 51 |
+| T132 | Approval prompt can switch command under the user's click | M6       | fix    | none                              | todo   | review T40, low-medium; worker 51 |
