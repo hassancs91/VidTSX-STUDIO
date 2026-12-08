@@ -12,7 +12,9 @@ import { coreShare } from './core-share';
 import { LiveProgressBook } from './live-progress';
 import { nextToStart } from './job-order';
 import { moveJob, setJobPriority, type OrderingResult } from './queue-ordering';
-import { cancelledRecord, finishedRecord, putBackRecord, retriedRecord } from './job-records';
+import { cancelledRecord, putBackRecord, retriedRecord } from './job-records';
+import { recordEnding } from './job-ending';
+import { forceDecision } from './force-rules';
 import { RunningSlots } from './run-slots';
 import { LANES, laneLimit, laneOf } from './job-lane';
 import { jobSink } from './job-sink';
@@ -64,6 +66,22 @@ export class RenderQueueScheduler {
     this.deps.log?.info(paused ? 'Render queue paused' : 'Render queue resumed', { running: this.running.size });
     this.changed();
     if (!paused) this.pump();
+    return { success: true };
+  }
+
+  /** Start now (T19, D6): a waiting job starts at once, over its lane's
+   *  limit and while the queue is paused. Running or finished: nothing
+   *  happens. Only the in-app IPC handler calls this (no door, no agent). */
+  startNow(id: string): QueueActionResult {
+    const job = this.deps.store.get(id);
+    if (!job) return { success: false, error: NOT_FOUND };
+    if (this.stopping) return { success: false, error: 'The app is closing, so no render can start now.' };
+    const decision = forceDecision(this.view(job), this.waits.diskDriveOf(id), this.running.has(id));
+    if (decision.kind === 'refuse') return { success: false, error: decision.error };
+    if (decision.kind === 'start') {
+      this.deps.log?.info('Render job started now by the user', { jobId: id, running: this.running.size, paused: this.paused });
+      this.start(job, this.deps.limits?.() ?? DEFAULT_QUEUE_LIMITS);
+    }
     return { success: true };
   }
 
@@ -256,24 +274,7 @@ export class RenderQueueScheduler {
   private finish(id: string, outcome: RenderJobOutcome): void {
     const last = this.live.end(id);
     if (this.stopping) return; // Put back to waiting by stopForQuit.
-    const job = this.deps.store.get(id);
-    if (!job) return; // Cleared while it ran; nothing to record.
-    const finished = finishedRecord(job, outcome, last, this.deps.now());
-    const status = finished.status;
-    this.deps.store.put(finished);
-    // The row has the plain message; the log keeps the engine's whole text (T100).
-    if (status === 'error') this.deps.log?.error('Render job failed', outcome.error, { jobId: id, shown: finished.error });
-    else this.deps.log?.info('Render job ended', { jobId: id, status });
-    this.deps.emit.complete({
-      jobId: id,
-      success: status === 'done',
-      outputPath: finished.outputPath,
-      fileSize: finished.fileSize,
-      error: status === 'error' ? finished.error : undefined,
-      message: finished.message,
-      reportPath: finished.reportPath,
-    });
-    if (status === 'done') this.deps.onDone?.(finished);
+    recordEnding(this.deps, id, outcome, last);
     this.changed();
   }
 

@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { Button, Modal, RenderSettingsModal, SkeletonLoader, type RenderSettings } from '@shared/components';
 import { IsolatedPreview, useComponentLoader, setupVirtualModuleGlobals } from '@features/player';
 import { CodeEditor, useCodeEditor, usePropsExtractor, PropsPanel } from '@features/editor';
-import { useRenderQueue } from '@features/render-queue';
+import { useRenderQueue, WaitingRenderNotice } from '@features/render-queue';
+import { sameFilePath } from '@shared/same-file-path';
 import { useToast } from '@renderer/contexts/ToastContext';
 import type { MotionProject } from '../types';
 import type { PipelineStepLog, PipelineMode } from '@shared/tsx-engine';
@@ -241,6 +242,7 @@ export function MotionPreviewPanel({
         })}
 
         <div className="ml-auto flex items-center gap-2">
+          {project?.currentVersion && <WaitingRenderNotice match={(j) => sameFilePath(j.filePath, project?.currentVersion)} />}
           {output && (
             <span className="font-mono text-[10px] text-text-dim">
               {output.model} — {output.durationMs}ms

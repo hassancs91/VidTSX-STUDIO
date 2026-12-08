@@ -29,6 +29,13 @@ function readId(input: Record<string, unknown>): string | null {
   return typeof input.id === 'string' && ID_PATTERN.test(input.id) ? input.id : null;
 }
 
+/** A request naming one job: `{ id }` (Start now, T19; pause / resume a render, T20). */
+export function checkJobRequest(input: unknown): Check<{ id: string }> {
+  if (!isObject(input)) return { ok: false, error: 'The request is missing.' };
+  const id = readId(input);
+  return id ? { ok: true, value: { id } } : { ok: false, error: 'The job id is not valid.' };
+}
+
 export function checkMoveRequest(input: unknown): Check<{ id: string; direction: 'up' | 'down' }> {
   if (!isObject(input)) return { ok: false, error: 'The move request is missing.' };
   const id = readId(input);

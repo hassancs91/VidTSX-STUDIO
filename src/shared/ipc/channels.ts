@@ -67,6 +67,8 @@ export const IPC = {
   RENDER_QUEUE_MOVE: 'render:queue:move',
   RENDER_QUEUE_SET_PRIORITY: 'render:queue:set-priority',
   RENDER_QUEUE_SET_PAUSED: 'render:queue:set-paused',
+  /** Start now (T19): in-app only; the door and agents have no such call. */
+  RENDER_QUEUE_START_NOW: 'render:queue:start-now',
   RENDER_QUEUE_CHANGED: 'render:queue:changed',
   RENDER_QUEUE_LIMITS_GET: 'render:queue:limits:get',
   RENDER_QUEUE_LIMITS_SET: 'render:queue:limits:set',

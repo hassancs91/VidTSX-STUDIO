@@ -40,6 +40,8 @@ interface RenderQueueContextValue {
   retryJob: (id: string) => Promise<void>;
   moveJob: (id: string, direction: 'up' | 'down') => Promise<void>;
   setJobPriority: (id: string, priority: RenderJobPriority) => Promise<void>;
+  /** Start now (T19): a waiting job starts at once, over the limit and on a paused queue. */
+  startJobNow: (id: string) => Promise<void>;
   clearCompleted: () => void;
   openFile: (outputPath: string) => Promise<void>;
   openFolder: (outputPath: string) => Promise<void>;
@@ -162,45 +164,30 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
     if (!res.success) throw new Error(res.error ?? 'The render queue refused that render.');
   }, []);
 
-  const cancelJob = useCallback(async (id: string) => {
+  /** Send one command to main; a refusal or a failed call shows a plain notice. */
+  const command = useCallback(async (call: () => Promise<{ success: boolean; error?: string }>, failure: string) => {
     try {
-      report(await window.api.renderQueueCancel({ id }));
+      report(await call());
     } catch {
-      setNotice('Could not cancel the render. See the log for details.');
+      setNotice(failure);
     }
   }, [report]);
 
-  const retryJob = useCallback(async (id: string) => {
-    try {
-      report(await window.api.renderQueueRetry({ id }));
-    } catch {
-      setNotice('Could not retry the render. See the log for details.');
-    }
-  }, [report]);
-
-  const moveJob = useCallback(async (id: string, direction: 'up' | 'down') => {
-    try {
-      report(await window.api.renderQueueMove({ id, direction }));
-    } catch {
-      setNotice('Could not move the render. See the log for details.');
-    }
-  }, [report]);
-
-  const setJobPriority = useCallback(async (id: string, priority: RenderJobPriority) => {
-    try {
-      report(await window.api.renderQueueSetPriority({ id, priority }));
-    } catch {
-      setNotice('Could not change the priority. See the log for details.');
-    }
-  }, [report]);
-
-  const setPaused = useCallback(async (next: boolean) => {
-    try {
-      report(await window.api.renderQueueSetPaused({ paused: next }));
-    } catch {
-      setNotice(next ? 'Could not pause the queue. See the log for details.' : 'Could not resume the queue. See the log for details.');
-    }
-  }, [report]);
+  const cancelJob = useCallback((id: string) =>
+    command(() => window.api.renderQueueCancel({ id }), 'Could not cancel the render. See the log for details.'), [command]);
+  const retryJob = useCallback((id: string) =>
+    command(() => window.api.renderQueueRetry({ id }), 'Could not retry the render. See the log for details.'), [command]);
+  const moveJob = useCallback((id: string, direction: 'up' | 'down') =>
+    command(() => window.api.renderQueueMove({ id, direction }), 'Could not move the render. See the log for details.'), [command]);
+  const setJobPriority = useCallback((id: string, priority: RenderJobPriority) =>
+    command(() => window.api.renderQueueSetPriority({ id, priority }), 'Could not change the priority. See the log for details.'), [command]);
+  const startJobNow = useCallback((id: string) =>
+    command(() => window.api.renderQueueStartNow({ id }), 'Could not start the render now. See the log for details.'), [command]);
+  const setPaused = useCallback((next: boolean) =>
+    command(
+      () => window.api.renderQueueSetPaused({ paused: next }),
+      next ? 'Could not pause the queue. See the log for details.' : 'Could not resume the queue. See the log for details.',
+    ), [command]);
 
   const clearCompleted = useCallback(() => {
     void (async () => {
@@ -239,6 +226,7 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
     retryJob,
     moveJob,
     setJobPriority,
+    startJobNow,
     clearCompleted,
     openFile,
     openFolder,

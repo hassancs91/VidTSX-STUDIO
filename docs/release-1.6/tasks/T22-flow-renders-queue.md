@@ -13,6 +13,7 @@ None
 - [ ] With the limit at 1 and a render already running, the flow's render waits its turn and the flow then finishes
 - [ ] Cancelling the job from the Queue screen fails the flow step with a plain message
 - [ ] A flow render that fails reports the render error in the flow's result
+- [ ] While the flow's render waits, the flow screen shows it with Start now (T19: `WaitingRenderNotice` from the render-queue feature)
 
 ## How to test
 - Code tests: the flow render step against a fake queue (done, failed, cancelled).

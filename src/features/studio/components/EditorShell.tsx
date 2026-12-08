@@ -4,7 +4,7 @@ import { Button } from '@shared/components/Button';
 import { ErrorBanner } from '@shared/components/ErrorBanner';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { isFeatureEnabled } from '@shared/feature-flags';
-import { useRenderQueue } from '@features/render-queue';
+import { useRenderQueue, WaitingRenderNotice } from '@features/render-queue';
 import {
   deriveCaptionSegments,
   masterLane,
@@ -1250,6 +1250,7 @@ export function EditorShell({ projectId, onBack }: Props) {
         )}
         <div className="flex-1" />
         <RenderPrepChip projectId={project.id} />
+        <WaitingRenderNotice match={(j) => j.compositionId === `studio-${project.id}`} />
         <button
           onClick={() => setSettingsOpen(true)}
           title="Project settings: name, frame size, fps, speech-to-text model, brand and preset"

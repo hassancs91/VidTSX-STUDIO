@@ -36,7 +36,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T16 | Renders wait when the disk is nearly full                | M3        | build  | T14                               | done   | default 5 GB, recheck 10 s |
 | T17 | Priority, reorder and where a job came from              | M3        | build  | T12                               | done   | page 50, max 100 |
 | T18 | Pause and resume the queue                               | M3        | build  | T14                               | done   | saved in settings-db |
-| T19 | Start now                                                | M3        | build  | T14, T18                          | todo   |                    |
+| T19 | Start now                                                | M3        | build  | T14, T18                          | done   | not past disk floor |
 | T20 | Pause a render that is already running                   | M3        | build  | T13, T19                          | todo   | T13 PASS: hold the stall guard, see pause-spike.md |
 | T21 | Review milestone 3                                       | M3        | review | T14, T15, T16, T17, T18, T19, T20 | todo   |                    |
 | T22 | Flow renders go through the queue                        | M4        | build  | T21                               | todo   |                    |

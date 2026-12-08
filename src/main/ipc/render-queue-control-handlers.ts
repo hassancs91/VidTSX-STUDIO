@@ -1,10 +1,12 @@
-// IPC for controlling the whole render queue from the Queue screen: pause and
-// resume (T18). Input is checked here; a failure returns a plain message and
+// IPC for controlling the render queue from the app's own screens: pause and
+// resume the queue (T18), Start now (T19). These are Electron IPC only, never
+// reachable from outside the app. Input is checked here; a failure returns a plain message and
 // the detail goes to the log.
 
 import type { IpcMainInvokeEvent } from 'electron';
 import { logEngine } from '../../logging/log-engine';
 import { getRenderQueue } from '../services/render-queue';
+import { checkJobRequest } from '../services/render-queue/validate-queue-request';
 import type { RenderQueueActionResponse } from '../../shared/ipc/types';
 
 const log = logEngine.createLogger('RenderQueueIpc');
@@ -23,5 +25,17 @@ export async function handleRenderQueueSetPaused(_e: IpcMainInvokeEvent, data: u
   } catch (err) {
     log.error('Render queue pause failed', err);
     return { success: false, error: 'Could not pause or resume the queue. See the log for details.' };
+  }
+}
+
+/** Start now (T19, D6): the person at the app forces a waiting job. */
+export async function handleRenderQueueStartNow(_e: IpcMainInvokeEvent, data: unknown): Promise<RenderQueueActionResponse> {
+  try {
+    const check = checkJobRequest(data);
+    if (!check.ok) return { success: false, error: check.error };
+    return getRenderQueue().startNow(check.value.id);
+  } catch (err) {
+    log.error('Render queue start now failed', err);
+    return { success: false, error: 'Could not start the render now. See the log for details.' };
   }
 }
