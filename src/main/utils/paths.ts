@@ -298,3 +298,8 @@ export function getTemplateWorkDir(): string {
 export function getDoorSourcesDir(): string {
   return path.join(app.getPath('userData'), 'door-sources');
 }
+
+/** `{userData}/bundle-cache` — one folder per Remotion bundle, served by the bundle server. */
+export function getBundleCacheDir(): string {
+  return path.join(app.getPath('userData'), 'bundle-cache');
+}

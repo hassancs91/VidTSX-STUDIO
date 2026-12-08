@@ -29,6 +29,11 @@ import { cappedConcurrency } from './core-share';
 import { totalCores } from './queue-settings';
 import type { RenderPhase, RenderQueueJob, RenderStartRequest } from '../../../shared/ipc/types';
 import { renderQueuedStill } from './run-still';
+import { confinedBundleId, confinedOutcome } from '../confined-bundle';
+import { isDoorSourceEntry } from '../door-source-confine';
+
+/** Tone.js sound is made by running the TSX in an app window that can read the disk, so never for door source (T127). */
+export const DOOR_TONE_REFUSED = 'Tone.js sound is not available for TSX sent through outside access. Use an audio file in the TSX instead, or leave the sound out.';
 
 /** What a job hands the engine: the render request, plus a still's kind and frame (T15). */
 type JobRequest = RenderStartRequest & Pick<RenderQueueJob, 'kind' | 'stillFrame'>;
@@ -121,7 +126,9 @@ async function extractTone(data: RenderStartRequest, sink: RenderJobSink): Promi
 
 async function bundleTsx(data: RenderStartRequest, sink: RenderJobSink): Promise<Bundled | string> {
   if (!data.filePath) return 'Missing required field: filePath or bundleUrl';
-  const tone = await extractTone(data, sink);
+  const door = isDoorSourceEntry(data.filePath);
+  if (door && detectToneImport(await fs.readFile(data.filePath, 'utf-8'))) return DOOR_TONE_REFUSED;
+  const tone = door ? {} : await extractTone(data, sink);
   const message = 'Bundling composition...';
   sink.progress(0, 'bundling', message);
   const result = await bundleComposition(data.filePath, { toneAudioPath: tone.wav, onProgress: tick(sink)('bundling', message) });
@@ -164,13 +171,17 @@ export async function runRenderJob(
     cleanup();
     return { success: false, error: 'Cancelled' };
   }
+  let outcome: RenderJobOutcome;
   try {
-    return await renderBundled(jobId, data, bundled, sink, coreShare);
+    outcome = await renderBundled(jobId, data, bundled, sink, coreShare);
   } catch (err) {
-    return { success: false, error: err instanceof Error ? err.message : String(err) };
+    outcome = { success: false, error: err instanceof Error ? err.message : String(err) };
   } finally {
     cleanup();
   }
+  // Door source that reached outside its own files fails, whatever the render did (T127).
+  const confined = confinedBundleId(bundled.bundleUrl);
+  return confined ? confinedOutcome(confined, outcome) : outcome;
 }
 
 async function renderBundled(jobId: string, data: JobRequest, bundled: Bundled, sink: RenderJobSink, coreShare?: number): Promise<RenderJobOutcome> {

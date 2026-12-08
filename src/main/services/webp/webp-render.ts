@@ -1,4 +1,5 @@
 import { renderFrames } from '@remotion/renderer';
+import { confinedBundleId } from '../confined-bundle';
 import type { CancelSignal } from '@remotion/renderer';
 import type { VideoConfig } from 'remotion/no-react';
 import { randomUUID } from 'crypto';
@@ -106,7 +107,8 @@ export async function renderAnimatedWebp(
       muted: true,
       concurrency: options.concurrency,
       chromiumOptions: {
-        disableWebSecurity: true,
+        // Door source keeps the browser's own fence (T127).
+        disableWebSecurity: confinedBundleId(options.bundleUrl) === null,
         ...(gl ? { gl } : {}),
       },
       timeoutInMilliseconds: options.timeoutInMilliseconds,

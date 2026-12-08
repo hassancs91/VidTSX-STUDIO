@@ -19,10 +19,14 @@ vi.mock('../remotion-bundler', () => ({
   bundleComposition: (...args: unknown[]) => bundleComposition(...args),
   getBundlerPort: () => 3100,
 }));
+const detectToneImport = vi.fn((_text: string) => false);
+const extractToneAudio = vi.fn();
 vi.mock('../tone-audio-extractor', () => ({
-  detectToneImport: () => false,
-  extractToneAudio: vi.fn(),
+  detectToneImport: (text: string) => detectToneImport(text),
+  extractToneAudio: (...args: unknown[]) => extractToneAudio(...args),
 }));
+// Door source (T127) is any file in a "door-sources" folder here.
+vi.mock('../door-source-confine', () => ({ isDoorSourceEntry: (p: string) => p.includes('door-sources') }));
 vi.mock('../caption-composition', () => ({
   isCaptionComposition: (id: string) => isCaptionComposition(id),
   isBurnInComposition: () => false,
@@ -48,7 +52,10 @@ vi.mock('../tsx-builder/version-assets', () => ({
 
 vi.mock('./queue-settings', () => ({ totalCores: () => 8 }));
 
-import { runRenderJob, type RenderJobSink } from './run-render-job';
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
+import { DOOR_TONE_REFUSED, runRenderJob, type RenderJobSink } from './run-render-job';
 import { renderComposition } from '../remotion-renderer';
 
 function recordingSink(sent: Array<{ phase: string; percent: number }>): RenderJobSink {
@@ -197,5 +204,46 @@ describe('Studio export jobs (T09)', () => {
     vi.mocked(engines.runStudioExport).mockRejectedValue(new Error('Could not create the output folder.'));
     const outcome = await runRenderJob('job-z', { ...exportJob, exportEngine: 'passthrough' }, recordingSink([]), () => false);
     expect(outcome).toEqual({ success: false, error: 'Could not create the output folder.' });
+  });
+});
+
+describe('Tone.js sound for door source (T127)', () => {
+  beforeEach(() => {
+    bundleComposition.mockReset();
+    isCaptionComposition.mockReturnValue(false);
+    detectToneImport.mockReset();
+    extractToneAudio.mockReset();
+  });
+
+  async function run(folder: string, usesTone: boolean) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tone-door-'));
+    const file = path.join(dir, folder, 'shot.tsx');
+    fs.mkdirSync(path.dirname(file));
+    fs.writeFileSync(file, "import * as Tone from 'tone';");
+    detectToneImport.mockReturnValue(usesTone);
+    extractToneAudio.mockResolvedValue({ success: false, error: 'no' });
+    bundleComposition.mockResolvedValue({ success: false, error: 'stop here' });
+    try {
+      return await runRenderJob('job-t', { filePath: file, compositionId: 'C', outputPath: path.join(dir, 'o.mp4'), codec: 'h264', width: 320, height: 180, fps: 30 },
+        recordingSink([]), () => false);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it('refuses door source that uses Tone.js, without opening the extraction window', async () => {
+    expect(await run('door-sources', true)).toEqual({ success: false, error: DOOR_TONE_REFUSED });
+    expect(extractToneAudio).not.toHaveBeenCalled();
+    expect(bundleComposition).not.toHaveBeenCalled();
+  });
+
+  it('still extracts Tone.js sound for an in-app file', async () => {
+    expect(await run('project', true)).toEqual({ success: false, error: 'stop here' });
+    expect(extractToneAudio).toHaveBeenCalledTimes(1);
+  });
+
+  it('bundles door source without Tone.js as usual', async () => {
+    expect(await run('door-sources', false)).toEqual({ success: false, error: 'stop here' });
+    expect(extractToneAudio).not.toHaveBeenCalled();
   });
 });

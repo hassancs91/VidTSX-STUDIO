@@ -144,3 +144,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T124 | A caller-named output path replaces an existing file      | M5        | fix    | none                              | done   | review T35, low-medium; worker 46 |
 | T125 | The shown door token is black on the dark surface         | M5        | fix    | none                              | done   | review T35, low-medium; worker 46 |
 | T126 | No test forces Outside access loading/error states        | M5        | fix    | none                              | done   | review T35, low; worker 46 |
+| T127 | Door source reads local media via the asset route         | M5        | fix    | none                              | done   | found by worker 47, high; worker 48 |

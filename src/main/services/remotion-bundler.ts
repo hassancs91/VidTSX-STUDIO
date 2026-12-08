@@ -17,8 +17,9 @@ import { materializeAbsoluteStaticFiles } from './remotion-static-files';
 import { registerFontProxy } from './font-proxy';
 import { ASSET_ROOT_ROUTE, serveAssetRoot } from './asset-roots';
 import { ASSET_ROUTE_EXTENSIONS } from './asset-route-extensions';
-import { getAppRoot } from '../utils/paths';
+import { getAppRoot, getBundleCacheDir } from '../utils/paths';
 import { doorSourceConfine, isDoorSourceEntry } from './door-source-confine';
+import { confinedHeaders, markBundleConfined, refusalReportRouter } from './confined-bundle';
 import {
   BUNDLE_ROUTE,
   bundleIdFromUrl,
@@ -65,11 +66,6 @@ let serverPort: number | null = null;
 // express.static per bundle, made on its first request.
 const staticHandlers = new Map<string, RequestHandler>();
 
-// Paths
-function getBundleCacheDir(): string {
-  return path.join(app.getPath('userData'), 'bundle-cache');
-}
-
 function serverOrigin(port: number): string {
   return `http://127.0.0.1:${port}`;
 }
@@ -93,6 +89,9 @@ async function ensureServer(): Promise<number> {
     // headless render Chromium fetches fonts from the same origin it loads
     // the bundle from — no cross-origin/CSP/offline foot-guns.
     registerFontProxy(expressApp);
+
+    // Where a confined bundle's page reports what its CSP refused (T127).
+    expressApp.use(refusalReportRouter());
 
     // Builder assets (vN.assets/, a run's work/assets/): only registered folders.
     expressApp.get(`${ASSET_ROOT_ROUTE}/:token/*`, serveAssetRoot);
@@ -136,7 +135,7 @@ async function ensureServer(): Promise<number> {
           res.status(404).send('Unknown bundle');
           return;
         }
-        handler = express.static(bundleDir);
+        handler = confinedHeaders(bundleDir, serverOrigin(serverPort ?? 0), bundleId, express.static(bundleDir));
         staticHandlers.set(bundleId, handler);
       }
       handler(req, res, next);
@@ -276,17 +275,20 @@ export async function bundleComposition(
     const port = await ensureServer();
     const origin = serverOrigin(port);
 
+    // Door source (T122) may read only its own files and the app's packages.
+    const confined = isDoorSourceEntry(entryFilePath);
+
     // `staticFile('<absolute path>')` plays in the preview (virtual module)
     // but the real Remotion refuses it at render — rewrite those literals to
     // this server's `/asset?path=` urls in a sibling entry (W8 Stage 6).
-    const renderEntry = await materializeAbsoluteStaticFiles(entryFilePath, origin);
+    // Never for door source: that would hand it any file on the disk (T127).
+    const renderEntry = confined ? entryFilePath : await materializeAbsoluteStaticFiles(entryFilePath, origin);
 
     // For files that already have registerRoot() (like caption entries), skip wrapper
     // For user TSX files that are just components, generate a wrapper
     let entryPoint = renderEntry;
     let wrapperPath: string | null = null;
-    // Door source (T122) may read only its own files and the app's packages.
-    const confineFiles = isDoorSourceEntry(entryFilePath) ? [entryFilePath, renderEntry] : null;
+    const confineFiles = confined ? [entryFilePath, renderEntry] : null;
 
     if (!options?.skipWrapper) {
       // Construct tone audio URL if extraction was done
@@ -349,6 +351,9 @@ export async function bundleComposition(
       }
       bundlePath = await bundleWithCLI(entryPoint, outDir, publicPath);
     }
+
+    // Served with a CSP from its first request on, so mark before listing compositions (T127).
+    if (confineFiles) await markBundleConfined(bundlePath);
 
     // Clean up wrapper file after bundling completes (only if we created one)
     if (wrapperPath) {

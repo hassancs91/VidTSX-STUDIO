@@ -8,6 +8,7 @@ import path from 'path';
 import { makeCancelSignal, renderStill, selectComposition } from '@remotion/renderer';
 import { getRemotionBinariesDir } from '../../utils/paths';
 import { resolveGpuBackend } from '../gl-backend-probe';
+import { confinedBundleId } from '../confined-bundle';
 import type { RenderGpuBackend } from '../../../shared/ipc/types';
 import type { RenderJobOutcome, RenderJobSink } from './run-render-job';
 
@@ -34,7 +35,8 @@ export async function renderQueuedStill(req: StillRequest, sink: RenderJobSink):
   cancels.set(req.jobId, cancel);
   try {
     const gl = await resolveGpuBackend(req.gpuBackend);
-    const chromiumOptions = { disableWebSecurity: true, ...(gl ? { gl } : {}) };
+    // Door source keeps the browser's own fence (T127).
+    const chromiumOptions = { disableWebSecurity: confinedBundleId(req.serveUrl) === null, ...(gl ? { gl } : {}) };
     const binariesDirectory = getRemotionBinariesDir() ?? undefined;
     const inputProps = req.inputProps ?? {};
     sink.progress(10, 'rendering', 'Rendering the still...');

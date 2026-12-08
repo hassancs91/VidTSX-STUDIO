@@ -10,6 +10,10 @@ import { resolveGpuBackend } from './gl-backend-probe';
 import { createStallGuard, stallAfterMsFor } from './render-stall-guard';
 import { currentJobId, isJobHeld } from './render-queue/job-context';
 import { x264PresetFor } from './render-encoder-preset';
+import { confinedBundleId, confinedDownloadGate, guardSameAsAssets } from './confined-bundle';
+
+// Every render in this process: a page-made `same-as` media path is never read as a file (T127).
+guardSameAsAssets();
 import type {
   RenderCodec,
   RenderGpuBackend,
@@ -161,6 +165,8 @@ export async function renderComposition(
     // seconds per frame and spike on first compilation. User-configurable via
     // Settings > General; defaults to 600s.
     const PER_FRAME_TIMEOUT_MS = options.timeoutInMilliseconds ?? DEFAULT_RENDER_TIMEOUT_MS;
+    // TSX sent through the door (T127).
+    const confined = confinedBundleId(options.bundleUrl) !== null;
 
     if (options.durationInFrames !== undefined) {
       totalFrames = options.durationInFrames;
@@ -169,7 +175,7 @@ export async function renderComposition(
         serveUrl: options.bundleUrl,
         id: options.compositionId,
         inputProps: options.inputProps ?? {},
-        chromiumOptions: { disableWebSecurity: true },
+        chromiumOptions: { disableWebSecurity: !confined },
         timeoutInMilliseconds: PER_FRAME_TIMEOUT_MS,
         binariesDirectory: getRemotionBinariesDir() ?? undefined,
       });
@@ -330,8 +336,11 @@ export async function renderComposition(
       ...(wantsAlpha ? { pixelFormat: alphaPixelFormat, imageFormat: 'png' as const } : {}),
       ...(options.cpuUsage ? { concurrency: options.cpuUsage } : {}),
       ...offthreadRenderOptions(attempt),
+      // Door source keeps the browser's own fence, and every file Remotion
+      // fetches for it in Node must be one of the bundle's own (T127).
+      ...(confined ? { onDownload: confinedDownloadGate(options.bundleUrl) } : {}),
       chromiumOptions: {
-        disableWebSecurity: true,
+        disableWebSecurity: !confined,
         // Only inject `gl` when a backend was given ('auto' resolved above),
         // so omitting it keeps Remotion's default. selectComposition above
         // intentionally does NOT pass `gl` — it only extracts metadata, so
