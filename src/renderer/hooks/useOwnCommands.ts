@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { OwnCommandsResponse, OwnCommandsState } from '@shared/ipc/types';
 
-/** Settings > Outside access > own commands (T36): on/off and the allowed
- *  folders. Main checks every value; this only asks and shows. */
+/** Settings > Outside access > own commands (T36/T37): on/off, the allowed
+ *  folders and the approved commands. Main checks every value; this only asks and shows. */
 export function useOwnCommands() {
   const [state, setState] = useState<OwnCommandsState | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -48,6 +48,11 @@ export function useOwnCommands() {
     [run, state],
   );
 
+  const removeApproval = useCallback(
+    (id: string) => run(() => window.api.ownCommandsRemoveApproval({ id }), 'Could not remove the approved command.'),
+    [run],
+  );
+
   const addFolder = useCallback(async () => {
     if (!state) return;
     setActionError(null);
@@ -65,5 +70,5 @@ export function useOwnCommands() {
     }
   }, [run, state]);
 
-  return { state, loadError, actionError, busy, reload: load, setEnabled, addFolder, removeFolder };
+  return { state, loadError, actionError, busy, reload: load, setEnabled, addFolder, removeFolder, removeApproval };
 }

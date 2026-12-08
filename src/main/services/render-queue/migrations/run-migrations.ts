@@ -10,9 +10,10 @@ import { migration004 } from './004-still-frame';
 import { migration005 } from './005-attached-work';
 import { migration006 } from './006-door-requests';
 import { migration007 } from './007-own-commands';
+import { migration008 } from './008-command-approval';
 import type { Migration } from './types';
 
-export const RENDER_QUEUE_MIGRATIONS: readonly Migration[] = [migration001, migration002, migration003, migration004, migration005, migration006, migration007];
+export const RENDER_QUEUE_MIGRATIONS: readonly Migration[] = [migration001, migration002, migration003, migration004, migration005, migration006, migration007, migration008];
 
 export function schemaVersion(db: Database.Database): number {
   return db.pragma('user_version', { simple: true }) as number;

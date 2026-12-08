@@ -30,6 +30,8 @@ export interface DoorJob {
   note?: string;
 }
 
+export const APPROVAL_NOTE = 'This command is new for its folder, so it waits until the user approves it in VidTSX. It fails if nobody answers within 24 hours.';
+
 function commandFields(job: RenderQueueJob): Partial<DoorJob> {
   if (job.kind !== 'command') return {};
   return {
@@ -38,6 +40,8 @@ function commandFields(job: RenderQueueJob): Partial<DoorJob> {
     folder: job.filePath,
     ...(job.startedAt && job.completedAt ? { durationMs: job.completedAt - job.startedAt } : {}),
     ...(job.message ? (job.status === 'error' ? { logTail: job.message } : { note: job.message }) : {}),
+    // A new command waits for the user's yes in the app (T37); no call here can give it.
+    ...(job.status === 'queued' && job.approvalAskedAt !== undefined ? { waitReason: 'approval', note: APPROVAL_NOTE } : {}),
   };
 }
 

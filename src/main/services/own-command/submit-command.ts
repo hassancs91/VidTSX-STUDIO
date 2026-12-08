@@ -2,15 +2,17 @@
 // tool. The body is { folder, command, outputPath?, requestId? }; the command
 // is split with no shell (command-line.ts) and passes the gate
 // (command-gate.ts). Refused: commands turned off (403), a folder not on the
-// list or climbing out of one (403), a command not approved (403), bad input
-// (400). Accepted: a heavy queue job labelled "outside" with its command line.
+// list or climbing out of one (403), bad input (400). Accepted: a heavy queue
+// job labelled "outside" with its command line. A command new for its folder
+// is queued too, but waits as "needs approval" until the user answers in the
+// app (T37, D9); nothing from outside can approve it.
 
 import { randomUUID } from 'crypto';
 import path from 'path';
 import type { OwnCommandSpec, RenderQueueJob } from '../../../shared/ipc/types';
 import type { SubmitKind, SubmitOnceDeps } from '../door/submit-once';
 import type { SubmitOutcome } from '../door/submit-render';
-import { checkCommand, NOT_APPROVED, type GateResult } from './command-gate';
+import type { GateResult } from './command-gate';
 import { displayCommandLine, splitCommandLine } from './command-line';
 import { climbs, isInside } from './folder-match';
 
@@ -69,7 +71,6 @@ export async function submitCommand(body: unknown, callerName: string, deps: Com
   if (!gate.ok) return fail(gate.status, gate.field, gate.error);
   const output = outputIn(gate.folder, checked.value.outputPath);
   if (output === null) return fail(400, 'outputPath', '"outputPath" must be a file inside the command\'s folder.');
-  if (!gate.approved) return fail(403, 'command', NOT_APPROVED);
 
   const id = randomUUID();
   const command: OwnCommandSpec = { folder: gate.folder, program, args, ...(output ? { output } : {}) };
@@ -94,6 +95,7 @@ export async function submitCommand(body: unknown, callerName: string, deps: Com
     priority: 1,
     command,
     logPath: deps.logPathFor(id),
+    ...(gate.approved ? {} : { approvalAskedAt: deps.now() }),
   };
   const queued = deps.queue.submitJob(job);
   return { ok: true, job: deps.queue.get(queued.id) ?? queued, place: deps.queue.waitingPlace(queued.id) };

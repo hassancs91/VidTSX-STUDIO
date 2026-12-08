@@ -1,6 +1,7 @@
 // Why each waiting job has not started (PLAN step 2), as the Queue screen
 // shows it. Worked out by the scheduler at every look, never stored. Today:
-// a paused queue (T18), a nearly full output drive (T16) or a full lane ('limit').
+// a command waiting for approval (T37), a paused queue (T18), a nearly full
+// output drive (T16) or a full lane ('limit').
 
 import type { RenderQueueJob } from '../../../shared/ipc/types';
 
@@ -24,6 +25,8 @@ export class WaitReasons {
   /** A row with its wait reason (waiting jobs only). */
   view(job: RenderQueueJob): RenderQueueJob {
     if (job.status !== 'queued') return job;
+    // Its own yes comes first: a resume or free space would not start it (T37).
+    if (job.approvalAskedAt !== undefined) return { ...job, waitReason: 'approval' };
     if (this.paused) return { ...job, waitReason: 'paused' };
     const drive = this.disk.get(job.id);
     return drive ? { ...job, waitReason: 'disk', waitDrive: drive } : { ...job, waitReason: 'limit' };

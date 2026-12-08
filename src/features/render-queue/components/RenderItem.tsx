@@ -8,6 +8,7 @@ import { PauseRenderButton } from './PauseRenderButton';
 import { commandFolderLabel, formatLabelOf, laneLabel, sourceLabel, waitReasonLabel } from '../services/job-labels';
 import { CommandLogButton } from './CommandLogButton';
 import { CommandJobDetails } from './CommandJobDetails';
+import { CommandApprovalButtons } from './CommandApprovalButtons';
 import { RenderItemDetails } from './RenderItemDetails';
 import { SyncCheckPanel } from './SyncCheckPanel';
 import { formatResolution, formatFileSize } from '../services/queue-manager';
@@ -223,9 +224,9 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
         {/* Actions — one fixed column (its widest state is three buttons, 194 px),
             so the bar and the status sit at the same x in every row state */}
         <div className="flex items-center justify-end gap-1.5 ml-2 min-w-[200px] shrink-0">
-          {job.status === 'queued' && <StartNowButton job={job} />}
+          {job.status === 'queued' && (job.waitReason === 'approval' ? <CommandApprovalButtons job={job} /> : <StartNowButton job={job} />)}
           <PauseRenderButton job={job} />
-          {(job.status === 'rendering' || job.status === 'queued') && (
+          {(job.status === 'rendering' || (job.status === 'queued' && job.waitReason !== 'approval')) && (
             <Button variant="secondary" onClick={() => onCancel(job.id)}>
               Cancel
             </Button>

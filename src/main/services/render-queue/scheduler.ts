@@ -27,9 +27,7 @@ export type { JobStoreLike, SchedulerDeps, RunSlot, QueueActionResult } from './
 /** How often jobs held by a nearly full drive look again (T16). */
 export const DISK_RECHECK_MS = 10_000;
 
-function defaultLater(fn: () => void, ms: number): void {
-  setTimeout(fn, ms).unref?.();
-}
+const defaultLater = (fn: () => void, ms: number): void => void setTimeout(fn, ms).unref?.();
 
 export class RenderQueueScheduler {
   private readonly running = new RunningSlots();
@@ -96,8 +94,7 @@ export class RenderQueueScheduler {
     return this.pausing.resume(id);
   }
 
-  /** Every job, with live progress folded into rendering rows (main only;
-   *  windows read pages). */
+  /** Every job, with live progress folded into rendering rows (main only). */
   list(): RenderQueueJob[] {
     return this.deps.store.list().map((job) => this.view(job));
   }
@@ -120,6 +117,17 @@ export class RenderQueueScheduler {
   /** Give a waiting job another priority level (T17). */
   setPriority(id: string, priority: RenderJobPriority): QueueActionResult {
     return this.ordered(setJobPriority(this.deps.store, id, priority), 'Render job priority changed', { jobId: id, priority });
+  }
+
+  /** Change a waiting job's row (a command's approval answered or timed out,
+   *  T37), then start what may start. False when the job is not waiting. */
+  amendWaiting(id: string, change: (job: RenderQueueJob) => RenderQueueJob): boolean {
+    const job = this.deps.store.get(id);
+    if (!job || job.status !== 'queued' || this.running.has(id)) return false;
+    this.deps.store.put(change(job));
+    this.changed();
+    this.pump();
+    return true;
   }
 
   private ordered(result: OrderingResult, event: string, meta: Record<string, unknown>): QueueActionResult {
@@ -181,12 +189,8 @@ export class RenderQueueScheduler {
     return removed;
   }
 
-  /**
-   * A normal quit (T98): stop every running render and put it back to waiting
-   * WITHOUT counting a close, so it runs again from the start at the next
-   * launch. Only a crash or a kill leaves a row at "rendering" for
-   * `recoverAfterRestart` to count. Resolves when the engines have ended.
-   */
+  /** A normal quit (T98): running renders go back to waiting WITHOUT counting a
+   *  close (only a crash leaves "rendering" for recoverAfterRestart). Resolves when the engines end. */
   async stopForQuit(): Promise<number> {
     this.stopping = true;
     const ids = this.running.ids();
@@ -196,8 +200,7 @@ export class RenderQueueScheduler {
       const slot = this.running.get(id);
       if (slot) slot.cancelled = true;
     }
-    // A suspended render cannot hear its cancel, and must never be left
-    // suspended behind the app (T20): resume every paused one first.
+    // A suspended render cannot hear its cancel: resume every paused one first (T20).
     if (this.pausing.pauses.ids().length > 0) await this.pausing.resumeAll();
     for (const id of ids) this.deps.cancelEngine(id);
     if (ids.length > 0) this.deps.log?.info('Render jobs put back to waiting for the quit', { jobs: ids.length });

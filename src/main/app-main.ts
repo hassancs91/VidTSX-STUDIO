@@ -340,6 +340,9 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   setTimeout(() => {
     void import('./services/render-queue')
       .then(({ startRenderQueue }) => startRenderQueue())
+      // Commands waiting for the user's yes: ask, and time out after 24 h (T37).
+      .then(() => import('./services/own-command/approvals-app'))
+      .then(({ startApprovalWatch }) => startApprovalWatch())
       .catch((err) => logEngine.error('RenderQueue', 'Could not start the render queue', err));
   }, 3000);
 

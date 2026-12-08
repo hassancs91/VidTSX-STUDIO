@@ -168,6 +168,11 @@ export interface ElectronAPI {
   ownCommandsGet: () => Promise<import('../../shared/ipc/types').OwnCommandsResponse>;
   ownCommandsSet: (data: import('../../shared/ipc/types').OwnCommandsSetRequest) => Promise<import('../../shared/ipc/types').OwnCommandsResponse>;
   ownCommandsPickFolder: () => Promise<import('../../shared/ipc/types').OwnCommandsPickResponse>;
+  ownCommandsAsks: () => Promise<import('../../shared/ipc/types').OwnCommandAsksResponse>;
+  ownCommandsApprove: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  ownCommandsDeny: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  ownCommandsRemoveApproval: (data: import('../../shared/ipc/types').OwnCommandApprovalRemoveRequest) => Promise<import('../../shared/ipc/types').OwnCommandsResponse>;
+  onOwnCommandsOpenAsk: (callback: (event: import('../../shared/ipc/types').OwnCommandOpenAskEvent) => void) => () => void;
   renderQueueOpenLog: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
 
   // App shell

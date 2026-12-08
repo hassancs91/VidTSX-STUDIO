@@ -6,7 +6,7 @@
 // heavy limit, gets && | ; and backticks as plain text, and reports its file,
 // size and time; a failing one returns its exit code and the end of its log;
 // cancel ends its whole process tree. Starts the BUILT app on its own
-// throwaway profile. The approved list is seeded (the approval screen is T37).
+// throwaway profile. The approved list is seeded (the approval itself: own-command-approval.spec.ts).
 import { test, expect } from '@playwright/test';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -95,7 +95,12 @@ test('a project\'s own render command runs through the box', async () => {
     expect((await callApi<{ success: boolean }>(page, 'ownCommandsSet', { folders: [proj] })).success).toBe(true);
     expect((await submit({ folder: `${proj}\\..\\..`, command: cmd('E01') })).status).toBe(403);
     expect((await submit({ folder: profile, command: cmd('E01') })).status).toBe(403);
-    expect((await submit({ folder: proj, command: `"${node}" other.mjs` })).status).toBe(403); // not approved
+    // Not approved yet: it waits for the user's answer (T37); here the answer is no.
+    const unapproved = await submit({ folder: proj, command: `"${node}" other.mjs` });
+    expect(unapproved.status).toBe(202);
+    const asked = unapproved.json<{ job: Job }>().job;
+    expect(asked).toMatchObject({ state: 'queued', waitReason: 'approval' });
+    expect((await callApi<{ success: boolean }>(page, 'ownCommandsDeny', { id: asked.id })).success).toBe(true);
 
     // Beside an in-app render, with one heavy render at once: the command waits for the limit.
     expect((await callApi<{ success: boolean }>(page, 'renderQueueLimitsSet', { heavyAtOnce: 1 })).success).toBe(true);

@@ -1,5 +1,6 @@
 import { Button } from '@shared/components';
 import { useOwnCommands } from '../../../hooks/useOwnCommands';
+import { OwnCommandApprovalsList } from './OwnCommandApprovalsList';
 
 const ERROR_ID = 'own-commands-error';
 
@@ -7,7 +8,7 @@ const ERROR_ID = 'own-commands-error';
  *  render command, only in the folders listed here. Off, with an empty list,
  *  by default. Self-contained over its own IPC. */
 export function OwnCommandsRow() {
-  const { state, loadError, actionError, busy, reload, setEnabled, addFolder, removeFolder } = useOwnCommands();
+  const { state, loadError, actionError, busy, reload, setEnabled, addFolder, removeFolder, removeApproval } = useOwnCommands();
 
   if (loadError) {
     return (
@@ -70,6 +71,8 @@ export function OwnCommandsRow() {
           <Button variant="secondary" disabled={busy} onClick={() => void addFolder()} data-own-commands-add>Add folder…</Button>
         </div>
       </div>
+
+      <OwnCommandApprovalsList groups={state.approvals} busy={busy} onRemove={(id) => void removeApproval(id)} />
 
       {actionError && <div id={ERROR_ID} className="text-[10px] text-accent-red" role="alert">{actionError}</div>}
     </div>

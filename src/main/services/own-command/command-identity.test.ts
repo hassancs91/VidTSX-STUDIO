@@ -15,6 +15,8 @@ describe('the same command (program + script + folder)', () => {
   it('asks again for another script, folder or program', () => {
     expect(same(id(['scripts/render-all.mjs']), id(['scripts/other.mjs']))).toBe(false);
     expect(same(id(['scripts/render-all.mjs']), id(['scripts/render-all.mjs'], 'C:\\other'))).toBe(false);
+    // The same script file reached from another folder (T37): still another folder.
+    expect(same(id(['scripts/render-all.mjs']), id(['C:\\proj\\scripts\\render-all.mjs'], 'C:\\proj\\scripts'))).toBe(false);
     expect(same(id(['x.py']), id(['x.py'], F, 'C:\\Python\\python.exe'))).toBe(false);
   });
 

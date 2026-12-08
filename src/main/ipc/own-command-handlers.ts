@@ -5,7 +5,8 @@
 
 import fs from 'fs';
 import { app, shell, type IpcMainInvokeEvent } from 'electron';
-import type { OwnCommandsPickResponse, OwnCommandsResponse, RenderQueueActionResponse } from '@shared/ipc/types';
+import type { OwnCommandsPickResponse, OwnCommandsResponse, OwnCommandsState, RenderQueueActionResponse } from '@shared/ipc/types';
+import { approvalsByFolder } from '../services/own-command/approval-rules';
 import { logEngine } from '../../logging/log-engine';
 import { ownCommandSettings } from '../services/own-command/own-command-settings';
 import { checkSettingsChange } from '../services/own-command/settings-change';
@@ -15,7 +16,12 @@ import { checkJobRequest } from '../services/render-queue/validate-queue-request
 
 const log = logEngine.createLogger('OwnCommands');
 
-const state = () => ({ enabled: ownCommandSettings.enabled(), folders: ownCommandSettings.folders() });
+export const ownCommandsState = (): OwnCommandsState => ({
+  enabled: ownCommandSettings.enabled(),
+  folders: ownCommandSettings.folders(),
+  approvals: approvalsByFolder(ownCommandSettings.approvals()),
+});
+const state = ownCommandsState;
 
 export async function handleOwnCommandsGet(): Promise<OwnCommandsResponse> {
   try {

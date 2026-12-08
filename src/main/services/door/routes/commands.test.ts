@@ -12,6 +12,7 @@ import { fakeDoorQueue } from '../fake-door-queue';
 import { memoryRequestIds } from '../request-ids';
 import { commandsRoute } from './commands';
 import { checkCommand } from '../../own-command/command-gate';
+import { APPROVAL_NOTE } from '../job-view';
 import { commandIdentity } from '../../own-command/command-identity';
 import type { ApprovedCommand } from '../../own-command/own-command-settings';
 
@@ -88,6 +89,14 @@ describe('POST /v1/commands', () => {
     expect(again.status).toBe(200);
     expect((again.json() as { job: { id: string } }).job.id).toBe(job.id);
     expect(fake.jobs).toHaveLength(1);
+  });
+
+  it('202 for a command new for its folder: it waits for approval in the app (T37)', async () => {
+    Object.assign(settings, { on: true, folders: [proj], approvals: [] });
+    const res = await post({ folder: proj, command: 'node r.mjs E01' });
+    expect(res.status).toBe(202);
+    expect((res.json() as { job: unknown }).job).toMatchObject({ state: 'queued', waitReason: 'approval', note: APPROVAL_NOTE });
+    expect(fake.jobs[0].approvalAskedAt).toEqual(expect.any(Number));
   });
 
   it('400 for bad input', async () => {

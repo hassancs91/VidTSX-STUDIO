@@ -53,6 +53,7 @@ interface QueueRow {
   source_ref: string | null;
   command: string | null;
   log_path: string | null;
+  approval_asked_at: number | null;
   restarts: number;
   started_at: number | null;
   status: string;
@@ -132,6 +133,7 @@ function rowToJob(row: QueueRow): PositionedJob {
     sourceRef: undef(row.source_ref),
     command: parseOwnCommand(row.command),
     logPath: undef(row.log_path),
+    approvalAskedAt: undef(row.approval_asked_at),
     restarts: row.restarts,
     startedAt: undef(row.started_at),
     status: row.status as RenderQueueJobStatus,
@@ -183,6 +185,7 @@ function jobToParams(j: RenderQueueJob, position: number): Record<string, unknow
     source_ref: j.sourceRef ?? null,
     command: j.command ? JSON.stringify(j.command) : null,
     log_path: j.logPath ?? null,
+    approval_asked_at: j.approvalAskedAt ?? null,
     position,
     restarts: j.restarts ?? 0,
     started_at: j.startedAt ?? null,

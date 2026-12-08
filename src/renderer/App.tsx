@@ -7,7 +7,7 @@ import { UpdateInstallConfirm } from "./components/UpdateInstallConfirm";
 import { HomeScreen } from "@features/home";
 import { WorkspaceScreen, SelectedFileProvider } from "@features/workspace";
 import { TranscriptionScreen } from "@features/transcription";
-import { RenderScreen, RenderQueueProvider, useRenderQueue } from "@features/render-queue";
+import { RenderScreen, RenderQueueProvider, useRenderQueue, CommandApprovalPrompt } from "@features/render-queue";
 import { MotionScreen } from "@features/motion";
 import { ImageStudioScreen } from "@features/image-studio";
 import { VideoStudioScreen } from "@features/video-studio";
@@ -172,6 +172,7 @@ function AppContent({ activeScreen, setActiveScreen }: {
       <CaptureChip />
       <CrashReportingPrompt />
       <UpdateInstallConfirm />
+      <CommandApprovalPrompt />
     </div>
   );
 }

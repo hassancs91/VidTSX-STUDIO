@@ -57,14 +57,26 @@ export function showMainWindow(): void {
   win.focus();
 }
 
-/** The tray's update entry: the window, then the same confirm the app uses. */
-function openUpdateConfirm(): void {
+/** Bring the window back, then tell its page to open something (the update
+ *  confirm, a command's approval ask), once the page has loaded. */
+export function showWindowAndSend(channel: string, payload: unknown): void {
   showMainWindow();
   const win = windows?.getWindow();
   if (!win || win.isDestroyed()) return;
-  const send = (): void => win.webContents.send(IPC.UPDATER_OPEN_CONFIRM, { version: readyUpdate?.version ?? null });
+  const send = (): void => win.webContents.send(channel, payload);
   if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send);
   else send();
+}
+
+/** The main window is on screen: it exists, shows and is not minimized. */
+export function mainWindowOnScreen(): boolean {
+  const win = windows?.getWindow();
+  return Boolean(win && !win.isDestroyed() && win.isVisible() && !win.isMinimized());
+}
+
+/** The tray's update entry: the window, then the same confirm the app uses. */
+function openUpdateConfirm(): void {
+  showWindowAndSend(IPC.UPDATER_OPEN_CONFIRM, { version: readyUpdate?.version ?? null });
 }
 
 function runAction(action: TrayAction): void {

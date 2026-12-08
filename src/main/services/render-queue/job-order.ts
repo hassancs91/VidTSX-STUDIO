@@ -33,9 +33,12 @@ export function compareScreenOrder(a: PositionedJob, b: PositionedJob): number {
   return (b.completedAt ?? b.createdAt) - (a.completedAt ?? a.createdAt) || positionOf(b) - positionOf(a);
 }
 
+/** A waiting command job the user has not said yes to yet (T37): it never starts. */
+export const awaitsApproval = (job: RenderQueueJob): boolean => job.status === 'queued' && job.approvalAskedAt !== undefined;
+
 /** The next waiting job to start, or null. */
 export function nextToStart(jobs: readonly PositionedJob[]): PositionedJob | null {
-  const waiting = jobs.filter((j) => j.status === 'queued').sort(compareStartOrder);
+  const waiting = jobs.filter((j) => j.status === 'queued' && !awaitsApproval(j)).sort(compareStartOrder);
   return waiting[0] ?? null;
 }
 

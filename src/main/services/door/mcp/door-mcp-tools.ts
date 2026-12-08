@@ -72,7 +72,7 @@ export function registerDoorTools(server: McpServer, deps: DoorToolDeps, callerN
       'submit_command',
       {
         description:
-          "Run a project's own render command (for example `node scripts/render-all.mjs E01`) through the VidTSX render box instead of running it yourself. It runs in the background in the given folder, one heavy job at a time, at low priority; use wait or status to follow it. The user must have turned commands on, listed the folder and approved the command in the app.",
+          "Run a project's own render command (for example `node scripts/render-all.mjs E01`) through the VidTSX render box instead of running it yourself. It runs in the background in the given folder, one heavy job at a time, at low priority; use wait or status to follow it. The user must have turned commands on and listed the folder in the app. A command new for its folder waits (waitReason \"approval\") until the user approves it in the app; tell the user to answer there. No tool can approve it.",
         inputSchema: {
           folder: z.string().describe('The full path of the project folder the command runs in.'),
           command: z.string().describe('The command line. It runs with no shell: && | ; and > are plain text.'),

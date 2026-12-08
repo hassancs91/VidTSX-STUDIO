@@ -1,7 +1,8 @@
 // POST /v1/commands (T36): run a project's own render command as a queue job.
 // Body { folder, command, outputPath?, requestId? }. 202 {job, place} when
-// queued; 403 when commands are off, the folder is not allowed or the
-// command is not approved; 400 for bad input. Follow, cancel and download
+// queued (a command new for its folder waits as "needs approval" until the
+// user answers in the app, T37); 403 when commands are off or the folder is
+// not allowed; 400 for bad input. Follow, cancel and download
 // the job with the /v1/renders/:id calls (one job list).
 
 import type { DoorRoute } from '../door-app';

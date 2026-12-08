@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync } from 'fs';
 import os from 'os';
 import path from 'path';
 import { fakeDoorQueue } from '../door/fake-door-queue';
-import { checkCommand, COMMANDS_OFF, NOT_APPROVED } from './command-gate';
+import { checkCommand, COMMANDS_OFF } from './command-gate';
 import { commandIdentity } from './command-identity';
 import { NOT_ALLOWED } from './folder-match';
 import type { ApprovedCommand } from './own-command-settings';
@@ -79,11 +79,16 @@ describe('submitCommand', () => {
     expect(fake.jobs).toHaveLength(0);
   });
 
-  it('is refused with 403 for a command that is not approved', async () => {
+  it('queues a command new for its folder as "needs approval" (T37), never refused', async () => {
     const { deps, fake } = setup();
-    expect(await submitCommand(body({ command: 'node scripts/other.mjs' }), 'x', deps)).toMatchObject({ status: 403, error: NOT_APPROVED });
-    expect(await submitCommand(body({ command: 'node -e "require(1)"' }), 'x', deps)).toMatchObject({ status: 403 });
-    expect(fake.jobs).toHaveLength(0);
+    const r = await submitCommand(body({ command: 'node scripts/other.mjs' }), 'x', deps);
+    expect(r.ok && r.job).toMatchObject({ status: 'queued', approvalAskedAt: 1000 });
+    const inline = await submitCommand(body({ command: 'node -e "require(1)"' }), 'x', deps);
+    expect(inline.ok && inline.job.approvalAskedAt).toBe(1000);
+    // An approved one carries no ask.
+    const known = await submitCommand(body(), 'x', deps);
+    expect(known.ok && known.job.approvalAskedAt).toBeUndefined();
+    expect(fake.jobs).toHaveLength(3);
   });
 
   it('refuses bad input with 400 and the field', async () => {

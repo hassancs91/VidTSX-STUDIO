@@ -34,7 +34,7 @@ test('own-command settings: states, folders and the switch', async () => {
   const app = await launch(profile, { VIDTSX_FOLDER_PICK: folder });
   try {
     const page = await mainWindow(app);
-    expect(await callApi(page, 'ownCommandsGet')).toEqual({ success: true, state: { enabled: false, folders: [] } });
+    expect(await callApi(page, 'ownCommandsGet')).toEqual({ success: true, state: { enabled: false, folders: [], approvals: [] } });
 
     await getHandler(app, 'hold');
     await page.getByTitle('Settings').filter({ visible: true }).first().click();
@@ -58,7 +58,7 @@ test('own-command settings: states, folders and the switch', async () => {
     await toggle.focus();
     await page.keyboard.press('Space');
     await expect(toggle).toBeChecked();
-    expect(await callApi(page, 'ownCommandsGet')).toEqual({ success: true, state: { enabled: true, folders: [folder] } });
+    expect(await callApi(page, 'ownCommandsGet')).toEqual({ success: true, state: { enabled: true, folders: [folder], approvals: [] } });
 
     // Bad values are refused in main and nothing is saved.
     const bad = await callApi<{ success: boolean; error?: string }>(page, 'ownCommandsSet', { folders: ['relative\\dir'] });

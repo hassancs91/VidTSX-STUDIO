@@ -193,6 +193,9 @@ export interface RenderQueueJob {
   command?: OwnCommandSpec;
   /** kind 'command': the command's full log, kept beside the queue's data (T36). */
   logPath?: string;
+  /** kind 'command': set while the job waits for the user's yes to a new
+   *  command (T37, D9); when the app asked. A job with it never starts. */
+  approvalAskedAt?: number;
 }
 
 /** A project's own render command (T36): run with no shell, in its folder. */
