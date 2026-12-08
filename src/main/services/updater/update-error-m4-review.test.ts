@@ -9,13 +9,13 @@ import { runInstall } from './update-install';
 const RAW = 'spawn C:\\Users\\someone\\AppData\\Local\\vidtsx-studio-updater\\pending\\VidTSX-Studio-Setup-9.9.9.exe ENOENT';
 
 describe('update failures in plain words (T118)', () => {
-  it.fails('an unknown failure never shows its raw text', () => {
+  it('an unknown failure never shows its raw text', () => {
     const shown = toUserMessage(new Error(RAW));
     expect(shown).not.toContain('C:\\Users');
     expect(shown).not.toContain('ENOENT');
   });
 
-  it.fails('a failed "Restart & install" answers the screen in plain words', async () => {
+  it('a failed "Restart & install" answers the screen in plain words', async () => {
     const log = { info: vi.fn(), error: vi.fn() };
     const res = await runInstall(
       {

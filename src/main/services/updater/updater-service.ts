@@ -235,6 +235,7 @@ export async function downloadUpdate(): Promise<{ success: boolean; error?: stri
     return { success: true };
   } catch (error) {
     downloadToken = null;
+    logEngine.warn('Updater', `downloadUpdate failed: ${error instanceof Error ? error.message : String(error)}`);
     const message = toUserMessage(error);
     push({ status: 'error', error: message, progress: null });
     return { success: false, error: message };
