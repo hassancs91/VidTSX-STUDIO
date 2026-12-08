@@ -9,6 +9,9 @@ Found by review T35 (worker 46, 2026-12-08) on 4a3e1e20. POST /v1/renders (and t
 `filePath` must name a file on a local drive of this computer: UNC paths (`\\host\...`, `//host/...`), device paths (`\\?\UNC\...`, `\\.\...`) and anything that resolves to a network location are refused with a plain 400 naming the field, before any file system call. Same for the MCP tool (shared code).
 
 ## Done when
-- [ ] A network path is refused with a plain message and no file system call; a normal local path still works.
+- [x] A network path is refused with a plain message and no file system call; a normal local path still works.
 - [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "refuses a network path without touching the network" (`src/main/services/door/submit-reach.test.ts`) is removed, and the test passes.
+- [x] The expected-failure mark on "refuses a network path without touching the network" (`src/main/services/door/submit-reach.test.ts`) is removed, and the test passes.
+
+## Done (worker 47, 2026-12-08)
+- `door/local-path.ts` `isLocalDrivePath`: from the text alone, a Windows `filePath` must start with a drive letter and a slash; any two leading slashes (UNC, `\?\`, `\.\`, mixed) are refused; relative and drive-relative forms too. `checkDoorSubmit` (shared by HTTP and MCP) answers 400 on `filePath` before any file call. Mapped drive letters and links the box's own user made stay allowed (the caller cannot create them; DECISIONS).

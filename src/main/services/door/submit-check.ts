@@ -3,6 +3,7 @@
 // names it. The TSX comes as a file path on this machine or as source text.
 
 import type { RenderCodec } from '../../../shared/ipc/types';
+import { isLocalDrivePath } from './local-path';
 
 export const DOOR_CODECS: readonly RenderCodec[] = ['h264', 'h265', 'vp8', 'vp9', 'gif', 'prores', 'webp'];
 const REQUEST_ID = /^[A-Za-z0-9._:-]{1,128}$/;
@@ -42,6 +43,9 @@ export function checkDoorSubmit(input: unknown): DoorSubmitCheck {
   if (hasFile === hasSource) return bad('filePath', 'Send either "filePath" (a TSX file on this computer) or "source" (the TSX itself), not both.');
   if (hasFile && !text(r.filePath, MAX_PATH)) return bad('filePath', '"filePath" must be a path to a .tsx file.');
   if (hasFile && !/\.tsx$/i.test(r.filePath as string)) return bad('filePath', '"filePath" must end in .tsx.');
+  if (hasFile && !isLocalDrivePath(r.filePath as string)) {
+    return bad('filePath', '"filePath" must be a full path to a file on a local drive of this computer, not a network path.');
+  }
   if (hasSource && (!text(r.source, MAX_SOURCE_BYTES) || Buffer.byteLength(r.source as string, 'utf8') > MAX_SOURCE_BYTES)) {
     return bad('source', '"source" must be TSX text of at most 1 MB.');
   }

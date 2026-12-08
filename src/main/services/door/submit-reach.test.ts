@@ -1,4 +1,4 @@
-// Review T35, findings T123 and T124 (expected failures until fixed).
+// Review T35, findings T123 and T124.
 // T123: "filePath" takes a network (UNC) path, so the box opens a file on
 // another machine (Windows sends the user's sign-in hash to it) and would
 // bundle TSX nobody on the box wrote, with its own unchecked imports. PLAN
@@ -26,10 +26,11 @@ afterEach(() => vi.restoreAllMocks());
 const deps = () => ({ queue: fakeDoorQueue().queue, folders: async () => ({ outside: path.join(dir, 'outside'), allowed: [] }) });
 
 describe('door submit stays on the box (T123)', () => {
-  it.fails('refuses a network path without touching the network', async () => {
+  it('refuses a network path without touching the network', async () => {
     const stat = vi.spyOn(fs, 'stat').mockRejectedValue(Object.assign(new Error('ENOENT'), { code: 'ENOENT' }));
     const outcome = await submitOutsideRender({ filePath: '\\\\fileserver.invalid\\share\\evil.tsx' }, 'test', deps());
     expect(outcome.ok).toBe(false);
+    if (!outcome.ok) expect([outcome.status, outcome.field]).toEqual([400, 'filePath']);
     expect(stat).not.toHaveBeenCalled();
   });
 });
