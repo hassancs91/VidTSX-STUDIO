@@ -2,13 +2,13 @@
 // BUILT app on its own throwaway profile, with a tiny script I wrote in a
 // throwaway folder. Each test is a finding, marked as an expected failure
 // until its fix task lands (then the mark is removed and the test passes).
-//   T133: a door caller reads any existing file in an allowed folder by naming
+//   T133 (fixed): a door caller reads any existing file in an allowed folder by naming
 //         it as the "outputPath" of an already-approved command.
-//   T134: when the ask the user is on goes away, keyboard focus on Approve /
+//   T134 (fixed): when the ask the user is on goes away, keyboard focus on Approve /
 //         Don't run drops to the page.
-//   T135: the approval prompt's terms ("After a yes ... it fails at ...") and
+//   T135 (fixed): the approval prompt's terms ("After a yes ... it fails at ...") and
 //         its "1 of 2" count are below 4.5:1 contrast.
-//   T136: Next, Next back to an ask read before makes Approve live at once.
+//   T136 (fixed): Next, Next back to an ask read before makes Approve live at once.
 import { test, expect, type ElectronApplication, type Page } from '@playwright/test';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -133,7 +133,6 @@ test('T135: every text in the approval prompt has at least 4.5:1 contrast', asyn
 });
 
 test('T136: moving back to an ask read before still holds Approve for a moment', async () => {
-  test.fail(); // T136: expected to fail on today's code (the hold remembers only the last ask that became ready).
   test.setTimeout(180_000);
   await withAsks('hold', async ({ page, submit }) => {
     const first = await submit('FIRST');

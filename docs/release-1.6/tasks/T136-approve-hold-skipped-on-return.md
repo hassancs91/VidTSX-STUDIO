@@ -9,5 +9,5 @@ Found by worker 53 (review T40), run in the built app. T132 holds Approve for ab
 Every change of the shown command (Next, Show the next, a notification's click, back to an ask read before) holds Approve for the same moment; it goes live only after the shown command has stayed the same for that long.
 
 ## Done when
-- [ ] Approve is held after any change of the shown command, including back to one read before
-- [ ] The expected-failure mark on "T136: moving back to an ask read before still holds Approve for a moment" (e2e/review-t40-screens.spec.ts) is removed, and the test passes.
+- [x] Approve is held after any change of the shown command, including back to one read before
+- [x] The expected-failure mark on "T136: moving back to an ask read before still holds Approve for a moment" (e2e/review-t40-screens.spec.ts) is removed, and the test passes.
