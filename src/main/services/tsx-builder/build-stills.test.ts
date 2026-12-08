@@ -19,6 +19,10 @@ vi.mock('../../utils/paths', () => ({ getRemotionBinariesDir: () => null }));
 vi.mock('../gl-backend-probe', () => ({ probeGlBackend: () => probeGlBackend() }));
 
 import { clampFrames, prepareBuildRender, renderPreparedFrames } from './build-stills';
+import { setQueuedRunnerForTests } from '../render-queue/queue-door';
+
+// Builder stills are light queue jobs (T23): here the queue runs them at once.
+setQueuedRunnerForTests((_spec, body) => body({ signal: new AbortController().signal, progress: () => {} }));
 
 describe('clampFrames', () => {
   it('keeps frames inside the composition, rounded, deduped, sorted', () => {

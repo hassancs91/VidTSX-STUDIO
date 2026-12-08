@@ -6,6 +6,7 @@
 // answer) it cannot run again.
 
 import { randomUUID } from 'crypto';
+import { AsyncLocalStorage } from 'async_hooks';
 import type { RenderJobKind, RenderQueueJob } from '../../../shared/ipc/types';
 import type { RenderJobOutcome, RenderJobSink } from './run-render-job';
 import type { RenderSource } from './render-source';
@@ -53,6 +54,14 @@ interface Entry {
 }
 
 const entries = new Map<string, Entry>();
+const slots = new AsyncLocalStorage<AttachedSlot>();
+
+/** The slot of the attached job the running code belongs to, if any: work
+ *  asked for inside it (a still inside a contact sheet) runs in that slot
+ *  rather than queueing behind itself. */
+export function currentAttachedSlot(): AttachedSlot | undefined {
+  return slots.getStore();
+}
 
 /** The queue row for an attached job. */
 export function attachedJobRecord(spec: AttachedSpec, source: RenderSource, now: number): RenderQueueJob {
@@ -109,11 +118,12 @@ export async function runAttachedJob(job: RenderQueueJob, sink: RenderJobSink, c
   if (entry.controller.signal.aborted) entry.controller = new AbortController();
   entry.error = undefined;
   try {
-    entry.result = await entry.body({
+    const slot: AttachedSlot = {
       signal: entry.controller.signal,
       concurrency,
       progress: (percent, message, frames, total) => sink.progress(percent, 'rendering', message, frames, total),
-    });
+    };
+    entry.result = await slots.run(slot, () => entry.body(slot));
     return { success: true, outputPath: job.outputPath };
   } catch (err) {
     entry.error = err;

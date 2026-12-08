@@ -22,6 +22,7 @@ import { cancelRender, renderComposition } from '../remotion-renderer';
 import { getRenderDefaultGpuBackend, getRenderDefaultHardwareAcceleration, getRenderTimeoutSeconds } from '../settings';
 import { withVersionAssets } from '../tsx-builder/version-assets';
 import { renderSourceOr, type RenderSource } from '../render-queue/render-source';
+import { eitherSignal, runQueued } from '../render-queue/queue-door';
 
 export type RenderPhase = 'bundling' | 'rendering';
 
@@ -127,8 +128,7 @@ async function renderReal(opts: RenderTsxOptions, concurrency?: number): Promise
 
 /** The render as a heavy job in the queue; the queue's cancel aborts it. */
 async function renderQueued(opts: RenderTsxOptions): Promise<RenderTsxResult> {
-  const { runQueuedWork } = await import('../render-queue');
-  return runQueuedWork(
+  return runQueued(
     {
       kind: 'render',
       label: path.basename(opts.outputPath),
@@ -144,7 +144,7 @@ async function renderQueued(opts: RenderTsxOptions): Promise<RenderTsxResult> {
       renderReal(
         {
           ...opts,
-          signal: slot.signal,
+          signal: eitherSignal(opts.signal, slot.signal),
           onProgress: (phase, percent) => {
             if (phase === 'rendering') slot.progress(percent);
             opts.onProgress?.(phase, percent);
