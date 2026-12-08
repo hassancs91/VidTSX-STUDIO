@@ -20,14 +20,22 @@
 //    dead render helper's id.
 // All are expected failures until their fix tasks land.
 
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import childProcess from 'child_process';
 import { createProcessSuspender, type ProcessSuspender } from './process-suspend';
-import { createJobPauser } from './job-pauser';
+import { createJobPauser, type JobPauser } from './job-pauser';
 import { RunningPauses } from './running-pauses';
 import { runInJob, trackJobSpawns } from './job-context';
 
 const isWindows = process.platform === 'win32';
+
+// trackJobSpawns installs its spawn hook once per process, so it is installed
+// once for this file and routes spawns to the pauser of the current try
+// (vitest's --retry runs a test again in the same process: T113).
+let spawnPauser: JobPauser | undefined;
+beforeAll(() => {
+  trackJobSpawns((jobId, pid) => spawnPauser?.noteSpawn(jobId, pid));
+});
 
 function startIdleNode(): childProcess.ChildProcess {
   return childProcess.spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
@@ -112,7 +120,7 @@ describe('review T21: pausing a running render', () => {
       async resume() {},
     };
     const pauser = createJobPauser({ suspender });
-    trackJobSpawns((jobId, pid) => pauser.noteSpawn(jobId, pid));
+    spawnPauser = pauser;
     const endedPid = await runInJob('job', () =>
       new Promise<number>((resolve, reject) => {
         const c = childProcess.spawn(process.execPath, ['-e', ''], { stdio: 'ignore', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });

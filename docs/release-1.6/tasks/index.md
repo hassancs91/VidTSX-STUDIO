@@ -130,4 +130,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T110 | Queue rows at the smallest window cut off and overlap     | M3        | fix    | none                              | todo   | review T21, medium; worker 34 |
 | T111 | Enter in a render-queue setting throws keyboard focus away | M3       | fix    | none                              | todo   | review T21, low-medium; worker 34 |
 | T112 | A still is labelled MP4 on its Queue row                 | M3        | fix    | none                              | todo   | review T21, low; worker 34 |
-| T113 | Check unit step red: T107's expected-fail test passes on retry | M3 | fix    | none                              | todo   | review T21, high (check gate); worker 34 |
+| T113 | Check unit step red: T107's expected-fail test passes on retry | M3 | fix    | none                              | done   | review T21, high (check gate); worker 34; fixed worker 35 |

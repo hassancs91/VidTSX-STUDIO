@@ -9,6 +9,6 @@ Found by review T21 (worker 34, 2026-12-08) running `npm run check` on 8ae217d0.
 The test fails for T107's reason on every try, including vitest's retries (for example: install the hook once for the file in `beforeAll` and route spawns to the current test's pauser, or give `job-context` a test-only way to swap the listener). The product code's behaviour does not change.
 
 ## Done when
-- [ ] `npx vitest run src/main/services/render-queue/pause-m3-review.test.ts --retry=2` reports every test there as an expected failure.
-- [ ] `npm run check` passes every step except the dependency scan's known T93 tar ids.
-- [ ] The expected-failure mark on "a pause never suspends a process id the job used for a process that has already ended" stays until T107 removes it; with this task's change the check's unit step passes with the mark in place (T107's own last box then removes it).
+- [x] `npx vitest run src/main/services/render-queue/pause-m3-review.test.ts --retry=2` reports every test there as an expected failure.
+- [x] `npm run check` passes every step except the dependency scan's known T93 tar ids.
+- [x] The expected-failure mark on "a pause never suspends a process id the job used for a process that has already ended" stays until T107 removes it; with this task's change the check's unit step passes with the mark in place (T107's own last box then removes it).
