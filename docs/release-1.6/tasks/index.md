@@ -59,7 +59,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T39 | Install the hook and approve the first command           | M6        | you    | T37, T38                          | done   | Hasan 2026-12-09: hook stopped node render.mjs, approval asked, same command reran, other argument asked again (D:\vidtsx-hook-test) |
 | T40 | Review milestone 6                                       | M6        | review | T36, T37, T38                     | done   | worker 51: T128-T132; worker 53: screens, T133-T136 |
 | T41 | Review the whole app against the plan                    | M6        | review | T40                               | done   | worker 55: T137-T138; worker 57: T139-T140; worker 63 (Vagon): T141-T142 |
-| T42 | Give the go for release 1.6.0                            | M6        | you    | T41                               | todo   |                    |
+| T42 | Give the go for release 1.6.0                            | M6        | you    | T41                               | done   | Hasan 2026-12-09: go; nothing slips; pre-release first |
 | T43 | Release 1.6.0                                            | M6        | build  | T42                               | todo   |                    |
 | T44 | Fix the critical advisories in cross-spawn               | M1        | build  | T00                               | done   | from T00 scan      |
 | T45 | Fix the critical advisories in protobufjs                | M1        | build  | T00                               | done   | from T00 scan |
