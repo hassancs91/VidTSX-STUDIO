@@ -58,7 +58,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T38 | The Claude Code hook that sends renders to the box       | M6        | build  | T36                               | done   | worker 50          |
 | T39 | Install the hook and approve the first command           | M6        | you    | T37, T38                          | done   | Hasan 2026-12-09: hook stopped node render.mjs, approval asked, same command reran, other argument asked again (D:\vidtsx-hook-test) |
 | T40 | Review milestone 6                                       | M6        | review | T36, T37, T38                     | done   | worker 51: T128-T132; worker 53: screens, T133-T136 |
-| T41 | Review the whole app against the plan                    | M6        | review | T40                               | done   | worker 55: T137-T138; worker 57: T139-T140 |
+| T41 | Review the whole app against the plan                    | M6        | review | T40                               | done   | worker 55: T137-T138; worker 57: T139-T140; worker 63 (Vagon): T141-T142 |
 | T42 | Give the go for release 1.6.0                            | M6        | you    | T41                               | todo   |                    |
 | T43 | Release 1.6.0                                            | M6        | build  | T42                               | todo   |                    |
 | T44 | Fix the critical advisories in cross-spawn               | M1        | build  | T00                               | done   | from T00 scan      |
@@ -133,7 +133,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T113 | Check unit step red: T107's expected-fail test passes on retry | M3 | fix    | none                              | done   | review T21, high (check gate); worker 34; fixed worker 35 |
 | T114 | TSX Creator waiting notice cut off at the smallest window | M3   | fix    | none                              | done   | review T21, low-medium; worker 36 ; fixed worker 37 |
 | T115 | Queue screen shows old rows as current when a re-read fails | M3    | fix    | none                              | done   | review T21, low; worker 36 ; fixed worker 37 |
-| T116 | Check Start with Windows on a real sign-in (packaged)    | M4        | you    | T24                               | skipped | Hasan asleep; Vagon or a PC where signing out is fine |
+| T116 | Check Start with Windows on a real sign-in (packaged)    | M4        | you    | T24                               | todo   | worker 63: steps 1, 3, 8, 9 (update half) done on Vagon; steps 2, 4-7 wait on Hasan signing in as upgrader |
 | T117 | Quit/update words promise a restart attached work never gets | M4 | fix    | none                              | done | review T27, medium-low; worker 41 |
 | T118 | An unknown update failure shows its raw error text        | M4        | fix    | none                              | done   | review T27, low; worker 41 |
 | T119 | User start lost while Windows starts the app minimized     | M4        | fix    | none                              | done   | review T27, medium-low; worker 41 |
@@ -158,3 +158,5 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T138 | Retry on a refused command fails at once, never asks again | M6     | fix    | none                              | done   | review T41, low-medium; worker 55; done by worker 56 |
 | T139 | No automated accessibility scan runs in the check        | M6        | fix    | none                              | done   | review T41, medium; worker 57; worker 59 |
 | T140 | Packaged build: door TSX source submits fail (esbuild mismatch) | M6 | fix    | none                              | done   | review T41, high; worker 57 |
+| T141 | A page window.close() leaves no window; a second launch shows none | M6 | fix | none | todo | review T41, low; worker 63 |
+| T142 | Start-with-Windows read-back logs an error on a working entry | M4 | fix | none | todo | review T41/T116, low; worker 63 |

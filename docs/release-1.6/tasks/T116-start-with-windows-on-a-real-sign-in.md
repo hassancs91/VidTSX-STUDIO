@@ -32,4 +32,10 @@ cannot start the Vagon test machine.
 10. Write the result (each step pass/fail) in this file under "Result", and tick T25's first two boxes if steps 3-5 and 7 passed.
 
 ## Result
-(not run yet)
+Worker 63, 2026-12-09, Vagon box (packaged release-1.6 01260449 as VM-only 1.9.5, updated to 1.9.6 through a local feed), standard account `upgrader`:
+- Step 1: PASS (installed for `upgrader`; it did not start with Windows before).
+- Step 3: PASS by registry read: `HKCU\...\Run` "VidTSX Studio" = `"C:\Users\upgrader\AppData\Local\Programs\VidTSX Studio\VidTSX Studio.exe" --vidtsx-autostart`. Task Manager not looked at (no hands on the desktop).
+- Step 8: the line IS there: "Windows did not confirm the start-with-Windows change on read-back; the change is kept" (level error) -> fix task T142.
+- Step 9, update half: PASS, the Run value was still there after the update to 1.9.6. Uninstall half not run (the install is kept for steps 4-7).
+- Left on: Start with Windows ON and Start minimized ON for `upgrader` (Close to tray also on); the app is quit, no copy of it runs.
+- Steps 2, 4-7 (and 9's uninstall) wait on Hasan: a real sign-in as `upgrader`. Do not sign Administrator out and do not use Switch user from Administrator's desktop: the Vagon stream is Administrator's console session, and no record shows that a console switch keeps it. A Remote Desktop sign-in as `upgrader` over the tailnet leaves the console alone (the records' rule: RDP as upgrader, never as Administrator), but RDP is off on the box since 2026-11-10 and turning it on (vm/rdp-enable.ps1, tailnet only) needs Hasan's go.
