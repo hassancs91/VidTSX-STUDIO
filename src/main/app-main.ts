@@ -25,6 +25,7 @@ import { migrateDownloads } from './services/download-manager/download-state-mig
 import { initSystemMonitor } from './services/system-monitor';
 import { initDownloadEngine, restoreDownloads } from './services/download-manager';
 import { initUpdater } from './services/updater/updater-service';
+import { getMainWindow, sendToMainWindow, setMainWindow } from './services/main-window';
 import { gracefulShutdown } from './services/shutdown';
 import { closeDecision, closeHeldByQuitQuestion, initBackground, installCloseToTray, installQuitQuestion, prepareStart, showWindowAtStart, showWindowForUserStart } from './services/background';
 import {
@@ -52,7 +53,6 @@ export interface BootMarks {
   appLoaded: number;
 }
 
-let mainWindow: BrowserWindow | null = null;
 /** startApp has made the main window once (T119). */
 let mainWindowMade = false;
 let splash: SplashHandle | null = null;
@@ -68,15 +68,14 @@ function sinceLaunch(at: number): number | null {
  *  another screen cannot drop it. */
 function queuePackageOpen(pkg: PendingPackage): void {
   setPendingPackage(pkg);
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    const channel =
-      pkg.kind === 'agent' ? IPC.AGENTS_PACKAGE_OPEN_FILE
-      : pkg.kind === 'flow' ? IPC.FLOWS_PACKAGE_OPEN_FILE
-      : pkg.kind === 'pack' ? IPC.STUDIO_PACK_PACKAGE_OPEN_FILE
-      : pkg.kind === 'template' ? IPC.TEMPLATES_PACKAGE_OPEN_FILE
-      : IPC.STUDIO_PACKAGE_OPEN_FILE;
-    mainWindow.webContents.send(channel, { filePath: pkg.filePath });
-  }
+  const channel =
+    pkg.kind === 'agent' ? IPC.AGENTS_PACKAGE_OPEN_FILE
+    : pkg.kind === 'flow' ? IPC.FLOWS_PACKAGE_OPEN_FILE
+    : pkg.kind === 'pack' ? IPC.STUDIO_PACK_PACKAGE_OPEN_FILE
+    : pkg.kind === 'template' ? IPC.TEMPLATES_PACKAGE_OPEN_FILE
+    : IPC.STUDIO_PACKAGE_OPEN_FILE;
+  // No window yet: the screen claims the parked package when it mounts.
+  sendToMainWindow(channel, { filePath: pkg.filePath });
 }
 
 /** A second launch: hand over its package (if any) and bring the window forward. */
@@ -173,11 +172,10 @@ export function createMainWindow(): BrowserWindow {
     win.loadFile(path.join(__dirname, '../renderer/index.html'));
   }
 
-  mainWindow = win;
+  // The one owner of "the main window" (T143): the monitor, the updater and
+  // the tray follow this window, and one made again later.
+  setMainWindow(win);
   mainWindowMade = true;
-  win.on('closed', () => {
-    if (mainWindow === win) mainWindow = null;
-  });
   return win;
 }
 
@@ -318,8 +316,8 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   // Close to the tray (T24) and start with Windows (T25): decide whether this
   // start stays in the tray, and make the tray icon, before the window exists.
   prepareStart();
-  await initBackground({ getWindow: () => mainWindow, createWindow: createMainWindow });
-  const win = createMainWindow();
+  await initBackground({ getWindow: getMainWindow, createWindow: createMainWindow });
+  createMainWindow();
 
   app.setAboutPanelOptions({
     applicationName: 'VidTSX Studio',
@@ -329,10 +327,10 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   });
 
   // Start system resource monitor (always-on, sends push events every 2s)
-  initSystemMonitor(win);
+  initSystemMonitor();
 
   // Auto-update: first check is delayed 30s so it never competes with startup.
-  initUpdater(win);
+  initUpdater();
 
   // The render queue lives in main (release-1.6 step 1): recover what the last
   // run left and start waiting jobs, a few seconds in so the first render

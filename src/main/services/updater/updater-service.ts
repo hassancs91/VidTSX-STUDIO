@@ -10,7 +10,7 @@
  *  - Background checks stay silent on failure; user-triggered ones always answer.
  */
 
-import { app, BrowserWindow } from 'electron';
+import { app } from 'electron';
 import { autoUpdater, CancellationToken, type UpdateInfo } from 'electron-updater';
 import { IPC } from '../../../shared/ipc/channels';
 import type {
@@ -32,6 +32,7 @@ import { normalizeReleaseNotes } from './release-notes';
 import { configureAutoUpdater } from './updater-config';
 import { runInstall } from './update-install';
 import { toUserMessage } from './update-error-text';
+import { sendToMainWindow } from '../main-window';
 import { FAKE_UPDATE_VERSION, fakeQuitAndInstall, fakeUpdateReady } from './update-test-seam';
 
 /** Delay after launch before the first check — keeps startup I/O clean. */
@@ -40,7 +41,6 @@ const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 /** While an update sits staged, re-evaluate the busy gate at this cadence. */
 const BLOCKER_POLL_MS = 30_000;
 
-let mainWindow: BrowserWindow | null = null;
 let initialized = false;
 let downloadToken: CancellationToken | null = null;
 let blockerTimer: ReturnType<typeof setInterval> | null = null;
@@ -82,9 +82,8 @@ export function subscribeUpdaterState(listener: (state: UpdaterState) => void): 
 
 function push(patch: Partial<UpdaterState>): void {
   state = { ...state, ...patch };
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send(IPC.UPDATER_STATE, { state });
-  }
+  // Whichever window is the main window now (T143): one made again gets it too.
+  sendToMainWindow(IPC.UPDATER_STATE, { state });
   for (const listener of listeners) {
     try {
       listener(state);
@@ -302,10 +301,9 @@ export async function installUpdate(opts: { force?: boolean } = {}): ReturnType<
   );
 }
 
-export function initUpdater(win: BrowserWindow): void {
+export function initUpdater(): void {
   if (initialized) return;
   initialized = true;
-  mainWindow = win;
 
   void (async () => {
     const [autoDownload, channel, skippedVersion] = await Promise.all([
@@ -369,5 +367,4 @@ export function disposeUpdater(): void {
     pollTimer = null;
   }
   stopBlockerPolling();
-  mainWindow = null;
 }

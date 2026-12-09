@@ -226,7 +226,25 @@ test('Settings > Background shows its loading and error states, and Try again re
 const mainWindowCount = (app: ElectronApplication) =>
   app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter((w) => !w.isDestroyed() && w.webContents.getURL().includes('renderer/index.html')).length);
 
-test('T141: after the page closes its own window, a second launch and the tray Open make a new one', async () => {
+const destroyMainWindow = (app: ElectronApplication) =>
+  app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('renderer/index.html'))?.destroy());
+
+interface PushLog { monitor: number; autoDownload: boolean[] }
+/** Start counting the pushes this page hears: the resource meter and the updater's state. */
+const listenForPushes = (page: Page) =>
+  page.evaluate(() => {
+    const api = (window as unknown as { api: {
+      onSystemMonitorData(cb: () => void): () => void;
+      onUpdaterState(cb: (e: { state: { autoDownload: boolean } }) => void): () => void;
+    } }).api;
+    const log: PushLog = { monitor: 0, autoDownload: [] };
+    (window as unknown as { __pushes: PushLog }).__pushes = log;
+    api.onSystemMonitorData(() => { log.monitor += 1; });
+    api.onUpdaterState((e) => { log.autoDownload.push(e.state.autoDownload); });
+  });
+const pushesHeard = (page: Page) => page.evaluate(() => (window as unknown as { __pushes: PushLog }).__pushes);
+
+test('T141/T143: after the main window is gone, a second launch and the tray Open make a new one, and pushes reach it', async () => {
   test.setTimeout(300_000);
   const profile = mkdtempSync(join(tmpdir(), 'vidtsx-tray-gone-'));
   const tsx = join(profile, 'tray-test.tsx');
@@ -242,8 +260,9 @@ test('T141: after the page closes its own window, a second launch and the tray O
     const id = await submit(page, tsx, join(profile, 'out.mp4'));
     await expect.poll(async () => (await listJobs(page)).find((j) => j.id === id)?.status, { timeout: 60_000 }).toBe('rendering');
 
-    // The page closes its own window: the window is gone, the app keeps running.
-    await page.evaluate(() => window.close()).catch(() => undefined);
+    // The window is gone (destroyed; the page's own window.close() now closes
+    // like the X, T143), the app keeps running.
+    await destroyMainWindow(app);
     await expect.poll(() => mainWindowCount(app), { timeout: 30_000 }).toBe(0);
     expect(app.process().exitCode).toBeNull();
 
@@ -253,17 +272,68 @@ test('T141: after the page closes its own window, a second launch and the tray O
     await expect.poll(() => windowVisible(app), { timeout: 30_000 }).toBe(true);
     expect(await mainWindowCount(app)).toBe(1);
 
-    // Gone again (destroyed from main this time): the tray's Open makes one too.
-    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('renderer/index.html'))?.destroy());
+    // T143: the re-made window gets the resource meter and the updater's pushes
+    // (before, both went to the first, destroyed window).
+    const remade = await mainWindow(app);
+    await listenForPushes(remade);
+    await expect.poll(async () => (await pushesHeard(remade)).monitor, { timeout: 20_000 }).toBeGreaterThan(0);
+    expect((await callApi<{ success: boolean }>(remade, 'updaterSetPrefs', { autoDownload: false })).success).toBe(true);
+    await expect.poll(async () => (await pushesHeard(remade)).autoDownload, { timeout: 10_000 }).toContain(false);
+
+    // Gone again: the tray's Open makes one too.
+    await destroyMainWindow(app);
     await expect.poll(() => mainWindowCount(app), { timeout: 30_000 }).toBe(0);
     await trayAct(app, 'open');
     await expect.poll(() => windowVisible(app), { timeout: 30_000 }).toBe(true);
     expect(await mainWindowCount(app)).toBe(1);
 
-    // Clean up: cancel the long render so the app can quit.
+    // ...and that one gets the pushes too.
     const again = await mainWindow(app);
+    await listenForPushes(again);
+    await expect.poll(async () => (await pushesHeard(again)).monitor, { timeout: 20_000 }).toBeGreaterThan(0);
+    await callApi(again, 'updaterSetPrefs', { autoDownload: true });
+    await expect.poll(async () => (await pushesHeard(again)).autoDownload, { timeout: 10_000 }).toContain(true);
+
+    // Clean up: cancel the long render so the app can quit.
     await callApi(again, 'renderQueueCancel', { id });
     await expect.poll(async () => (await listJobs(again)).find((j) => j.id === id)?.status, { timeout: 60_000 }).toBe('cancelled');
+  } finally {
+    await closeApp(app).catch(() => undefined);
+    rmSync(profile, { recursive: true, force: true });
+  }
+});
+
+test("T143: the page's own window.close() asks before quitting, and hides to the tray when that is on", async () => {
+  test.setTimeout(300_000);
+  const profile = mkdtempSync(join(tmpdir(), 'vidtsx-tray-pageclose-'));
+  const tsx = join(profile, 'tray-test.tsx');
+  writeFileSync(tsx, TSX.replace('durationInFrames: 240', 'durationInFrames: 3600').replace('[0, 239]', '[0, 3599]'), 'utf8');
+  const app = await launch(profile, { VIDTSX_E2E_TRAY: '1', VIDTSX_E2E_QUIT_ANSWER: 'keep' });
+  const asks = () => app.evaluate(() => (globalThis as unknown as { __vidtsxQuitAsk?: { asks: number } }).__vidtsxQuitAsk?.asks ?? 0);
+  try {
+    const page = await shown(app);
+    const id = await submit(page, tsx, join(profile, 'out.mp4'));
+    await expect.poll(async () => (await listJobs(page)).find((j) => j.id === id)?.status, { timeout: 60_000 }).toBe('rendering');
+
+    // Tray off, a render running: the page's close asks first, like the X; "keep" keeps the window.
+    await page.evaluate(() => window.close());
+    await expect.poll(asks, { timeout: 15_000 }).toBe(1);
+    expect(await mainWindowCount(app)).toBe(1);
+    expect(await windowVisible(app)).toBe(true);
+
+    // Tray on: the page's close hides the window to the tray, as the X does.
+    expect((await callApi<{ success: boolean }>(page, 'backgroundSettingsSet', { closeToTray: true })).success).toBe(true);
+    await expect.poll(() => trayModel(app)).not.toBeNull();
+    await page.evaluate(() => window.close());
+    await expect.poll(() => windowVisible(app), { timeout: 15_000 }).toBe(false);
+    expect(await mainWindowCount(app)).toBe(1);
+    expect(await trayNotices(app)).toBe(1);
+    expect(await asks()).toBe(1);
+
+    await trayAct(app, 'open');
+    await expect.poll(() => windowVisible(app), { timeout: 15_000 }).toBe(true);
+    await callApi(page, 'renderQueueCancel', { id });
+    await expect.poll(async () => (await listJobs(page)).find((j) => j.id === id)?.status, { timeout: 60_000 }).toBe('cancelled');
   } finally {
     await closeApp(app).catch(() => undefined);
     rmSync(profile, { recursive: true, force: true });

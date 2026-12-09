@@ -160,3 +160,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T140 | Packaged build: door TSX source submits fail (esbuild mismatch) | M6 | fix    | none                              | done   | review T41, high; worker 57 |
 | T141 | A page window.close() leaves no window; a second launch shows none | M6 | fix | none | done | review T41, low; worker 63; fixed by worker 64 |
 | T142 | Start-with-Windows read-back logs an error on a working entry | M4 | fix | none | in-progress | review T41/T116, low; worker 63; worker 64: fix + unit tests done, packaged record (box 2) open |
+| T143 | A re-made main window is not fully wired (monitor, updater, page close) | M6 | fix | T141 | in-progress | worker 64 leftover, filed by orchestrator; worker 65: fix + unit + app tests done; check box open only on the unrelated agent-sessions rename test (RENAME_ATTEMPTS 5 too few here) |

@@ -80,6 +80,8 @@ export const IPC = {
   /** Settings > Background (T24/T25): close to the tray, start with Windows. */
   BACKGROUND_SETTINGS_GET: 'background:settings:get',
   BACKGROUND_SETTINGS_SET: 'background:settings:set',
+  /** The page asks to close its window (window.close(), T143): main runs the same close as the X. */
+  BACKGROUND_WINDOW_CLOSE: 'background:window:close',
   /** Settings > Outside access (T28): the door's state, on/off + port, Show and Regenerate token. */
   DOOR_STATE_GET: 'door:state:get',
   DOOR_SET: 'door:set',

@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const service = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }));
+const service = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn(), closeForPage: vi.fn() }));
 vi.mock('../services/background', () => ({ getBackgroundSettings: service.get, setBackgroundSettings: service.set, canStartWithWindows: () => false }));
+vi.mock('../services/background/page-close', () => ({ closeWindowForPage: service.closeForPage }));
 vi.mock('../../logging/log-engine', () => ({ logEngine: { createLogger: () => ({ error: vi.fn(), info: vi.fn() }) } }));
 
-import { handleBackgroundSettingsGet, handleBackgroundSettingsSet } from './background-handlers';
+import { handleBackgroundSettingsGet, handleBackgroundSettingsSet, handleBackgroundWindowClose } from './background-handlers';
 
 const event = {} as Parameters<typeof handleBackgroundSettingsSet>[0];
 
@@ -25,5 +26,18 @@ describe('background settings IPC', () => {
     const save = await handleBackgroundSettingsSet(event, { closeToTray: true });
     expect(read).toEqual({ success: false, error: 'Could not read the background settings. See the log for details.' });
     expect(save.error).not.toContain('SQLITE');
+  });
+
+  it("closes the page's window through the service (T143)", async () => {
+    service.closeForPage.mockReturnValue(true);
+    expect(await handleBackgroundWindowClose(event)).toEqual({ success: true });
+  });
+
+  it('a page with no window, or a failing close, gets a plain message (T143)', async () => {
+    service.closeForPage.mockReturnValue(false);
+    expect(await handleBackgroundWindowClose(event)).toEqual({ success: false, error: 'This page has no window to close.' });
+    service.closeForPage.mockImplementation(() => { throw new Error('Object has been destroyed at C:/x'); });
+    const failed = await handleBackgroundWindowClose(event);
+    expect(failed).toEqual({ success: false, error: 'Could not close the window. See the log for details.' });
   });
 });

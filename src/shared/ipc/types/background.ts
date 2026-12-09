@@ -20,3 +20,10 @@ export interface BackgroundSettingsResponse {
 
 /** One or more fields to change; main checks every value. */
 export type BackgroundSettingsSetRequest = Partial<BackgroundSettings>;
+
+/** The page's own window.close() (T143): the close goes through the same
+ *  close-to-tray and quit-question decision as the window's X. */
+export interface BackgroundWindowCloseResponse {
+  success: boolean;
+  error?: string;
+}

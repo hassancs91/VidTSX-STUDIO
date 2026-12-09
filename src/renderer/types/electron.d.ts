@@ -160,6 +160,7 @@ export interface ElectronAPI {
   onRenderQueueChanged: (callback: (data: import('../../shared/ipc/types').RenderQueueChangedEvent) => void) => () => void;
   backgroundSettingsGet: () => Promise<import('../../shared/ipc/types').BackgroundSettingsResponse>;
   backgroundSettingsSet: (data: import('../../shared/ipc/types').BackgroundSettingsSetRequest) => Promise<import('../../shared/ipc/types').BackgroundSettingsResponse>;
+  backgroundWindowClose: () => Promise<import('../../shared/ipc/types').BackgroundWindowCloseResponse>;
   doorStateGet: () => Promise<import('../../shared/ipc/types').DoorStateResponse>;
   doorSet: (data: import('../../shared/ipc/types').DoorSetRequest) => Promise<import('../../shared/ipc/types').DoorStateResponse>;
   doorTokenShow: () => Promise<import('../../shared/ipc/types').DoorTokenResponse>;
