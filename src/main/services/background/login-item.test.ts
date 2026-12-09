@@ -10,7 +10,7 @@ function fakeApi(opts: { ignores?: boolean; throws?: boolean } = {}) {
       if (opts.throws) throw new Error('registry access denied');
       if (!opts.ignores) on = call.openAtLogin;
     }),
-    isOn: () => on,
+    isOn: () => ({ on, read: on ? 'Run value present' : 'Run value missing' }),
   };
   return api;
 }
@@ -39,6 +39,11 @@ describe('login item', () => {
   });
 
   it('reports an unconfirmed read-back without failing', () => {
-    expect(applyLoginItem(fakeApi({ ignores: true }), true, true, EXE)).toEqual({ ok: true, registered: true, confirmed: false });
+    expect(applyLoginItem(fakeApi({ ignores: true }), true, true, EXE)).toEqual({ ok: true, registered: true, confirmed: false, readBack: 'Run value missing' });
+  });
+
+  it('a read-back that throws is unconfirmed, not a failure', () => {
+    const api: LoginItemApi = { set: () => undefined, isOn: () => { throw new Error('reg missing'); } };
+    expect(applyLoginItem(api, true, true, EXE)).toEqual({ ok: true, registered: true, confirmed: false, readBack: 'the read-back failed' });
   });
 });

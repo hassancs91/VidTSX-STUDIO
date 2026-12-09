@@ -11,7 +11,11 @@ export interface ApplyChangeDeps {
   check(change: unknown): BackgroundCheck;
   write(settings: BackgroundSettings): void;
   loginItem(startWithWindows: boolean): LoginItemResult;
-  log: { info(msg: string, ctx?: Record<string, unknown>): void; error(msg: string, err?: unknown, ctx?: Record<string, unknown>): void };
+  log: {
+    info(msg: string, ctx?: Record<string, unknown>): void;
+    warn(msg: string, ctx?: Record<string, unknown>): void;
+    error(msg: string, err?: unknown, ctx?: Record<string, unknown>): void;
+  };
 }
 
 export type ApplyChangeResult = { success: true; settings: BackgroundSettings } | { success: false; error: string };
@@ -32,8 +36,10 @@ export function applyBackgroundChange(change: unknown, deps: ApplyChangeDeps): A
       startWithWindows: checked.settings.startWithWindows,
     });
     if (!registered.confirmed) {
-      deps.log.error('Windows did not confirm the start-with-Windows change on read-back; the change is kept', undefined, {
+      // The entry is written; only the read-back disagrees, so a warning (T142).
+      deps.log.warn('Windows did not confirm the start-with-Windows change on read-back; the change is kept', {
         startWithWindows: checked.settings.startWithWindows,
+        readBack: registered.readBack,
       });
     }
   }

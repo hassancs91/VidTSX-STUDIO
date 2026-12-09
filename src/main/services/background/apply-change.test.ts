@@ -13,7 +13,7 @@ function setup(loginResult: LoginItemResult = { ok: true, registered: true, conf
       stored = s;
     },
     loginItem,
-    log: { info: vi.fn(), error: vi.fn() },
+    log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
   };
   return { deps, loginItem, stored: () => stored };
 }
@@ -39,10 +39,18 @@ describe('apply a background change', () => {
     expect(t.stored().startWithWindows).toBe(false);
   });
 
-  it('keeps a change Windows did not confirm on read-back, and logs it', () => {
-    const t = setup({ ok: true, registered: true, confirmed: false });
+  it('keeps a change Windows did not confirm on read-back, and logs it as a warning with what was read (T142)', () => {
+    const t = setup({ ok: true, registered: true, confirmed: false, readBack: 'Run value missing' });
     expect(applyBackgroundChange({ startWithWindows: true }, t.deps)).toMatchObject({ success: true });
-    expect(t.deps.log.error).toHaveBeenCalledWith(expect.stringContaining('did not confirm'), undefined, { startWithWindows: true });
+    expect(t.deps.log.warn).toHaveBeenCalledWith(expect.stringContaining('did not confirm'), { startWithWindows: true, readBack: 'Run value missing' });
+    expect(t.deps.log.error).not.toHaveBeenCalled();
+  });
+
+  it('logs no warning and no error when the read-back confirms the change (T142)', () => {
+    const t = setup({ ok: true, registered: true, confirmed: true });
+    applyBackgroundChange({ startWithWindows: true }, t.deps);
+    expect(t.deps.log.warn).not.toHaveBeenCalled();
+    expect(t.deps.log.error).not.toHaveBeenCalled();
   });
 
   it('saves nothing and calls nothing for a refused value', () => {
