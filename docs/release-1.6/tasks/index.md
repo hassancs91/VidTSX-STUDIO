@@ -24,7 +24,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T04 | Measure MOSS-Image and set its limits                    | M1        | build  | T02, T03                          | done   | T4 + laptop measured |
 | T05 | Review milestone 1                                       | M1        | review | T01, T02, T04, T44-T74            | done        |                    |
 | T06 | Give the go for release 1.5.3                            | M1        | you    | T05                               | done   |                    |
-| T07 | Release 1.5.3                                            | M1        | build  | T06                               | in-progress |                    |
+| T07 | Release 1.5.3                                            | M1        | build  | T06                               | done   | pre-release; Latest waits on Hasan |
 | T08 | A TSX Creator render runs from the main-process queue    | M2        | build  | T07                               | todo   |                    |
 | T09 | Studio exports run from the main-process queue           | M2        | build  | T08                               | todo   |                    |
 | T10 | Agent renders follow the queue directly                  | M2        | build  | T08                               | todo   |                    |
