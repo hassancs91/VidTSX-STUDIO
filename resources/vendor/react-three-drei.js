@@ -16,11 +16,20 @@ var __require = (id) => {
   }
   throw new Error('Dynamic require of "' + id + '" is not supported');
 };
-var __esm = (fn2, res) => function __init() {
-  return fn2 && (res = (0, fn2[__getOwnPropNames(fn2)[0]])(fn2 = 0)), res;
+var __esm = (fn2, res, err) => function __init() {
+  if (err) throw err[0];
+  try {
+    return fn2 && (res = (0, fn2[__getOwnPropNames(fn2)[0]])(fn2 = 0)), res;
+  } catch (e3) {
+    throw err = [e3], e3;
+  }
 };
 var __commonJS = (cb, mod) => function __require2() {
-  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  try {
+    return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+  } catch (e3) {
+    throw mod = 0, e3;
+  }
 };
 var __export = (target2, all) => {
   for (var name in all)
@@ -1530,9 +1539,9 @@ var require_use_gesture_core_cjs_prod = __commonJS({
       if (source == null) return {};
       var target2 = {};
       var sourceKeys = Object.keys(source);
-      var key, i4;
-      for (i4 = 0; i4 < sourceKeys.length; i4++) {
-        key = sourceKeys[i4];
+      var key, i5;
+      for (i5 = 0; i5 < sourceKeys.length; i5++) {
+        key = sourceKeys[i5];
         if (excluded.indexOf(key) >= 0) continue;
         target2[key] = source[key];
       }
@@ -1541,11 +1550,11 @@ var require_use_gesture_core_cjs_prod = __commonJS({
     function _objectWithoutProperties(source, excluded) {
       if (source == null) return {};
       var target2 = _objectWithoutPropertiesLoose(source, excluded);
-      var key, i4;
+      var key, i5;
       if (Object.getOwnPropertySymbols) {
         var sourceSymbolKeys = Object.getOwnPropertySymbols(source);
-        for (i4 = 0; i4 < sourceSymbolKeys.length; i4++) {
-          key = sourceSymbolKeys[i4];
+        for (i5 = 0; i5 < sourceSymbolKeys.length; i5++) {
+          key = sourceSymbolKeys[i5];
           if (excluded.indexOf(key) >= 0) continue;
           if (!Object.prototype.propertyIsEnumerable.call(source, key)) continue;
           target2[key] = source[key];
@@ -1982,15 +1991,15 @@ function _toPrimitive(t3, r3) {
   if ("object" != typeof t3 || !t3) return t3;
   var e3 = t3[Symbol.toPrimitive];
   if (void 0 !== e3) {
-    var i4 = e3.call(t3, r3);
-    if ("object" != typeof i4) return i4;
+    var i5 = e3.call(t3, r3);
+    if ("object" != typeof i5) return i5;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
   return ("string" === r3 ? String : Number)(t3);
 }
 function _toPropertyKey(t3) {
-  var i4 = _toPrimitive(t3, "string");
-  return "symbol" == typeof i4 ? i4 : i4 + "";
+  var i5 = _toPrimitive(t3, "string");
+  return "symbol" == typeof i5 ? i5 : i5 + "";
 }
 function createLogger() {
   return _extends2({}, fakeLogger);
@@ -2060,9 +2069,9 @@ function utf8ArrayToStr(array, exitOnNull = false) {
   let char2;
   let char3;
   let out7 = "";
-  let i4 = 0;
-  while (i4 < len) {
-    c5 = array[i4++];
+  let i5 = 0;
+  while (i5 < len) {
+    c5 = array[i5++];
     if (c5 === 0 && exitOnNull) {
       return out7;
     } else if (c5 === 0 || c5 === 3) {
@@ -2081,12 +2090,12 @@ function utf8ArrayToStr(array, exitOnNull = false) {
         break;
       case 12:
       case 13:
-        char2 = array[i4++];
+        char2 = array[i5++];
         out7 += String.fromCharCode((c5 & 31) << 6 | char2 & 63);
         break;
       case 14:
-        char2 = array[i4++];
-        char3 = array[i4++];
+        char2 = array[i5++];
+        char3 = array[i5++];
         out7 += String.fromCharCode((c5 & 15) << 12 | (char2 & 63) << 6 | (char3 & 63) << 0);
         break;
     }
@@ -2095,8 +2104,8 @@ function utf8ArrayToStr(array, exitOnNull = false) {
 }
 function arrayToHex(array) {
   let str = "";
-  for (let i4 = 0; i4 < array.length; i4++) {
-    let h2 = array[i4].toString(16);
+  for (let i5 = 0; i5 < array.length; i5++) {
+    let h2 = array[i5].toString(16);
     if (h2.length < 2) {
       h2 = "0" + h2;
     }
@@ -2107,8 +2116,8 @@ function arrayToHex(array) {
 function hexToArrayBuffer(str) {
   return Uint8Array.from(str.replace(/^0x/, "").replace(/([\da-fA-F]{2}) ?/g, "0x$1 ").replace(/ +$/, "").split(" ")).buffer;
 }
-function getDefaultExportFromCjs(x2) {
-  return x2 && x2.__esModule && Object.prototype.hasOwnProperty.call(x2, "default") ? x2["default"] : x2;
+function getDefaultExportFromCjs(x3) {
+  return x3 && x3.__esModule && Object.prototype.hasOwnProperty.call(x3, "default") ? x3["default"] : x3;
 }
 function requireUrlToolkit() {
   if (hasRequiredUrlToolkit) return urlToolkit.exports;
@@ -2270,12 +2279,12 @@ function readSint32(buffer2, offset) {
 }
 function hasMoofData(data) {
   const end = data.byteLength;
-  for (let i4 = 0; i4 < end; ) {
-    const size = readUint32(data, i4);
-    if (size > 8 && data[i4 + 4] === 109 && data[i4 + 5] === 111 && data[i4 + 6] === 111 && data[i4 + 7] === 102) {
+  for (let i5 = 0; i5 < end; ) {
+    const size = readUint32(data, i5);
+    if (size > 8 && data[i5 + 4] === 109 && data[i5 + 5] === 111 && data[i5 + 6] === 111 && data[i5 + 7] === 102) {
       return true;
     }
-    i4 = size > 1 ? i4 + size : end;
+    i5 = size > 1 ? i5 + size : end;
   }
   return false;
 }
@@ -2285,21 +2294,21 @@ function findBox(data, path) {
     return results;
   }
   const end = data.byteLength;
-  for (let i4 = 0; i4 < end; ) {
-    const size = readUint32(data, i4);
-    const type = bin2str(data.subarray(i4 + 4, i4 + 8));
-    const endbox = size > 1 ? i4 + size : end;
+  for (let i5 = 0; i5 < end; ) {
+    const size = readUint32(data, i5);
+    const type = bin2str(data.subarray(i5 + 4, i5 + 8));
+    const endbox = size > 1 ? i5 + size : end;
     if (type === path[0]) {
       if (path.length === 1) {
-        results.push(data.subarray(i4 + 8, endbox));
+        results.push(data.subarray(i5 + 8, endbox));
       } else {
-        const subresults = findBox(data.subarray(i4 + 8, endbox), path.slice(1));
+        const subresults = findBox(data.subarray(i5 + 8, endbox), path.slice(1));
         if (subresults.length) {
           push.apply(results, subresults);
         }
       }
     }
-    i4 = endbox;
+    i5 = endbox;
   }
   return results;
 }
@@ -2324,7 +2333,7 @@ function parseSegmentIndex(sidx) {
   let startByte = sidx.length + firstOffset;
   const referencesCount = readUint16(sidx, index2);
   index2 += 2;
-  for (let i4 = 0; i4 < referencesCount; i4++) {
+  for (let i5 = 0; i5 < referencesCount; i5++) {
     let referenceIndex = index2;
     const referenceInfo = readUint32(sidx, referenceIndex);
     referenceIndex += 4;
@@ -2361,8 +2370,8 @@ function parseSegmentIndex(sidx) {
 function parseInitSegment(initSegment) {
   const result = [];
   const traks = findBox(initSegment, ["moov", "trak"]);
-  for (let i4 = 0; i4 < traks.length; i4++) {
-    const trak = traks[i4];
+  for (let i5 = 0; i5 < traks.length; i5++) {
+    const trak = traks[i5];
     const tkhd = findBox(trak, ["tkhd"])[0];
     if (tkhd) {
       let version5 = tkhd[0];
@@ -2455,38 +2464,38 @@ function parseStsd(stsd) {
       const codecBox = findBox(sampleEntries, [fourCC])[0];
       const esdsBox = findBox(codecBox.subarray(28), ["esds"])[0];
       if (esdsBox && esdsBox.length > 7) {
-        let i4 = 4;
-        if (esdsBox[i4++] !== 3) {
+        let i5 = 4;
+        if (esdsBox[i5++] !== 3) {
           break;
         }
-        i4 = skipBERInteger(esdsBox, i4);
-        i4 += 2;
-        const flags = esdsBox[i4++];
+        i5 = skipBERInteger(esdsBox, i5);
+        i5 += 2;
+        const flags = esdsBox[i5++];
         if (flags & 128) {
-          i4 += 2;
+          i5 += 2;
         }
         if (flags & 64) {
-          i4 += esdsBox[i4++];
+          i5 += esdsBox[i5++];
         }
-        if (esdsBox[i4++] !== 4) {
+        if (esdsBox[i5++] !== 4) {
           break;
         }
-        i4 = skipBERInteger(esdsBox, i4);
-        const objectType = esdsBox[i4++];
+        i5 = skipBERInteger(esdsBox, i5);
+        const objectType = esdsBox[i5++];
         if (objectType === 64) {
           codec += "." + toHex(objectType);
         } else {
           break;
         }
-        i4 += 12;
-        if (esdsBox[i4++] !== 5) {
+        i5 += 12;
+        if (esdsBox[i5++] !== 5) {
           break;
         }
-        i4 = skipBERInteger(esdsBox, i4);
-        const firstByte = esdsBox[i4++];
+        i5 = skipBERInteger(esdsBox, i5);
+        const firstByte = esdsBox[i5++];
         let audioObjectType = (firstByte & 248) >> 3;
         if (audioObjectType === 31) {
-          audioObjectType += 1 + ((firstByte & 7) << 3) + ((esdsBox[i4] & 224) >> 5);
+          audioObjectType += 1 + ((firstByte & 7) << 3) + ((esdsBox[i5] & 224) >> 5);
         }
         codec += "." + audioObjectType;
       }
@@ -2507,8 +2516,8 @@ function parseStsd(stsd) {
         codec += "." + reverse32BitInt(profileCompat).toString(16).toUpperCase();
         codec += "." + tierFlag + levelIDC;
         let constraintString = "";
-        for (let i4 = constraintIndicator.length; i4--; ) {
-          const byte = constraintIndicator[i4];
+        for (let i5 = constraintIndicator.length; i5--; ) {
+          const byte = constraintIndicator[i5];
           if (byte || constraintString) {
             const encodedByte = byte.toString(16).toUpperCase();
             constraintString = "." + encodedByte + constraintString;
@@ -2577,19 +2586,19 @@ function parseSupplementalDoViCodec(fourCC, sampleEntriesEnd) {
 }
 function reverse32BitInt(val) {
   let result = 0;
-  for (let i4 = 0; i4 < 32; i4++) {
-    result |= (val >> i4 & 1) << 32 - 1 - i4;
+  for (let i5 = 0; i5 < 32; i5++) {
+    result |= (val >> i5 & 1) << 32 - 1 - i5;
   }
   return result >>> 0;
 }
-function skipBERInteger(bytes, i4) {
-  const limit = i4 + 5;
-  while (bytes[i4++] & 128 && i4 < limit) {
+function skipBERInteger(bytes, i5) {
+  const limit = i5 + 5;
+  while (bytes[i5++] & 128 && i5 < limit) {
   }
-  return i4;
+  return i5;
 }
-function toHex(x2) {
-  return ("0" + x2.toString(16).toUpperCase()).slice(-2);
+function toHex(x3) {
+  return ("0" + x3.toString(16).toUpperCase()).slice(-2);
 }
 function addLeadingZero(num) {
   return (num < 10 ? "0" : "") + num;
@@ -2652,8 +2661,8 @@ function parseSinf(sinf) {
 function getSampleData(data, initData, logger2) {
   const tracks = {};
   const trafs = findBox(data, ["moof", "traf"]);
-  for (let i4 = 0; i4 < trafs.length; i4++) {
-    const traf = trafs[i4];
+  for (let i5 = 0; i5 < trafs.length; i5++) {
+    const traf = trafs[i5];
     const tfhd = findBox(traf, ["tfhd"])[0];
     const id = readUint32(tfhd, 4);
     const track = initData[id];
@@ -2772,8 +2781,8 @@ function getSampleData(data, initData, logger2) {
     let sidxMinStart = Infinity;
     let sidxMaxEnd = 0;
     const sidxs = findBox(data, ["sidx"]);
-    for (let i4 = 0; i4 < sidxs.length; i4++) {
-      const sidx = parseSegmentIndex(sidxs[i4]);
+    for (let i5 = 0; i5 < sidxs.length; i5++) {
+      const sidx = parseSegmentIndex(sidxs[i5]);
       if (sidx != null && sidx.references) {
         sidxMinStart = Math.min(sidxMinStart, sidx.earliestPresentationTime / sidx.timescale);
         const subSegmentDuration = sidx.references.reduce((dur, ref) => dur + ref.info.duration || 0, 0);
@@ -3002,8 +3011,8 @@ function parseSEIMessageFromNALu(unescapedData, headerSize, pts, samples) {
               const byteArray = new Uint8Array(totalBytes);
               if (enabled) {
                 byteArray[0] = firstByte;
-                for (let i4 = 1; i4 < totalBytes; i4++) {
-                  byteArray[i4] = data[payPtr++];
+                for (let i5 = 1; i5 < totalBytes; i5++) {
+                  byteArray[i5] = data[payPtr++];
                 }
               }
               samples.push({
@@ -3019,17 +3028,17 @@ function parseSEIMessageFromNALu(unescapedData, headerSize, pts, samples) {
     } else if (payloadType === 5) {
       if (payloadSize > 16) {
         const uuidStrArray = [];
-        for (let i4 = 0; i4 < 16; i4++) {
+        for (let i5 = 0; i5 < 16; i5++) {
           const _b2 = data[payPtr++].toString(16);
           uuidStrArray.push(_b2.length == 1 ? "0" + _b2 : _b2);
-          if (i4 === 3 || i4 === 5 || i4 === 7 || i4 === 9) {
+          if (i5 === 3 || i5 === 5 || i5 === 7 || i5 === 9) {
             uuidStrArray.push("-");
           }
         }
         const length = payloadSize - 16;
         const userDataBytes = new Uint8Array(length);
-        for (let i4 = 0; i4 < length; i4++) {
-          userDataBytes[i4] = data[payPtr++];
+        for (let i5 = 0; i5 < length; i5++) {
+          userDataBytes[i5] = data[payPtr++];
         }
         samples.push({
           payloadType,
@@ -3045,13 +3054,13 @@ function parseSEIMessageFromNALu(unescapedData, headerSize, pts, samples) {
 function discardEPB(data) {
   const length = data.byteLength;
   const EPBPositions = [];
-  let i4 = 1;
-  while (i4 < length - 2) {
-    if (data[i4] === 0 && data[i4 + 1] === 0 && data[i4 + 2] === 3) {
-      EPBPositions.push(i4 + 2);
-      i4 += 2;
+  let i5 = 1;
+  while (i5 < length - 2) {
+    if (data[i5] === 0 && data[i5 + 1] === 0 && data[i5 + 2] === 3) {
+      EPBPositions.push(i5 + 2);
+      i5 += 2;
     } else {
-      i4++;
+      i5++;
     }
   }
   if (EPBPositions.length === 0) {
@@ -3060,12 +3069,12 @@ function discardEPB(data) {
   const newLength = length - EPBPositions.length;
   const newData = new Uint8Array(newLength);
   let sourceIndex = 0;
-  for (i4 = 0; i4 < newLength; sourceIndex++, i4++) {
+  for (i5 = 0; i5 < newLength; sourceIndex++, i5++) {
     if (sourceIndex === EPBPositions[0]) {
       sourceIndex++;
       EPBPositions.shift();
     }
-    newData[i4] = data[sourceIndex];
+    newData[i5] = data[sourceIndex];
   }
   return newData;
 }
@@ -3142,9 +3151,9 @@ function parseEmsg(data) {
 function mp4Box(type, ...payload) {
   const len = payload.length;
   let size = 8;
-  let i4 = len;
-  while (i4--) {
-    size += payload[i4].byteLength;
+  let i5 = len;
+  while (i5--) {
+    size += payload[i5].byteLength;
   }
   const result = new Uint8Array(size);
   result[0] = size >> 24 & 255;
@@ -3152,9 +3161,9 @@ function mp4Box(type, ...payload) {
   result[2] = size >> 8 & 255;
   result[3] = size & 255;
   result.set(type, 4);
-  for (i4 = 0, size = 8; i4 < len; i4++) {
-    result.set(payload[i4], size);
-    size += payload[i4].byteLength;
+  for (i5 = 0, size = 8; i5 < len; i5++) {
+    result.set(payload[i5], size);
+    size += payload[i5].byteLength;
   }
   return result;
 }
@@ -3252,8 +3261,8 @@ function parsePssh(view2) {
       };
     }
     kids = [];
-    for (let i4 = 0; i4 < kidCounts; i4++) {
-      kids.push(new Uint8Array(buffer2, offset + 32 + i4 * 16, 16));
+    for (let i5 = 0; i5 < kidCounts; i5++) {
+      kids.push(new Uint8Array(buffer2, offset + 32 + i5 * 16, 16));
     }
     dataSizeOffset = 32 + kidCounts * 16;
   }
@@ -3327,12 +3336,12 @@ function getCodecCompatibleNameLower(lowerCaseCodec, preferManagedMediaSource = 
     // and demuxer can fallback to 'audio/mpeg' or 'audio/mp4;codecs="mp3"'
     "mp4a.40.34": ["mp3"]
   }[lowerCaseCodec];
-  for (let i4 = 0; i4 < codecsToCheck.length; i4++) {
+  for (let i5 = 0; i5 < codecsToCheck.length; i5++) {
     var _getMediaSource;
-    if (isCodecMediaSourceSupported(codecsToCheck[i4], "audio", preferManagedMediaSource)) {
-      CODEC_COMPATIBLE_NAMES[lowerCaseCodec] = codecsToCheck[i4];
-      return codecsToCheck[i4];
-    } else if (codecsToCheck[i4] === "mp3" && (_getMediaSource = getMediaSource(preferManagedMediaSource)) != null && _getMediaSource.isTypeSupported("audio/mpeg")) {
+    if (isCodecMediaSourceSupported(codecsToCheck[i5], "audio", preferManagedMediaSource)) {
+      CODEC_COMPATIBLE_NAMES[lowerCaseCodec] = codecsToCheck[i5];
+      return codecsToCheck[i5];
+    } else if (codecsToCheck[i5] === "mp3" && (_getMediaSource = getMediaSource(preferManagedMediaSource)) != null && _getMediaSource.isTypeSupported("audio/mpeg")) {
       return "";
     }
   }
@@ -3345,9 +3354,9 @@ function replaceVideoCodec(originalCodecs, newVideoCodec) {
   const codecs = [];
   if (originalCodecs) {
     const allCodecs = originalCodecs.split(",");
-    for (let i4 = 0; i4 < allCodecs.length; i4++) {
-      if (!isCodecType(allCodecs[i4], "video")) {
-        codecs.push(allCodecs[i4]);
+    for (let i5 = 0; i5 < allCodecs.length; i5++) {
+      if (!isCodecType(allCodecs[i5], "video")) {
+        codecs.push(allCodecs[i5]);
       }
     }
   }
@@ -3366,9 +3375,9 @@ function pickMostCompleteCodecName(parsedCodec, levelCodec) {
     const levelCodecs = levelCodec.split(",");
     if (levelCodecs.length > 1) {
       if (parsedCodec) {
-        for (let i4 = levelCodecs.length; i4--; ) {
-          if (levelCodecs[i4].substring(0, 4) === parsedCodec.substring(0, 4)) {
-            return levelCodecs[i4];
+        for (let i5 = levelCodecs.length; i5--; ) {
+          if (levelCodecs[i5].substring(0, 4) === parsedCodec.substring(0, 4)) {
+            return levelCodecs[i5];
           }
         }
       }
@@ -3382,10 +3391,10 @@ function isCodecSupportedAsType(codec, type) {
 }
 function convertAVC1ToAVCOTI(videoCodecs) {
   const codecs = videoCodecs.split(",");
-  for (let i4 = 0; i4 < codecs.length; i4++) {
-    const avcdata = codecs[i4].split(".");
+  for (let i5 = 0; i5 < codecs.length; i5++) {
+    const avcdata = codecs[i5].split(".");
     if (avcdata.length > 2 && avcdata[0] === "avc1") {
-      codecs[i4] = `avc1.${parseInt(avcdata[1]).toString(16)}${("000" + parseInt(avcdata[2]).toString(16)).slice(-4)}`;
+      codecs[i5] = `avc1.${parseInt(avcdata[1]).toString(16)}${("000" + parseInt(avcdata[2]).toString(16)).slice(-4)}`;
     }
   }
   return codecs.join(",");
@@ -3394,8 +3403,8 @@ function fillInMissingAV01Params(videoCodec) {
   if (videoCodec.startsWith("av01.")) {
     const av1params = videoCodec.split(".");
     const placeholders = ["0", "111", "01", "01", "01", "0"];
-    for (let i4 = av1params.length; i4 > 4 && i4 < 10; i4++) {
-      av1params[i4] = placeholders[i4 - 4];
+    for (let i5 = av1params.length; i5 > 4 && i5 < 10; i5++) {
+      av1params[i5] = placeholders[i5 - 4];
     }
     return av1params.join(".");
   }
@@ -3466,15 +3475,15 @@ function getMediaDecodingInfoPromise(level, audioTracksByGroup, mediaCapabilitie
   const videoCount = videoDecodeList.length;
   const audioDecodeList = makeAudioConfigurations(level, audioTracksByGroup, videoCount > 0);
   const audioCount = audioDecodeList.length;
-  for (let i4 = videoCount || 1 * audioCount || 1; i4--; ) {
+  for (let i5 = videoCount || 1 * audioCount || 1; i5--; ) {
     const configuration = {
       type: "media-source"
     };
     if (videoCount) {
-      configuration.video = videoDecodeList[i4 % videoCount];
+      configuration.video = videoDecodeList[i5 % videoCount];
     }
     if (audioCount) {
-      configuration.audio = audioDecodeList[i4 % audioCount];
+      configuration.audio = audioDecodeList[i5 % audioCount];
       const audioBitrate = configuration.audio.bitrate;
       if (configuration.video && audioBitrate) {
         configuration.video.bitrate -= audioBitrate;
@@ -3661,8 +3670,8 @@ function getStartCodecTier(codecTiers, currentVideoRange, currentBw, audioPrefer
     preferHDR,
     allowedVideoRanges
   } = getVideoSelectionOptions(currentVideoRange, videoPreference);
-  for (let i4 = codecSets.length; i4--; ) {
-    const tier = codecTiers[codecSets[i4]];
+  for (let i5 = codecSets.length; i5--; ) {
+    const tier = codecTiers[codecSets[i5]];
     hasStereo || (hasStereo = tier.channels[2] > 0);
     minHeight = Math.min(minHeight, tier.minHeight);
     minFramerate = Math.min(minFramerate, tier.minFramerate);
@@ -3857,10 +3866,10 @@ function findMatchingOption(option, tracks, matchPredicate) {
       return index2;
     }
   }
-  for (let i4 = 0; i4 < tracks.length; i4++) {
-    const track = tracks[i4];
+  for (let i5 = 0; i5 < tracks.length; i5++) {
+    const track = tracks[i5];
     if (matchesOption(option, track, matchPredicate)) {
-      return i4;
+      return i5;
     }
   }
   return -1;
@@ -3927,14 +3936,14 @@ function findClosestLevelWithAudioGroup(option, levels, allAudioTracks, searchIn
   });
 }
 function searchDownAndUpList(arr, searchIndex, predicate) {
-  for (let i4 = searchIndex; i4 > -1; i4--) {
-    if (predicate(arr[i4])) {
-      return i4;
+  for (let i5 = searchIndex; i5 > -1; i5--) {
+    if (predicate(arr[i5])) {
+      return i5;
     }
   }
-  for (let i4 = searchIndex + 1; i4 < arr.length; i4++) {
-    if (predicate(arr[i4])) {
-      return i4;
+  for (let i5 = searchIndex + 1; i5 < arr.length; i5++) {
+    if (predicate(arr[i5])) {
+      return i5;
     }
   }
   return -1;
@@ -4261,7 +4270,7 @@ function isSCTE35Attribute(attrName) {
 }
 function arrayValuesMatch(a6, b5) {
   if (a6.length === b5.length) {
-    return !a6.some((value, i4) => value !== b5[i4]);
+    return !a6.some((value, i5) => value !== b5[i5]);
   }
   return false;
 }
@@ -4442,8 +4451,8 @@ function getKeyIdFromPlayReadyKey(levelKeys) {
 }
 function createInitializationVector(segmentNumber) {
   const uint8View = new Uint8Array(16);
-  for (let i4 = 12; i4 < 16; i4++) {
-    uint8View[i4] = segmentNumber >> 8 * (15 - i4) & 255;
+  for (let i5 = 12; i5 < 16; i5++) {
+    uint8View[i5] = segmentNumber >> 8 * (15 - i5) & 255;
   }
   return uint8View;
 }
@@ -4461,8 +4470,8 @@ function mapDateRanges(programDateTimes, details) {
   const lastProgramDateTime = programDateTimes[programDateTimeCount - 1];
   const playlistEnd = details.live ? Infinity : details.totalduration;
   const dateRangeIds = Object.keys(details.dateRanges);
-  for (let i4 = dateRangeIds.length; i4--; ) {
-    const dateRange = details.dateRanges[dateRangeIds[i4]];
+  for (let i5 = dateRangeIds.length; i5--; ) {
+    const dateRange = details.dateRanges[dateRangeIds[i5]];
     const startDateTime = dateRange.startDate.getTime();
     dateRange.tagAnchor = lastProgramDateTime.ref;
     for (let j2 = programDateTimeCount; j2--; ) {
@@ -4494,10 +4503,10 @@ function findFragmentWithStartDate(details, startDateTime, programDateTimes, ind
         if (fragments.length > programDateTimes.length) {
           const endSegment = programDateTimes[index2 + 1] || fragments[fragments.length - 1];
           const endIndex = endSegment.sn - details.startSN;
-          for (let i4 = endIndex; i4 > startIndex; i4--) {
-            const fragStartDateTime = fragments[i4].programDateTime;
-            if (startDateTime >= fragStartDateTime && startDateTime < fragStartDateTime + fragments[i4].duration * 1e3) {
-              return i4;
+          for (let i5 = endIndex; i5 > startIndex; i5--) {
+            const fragStartDateTime = fragments[i5].programDateTime;
+            if (startDateTime >= fragStartDateTime && startDateTime < fragStartDateTime + fragments[i5].duration * 1e3) {
+              return i5;
             }
           }
         }
@@ -4549,8 +4558,8 @@ function assignCodec(media, groupItem, codecProperty) {
 }
 function backfillProgramDateTimes(fragments, firstPdtIndex) {
   let fragPrev = fragments[firstPdtIndex];
-  for (let i4 = firstPdtIndex; i4--; ) {
-    const frag = fragments[i4];
+  for (let i5 = firstPdtIndex; i5--; ) {
+    const frag = fragments[i5];
     if (!frag) {
       return;
     }
@@ -4660,15 +4669,15 @@ function updateFragPTSDTS(details, frag, startPTS, endPTS, startDTS, endDTS, log
   if (!details || sn2 < details.startSN || sn2 > details.endSN) {
     return 0;
   }
-  let i4;
+  let i5;
   const fragIdx = sn2 - details.startSN;
   const fragments = details.fragments;
   fragments[fragIdx] = frag;
-  for (i4 = fragIdx; i4 > 0; i4--) {
-    updateFromToPTS(fragments[i4], fragments[i4 - 1]);
+  for (i5 = fragIdx; i5 > 0; i5--) {
+    updateFromToPTS(fragments[i5], fragments[i5 - 1]);
   }
-  for (i4 = fragIdx; i4 < fragments.length - 1; i4++) {
-    updateFromToPTS(fragments[i4], fragments[i4 + 1]);
+  for (i5 = fragIdx; i5 < fragments.length - 1; i5++) {
+    updateFromToPTS(fragments[i5], fragments[i5 + 1]);
   }
   if (details.fragmentHint) {
     updateFromToPTS(fragments[fragments.length - 1], details.fragmentHint);
@@ -4682,8 +4691,8 @@ function mergeDetails(oldDetails, newDetails, logger2) {
   }
   let currentInitSegment = null;
   const oldFragments = oldDetails.fragments;
-  for (let i4 = oldFragments.length - 1; i4 >= 0; i4--) {
-    const oldInit = oldFragments[i4].initSegment;
+  for (let i5 = oldFragments.length - 1; i5 >= 0; i5--) {
+    const oldInit = oldFragments[i5].initSegment;
     if (oldInit) {
       currentInitSegment = oldInit;
       break;
@@ -4696,8 +4705,8 @@ function mergeDetails(oldDetails, newDetails, logger2) {
   mapFragmentIntersection(oldDetails, newDetails, (oldFrag, newFrag, newFragIndex, newFragments2) => {
     if ((!newDetails.startCC || newDetails.skippedSegments) && newFrag.cc !== oldFrag.cc) {
       const ccOffset = oldFrag.cc - newFrag.cc;
-      for (let i4 = newFragIndex; i4 < newFragments2.length; i4++) {
-        newFragments2[i4].cc += ccOffset;
+      for (let i5 = newFragIndex; i5 < newFragments2.length; i5++) {
+        newFragments2[i5].cc += ccOffset;
       }
       newDetails.endCC = newFragments2[newFragments2.length - 1].cc;
     }
@@ -4740,7 +4749,7 @@ function mergeDetails(oldDetails, newDetails, logger2) {
     newDetails.deltaUpdateFailed = newFragments.some((frag) => !frag);
     if (newDetails.deltaUpdateFailed) {
       logger2.warn("[level-helper] Previous playlist missing segments skipped in delta playlist");
-      for (let i4 = newDetails.skippedSegments; i4--; ) {
+      for (let i5 = newDetails.skippedSegments; i5--; ) {
         newFragments.shift();
       }
       newDetails.startSN = newFragments[0].sn;
@@ -4750,9 +4759,9 @@ function mergeDetails(oldDetails, newDetails, logger2) {
       }
       const programDateTimes = oldDetails.fragments.filter((frag) => frag.rawProgramDateTime);
       if (oldDetails.hasProgramDateTime && !newDetails.hasProgramDateTime) {
-        for (let i4 = 1; i4 < fragmentsToCheck.length; i4++) {
-          if (fragmentsToCheck[i4].programDateTime === null) {
-            assignProgramDateTime(fragmentsToCheck[i4], fragmentsToCheck[i4 - 1], programDateTimes);
+        for (let i5 = 1; i5 < fragmentsToCheck.length; i5++) {
+          if (fragmentsToCheck[i5].programDateTime === null) {
+            assignProgramDateTime(fragmentsToCheck[i5], fragmentsToCheck[i5 - 1], programDateTimes);
           }
         }
       }
@@ -4830,9 +4839,9 @@ function mergeDateRanges(oldDateRanges, newDetails, logger2) {
 function mapPartIntersection(oldParts, newParts, intersectionFn) {
   if (oldParts && newParts) {
     let delta = 0;
-    for (let i4 = 0, len = oldParts.length; i4 <= len; i4++) {
-      const oldPart = oldParts[i4];
-      const newPart = newParts[i4 + delta];
+    for (let i5 = 0, len = oldParts.length; i5 <= len; i5++) {
+      const oldPart = oldParts[i5];
+      const newPart = newParts[i5 + delta];
       if (oldPart && newPart && oldPart.index === newPart.index && oldPart.fragment.sn === newPart.fragment.sn) {
         intersectionFn(oldPart, newPart);
       } else {
@@ -4848,14 +4857,14 @@ function mapFragmentIntersection(oldDetails, newDetails, intersectionFn) {
   const delta = newDetails.startSN - oldDetails.startSN;
   const newFrags = newDetails.fragmentHint ? newDetails.fragments.concat(newDetails.fragmentHint) : newDetails.fragments;
   const oldFrags = oldDetails.fragmentHint ? oldDetails.fragments.concat(oldDetails.fragmentHint) : oldDetails.fragments;
-  for (let i4 = start; i4 <= end; i4++) {
-    const oldFrag = oldFrags[delta + i4];
-    let newFrag = newFrags[i4];
+  for (let i5 = start; i5 <= end; i5++) {
+    const oldFrag = oldFrags[delta + i5];
+    let newFrag = newFrags[i5];
     if (skippedSegments && !newFrag && oldFrag) {
-      newFrag = newDetails.fragments[i4] = oldFrag;
+      newFrag = newDetails.fragments[i5] = oldFrag;
     }
     if (oldFrag && newFrag) {
-      intersectionFn(oldFrag, newFrag, i4, newFrags);
+      intersectionFn(oldFrag, newFrag, i5, newFrags);
       const uriBefore = oldFrag.relurl;
       const uriAfter = newFrag.relurl;
       if (uriBefore && notEqualAfterStrippingQueries(uriBefore, uriAfter)) {
@@ -4897,8 +4906,8 @@ function adjustSliding(oldDetails, newDetails, matchingStableVariantOrRendition 
 function addSliding(details, sliding) {
   if (sliding) {
     const fragments = details.fragments;
-    for (let i4 = details.skippedSegments; i4 < fragments.length; i4++) {
-      fragments[i4].addStart(sliding);
+    for (let i5 = details.skippedSegments; i5 < fragments.length; i5++) {
+      fragments[i5].addStart(sliding);
     }
     if (details.fragmentHint) {
       details.fragmentHint.addStart(sliding);
@@ -4946,8 +4955,8 @@ function getPartWith(details, sn2, partIndex) {
 }
 function findPart(partList, sn2, partIndex) {
   if (partList) {
-    for (let i4 = partList.length; i4--; ) {
-      const part = partList[i4];
+    for (let i5 = partList.length; i5--; ) {
+      const part = partList[i5];
       if (part.index === partIndex && part.fragment.sn === sn2) {
         return part;
       }
@@ -4976,10 +4985,10 @@ function stripQuery(uri) {
   return uri.replace(/\?[^?]*$/, "");
 }
 function findFirstFragWithCC(fragments, cc) {
-  for (let i4 = 0, len = fragments.length; i4 < len; i4++) {
+  for (let i5 = 0, len = fragments.length; i5 < len; i5++) {
     var _fragments$i;
-    if (((_fragments$i = fragments[i4]) == null ? void 0 : _fragments$i.cc) === cc) {
-      return fragments[i4];
+    if (((_fragments$i = fragments[i5]) == null ? void 0 : _fragments$i.cc) === cc) {
+      return fragments[i5];
     }
   }
   return null;
@@ -5000,8 +5009,8 @@ function adjustFragmentStart(frag, sliding) {
 }
 function adjustSlidingStart(sliding, details) {
   const fragments = details.fragments;
-  for (let i4 = 0, len = fragments.length; i4 < len; i4++) {
-    adjustFragmentStart(fragments[i4], sliding);
+  for (let i5 = 0, len = fragments.length; i5 < len; i5++) {
+    adjustFragmentStart(fragments[i5], sliding);
   }
   if (details.fragmentHint) {
     adjustFragmentStart(details.fragmentHint, sliding);
@@ -5075,8 +5084,8 @@ function interstitialsEnabled(config) {
 function concatUint8Arrays(chunks, dataLength) {
   const result = new Uint8Array(dataLength);
   let offset = 0;
-  for (let i4 = 0; i4 < chunks.length; i4++) {
-    const chunk = chunks[i4];
+  for (let i5 = 0; i5 < chunks.length; i5++) {
+    const chunk = chunks[i5];
     result.set(chunk, offset);
     offset += chunk.length;
   }
@@ -5131,8 +5140,8 @@ function requireEventemitter3() {
       var evt = prefix ? prefix + event : event, handlers = this._events[evt];
       if (!handlers) return [];
       if (handlers.fn) return [handlers.fn];
-      for (var i4 = 0, l3 = handlers.length, ee2 = new Array(l3); i4 < l3; i4++) {
-        ee2[i4] = handlers[i4].fn;
+      for (var i5 = 0, l3 = handlers.length, ee2 = new Array(l3); i5 < l3; i5++) {
+        ee2[i5] = handlers[i5].fn;
       }
       return ee2;
     };
@@ -5145,7 +5154,7 @@ function requireEventemitter3() {
     EventEmitter2.prototype.emit = function emit(event, a1, a22, a32, a42, a52) {
       var evt = prefix ? prefix + event : event;
       if (!this._events[evt]) return false;
-      var listeners = this._events[evt], len = arguments.length, args, i4;
+      var listeners = this._events[evt], len = arguments.length, args, i5;
       if (listeners.fn) {
         if (listeners.once) this.removeListener(event, listeners.fn, void 0, true);
         switch (len) {
@@ -5162,32 +5171,32 @@ function requireEventemitter3() {
           case 6:
             return listeners.fn.call(listeners.context, a1, a22, a32, a42, a52), true;
         }
-        for (i4 = 1, args = new Array(len - 1); i4 < len; i4++) {
-          args[i4 - 1] = arguments[i4];
+        for (i5 = 1, args = new Array(len - 1); i5 < len; i5++) {
+          args[i5 - 1] = arguments[i5];
         }
         listeners.fn.apply(listeners.context, args);
       } else {
         var length = listeners.length, j2;
-        for (i4 = 0; i4 < length; i4++) {
-          if (listeners[i4].once) this.removeListener(event, listeners[i4].fn, void 0, true);
+        for (i5 = 0; i5 < length; i5++) {
+          if (listeners[i5].once) this.removeListener(event, listeners[i5].fn, void 0, true);
           switch (len) {
             case 1:
-              listeners[i4].fn.call(listeners[i4].context);
+              listeners[i5].fn.call(listeners[i5].context);
               break;
             case 2:
-              listeners[i4].fn.call(listeners[i4].context, a1);
+              listeners[i5].fn.call(listeners[i5].context, a1);
               break;
             case 3:
-              listeners[i4].fn.call(listeners[i4].context, a1, a22);
+              listeners[i5].fn.call(listeners[i5].context, a1, a22);
               break;
             case 4:
-              listeners[i4].fn.call(listeners[i4].context, a1, a22, a32);
+              listeners[i5].fn.call(listeners[i5].context, a1, a22, a32);
               break;
             default:
               if (!args) for (j2 = 1, args = new Array(len - 1); j2 < len; j2++) {
                 args[j2 - 1] = arguments[j2];
               }
-              listeners[i4].fn.apply(listeners[i4].context, args);
+              listeners[i5].fn.apply(listeners[i5].context, args);
           }
         }
       }
@@ -5212,9 +5221,9 @@ function requireEventemitter3() {
           clearEvent(this, evt);
         }
       } else {
-        for (var i4 = 0, events = [], length = listeners.length; i4 < length; i4++) {
-          if (listeners[i4].fn !== fn2 || once && !listeners[i4].once || context12 && listeners[i4].context !== context12) {
-            events.push(listeners[i4]);
+        for (var i5 = 0, events = [], length = listeners.length; i5 < length; i5++) {
+          if (listeners[i5].fn !== fn2 || once && !listeners[i5].once || context12 && listeners[i5].context !== context12) {
+            events.push(listeners[i5]);
           }
         }
         if (events.length) this._events[evt] = events.length === 1 ? events[0] : events;
@@ -5678,8 +5687,8 @@ function readId3Timestamp(timeStampFrame) {
 }
 function getId3Timestamp(data) {
   const frames = getId3Frames(data);
-  for (let i4 = 0; i4 < frames.length; i4++) {
-    const frame = frames[i4];
+  for (let i5 = 0; i5 < frames.length; i5++) {
+    const frame = frames[i5];
     if (isId3TimestampFrame(frame)) {
       return readId3Timestamp(frame);
     }
@@ -5966,7 +5975,7 @@ function logEncryptedSamplesFoundInUnencryptedStream(type, logger2) {
   logger2.log(`${type} with AES-128-CBC encryption found in unencrypted stream`);
 }
 function parsePES(stream, logger2) {
-  let i4 = 0;
+  let i5 = 0;
   let frag;
   let pesLen;
   let pesHdrLen;
@@ -6028,8 +6037,8 @@ function parsePES(stream, logger2) {
           payloadStartOffset = 0;
         }
       }
-      pesData.set(frag, i4);
-      i4 += len;
+      pesData.set(frag, i5);
+      i5 += len;
     }
     if (pesLen) {
       pesLen -= pesHdrLen + 3;
@@ -6095,9 +6104,9 @@ function normalizePts(value, reference) {
   return value;
 }
 function findKeyframeIndex(samples) {
-  for (let i4 = 0; i4 < samples.length; i4++) {
-    if (samples[i4].key) {
-      return i4;
+  for (let i5 = 0; i5 < samples.length; i5++) {
+    if (samples[i5].key) {
+      return i5;
     }
   }
   return -1;
@@ -6180,8 +6189,8 @@ function subtitleOptionsIdentical(trackList1, trackList2) {
   if (trackList1.length !== trackList2.length) {
     return false;
   }
-  for (let i4 = 0; i4 < trackList1.length; i4++) {
-    if (!mediaAttributesIdentical(trackList1[i4].attrs, trackList2[i4].attrs)) {
+  for (let i5 = 0; i5 < trackList1.length; i5++) {
+    if (!mediaAttributesIdentical(trackList1[i5].attrs, trackList2[i5].attrs)) {
       return false;
     }
   }
@@ -6672,11 +6681,11 @@ function clearCurrentCues(track, enterHandler) {
     track.mode = "hidden";
   }
   if (track.cues) {
-    for (let i4 = track.cues.length; i4--; ) {
+    for (let i5 = track.cues.length; i5--; ) {
       if (enterHandler) {
-        track.cues[i4].removeEventListener("enter", enterHandler);
+        track.cues[i5].removeEventListener("enter", enterHandler);
       }
-      track.removeCue(track.cues[i4]);
+      track.removeCue(track.cues[i5]);
     }
   }
   if (mode === "disabled") {
@@ -6690,9 +6699,9 @@ function removeCuesInRange(track, start, end, predicate) {
   }
   if (track.cues && track.cues.length > 0) {
     const cues = getCuesInRange(track.cues, start, end);
-    for (let i4 = 0; i4 < cues.length; i4++) {
-      if (!predicate || predicate(cues[i4])) {
-        track.removeCue(cues[i4]);
+    for (let i5 = 0; i5 < cues.length; i5++) {
+      if (!predicate || predicate(cues[i5])) {
+        track.removeCue(cues[i5]);
       }
     }
   }
@@ -6727,8 +6736,8 @@ function getCuesInRange(cues, start, end) {
   const cuesFound = [];
   const firstCueInRange = getFirstCueIndexFromTime(cues, start);
   if (firstCueInRange > -1) {
-    for (let i4 = firstCueInRange, len = cues.length; i4 < len; i4++) {
-      const cue = cues[i4];
+    for (let i5 = firstCueInRange, len = cues.length; i5 < len; i5++) {
+      const cue = cues[i5];
       if (cue.startTime >= start && cue.endTime <= end) {
         cuesFound.push(cue);
       } else if (cue.startTime > end) {
@@ -6740,10 +6749,10 @@ function getCuesInRange(cues, start, end) {
 }
 function filterSubtitleTracks(textTrackList) {
   const tracks = [];
-  for (let i4 = 0; i4 < textTrackList.length; i4++) {
-    const track = textTrackList[i4];
+  for (let i5 = 0; i5 < textTrackList.length; i5++) {
+    const track = textTrackList[i5];
     if ((track.kind === "subtitles" || track.kind === "captions") && track.label) {
-      tracks.push(textTrackList[i4]);
+      tracks.push(textTrackList[i5]);
     }
   }
   return tracks;
@@ -6770,9 +6779,9 @@ function uuid() {
 }
 function hash(text) {
   let hash2 = 5381;
-  let i4 = text.length;
-  while (i4) {
-    hash2 = hash2 * 33 ^ text.charCodeAt(--i4);
+  let i5 = text.length;
+  while (i5) {
+    hash2 = hash2 * 33 ^ text.charCodeAt(--i5);
   }
   return (hash2 >>> 0).toString();
 }
@@ -6842,11 +6851,11 @@ function parseTimeStamp(input) {
 }
 function parseOptions(input, callback, keyValueDelim, groupDelim) {
   const groups = groupDelim ? input.split(groupDelim) : [input];
-  for (const i4 in groups) {
-    if (typeof groups[i4] !== "string") {
+  for (const i5 in groups) {
+    if (typeof groups[i5] !== "string") {
       continue;
     }
-    const kv = groups[i4].split(keyValueDelim);
+    const kv = groups[i5].split(keyValueDelim);
     if (kv.length !== 2) {
       continue;
     }
@@ -6871,9 +6880,9 @@ function parseCue(input, cue, regionList) {
       let vals;
       switch (k2) {
         case "region":
-          for (let i4 = regionList.length - 1; i4 >= 0; i4--) {
-            if (regionList[i4].id === v6) {
-              settings.set(k2, regionList[i4].region);
+          for (let i5 = regionList.length - 1; i5 >= 0; i5--) {
+            if (regionList[i5].id === v6) {
+              settings.set(k2, regionList[i5].region);
               break;
             }
           }
@@ -7109,9 +7118,9 @@ function collectionToDictionary(elementsWithId) {
   }, {});
 }
 function getTextContent(element, trim) {
-  return [].slice.call(element.childNodes).reduce((str, node, i4) => {
+  return [].slice.call(element.childNodes).reduce((str, node, i5) => {
     var _node$childNodes;
-    if (node.nodeName === "br" && i4) {
+    if (node.nodeName === "br" && i5) {
       return str + "\n";
     }
     if ((_node$childNodes = node.childNodes) != null && _node$childNodes.length) {
@@ -7208,8 +7217,8 @@ function captionsOrSubtitlesFromCharacteristics(track) {
 function canReuseVttTextTrack(inUseTrack, manifestTrack) {
   return !!inUseTrack && inUseTrack.kind === captionsOrSubtitlesFromCharacteristics(manifestTrack) && subtitleTrackMatchesTextTrack(manifestTrack, inUseTrack);
 }
-function intersection(x1, x2, y1, y2) {
-  return Math.min(x2, y2) - Math.max(x1, y1);
+function intersection(x1, x22, y1, y2) {
+  return Math.min(x22, y2) - Math.max(x1, y1);
 }
 function newVTTCCs() {
   return {
@@ -7493,15 +7502,15 @@ var init_hls = __esm({
       return typeof value === "number" && Math.abs(value) <= MAX_SAFE_INTEGER;
     };
     MAX_SAFE_INTEGER = Number.MAX_SAFE_INTEGER || 9007199254740991;
-    ErrorTypes = /* @__PURE__ */ function(ErrorTypes2) {
+    ErrorTypes = /* @__PURE__ */ (function(ErrorTypes2) {
       ErrorTypes2["NETWORK_ERROR"] = "networkError";
       ErrorTypes2["MEDIA_ERROR"] = "mediaError";
       ErrorTypes2["KEY_SYSTEM_ERROR"] = "keySystemError";
       ErrorTypes2["MUX_ERROR"] = "muxError";
       ErrorTypes2["OTHER_ERROR"] = "otherError";
       return ErrorTypes2;
-    }({});
-    ErrorDetails = /* @__PURE__ */ function(ErrorDetails2) {
+    })({});
+    ErrorDetails = /* @__PURE__ */ (function(ErrorDetails2) {
       ErrorDetails2["KEY_SYSTEM_NO_KEYS"] = "keySystemNoKeys";
       ErrorDetails2["KEY_SYSTEM_NO_ACCESS"] = "keySystemNoAccess";
       ErrorDetails2["KEY_SYSTEM_NO_SESSION"] = "keySystemNoSession";
@@ -7553,8 +7562,8 @@ var init_hls = __esm({
       ErrorDetails2["ATTACH_MEDIA_ERROR"] = "attachMediaError";
       ErrorDetails2["UNKNOWN"] = "unknown";
       return ErrorDetails2;
-    }({});
-    Events = /* @__PURE__ */ function(Events2) {
+    })({});
+    Events = /* @__PURE__ */ (function(Events2) {
       Events2["MEDIA_ATTACHING"] = "hlsMediaAttaching";
       Events2["MEDIA_ATTACHED"] = "hlsMediaAttached";
       Events2["MEDIA_DETACHING"] = "hlsMediaDetaching";
@@ -7630,7 +7639,7 @@ var init_hls = __esm({
       Events2["PLAYOUT_LIMIT_REACHED"] = "hlsPlayoutLimitReached";
       Events2["EVENT_CUE_ENTER"] = "hlsEventCueEnter";
       return Events2;
-    }({});
+    })({});
     PlaylistContextType = {
       MANIFEST: "manifest",
       LEVEL: "level",
@@ -8938,10 +8947,10 @@ var init_hls = __esm({
         const currentFragDuration = partCurrent ? partCurrent.duration : fragCurrent ? fragCurrent.duration : 0;
         const ttfbEstimateSec = this.bwEstimator.getEstimateTTFB() / 1e3;
         const levelsSkipped = [];
-        for (let i4 = maxAutoLevel; i4 >= minAutoLevel; i4--) {
+        for (let i5 = maxAutoLevel; i5 >= minAutoLevel; i5--) {
           var _levelInfo$supportedR;
-          const levelInfo = levels[i4];
-          const upSwitch = i4 > selectionBaseLevel;
+          const levelInfo = levels[i5];
+          const upSwitch = i5 > selectionBaseLevel;
           if (!levelInfo) {
             continue;
           }
@@ -8978,8 +8987,8 @@ var init_hls = __esm({
             }
           }
           if (currentCodecSet && levelInfo.codecSet !== currentCodecSet || currentVideoRange && levelInfo.videoRange !== currentVideoRange || upSwitch && currentFrameRate > levelInfo.frameRate || !upSwitch && currentFrameRate > 0 && currentFrameRate < levelInfo.frameRate || (_levelInfo$supportedR = levelInfo.supportedResult) != null && (_levelInfo$supportedR = _levelInfo$supportedR.decodingInfoResults) != null && _levelInfo$supportedR.some((info) => info.smooth === false)) {
-            if (!firstSelection || i4 !== minStartIndex) {
-              levelsSkipped.push(i4);
+            if (!firstSelection || i5 !== minStartIndex) {
+              levelsSkipped.push(i5);
               continue;
             }
           }
@@ -8996,23 +9005,23 @@ var init_hls = __esm({
           const canSwitchWithinTolerance = (
             // if adjusted bw is greater than level bitrate AND
             adjustedbw >= bitrate && // no level change, or new level has no error history
-            (i4 === lastLoadedFragLevel || levelInfo.loadError === 0 && levelInfo.fragmentError === 0) && // fragment fetchDuration unknown OR live stream OR fragment fetchDuration less than max allowed fetch duration, then this level matches
+            (i5 === lastLoadedFragLevel || levelInfo.loadError === 0 && levelInfo.fragmentError === 0) && // fragment fetchDuration unknown OR live stream OR fragment fetchDuration less than max allowed fetch duration, then this level matches
             // we don't account for max Fetch Duration for live streams, this is to avoid switching down when near the edge of live sliding window ...
             // special case to support startLevel = -1 (bitrateTest) on live streams : in that case we should not exit loop so that findBestLevel will return -1
             (fetchDuration <= ttfbEstimateSec || !isFiniteNumber(fetchDuration) || live && !this.bitrateTestDelay || fetchDuration < maxFetchDuration)
           );
           if (canSwitchWithinTolerance) {
             const forcedAutoLevel = this.forcedAutoLevel;
-            if (i4 !== loadLevel && (forcedAutoLevel === -1 || forcedAutoLevel !== loadLevel)) {
+            if (i5 !== loadLevel && (forcedAutoLevel === -1 || forcedAutoLevel !== loadLevel)) {
               if (levelsSkipped.length) {
                 this.trace(`Skipped level(s) ${levelsSkipped.join(",")} of ${maxAutoLevel} max with CODECS and VIDEO-RANGE:"${levels[levelsSkipped[0]].codecs}" ${levels[levelsSkipped[0]].videoRange}; not compatible with "${currentCodecSet}" ${currentVideoRange}`);
               }
-              this.info(`switch candidate:${selectionBaseLevel}->${i4} adjustedbw(${Math.round(adjustedbw)})-bitrate=${Math.round(adjustedbw - bitrate)} ttfb:${ttfbEstimateSec.toFixed(1)} avgDuration:${avgDuration.toFixed(1)} maxFetchDuration:${maxFetchDuration.toFixed(1)} fetchDuration:${fetchDuration.toFixed(1)} firstSelection:${firstSelection} codecSet:${levelInfo.codecSet} videoRange:${levelInfo.videoRange} hls.loadLevel:${loadLevel}`);
+              this.info(`switch candidate:${selectionBaseLevel}->${i5} adjustedbw(${Math.round(adjustedbw)})-bitrate=${Math.round(adjustedbw - bitrate)} ttfb:${ttfbEstimateSec.toFixed(1)} avgDuration:${avgDuration.toFixed(1)} maxFetchDuration:${maxFetchDuration.toFixed(1)} fetchDuration:${fetchDuration.toFixed(1)} firstSelection:${firstSelection} codecSet:${levelInfo.codecSet} videoRange:${levelInfo.videoRange} hls.loadLevel:${loadLevel}`);
             }
             if (firstSelection) {
-              this.firstSelection = i4;
+              this.firstSelection = i5;
             }
-            return i4;
+            return i5;
           }
         }
         return -1;
@@ -9344,8 +9353,8 @@ var init_hls = __esm({
             type: playlistErrorType,
             groupId: playlistErrorGroupId
           } = (_data$context2 = data.context) != null ? _data$context2 : {};
-          for (let i4 = levels.length; i4--; ) {
-            const candidate = (i4 + loadLevel) % levels.length;
+          for (let i5 = levels.length; i5--; ) {
+            const candidate = (i5 + loadLevel) % levels.length;
             if (candidate !== loadLevel && candidate >= minAutoLevel && candidate <= maxAutoLevel && levels[candidate].loadError === 0) {
               var _level$audioGroups, _level$subtitleGroups;
               const levelCandidate = levels[candidate];
@@ -9437,14 +9446,14 @@ var init_hls = __esm({
             if (levelKey) {
               const levels = this.hls.levels;
               const levelCountWithError = levels.length;
-              for (let i4 = levelCountWithError; i4--; ) {
-                if (this.variantHasKey(levels[i4], levelKey)) {
+              for (let i5 = levelCountWithError; i5--; ) {
+                if (this.variantHasKey(levels[i5], levelKey)) {
                   var _levels$i$audioGroups, _data$frag3;
-                  this.log(`Banned key found in level ${i4} (${levels[i4].bitrate}bps) or audio group "${(_levels$i$audioGroups = levels[i4].audioGroups) == null ? void 0 : _levels$i$audioGroups.join(",")}" (${(_data$frag3 = data.frag) == null ? void 0 : _data$frag3.type} fragment) ${arrayToHex(levelKey.keyId || [])}`);
-                  levels[i4].fragmentError++;
-                  levels[i4].loadError++;
-                  this.log(`Removing level ${i4} with key error (${data.error})`);
-                  this.hls.removeLevel(i4);
+                  this.log(`Banned key found in level ${i5} (${levels[i5].bitrate}bps) or audio group "${(_levels$i$audioGroups = levels[i5].audioGroups) == null ? void 0 : _levels$i$audioGroups.join(",")}" (${(_data$frag3 = data.frag) == null ? void 0 : _data$frag3.type} fragment) ${arrayToHex(levelKey.keyId || [])}`);
+                  levels[i5].fragmentError++;
+                  levels[i5].loadError++;
+                  this.log(`Removing level ${i5} with key error (${data.error})`);
+                  this.hls.removeLevel(i5);
                 }
               }
               const frag = data.frag;
@@ -9473,10 +9482,10 @@ var init_hls = __esm({
           if (data.details === ErrorDetails.BUFFER_ADD_CODEC_ERROR && data.mimeType && data.sourceBufferName !== "audiovideo") {
             const codec = getCodecsForMimeType(data.mimeType);
             const levels = this.hls.levels;
-            for (let i4 = levels.length; i4--; ) {
-              if (levels[i4][`${data.sourceBufferName}Codec`] === codec) {
-                this.log(`Removing level ${i4} for ${data.details} ("${codec}" not supported)`);
-                this.hls.removeLevel(i4);
+            for (let i5 = levels.length; i5--; ) {
+              if (levels[i5][`${data.sourceBufferName}Codec`] === codec) {
+                this.log(`Removing level ${i5} for ${data.details} ("${codec}" not supported)`);
+                this.hls.removeLevel(i5);
               }
             }
           }
@@ -9537,8 +9546,8 @@ var init_hls = __esm({
       getAppendedFrag(position2, levelType) {
         const activeParts = this.activePartLists[levelType];
         if (activeParts) {
-          for (let i4 = activeParts.length; i4--; ) {
-            const activePart = activeParts[i4];
+          for (let i5 = activeParts.length; i5--; ) {
+            const activePart = activeParts[i5];
             if (!activePart) {
               break;
             }
@@ -9562,8 +9571,8 @@ var init_hls = __esm({
           fragments
         } = this;
         const keys = Object.keys(fragments);
-        for (let i4 = keys.length; i4--; ) {
-          const fragmentEntity = fragments[keys[i4]];
+        for (let i5 = keys.length; i5--; ) {
+          const fragmentEntity = fragments[keys[i5]];
           if ((fragmentEntity == null ? void 0 : fragmentEntity.body.type) === levelType && (!buffered || fragmentEntity.buffered)) {
             const frag = fragmentEntity.body;
             if (frag.start <= position2 && position2 <= frag.end) {
@@ -9692,18 +9701,18 @@ var init_hls = __esm({
         const endPTS = fragment.end;
         const minEndPTS = fragment.minEndPTS || endPTS;
         const maxStartPTS = fragment.maxStartPTS || startPTS;
-        for (let i4 = 0; i4 < timeRange.length; i4++) {
-          const startTime = timeRange.start(i4) - this.bufferPadding;
-          const endTime = timeRange.end(i4) + this.bufferPadding;
+        for (let i5 = 0; i5 < timeRange.length; i5++) {
+          const startTime = timeRange.start(i5) - this.bufferPadding;
+          const endTime = timeRange.end(i5) + this.bufferPadding;
           if (maxStartPTS >= startTime && minEndPTS <= endTime) {
             buffered.time.push({
-              startPTS: Math.max(startPTS, timeRange.start(i4)),
-              endPTS: Math.min(endPTS, timeRange.end(i4))
+              startPTS: Math.max(startPTS, timeRange.start(i5)),
+              endPTS: Math.min(endPTS, timeRange.end(i5))
             });
             break;
           } else if (startPTS < endTime && endPTS > startTime) {
-            const start = Math.max(startPTS, timeRange.start(i4));
-            const end = Math.min(endPTS, timeRange.end(i4));
+            const start = Math.max(startPTS, timeRange.start(i5));
+            const end = Math.min(endPTS, timeRange.end(i5));
             if (end > start) {
               buffered.partial = true;
               buffered.time.push({
@@ -9770,9 +9779,9 @@ var init_hls = __esm({
       isTimeBuffered(startPTS, endPTS, timeRange) {
         let startTime;
         let endTime;
-        for (let i4 = 0; i4 < timeRange.length; i4++) {
-          startTime = timeRange.start(i4) - this.bufferPadding;
-          endTime = timeRange.end(i4) + this.bufferPadding;
+        for (let i5 = 0; i5 < timeRange.length; i5++) {
+          startTime = timeRange.start(i5) - this.bufferPadding;
+          endTime = timeRange.end(i5) + this.bufferPadding;
           if (startPTS >= startTime && endPTS <= endTime) {
             return true;
           }
@@ -9837,8 +9846,8 @@ var init_hls = __esm({
         if (!type) {
           return keys.length > 0;
         }
-        for (let i4 = keys.length; i4--; ) {
-          const fragmentEntity = fragments[keys[i4]];
+        for (let i5 = keys.length; i5--; ) {
+          const fragmentEntity = fragments[keys[i5]];
           if ((fragmentEntity == null ? void 0 : fragmentEntity.body.type) === type) {
             return true;
           }
@@ -9946,8 +9955,8 @@ var init_hls = __esm({
       uint8ArrayToUint32Array_(arrayBuffer) {
         const view2 = new DataView(arrayBuffer);
         const newArray = new Uint32Array(4);
-        for (let i4 = 0; i4 < 4; i4++) {
-          newArray[i4] = view2.getUint32(i4 * 4);
+        for (let i5 = 0; i5 < 4; i5++) {
+          newArray[i5] = view2.getUint32(i5 * 4);
         }
         return newArray;
       }
@@ -9965,38 +9974,38 @@ var init_hls = __esm({
         const invSubMix2 = invSubMix[2];
         const invSubMix3 = invSubMix[3];
         const d3 = new Uint32Array(256);
-        let x2 = 0;
+        let x3 = 0;
         let xi2 = 0;
-        let i4 = 0;
-        for (i4 = 0; i4 < 256; i4++) {
-          if (i4 < 128) {
-            d3[i4] = i4 << 1;
+        let i5 = 0;
+        for (i5 = 0; i5 < 256; i5++) {
+          if (i5 < 128) {
+            d3[i5] = i5 << 1;
           } else {
-            d3[i4] = i4 << 1 ^ 283;
+            d3[i5] = i5 << 1 ^ 283;
           }
         }
-        for (i4 = 0; i4 < 256; i4++) {
+        for (i5 = 0; i5 < 256; i5++) {
           let sx = xi2 ^ xi2 << 1 ^ xi2 << 2 ^ xi2 << 3 ^ xi2 << 4;
           sx = sx >>> 8 ^ sx & 255 ^ 99;
-          sBox[x2] = sx;
-          invSBox[sx] = x2;
-          const x22 = d3[x2];
+          sBox[x3] = sx;
+          invSBox[sx] = x3;
+          const x22 = d3[x3];
           const x4 = d3[x22];
           const x8 = d3[x4];
           let t3 = d3[sx] * 257 ^ sx * 16843008;
-          subMix0[x2] = t3 << 24 | t3 >>> 8;
-          subMix1[x2] = t3 << 16 | t3 >>> 16;
-          subMix2[x2] = t3 << 8 | t3 >>> 24;
-          subMix3[x2] = t3;
-          t3 = x8 * 16843009 ^ x4 * 65537 ^ x22 * 257 ^ x2 * 16843008;
+          subMix0[x3] = t3 << 24 | t3 >>> 8;
+          subMix1[x3] = t3 << 16 | t3 >>> 16;
+          subMix2[x3] = t3 << 8 | t3 >>> 24;
+          subMix3[x3] = t3;
+          t3 = x8 * 16843009 ^ x4 * 65537 ^ x22 * 257 ^ x3 * 16843008;
           invSubMix0[sx] = t3 << 24 | t3 >>> 8;
           invSubMix1[sx] = t3 << 16 | t3 >>> 16;
           invSubMix2[sx] = t3 << 8 | t3 >>> 24;
           invSubMix3[sx] = t3;
-          if (!x2) {
-            x2 = xi2 = 1;
+          if (!x3) {
+            x3 = xi2 = 1;
           } else {
-            x2 = x22 ^ d3[d3[d3[x8 ^ x22]]];
+            x3 = x22 ^ d3[d3[d3[x8 ^ x22]]];
             xi2 ^= d3[d3[xi2]];
           }
         }
@@ -10084,7 +10093,7 @@ var init_hls = __esm({
         let t0, t1, t22, t3;
         let s0, s1, s22, s3;
         let inputWords0, inputWords1, inputWords2, inputWords3;
-        let ksRow, i4;
+        let ksRow, i5;
         const swapWord = this.networkToHostOrderSwap;
         while (offset < inputInt32.length) {
           inputWords0 = swapWord(inputInt32[offset]);
@@ -10096,7 +10105,7 @@ var init_hls = __esm({
           s22 = inputWords2 ^ invKeySchedule[2];
           s3 = inputWords1 ^ invKeySchedule[3];
           ksRow = 4;
-          for (i4 = 1; i4 < nRounds; i4++) {
+          for (i5 = 1; i5 < nRounds; i5++) {
             t0 = invSubMix0[s0 >>> 24] ^ invSubMix1[s1 >> 16 & 255] ^ invSubMix2[s22 >> 8 & 255] ^ invSubMix3[s3 & 255] ^ invKeySchedule[ksRow];
             t1 = invSubMix0[s1 >>> 24] ^ invSubMix1[s22 >> 16 & 255] ^ invSubMix2[s3 >> 8 & 255] ^ invSubMix3[s0 & 255] ^ invKeySchedule[ksRow + 1];
             t22 = invSubMix0[s22 >>> 24] ^ invSubMix1[s3 >> 16 & 255] ^ invSubMix2[s0 >> 8 & 255] ^ invSubMix3[s1 & 255] ^ invKeySchedule[ksRow + 2];
@@ -10679,8 +10688,8 @@ var init_hls = __esm({
       static isBuffered(media, position2) {
         if (media) {
           const buffered = _BufferHelper.getBuffered(media);
-          for (let i4 = buffered.length; i4--; ) {
-            if (position2 >= buffered.start(i4) && position2 <= buffered.end(i4)) {
+          for (let i5 = buffered.length; i5--; ) {
+            if (position2 >= buffered.start(i5) && position2 <= buffered.end(i5)) {
               return true;
             }
           }
@@ -10696,10 +10705,10 @@ var init_hls = __esm({
       }
       static timeRangesToArray(timeRanges) {
         const buffered = [];
-        for (let i4 = 0; i4 < timeRanges.length; i4++) {
+        for (let i5 = 0; i5 < timeRanges.length; i5++) {
           buffered.push({
-            start: timeRanges.start(i4),
-            end: timeRanges.end(i4)
+            start: timeRanges.start(i5),
+            end: timeRanges.end(i5)
           });
         }
         return buffered;
@@ -10726,22 +10735,22 @@ var init_hls = __esm({
         let bufferedIndex = -1;
         let buffered2 = [];
         if (maxHoleDuration) {
-          for (let i4 = 0; i4 < buffered.length; i4++) {
-            if (pos >= buffered[i4].start && pos <= buffered[i4].end) {
-              bufferedIndex = i4;
+          for (let i5 = 0; i5 < buffered.length; i5++) {
+            if (pos >= buffered[i5].start && pos <= buffered[i5].end) {
+              bufferedIndex = i5;
             }
             const buf2len = buffered2.length;
             if (buf2len) {
               const buf2end = buffered2[buf2len - 1].end;
-              if (buffered[i4].start - buf2end < maxHoleDuration) {
-                if (buffered[i4].end > buf2end) {
-                  buffered2[buf2len - 1].end = buffered[i4].end;
+              if (buffered[i5].start - buf2end < maxHoleDuration) {
+                if (buffered[i5].end > buf2end) {
+                  buffered2[buf2len - 1].end = buffered[i5].end;
                 }
               } else {
-                buffered2.push(buffered[i4]);
+                buffered2.push(buffered[i5]);
               }
             } else {
-              buffered2.push(buffered[i4]);
+              buffered2.push(buffered[i5]);
             }
           }
         } else {
@@ -10751,11 +10760,11 @@ var init_hls = __esm({
         let nextStart;
         let bufferStart = pos;
         let bufferEnd = pos;
-        for (let i4 = 0; i4 < buffered2.length; i4++) {
-          const start = buffered2[i4].start;
-          const end = buffered2[i4].end;
+        for (let i5 = 0; i5 < buffered2.length; i5++) {
+          const start = buffered2[i5].start;
+          const end = buffered2[i5].end;
           if (bufferedIndex === -1 && pos >= start && pos <= end) {
-            bufferedIndex = i4;
+            bufferedIndex = i5;
           }
           if (pos + maxHoleDuration >= start && pos < end) {
             bufferStart = start;
@@ -10813,8 +10822,8 @@ var init_hls = __esm({
           let stringValue = (this[attrName] || "0x").slice(2);
           stringValue = (stringValue.length & 1 ? "0" : "") + stringValue;
           const value = new Uint8Array(stringValue.length / 2);
-          for (let i4 = 0; i4 < stringValue.length / 2; i4++) {
-            value[i4] = parseInt(stringValue.slice(i4 * 2, i4 * 2 + 2), 16);
+          for (let i5 = 0; i5 < stringValue.length / 2; i5++) {
+            value[i5] = parseInt(stringValue.slice(i5 * 2, i5 * 2 + 2), 16);
           }
           return value;
         }
@@ -11176,9 +11185,9 @@ var init_hls = __esm({
         if (partList) {
           const lastIndex = this.lastPartIndex;
           if (lastIndex !== -1) {
-            for (let i4 = partList.length; i4--; ) {
-              if (partList[i4].index > lastIndex) {
-                return partList[i4].index;
+            for (let i5 = partList.length; i5--; ) {
+              if (partList[i5].index > lastIndex) {
+                return partList[i5].index;
               }
             }
             return lastIndex;
@@ -11214,13 +11223,13 @@ var init_hls = __esm({
       PLAYREADY: "com.microsoft.playready",
       WIDEVINE: "urn:uuid:edef8ba9-79d6-4ace-a3c8-27dcd51d21ed"
     };
-    requestMediaKeySystemAccess = function(_optionalSelf$navigat) {
+    requestMediaKeySystemAccess = (function(_optionalSelf$navigat) {
       if (optionalSelf != null && (_optionalSelf$navigat = optionalSelf.navigator) != null && _optionalSelf$navigat.requestMediaKeySystemAccess) {
         return self.navigator.requestMediaKeySystemAccess.bind(self.navigator);
       } else {
         return null;
       }
-    }();
+    })();
     keyUriToKeyIdMap = {};
     LevelKey = class _LevelKey {
       static clearKeyUriToKeyIdMap() {
@@ -11372,8 +11381,8 @@ var init_hls = __esm({
     LEVEL_PLAYLIST_REGEX_SLOW = new RegExp([/#EXT-X-(PROGRAM-DATE-TIME|BYTERANGE|DATERANGE|DEFINE|KEY|MAP|PART|PART-INF|PLAYLIST-TYPE|PRELOAD-HINT|RENDITION-REPORT|SERVER-CONTROL|SKIP|START):(.+)/.source, /#EXT-X-(BITRATE|DISCONTINUITY-SEQUENCE|MEDIA-SEQUENCE|TARGETDURATION|VERSION): *(\d+)/.source, /#EXT-X-(DISCONTINUITY|ENDLIST|GAP|INDEPENDENT-SEGMENTS)/.source, /(#)([^:]*):(.*)/.source, /(#)(.*)(?:.*)\r?\n?/.source].join("|"));
     M3U8Parser = class _M3U8Parser {
       static findGroup(groups, mediaGroupId) {
-        for (let i4 = 0; i4 < groups.length; i4++) {
-          const group = groups[i4];
+        for (let i5 = 0; i5 < groups.length; i5++) {
+          const group = groups[i5];
           if (group.id === mediaGroupId) {
             return group;
           }
@@ -11569,7 +11578,7 @@ var init_hls = __esm({
         let prevFrag = null;
         let frag = new Fragment14(type, base);
         let result;
-        let i4;
+        let i5;
         let levelkeys;
         let firstPdtIndex = -1;
         let createNextFrag = false;
@@ -11638,14 +11647,14 @@ var init_hls = __esm({
               logger.warn("No matches on slow regex match for level playlist!");
               continue;
             }
-            for (i4 = 1; i4 < result.length; i4++) {
-              if (result[i4] !== void 0) {
+            for (i5 = 1; i5 < result.length; i5++) {
+              if (result[i5] !== void 0) {
                 break;
               }
             }
-            const tag = (" " + result[i4]).slice(1);
-            const value1 = (" " + result[i4 + 1]).slice(1);
-            const value2 = result[i4 + 2] ? (" " + result[i4 + 2]).slice(1) : null;
+            const tag = (" " + result[i5]).slice(1);
+            const value1 = (" " + result[i5 + 1]).slice(1);
+            const value2 = result[i5 + 2] ? (" " + result[i5 + 2]).slice(1) : null;
             switch (tag) {
               case "BYTERANGE":
                 if (prevFrag) {
@@ -11917,8 +11926,8 @@ var init_hls = __esm({
       toString: function(r3) {
         let log = "";
         const len = r3.length;
-        for (let i4 = 0; i4 < len; i4++) {
-          log += `[${r3.start(i4).toFixed(3)}-${r3.end(i4).toFixed(3)}]`;
+        for (let i5 = 0; i5 < len; i5++) {
+          log += `[${r3.start(i5).toFixed(3)}-${r3.end(i5).toFixed(3)}]`;
         }
         return log;
       }
@@ -12902,8 +12911,8 @@ var init_hls = __esm({
           }
           const playerQueue = interstitials == null ? void 0 : interstitials.playerQueue;
           if (playerQueue) {
-            for (let i4 = playerQueue.length; i4--; ) {
-              const interstitial = playerQueue[i4].interstitial;
+            for (let i5 = playerQueue.length; i5--; ) {
+              const interstitial = playerQueue[i5].interstitial;
               if (interstitial.appendInPlace && frag.start >= interstitial.startTime && frag.end <= interstitial.resumeTime) {
                 return null;
               }
@@ -12922,8 +12931,8 @@ var init_hls = __esm({
         let nextPart = -1;
         let contiguous = false;
         let independentAttrOmitted = true;
-        for (let i4 = 0, len = partList.length; i4 < len; i4++) {
-          const part = partList[i4];
+        for (let i5 = 0, len = partList.length; i5 < len; i5++) {
+          const part = partList[i5];
           independentAttrOmitted = independentAttrOmitted && !part.independent;
           if (nextPart > -1 && targetBufferTime < part.start) {
             break;
@@ -12935,7 +12944,7 @@ var init_hls = __esm({
             if (part.fragment !== frag) {
               this.warn(`Need buffer at ${targetBufferTime} but next unloaded part starts at ${part.start}`);
             }
-            nextPart = i4;
+            nextPart = i5;
           }
           contiguous = loaded;
         }
@@ -12943,8 +12952,8 @@ var init_hls = __esm({
       }
       loadedEndOfParts(partList, targetBufferTime) {
         let part;
-        for (let i4 = partList.length; i4--; ) {
-          part = partList[i4];
+        for (let i5 = partList.length; i5--; ) {
+          part = partList[i5];
           if (!part.loaded) {
             return false;
           }
@@ -13416,13 +13425,13 @@ var init_hls = __esm({
     workerStore = {};
     HEADER_FOOTER_SIZE = 10;
     FRAME_SIZE = 10;
-    MetadataSchema = /* @__PURE__ */ function(MetadataSchema2) {
+    MetadataSchema = /* @__PURE__ */ (function(MetadataSchema2) {
       MetadataSchema2["audioId3"] = "org.id3";
       MetadataSchema2["dateRange"] = "com.apple.quicktime.HLS";
       MetadataSchema2["emsg"] = "https://aomedia.org/emsg/ID3";
       MetadataSchema2["misbklv"] = "urn:misb:KLV:bin:1910.1";
       return MetadataSchema2;
-    }({});
+    })({});
     BaseAudioDemuxer = class {
       constructor() {
         this._audioTrack = void 0;
@@ -14072,7 +14081,7 @@ var init_hls = __esm({
         let state = track.naluState || 0;
         const lastState = state;
         const units = [];
-        let i4 = 0;
+        let i5 = 0;
         let value;
         let overflow;
         let unitType;
@@ -14082,10 +14091,10 @@ var init_hls = __esm({
           lastUnitStart = 0;
           lastUnitType = this.getNALuType(array, 0);
           state = 0;
-          i4 = 1;
+          i5 = 1;
         }
-        while (i4 < len) {
-          value = array[i4++];
+        while (i5 < len) {
+          value = array[i5++];
           if (!state) {
             state = value ? 0 : 1;
             continue;
@@ -14097,7 +14106,7 @@ var init_hls = __esm({
           if (!value) {
             state = 3;
           } else if (value === 1) {
-            overflow = i4 - state - 1;
+            overflow = i5 - state - 1;
             if (lastUnitStart >= 0) {
               const unit = {
                 data: array.subarray(lastUnitStart, overflow),
@@ -14107,7 +14116,7 @@ var init_hls = __esm({
             } else {
               const lastUnit = this.getLastNalUnit(track.samples);
               if (lastUnit) {
-                if (lastState && i4 <= 4 - lastState) {
+                if (lastState && i5 <= 4 - lastState) {
                   if (lastUnit.state) {
                     lastUnit.data = lastUnit.data.subarray(0, lastUnit.data.byteLength - lastState);
                   }
@@ -14118,9 +14127,9 @@ var init_hls = __esm({
                 }
               }
             }
-            if (i4 < len) {
-              unitType = this.getNALuType(array, i4);
-              lastUnitStart = i4;
+            if (i5 < len) {
+              unitType = this.getNALuType(array, i5);
+              lastUnitStart = i5;
               lastUnitType = unitType;
               state = 0;
             } else {
@@ -14336,8 +14345,8 @@ var init_hls = __esm({
                 track.sps = [sps];
                 const codecarray = sps.subarray(1, 4);
                 let codecstring = "avc1.";
-                for (let i4 = 0; i4 < 3; i4++) {
-                  let h2 = codecarray[i4].toString(16);
+                for (let i5 = 0; i5 < 3; i5++) {
+                  let h2 = codecarray[i5].toString(16);
                   if (h2.length < 2) {
                     h2 = "0" + h2;
                   }
@@ -14425,7 +14434,7 @@ var init_hls = __esm({
         let frameCropBottomOffset = 0;
         let numRefFramesInPicOrderCntCycle;
         let scalingListCount;
-        let i4;
+        let i5;
         const readUByte = eg.readUByte.bind(eg);
         const readBits = eg.readBits.bind(eg);
         const readUEG = eg.readUEG.bind(eg);
@@ -14450,9 +14459,9 @@ var init_hls = __esm({
           skipBits(1);
           if (readBoolean()) {
             scalingListCount = chromaFormatIdc !== 3 ? 8 : 12;
-            for (i4 = 0; i4 < scalingListCount; i4++) {
+            for (i5 = 0; i5 < scalingListCount; i5++) {
               if (readBoolean()) {
-                if (i4 < 6) {
+                if (i5 < 6) {
                   skipScalingList(16, eg);
                 } else {
                   skipScalingList(64, eg);
@@ -14470,7 +14479,7 @@ var init_hls = __esm({
           skipEG();
           skipEG();
           numRefFramesInPicOrderCntCycle = readUEG();
-          for (i4 = 0; i4 < numRefFramesInPicOrderCntCycle; i4++) {
+          for (i5 = 0; i5 < numRefFramesInPicOrderCntCycle; i5++) {
             skipEG();
           }
         }
@@ -14726,13 +14735,13 @@ var init_hls = __esm({
       ebsp2rbsp(arr) {
         const dst = new Uint8Array(arr.byteLength);
         let dstIdx = 0;
-        for (let i4 = 0; i4 < arr.byteLength; i4++) {
-          if (i4 >= 2) {
-            if (arr[i4] === 3 && arr[i4 - 1] === 0 && arr[i4 - 2] === 0) {
+        for (let i5 = 0; i5 < arr.byteLength; i5++) {
+          if (i5 >= 2) {
+            if (arr[i5] === 3 && arr[i5 - 1] === 0 && arr[i5 - 2] === 0) {
               continue;
             }
           }
-          dst[dstIdx] = arr[i4];
+          dst[dstIdx] = arr[i5];
           dstIdx++;
         }
         return new Uint8Array(dst.buffer, 0, dstIdx);
@@ -14780,17 +14789,17 @@ var init_hls = __esm({
         const general_level_idc = eg.readUByte();
         const sub_layer_profile_present_flags = [];
         const sub_layer_level_present_flags = [];
-        for (let i4 = 0; i4 < max_sub_layers_minus1; i4++) {
+        for (let i5 = 0; i5 < max_sub_layers_minus1; i5++) {
           sub_layer_profile_present_flags.push(eg.readBoolean());
           sub_layer_level_present_flags.push(eg.readBoolean());
         }
         if (max_sub_layers_minus1 > 0) {
-          for (let i4 = max_sub_layers_minus1; i4 < 8; i4++) {
+          for (let i5 = max_sub_layers_minus1; i5 < 8; i5++) {
             eg.readBits(2);
           }
         }
-        for (let i4 = 0; i4 < max_sub_layers_minus1; i4++) {
-          if (sub_layer_profile_present_flags[i4]) {
+        for (let i5 = 0; i5 < max_sub_layers_minus1; i5++) {
+          if (sub_layer_profile_present_flags[i5]) {
             eg.readUByte();
             eg.readUByte();
             eg.readUByte();
@@ -14803,7 +14812,7 @@ var init_hls = __esm({
             eg.readUByte();
             eg.readUByte();
           }
-          if (sub_layer_level_present_flags[i4]) {
+          if (sub_layer_level_present_flags[i5]) {
             eg.readUByte();
           }
         }
@@ -14826,7 +14835,7 @@ var init_hls = __esm({
         const bit_depth_chroma_minus8 = eg.readUEG();
         const log2_max_pic_order_cnt_lsb_minus4 = eg.readUEG();
         const sub_layer_ordering_info_present_flag = eg.readBoolean();
-        for (let i4 = sub_layer_ordering_info_present_flag ? 0 : max_sub_layers_minus1; i4 <= max_sub_layers_minus1; i4++) {
+        for (let i5 = sub_layer_ordering_info_present_flag ? 0 : max_sub_layers_minus1; i5 <= max_sub_layers_minus1; i5++) {
           eg.skipUEG();
           eg.skipUEG();
           eg.skipUEG();
@@ -14851,7 +14860,7 @@ var init_hls = __esm({
                   if (sizeId > 1) {
                     eg.readEG();
                   }
-                  for (let i4 = 0; i4 < coefNum; i4++) {
+                  for (let i5 = 0; i5 < coefNum; i5++) {
                     eg.readEG();
                   }
                 }
@@ -14870,13 +14879,13 @@ var init_hls = __esm({
         }
         const num_short_term_ref_pic_sets = eg.readUEG();
         let num_delta_pocs = 0;
-        for (let i4 = 0; i4 < num_short_term_ref_pic_sets; i4++) {
+        for (let i5 = 0; i5 < num_short_term_ref_pic_sets; i5++) {
           let inter_ref_pic_set_prediction_flag = false;
-          if (i4 !== 0) {
+          if (i5 !== 0) {
             inter_ref_pic_set_prediction_flag = eg.readBoolean();
           }
           if (inter_ref_pic_set_prediction_flag) {
-            if (i4 === num_short_term_ref_pic_sets) {
+            if (i5 === num_short_term_ref_pic_sets) {
               eg.readUEG();
             }
             eg.readBoolean();
@@ -14910,7 +14919,7 @@ var init_hls = __esm({
         const long_term_ref_pics_present_flag = eg.readBoolean();
         if (long_term_ref_pics_present_flag) {
           const num_long_term_ref_pics_sps = eg.readUEG();
-          for (let i4 = 0; i4 < num_long_term_ref_pics_sps; i4++) {
+          for (let i5 = 0; i5 < num_long_term_ref_pics_sps; i5++) {
             for (let j2 = 0; j2 < log2_max_pic_order_cnt_lsb_minus4 + 4; j2++) {
               eg.readBits(1);
             }
@@ -14998,7 +15007,7 @@ var init_hls = __esm({
                 eg.readBits(5);
                 eg.readBits(5);
               }
-              for (let i4 = 0; i4 <= max_sub_layers_minus1; i4++) {
+              for (let i5 = 0; i5 <= max_sub_layers_minus1; i5++) {
                 fps_fixed = eg.readBoolean();
                 const fixed_pic_rate_within_cvs_flag = fps_fixed || eg.readBoolean();
                 let low_delay_hrd_flag = false;
@@ -15055,8 +15064,8 @@ var init_hls = __esm({
         const profile_space_string = general_profile_space ? ["A", "B", "C"][general_profile_space] : "";
         const profile_compatibility_buf = general_profile_compatibility_flags_1 << 24 | general_profile_compatibility_flags_2 << 16 | general_profile_compatibility_flags_3 << 8 | general_profile_compatibility_flags_4;
         let profile_compatibility_rev = 0;
-        for (let i4 = 0; i4 < 32; i4++) {
-          profile_compatibility_rev = (profile_compatibility_rev | (profile_compatibility_buf >> i4 & 1) << 31 - i4) >>> 0;
+        for (let i5 = 0; i5 < 32; i5++) {
+          profile_compatibility_rev = (profile_compatibility_rev | (profile_compatibility_buf >> i5 & 1) << 31 - i5) >>> 0;
         }
         let profile_compatibility_flags_string = profile_compatibility_rev.toString(16);
         if (general_profile_idc === 1 && profile_compatibility_flags_string === "2") {
@@ -15160,12 +15169,12 @@ var init_hls = __esm({
       static syncOffset(data) {
         const length = data.length;
         let scanwindow = Math.min(PACKET_LENGTH * 5, length - PACKET_LENGTH) + 1;
-        let i4 = 0;
-        while (i4 < scanwindow) {
+        let i5 = 0;
+        while (i5 < scanwindow) {
           let foundPat = false;
           let packetStart = -1;
           let tsPackets = 0;
-          for (let j2 = i4; j2 < length; j2 += PACKET_LENGTH) {
+          for (let j2 = i5; j2 < length; j2 += PACKET_LENGTH) {
             if (data[j2] === 71 && (length - j2 === PACKET_LENGTH || data[j2 + PACKET_LENGTH] === 71)) {
               tsPackets++;
               if (packetStart === -1) {
@@ -15186,7 +15195,7 @@ var init_hls = __esm({
               break;
             }
           }
-          i4++;
+          i5++;
         }
         return -1;
       }
@@ -15732,10 +15741,10 @@ var init_hls = __esm({
           vmhd: [],
           smhd: []
         };
-        let i4;
-        for (i4 in _MP4.types) {
-          if (_MP4.types.hasOwnProperty(i4)) {
-            _MP4.types[i4] = [i4.charCodeAt(0), i4.charCodeAt(1), i4.charCodeAt(2), i4.charCodeAt(3)];
+        let i5;
+        for (i5 in _MP4.types) {
+          if (_MP4.types.hasOwnProperty(i5)) {
+            _MP4.types[i5] = [i5.charCodeAt(0), i5.charCodeAt(1), i5.charCodeAt(2), i5.charCodeAt(3)];
           }
         }
         const videoHdlr = new Uint8Array([
@@ -15949,10 +15958,10 @@ var init_hls = __esm({
       }
       static box(type, ...payload) {
         let size = 8;
-        let i4 = payload.length;
-        const len = i4;
-        while (i4--) {
-          size += payload[i4].byteLength;
+        let i5 = payload.length;
+        const len = i5;
+        while (i5--) {
+          size += payload[i5].byteLength;
         }
         const result = new Uint8Array(size);
         result[0] = size >> 24 & 255;
@@ -15960,9 +15969,9 @@ var init_hls = __esm({
         result[2] = size >> 8 & 255;
         result[3] = size & 255;
         result.set(type, 4);
-        for (i4 = 0, size = 8; i4 < len; i4++) {
-          result.set(payload[i4], size);
-          size += payload[i4].byteLength;
+        for (i5 = 0, size = 8; i5 < len; i5++) {
+          result.set(payload[i5], size);
+          size += payload[i5].byteLength;
         }
         return result;
       }
@@ -16049,18 +16058,18 @@ var init_hls = __esm({
         return _MP4.box(_MP4.types.moof, _MP4.mfhd(sn2), _MP4.traf(track, baseMediaDecodeTime));
       }
       static moov(tracks) {
-        let i4 = tracks.length;
+        let i5 = tracks.length;
         const boxes = [];
-        while (i4--) {
-          boxes[i4] = _MP4.trak(tracks[i4]);
+        while (i5--) {
+          boxes[i5] = _MP4.trak(tracks[i5]);
         }
         return _MP4.box.apply(null, [_MP4.types.moov, _MP4.mvhd(tracks[0].timescale || 0, tracks[0].duration || 0)].concat(boxes).concat(_MP4.mvex(tracks)));
       }
       static mvex(tracks) {
-        let i4 = tracks.length;
+        let i5 = tracks.length;
         const boxes = [];
-        while (i4--) {
-          boxes[i4] = _MP4.trex(tracks[i4]);
+        while (i5--) {
+          boxes[i5] = _MP4.trex(tracks[i5]);
         }
         return _MP4.box.apply(null, [_MP4.types.mvex, ...boxes]);
       }
@@ -16200,11 +16209,11 @@ var init_hls = __esm({
       static sdtp(track) {
         const samples = track.samples || [];
         const bytes = new Uint8Array(4 + samples.length);
-        let i4;
+        let i5;
         let flags;
-        for (i4 = 0; i4 < samples.length; i4++) {
-          flags = samples[i4].flags;
-          bytes[i4 + 4] = flags.dependsOn << 4 | flags.isDependedOn << 2 | flags.hasRedundancy;
+        for (i5 = 0; i5 < samples.length; i5++) {
+          flags = samples[i5].flags;
+          bytes[i5 + 4] = flags.dependsOn << 4 | flags.isDependedOn << 2 | flags.hasRedundancy;
         }
         return _MP4.box(_MP4.types.sdtp, bytes);
       }
@@ -16214,18 +16223,18 @@ var init_hls = __esm({
       static avc1(track) {
         let sps = [];
         let pps = [];
-        let i4;
+        let i5;
         let data;
         let len;
-        for (i4 = 0; i4 < track.sps.length; i4++) {
-          data = track.sps[i4];
+        for (i5 = 0; i5 < track.sps.length; i5++) {
+          data = track.sps[i5];
           len = data.byteLength;
           sps.push(len >>> 8 & 255);
           sps.push(len & 255);
           sps = sps.concat(Array.prototype.slice.call(data));
         }
-        for (i4 = 0; i4 < track.pps.length; i4++) {
-          data = track.pps[i4];
+        for (i5 = 0; i5 < track.pps.length; i5++) {
+          data = track.pps[i5];
           len = data.byteLength;
           pps.push(len >>> 8 & 255);
           pps.push(len & 255);
@@ -16726,7 +16735,7 @@ var init_hls = __esm({
         const len = samples.length;
         const arraylen = 12 + 16 * len;
         const array = new Uint8Array(arraylen);
-        let i4;
+        let i5;
         let sample;
         let duration;
         let size;
@@ -16751,8 +16760,8 @@ var init_hls = __esm({
           offset & 255
           // data_offset
         ], 0);
-        for (i4 = 0; i4 < len; i4++) {
-          sample = samples[i4];
+        for (i5 = 0; i5 < len; i5++) {
+          sample = samples[i5];
           duration = sample.duration;
           size = sample.size;
           flags = sample.flags;
@@ -16778,7 +16787,7 @@ var init_hls = __esm({
             cts >>> 8 & 255,
             cts & 255
             // sample_composition_time_offset
-          ], 12 + 16 * i4);
+          ], 12 + 16 * i5);
         }
         return _MP4.box(_MP4.types.trun, array);
       }
@@ -16796,24 +16805,24 @@ var init_hls = __esm({
         const NALuLengthSize = 4;
         const config = new Uint8Array([1, ps2.general_profile_space << 6 | (ps2.general_tier_flag ? 32 : 0) | ps2.general_profile_idc, ps2.general_profile_compatibility_flags[0], ps2.general_profile_compatibility_flags[1], ps2.general_profile_compatibility_flags[2], ps2.general_profile_compatibility_flags[3], ps2.general_constraint_indicator_flags[0], ps2.general_constraint_indicator_flags[1], ps2.general_constraint_indicator_flags[2], ps2.general_constraint_indicator_flags[3], ps2.general_constraint_indicator_flags[4], ps2.general_constraint_indicator_flags[5], ps2.general_level_idc, 240 | ps2.min_spatial_segmentation_idc >> 8, 255 & ps2.min_spatial_segmentation_idc, 252 | ps2.parallelismType, 252 | ps2.chroma_format_idc, 248 | ps2.bit_depth_luma_minus8, 248 | ps2.bit_depth_chroma_minus8, 0, parseInt(ps2.frame_rate.fps), NALuLengthSize - 1 | ps2.temporal_id_nested << 2 | ps2.num_temporal_layers << 3 | (ps2.frame_rate.fixed ? 64 : 0), units.length]);
         let length = config.length;
-        for (let i4 = 0; i4 < units.length; i4 += 1) {
+        for (let i5 = 0; i5 < units.length; i5 += 1) {
           length += 3;
-          for (let j2 = 0; j2 < units[i4].length; j2 += 1) {
-            length += 2 + units[i4][j2].length;
+          for (let j2 = 0; j2 < units[i5].length; j2 += 1) {
+            length += 2 + units[i5][j2].length;
           }
         }
         const hvcC = new Uint8Array(length);
         hvcC.set(config, 0);
         length = config.length;
         const iMax = units.length - 1;
-        for (let i4 = 0; i4 < units.length; i4 += 1) {
-          hvcC.set(new Uint8Array([32 + i4 | (i4 === iMax ? 128 : 0), 0, units[i4].length]), length);
+        for (let i5 = 0; i5 < units.length; i5 += 1) {
+          hvcC.set(new Uint8Array([32 + i5 | (i5 === iMax ? 128 : 0), 0, units[i5].length]), length);
           length += 3;
-          for (let j2 = 0; j2 < units[i4].length; j2 += 1) {
-            hvcC.set(new Uint8Array([units[i4][j2].length >> 8, units[i4][j2].length & 255]), length);
+          for (let j2 = 0; j2 < units[i5].length; j2 += 1) {
+            hvcC.set(new Uint8Array([units[i5][j2].length >> 8, units[i5][j2].length & 255]), length);
             length += 2;
-            hvcC.set(units[i4][j2], length);
-            length += units[i4][j2].length;
+            hvcC.set(units[i5][j2], length);
+            length += units[i5][j2].length;
           }
         }
         const hvcc = _MP4.box(_MP4.types.hvcC, hvcC);
@@ -17280,11 +17289,11 @@ var init_hls = __esm({
           }
         }
         const nextVideoPts = nextVideoTs + initTime;
-        for (let i4 = 0; i4 < nbSamples; i4++) {
-          const sample = inputSamples[i4];
+        for (let i5 = 0; i5 < nbSamples; i5++) {
+          const sample = inputSamples[i5];
           sample.pts = normalizePts(sample.pts, nextVideoPts);
           sample.dts = normalizePts(sample.dts, nextVideoPts);
-          if (sample.dts < inputSamples[i4 > 0 ? i4 - 1 : i4].dts) {
+          if (sample.dts < inputSamples[i5 > 0 ? i5 - 1 : i5].dts) {
             sortSamples = true;
           }
         }
@@ -17317,16 +17326,16 @@ var init_hls = __esm({
                 inputSamples[0].pts = firstPTS;
               } else {
                 let isPTSOrderRetained = true;
-                for (let i4 = 0; i4 < inputSamples.length; i4++) {
-                  if (inputSamples[i4].dts > firstPTS && isPTSOrderRetained) {
+                for (let i5 = 0; i5 < inputSamples.length; i5++) {
+                  if (inputSamples[i5].dts > firstPTS && isPTSOrderRetained) {
                     break;
                   }
-                  const prevPTS = inputSamples[i4].pts;
-                  inputSamples[i4].dts -= delta;
-                  inputSamples[i4].pts -= delta;
-                  if (i4 < inputSamples.length - 1) {
-                    const nextSamplePTS = inputSamples[i4 + 1].pts;
-                    const currentSamplePTS = inputSamples[i4].pts;
+                  const prevPTS = inputSamples[i5].pts;
+                  inputSamples[i5].dts -= delta;
+                  inputSamples[i5].pts -= delta;
+                  if (i5 < inputSamples.length - 1) {
+                    const nextSamplePTS = inputSamples[i5 + 1].pts;
+                    const currentSamplePTS = inputSamples[i5].pts;
                     const currentOrder = nextSamplePTS <= currentSamplePTS;
                     const prevOrder = nextSamplePTS <= prevPTS;
                     isPTSOrderRetained = currentOrder == prevOrder;
@@ -17341,8 +17350,8 @@ var init_hls = __esm({
         let nbNalu = 0;
         let naluLen = 0;
         let dtsStep = firstDTS;
-        for (let i4 = 0; i4 < nbSamples; i4++) {
-          const sample = inputSamples[i4];
+        for (let i5 = 0; i5 < nbSamples; i5++) {
+          const sample = inputSamples[i5];
           const units = sample.units;
           const nbUnits = units.length;
           let sampleLen = 0;
@@ -17385,8 +17394,8 @@ var init_hls = __esm({
         let minPtsDelta = Number.POSITIVE_INFINITY;
         let maxDtsDelta = Number.NEGATIVE_INFINITY;
         let maxPtsDelta = Number.NEGATIVE_INFINITY;
-        for (let i4 = 0; i4 < nbSamples; i4++) {
-          const VideoSample = inputSamples[i4];
+        for (let i5 = 0; i5 < nbSamples; i5++) {
+          const VideoSample = inputSamples[i5];
           const VideoSampleUnits = VideoSample.units;
           let mp4SampleLength = 0;
           for (let j2 = 0, nbUnits = VideoSampleUnits.length; j2 < nbUnits; j2++) {
@@ -17400,13 +17409,13 @@ var init_hls = __esm({
             mp4SampleLength += 4 + unitDataLen;
           }
           let ptsDelta;
-          if (i4 < nbSamples - 1) {
-            mp4SampleDuration = inputSamples[i4 + 1].dts - VideoSample.dts;
-            ptsDelta = inputSamples[i4 + 1].pts - VideoSample.pts;
+          if (i5 < nbSamples - 1) {
+            mp4SampleDuration = inputSamples[i5 + 1].dts - VideoSample.dts;
+            ptsDelta = inputSamples[i5 + 1].pts - VideoSample.pts;
           } else {
             const config = this.config;
-            const lastFrameDuration = i4 > 0 ? VideoSample.dts - inputSamples[i4 - 1].dts : averageSampleDuration;
-            ptsDelta = i4 > 0 ? VideoSample.pts - inputSamples[i4 - 1].pts : averageSampleDuration;
+            const lastFrameDuration = i5 > 0 ? VideoSample.dts - inputSamples[i5 - 1].dts : averageSampleDuration;
+            ptsDelta = i5 > 0 ? VideoSample.pts - inputSamples[i5 - 1].pts : averageSampleDuration;
             if (config.stretchShortVideoTrack && this.nextAudioTs !== null) {
               const gapTolerance = Math.floor(config.maxBufferHole * timeScale);
               const deltaToFrameEnd = (audioTrackLength ? minPTS + audioTrackLength * timeScale : this.nextAudioTs + initTime) - VideoSample.pts;
@@ -17443,16 +17452,16 @@ var init_hls = __esm({
             if (maxPtsDelta - minPtsDelta < maxDtsDelta - minDtsDelta && averageSampleDuration / maxDtsDelta < 0.025 && outputSamples[0].cts === 0) {
               this.warn("Found irregular gaps in sample duration. Using PTS instead of DTS to determine MP4 sample duration.");
               let dts = firstDTS;
-              for (let i4 = 0, len = outputSamples.length; i4 < len; i4++) {
-                const nextDts = dts + outputSamples[i4].duration;
-                const pts = dts + outputSamples[i4].cts;
-                if (i4 < len - 1) {
-                  const nextPts = nextDts + outputSamples[i4 + 1].cts;
-                  outputSamples[i4].duration = nextPts - pts;
+              for (let i5 = 0, len = outputSamples.length; i5 < len; i5++) {
+                const nextDts = dts + outputSamples[i5].duration;
+                const pts = dts + outputSamples[i5].cts;
+                if (i5 < len - 1) {
+                  const nextPts = nextDts + outputSamples[i5 + 1].cts;
+                  outputSamples[i5].duration = nextPts - pts;
                 } else {
-                  outputSamples[i4].duration = i4 ? outputSamples[i4 - 1].duration : averageSampleDuration;
+                  outputSamples[i5].duration = i5 ? outputSamples[i5 - 1].duration : averageSampleDuration;
                 }
-                outputSamples[i4].cts = 0;
+                outputSamples[i5].cts = 0;
                 dts = nextDts;
               }
             }
@@ -17532,13 +17541,13 @@ var init_hls = __esm({
         }
         if (track.segmentCodec === "aac") {
           const maxAudioFramesDrift = this.config.maxAudioFramesDrift;
-          for (let i4 = 0, nextPts = nextAudioTs + initTime; i4 < inputSamples.length; i4++) {
-            const sample = inputSamples[i4];
+          for (let i5 = 0, nextPts = nextAudioTs + initTime; i5 < inputSamples.length; i5++) {
+            const sample = inputSamples[i5];
             const pts = sample.pts;
             const delta = pts - nextPts;
             const duration = Math.abs(1e3 * delta / inputTimeScale);
             if (delta <= -maxAudioFramesDrift * inputSampleDuration && alignedWithVideo) {
-              if (i4 === 0) {
+              if (i5 === 0) {
                 this.warn(`Audio frame @ ${(pts / inputTimeScale).toFixed(3)}s overlaps marker by ${Math.round(1e3 * delta / inputTimeScale)} ms.`);
                 this.nextAudioTs = nextAudioTs = pts - initTime;
                 nextPts = pts;
@@ -17550,7 +17559,7 @@ var init_hls = __esm({
                 missing--;
                 nextPts += inputSampleDuration;
               }
-              if (i4 === 0) {
+              if (i5 === 0) {
                 this.nextAudioTs = nextAudioTs = nextPts - initTime;
               }
               this.warn(`Injecting ${missing} audio frames @ ${((nextPts - initTime) / inputTimeScale).toFixed(3)}s due to ${Math.round(1e3 * delta / inputTimeScale)} ms gap.`);
@@ -17560,12 +17569,12 @@ var init_hls = __esm({
                   this.log("Unable to get silent frame for given audio codec; duplicating last frame instead.");
                   fillFrame = sample.unit.subarray();
                 }
-                inputSamples.splice(i4, 0, {
+                inputSamples.splice(i5, 0, {
                   unit: fillFrame,
                   pts: nextPts
                 });
                 nextPts += inputSampleDuration;
-                i4++;
+                i5++;
               }
             }
             sample.pts = nextPts;
@@ -18179,10 +18188,10 @@ var init_hls = __esm({
           typeSupported
         } = this;
         let mux;
-        for (let i4 = 0, len = muxConfig.length; i4 < len; i4++) {
+        for (let i5 = 0, len = muxConfig.length; i5 < len; i5++) {
           var _muxConfig$i$demux;
-          if ((_muxConfig$i$demux = muxConfig[i4].demux) != null && _muxConfig$i$demux.probe(data, this.logger)) {
-            mux = muxConfig[i4];
+          if ((_muxConfig$i$demux = muxConfig[i5].demux) != null && _muxConfig$i$demux.probe(data, this.logger)) {
+            mux = muxConfig[i5];
             break;
           }
         }
@@ -19346,8 +19355,8 @@ var init_hls = __esm({
         const renditionReports = previous == null ? void 0 : previous.renditionReports;
         if (renditionReports) {
           let foundIndex = -1;
-          for (let i4 = 0; i4 < renditionReports.length; i4++) {
-            const attr = renditionReports[i4];
+          for (let i5 = 0; i5 < renditionReports.length; i5++) {
+            const attr = renditionReports[i5];
             let uri;
             try {
               uri = new self.URL(attr.URI, previous.url).href;
@@ -19356,10 +19365,10 @@ var init_hls = __esm({
               uri = attr.URI || "";
             }
             if (uri === playlistUri) {
-              foundIndex = i4;
+              foundIndex = i5;
               break;
             } else if (uri === playlistUri.substring(0, uri.length)) {
-              foundIndex = i4;
+              foundIndex = i5;
             }
           }
           if (foundIndex !== -1) {
@@ -19667,8 +19676,8 @@ var init_hls = __esm({
             if (this.selectDefaultTrack && !audioTracks.some((track) => track.default)) {
               this.selectDefaultTrack = false;
             }
-            audioTracks.forEach((track, i4) => {
-              track.id = i4;
+            audioTracks.forEach((track, i5) => {
+              track.id = i5;
             });
           } else if (!currentTrack && !this.tracksInGroup.length) {
             return;
@@ -19792,13 +19801,13 @@ var init_hls = __esm({
       }
       findTrackId(currentTrack) {
         const audioTracks = this.tracksInGroup;
-        for (let i4 = 0; i4 < audioTracks.length; i4++) {
-          const track = audioTracks[i4];
+        for (let i5 = 0; i5 < audioTracks.length; i5++) {
+          const track = audioTracks[i5];
           if (this.selectDefaultTrack && !track.default) {
             continue;
           }
           if (!currentTrack || matchesOption(currentTrack, track, audioMatchPredicate)) {
-            return i4;
+            return i5;
           }
         }
         if (currentTrack) {
@@ -19810,8 +19819,8 @@ var init_hls = __esm({
             audioCodec,
             channels
           } = currentTrack;
-          for (let i4 = 0; i4 < audioTracks.length; i4++) {
-            const track = audioTracks[i4];
+          for (let i5 = 0; i5 < audioTracks.length; i5++) {
+            const track = audioTracks[i5];
             if (matchesOption({
               name,
               lang,
@@ -19820,19 +19829,19 @@ var init_hls = __esm({
               audioCodec,
               channels
             }, track, audioMatchPredicate)) {
-              return i4;
+              return i5;
             }
           }
-          for (let i4 = 0; i4 < audioTracks.length; i4++) {
-            const track = audioTracks[i4];
+          for (let i5 = 0; i5 < audioTracks.length; i5++) {
+            const track = audioTracks[i5];
             if (mediaAttributesIdentical(currentTrack.attrs, track.attrs, ["LANGUAGE", "ASSOC-LANGUAGE", "CHARACTERISTICS"])) {
-              return i4;
+              return i5;
             }
           }
-          for (let i4 = 0; i4 < audioTracks.length; i4++) {
-            const track = audioTracks[i4];
+          for (let i5 = 0; i5 < audioTracks.length; i5++) {
+            const track = audioTracks[i5];
             if (mediaAttributesIdentical(currentTrack.attrs, track.attrs, ["LANGUAGE"])) {
-              return i4;
+              return i5;
             }
           }
         }
@@ -20359,11 +20368,11 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
               const open = mediaSource.readyState === "open";
               try {
                 const sourceBuffers = mediaSource.sourceBuffers;
-                for (let i4 = sourceBuffers.length; i4--; ) {
+                for (let i5 = sourceBuffers.length; i5--; ) {
                   if (open) {
-                    sourceBuffers[i4].abort();
+                    sourceBuffers[i5].abort();
                   }
-                  mediaSource.removeSourceBuffer(sourceBuffers[i4]);
+                  mediaSource.removeSourceBuffer(sourceBuffers[i5]);
                 }
                 if (open) {
                   mediaSource.endOfStream();
@@ -21618,10 +21627,10 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
         };
         let maxLevelIndex = levels.length - 1;
         const squareSize = Math.max(width, height);
-        for (let i4 = 0; i4 < levels.length; i4 += 1) {
-          const level = levels[i4];
-          if ((level.width >= squareSize || level.height >= squareSize) && atGreatestBandwidth(level, levels[i4 + 1])) {
-            maxLevelIndex = i4;
+        for (let i5 = 0; i5 < levels.length; i5 += 1) {
+          const level = levels[i5];
+          if ((level.width >= squareSize || level.height >= squareSize) && atGreatestBandwidth(level, levels[i5 + 1])) {
+            maxLevelIndex = i5;
             break;
           }
         }
@@ -22019,10 +22028,10 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
           const {
             sn: sn2
           } = fragment;
-          for (let i4 = partList.length - 1; i4 >= 0; i4--) {
-            const p3 = partList[i4];
+          for (let i5 = partList.length - 1; i5 >= 0; i5--) {
+            const p3 = partList[i5];
             if (p3.index === index2 && p3.fragment.sn === sn2) {
-              return partList[i4 + 1];
+              return partList[i5 + 1];
             }
           }
         }
@@ -22335,8 +22344,8 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
             delete penalizedPathways[pathwayId];
           }
         });
-        for (let i4 = 0; i4 < pathwayPriority.length; i4++) {
-          const pathwayId = pathwayPriority[i4];
+        for (let i5 = 0; i5 < pathwayPriority.length; i5++) {
+          const pathwayId = pathwayPriority[i5];
           if (pathwayId in penalizedPathways) {
             continue;
           }
@@ -22366,9 +22375,9 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
       }
       getPathwayForGroupId(groupId, type, defaultPathway) {
         const levels = this.getLevelsForPathway(defaultPathway).concat(this.levels || []);
-        for (let i4 = 0; i4 < levels.length; i4++) {
-          if (type === PlaylistContextType.AUDIO_TRACK && levels[i4].hasAudioGroup(groupId) || type === PlaylistContextType.SUBTITLE_TRACK && levels[i4].hasSubtitleGroup(groupId)) {
-            return levels[i4].pathwayId;
+        for (let i5 = 0; i5 < levels.length; i5++) {
+          if (type === PlaylistContextType.AUDIO_TRACK && levels[i5].hasAudioGroup(groupId) || type === PlaylistContextType.SUBTITLE_TRACK && levels[i5].hasSubtitleGroup(groupId)) {
+            return levels[i5].pathwayId;
           }
         }
         return defaultPathway;
@@ -22414,13 +22423,13 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
               width: baseLevel.width
             });
             if (baseLevel.audioGroups) {
-              for (let i4 = 1; i4 < baseLevel.audioGroups.length; i4++) {
-                clonedLevel.addGroupId("audio", `${baseLevel.audioGroups[i4]}_clone_${cloneId}`);
+              for (let i5 = 1; i5 < baseLevel.audioGroups.length; i5++) {
+                clonedLevel.addGroupId("audio", `${baseLevel.audioGroups[i5]}_clone_${cloneId}`);
               }
             }
             if (baseLevel.subtitleGroups) {
-              for (let i4 = 1; i4 < baseLevel.subtitleGroups.length; i4++) {
-                clonedLevel.addGroupId("text", `${baseLevel.subtitleGroups[i4]}_clone_${cloneId}`);
+              for (let i5 = 1; i5 < baseLevel.subtitleGroups.length; i5++) {
+                clonedLevel.addGroupId("text", `${baseLevel.subtitleGroups[i5]}_clone_${cloneId}`);
               }
             }
             return clonedLevel;
@@ -22601,8 +22610,8 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
               mediaKeySessions
             } = this;
             let keySessionContextPromise = keyIdToKeySessionPromise[keyIdHex];
-            for (let i4 = 0; i4 < mediaKeySessions.length; i4++) {
-              const keyContext = mediaKeySessions[i4];
+            for (let i5 = 0; i5 < mediaKeySessions.length; i5++) {
+              const keyContext = mediaKeySessions[i5];
               const decryptdata = keyContext.decryptdata;
               if (!decryptdata.keyId) {
                 continue;
@@ -22695,7 +22704,7 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
       }
       attemptKeySystemAccess(keySystemsToAttempt) {
         const levels = this.hls.levels;
-        const uniqueCodec = (value, i4, a6) => !!value && a6.indexOf(value) === i4;
+        const uniqueCodec = (value, i5, a6) => !!value && a6.indexOf(value) === i5;
         const audioCodecs = levels.map((level) => level.audioCodec).filter(uniqueCodec);
         const videoCodecs = levels.map((level) => level.videoCodec).filter(uniqueCodec);
         if (audioCodecs.length + videoCodecs.length === 0) {
@@ -22858,8 +22867,8 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
         const {
           mediaKeySessions
         } = this;
-        for (let i4 = 0; i4 < mediaKeySessions.length; i4++) {
-          const status2 = getKeyStatus(decryptdata, mediaKeySessions[i4]);
+        for (let i5 = 0; i5 < mediaKeySessions.length; i5++) {
+          const status2 = getKeyStatus(decryptdata, mediaKeySessions[i5]);
           if (status2) {
             return status2;
           }
@@ -23255,9 +23264,9 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
         const headers = keyMessageXml.querySelectorAll("HttpHeader");
         if (headers.length > 0) {
           let header;
-          for (let i4 = 0, len = headers.length; i4 < len; i4++) {
+          for (let i5 = 0, len = headers.length; i5 < len; i5++) {
             var _header$querySelector, _header$querySelector2;
-            header = headers[i4];
+            header = headers[i5];
             const name = (_header$querySelector = header.querySelector("name")) == null ? void 0 : _header$querySelector.textContent;
             const value = (_header$querySelector2 = header.querySelector("value")) == null ? void 0 : _header$querySelector2.textContent;
             if (name && value) {
@@ -23649,11 +23658,11 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
           }
           let textTrack = null;
           const tracks = filterSubtitleTracks(this.media.textTracks);
-          for (let i4 = 0; i4 < tracks.length; i4++) {
-            if (tracks[i4].mode === "hidden") {
-              textTrack = tracks[i4];
-            } else if (tracks[i4].mode === "showing") {
-              textTrack = tracks[i4];
+          for (let i5 = 0; i5 < tracks.length; i5++) {
+            if (tracks[i5].mode === "hidden") {
+              textTrack = tracks[i5];
+            } else if (tracks[i5].mode === "showing") {
+              textTrack = tracks[i5];
               break;
             }
           }
@@ -23804,8 +23813,8 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
             if (this.selectDefaultTrack && !subtitleTracks.some((track) => track.default)) {
               this.selectDefaultTrack = false;
             }
-            subtitleTracks.forEach((track, i4) => {
-              track.id = i4;
+            subtitleTracks.forEach((track, i5) => {
+              track.id = i5;
             });
           } else if (!currentTrack && !this.tracksInGroup.length) {
             return;
@@ -23839,26 +23848,26 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
       findTrackId(currentTrack) {
         const tracks = this.tracksInGroup;
         const selectDefault = this.selectDefaultTrack;
-        for (let i4 = 0; i4 < tracks.length; i4++) {
-          const track = tracks[i4];
+        for (let i5 = 0; i5 < tracks.length; i5++) {
+          const track = tracks[i5];
           if (selectDefault && !track.default || !selectDefault && !currentTrack) {
             continue;
           }
           if (!currentTrack || matchesOption(track, currentTrack)) {
-            return i4;
+            return i5;
           }
         }
         if (currentTrack) {
-          for (let i4 = 0; i4 < tracks.length; i4++) {
-            const track = tracks[i4];
+          for (let i5 = 0; i5 < tracks.length; i5++) {
+            const track = tracks[i5];
             if (mediaAttributesIdentical(currentTrack.attrs, track.attrs, ["LANGUAGE", "ASSOC-LANGUAGE", "CHARACTERISTICS"])) {
-              return i4;
+              return i5;
             }
           }
-          for (let i4 = 0; i4 < tracks.length; i4++) {
-            const track = tracks[i4];
+          for (let i5 = 0; i5 < tracks.length; i5++) {
+            const track = tracks[i5];
             if (mediaAttributesIdentical(currentTrack.attrs, track.attrs, ["LANGUAGE"])) {
-              return i4;
+              return i5;
             }
           }
         }
@@ -23867,10 +23876,10 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
       findTrackForTextTrack(textTrack) {
         if (textTrack) {
           const tracks = this.tracksInGroup;
-          for (let i4 = 0; i4 < tracks.length; i4++) {
-            const track = tracks[i4];
+          for (let i5 = 0; i5 < tracks.length; i5++) {
+            const track = tracks[i5];
             if (subtitleTrackMatchesTextTrack(track, textTrack)) {
-              return i4;
+              return i5;
             }
           }
         }
@@ -24035,11 +24044,11 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
       }
     };
     ALIGNED_END_THRESHOLD_SECONDS = 0.025;
-    TimelineOccupancy = /* @__PURE__ */ function(TimelineOccupancy2) {
+    TimelineOccupancy = /* @__PURE__ */ (function(TimelineOccupancy2) {
       TimelineOccupancy2[TimelineOccupancy2["Point"] = 0] = "Point";
       TimelineOccupancy2[TimelineOccupancy2["Range"] = 1] = "Range";
       return TimelineOccupancy2;
-    }({});
+    })({});
     InterstitialEvent = class {
       constructor(dateRange, base) {
         this.base = void 0;
@@ -24550,13 +24559,13 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
       findItemIndexAtTime(timelinePos, timelineType) {
         const items = this.items;
         if (items) {
-          for (let i4 = 0; i4 < items.length; i4++) {
-            let timeRange = items[i4];
+          for (let i5 = 0; i5 < items.length; i5++) {
+            let timeRange = items[i5];
             if (timelineType && timelineType !== "primary") {
               timeRange = timeRange[timelineType];
             }
             if (timelinePos === timeRange.start || timelinePos > timeRange.start && timelinePos < timeRange.end) {
-              return i4;
+              return i5;
             }
           }
         }
@@ -24565,13 +24574,13 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
       findJumpRestrictedIndex(startIndex, endIndex) {
         const items = this.items;
         if (items) {
-          for (let i4 = startIndex; i4 <= endIndex; i4++) {
-            if (!items[i4]) {
+          for (let i5 = startIndex; i5 <= endIndex; i5++) {
+            if (!items[i5]) {
               break;
             }
-            const event = items[i4].event;
+            const event = items[i5].event;
             if (event != null && event.restrictions.jump && !event.appendInPlace) {
-              return i4;
+              return i5;
             }
           }
         }
@@ -24580,10 +24589,10 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
       findEventIndex(identifier) {
         const items = this.items;
         if (items) {
-          for (let i4 = items.length; i4--; ) {
+          for (let i5 = items.length; i5--; ) {
             var _items$i$event;
-            if (((_items$i$event = items[i4].event) == null ? void 0 : _items$i$event.identifier) === identifier) {
-              return i4;
+            if (((_items$i$event = items[i5].event) == null ? void 0 : _items$i$event.identifier) === identifier) {
+              return i5;
             }
           }
         }
@@ -24593,12 +24602,12 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
         const assetList = event.assetList;
         const length = assetList.length;
         if (length > 1) {
-          for (let i4 = 0; i4 < length; i4++) {
-            const asset = assetList[i4];
+          for (let i5 = 0; i5 < length; i5++) {
+            const asset = assetList[i5];
             if (!asset.error) {
               const timelineStart = asset.timelineStart;
-              if (timelinePos === timelineStart || timelinePos > timelineStart && (timelinePos < timelineStart + (asset.duration || 0) || i4 === length - 1)) {
-                return i4;
+              if (timelinePos === timelineStart || timelinePos > timelineStart && (timelinePos < timelineStart + (asset.duration || 0) || i5 === length - 1)) {
+                return i5;
               }
             }
           }
@@ -24667,8 +24676,8 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
         if (events.length || removedInterstitials.length || this.length < 2) {
           const currentItems = this.items;
           const updatedItems = this.parseSchedule(events, mediaSelection);
-          const updated = forceUpdate || removedInterstitials.length || (currentItems == null ? void 0 : currentItems.length) !== updatedItems.length || updatedItems.some((item, i4) => {
-            return Math.abs(item.playout.start - currentItems[i4].playout.start) > 5e-3 || Math.abs(item.playout.end - currentItems[i4].playout.end) > 5e-3;
+          const updated = forceUpdate || removedInterstitials.length || (currentItems == null ? void 0 : currentItems.length) !== updatedItems.length || updatedItems.some((item, i5) => {
+            return Math.abs(item.playout.start - currentItems[i5].playout.start) > 5e-3 || Math.abs(item.playout.end - currentItems[i5].playout.end) > 5e-3;
           });
           if (updated) {
             this.items = updatedItems;
@@ -24679,8 +24688,8 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
       parseDateRanges(dateRanges, baseData, enableAppendInPlace) {
         const interstitialEvents = [];
         const ids = Object.keys(dateRanges);
-        for (let i4 = 0; i4 < ids.length; i4++) {
-          const id = ids[i4];
+        for (let i5 = 0; i5 < ids.length; i5++) {
+          const id = ids[i5];
           const dateRange = dateRanges[id];
           if (dateRange.isInterstitial) {
             let interstitial = this.eventMap[id];
@@ -24708,10 +24717,10 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
           this.resolveOffsets(interstitialEvents, mediaSelection);
           let primaryPosition = 0;
           let integratedTime = 0;
-          interstitialEvents.forEach((interstitial, i4) => {
+          interstitialEvents.forEach((interstitial, i5) => {
             const preroll = interstitial.cue.pre;
             const postroll = interstitial.cue.post;
-            const previousEvent = interstitialEvents[i4 - 1] || null;
+            const previousEvent = interstitialEvents[i5 - 1] || null;
             const appendInPlace = interstitial.appendInPlace;
             const eventStart = postroll ? primaryDuration : interstitial.startOffset;
             const interstitialDuration = interstitial.duration;
@@ -24749,7 +24758,7 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
                   const _playoutStart = playoutDuration;
                   playoutDuration += segmentDuration;
                   const primarySegment = {
-                    previousEvent: interstitialEvents[i4 - 1] || null,
+                    previousEvent: interstitialEvents[i5 - 1] || null,
                     nextEvent: interstitial,
                     start: timelineStart,
                     end: timelineStart + segmentDuration,
@@ -24855,7 +24864,7 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
         const primaryDuration = details.live ? Infinity : details.edge;
         let cumulativeDuration = 0;
         let lastScheduledStart = -1;
-        interstitialEvents.forEach((interstitial, i4) => {
+        interstitialEvents.forEach((interstitial, i5) => {
           const preroll = interstitial.cue.pre;
           const postroll = interstitial.cue.post;
           const eventStart = preroll ? 0 : postroll ? primaryDuration : interstitial.startTime;
@@ -24876,11 +24885,11 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
               interstitial.appendInPlace = false;
             }
           }
-          if (!interstitial.appendInPlace && i4 + 1 < interstitialEvents.length) {
-            const timeBetween = interstitialEvents[i4 + 1].startTime - interstitialEvents[i4].resumeTime;
+          if (!interstitial.appendInPlace && i5 + 1 < interstitialEvents.length) {
+            const timeBetween = interstitialEvents[i5 + 1].startTime - interstitialEvents[i5].resumeTime;
             if (timeBetween < ABUTTING_THRESHOLD_SECONDS) {
-              interstitialEvents[i4 + 1].appendInPlace = false;
-              if (interstitialEvents[i4 + 1].appendInPlace) {
+              interstitialEvents[i5 + 1].appendInPlace = false;
+              if (interstitialEvents[i5 + 1].appendInPlace) {
                 this.warn(`Could not change append strategy for abutting event ${interstitial}`);
               }
             }
@@ -24926,8 +24935,8 @@ transfer tracks: ${stringify(transferredTracks, (key, value) => key === "initSeg
         let sumDuration = 0;
         let hasUnknownDuration = false;
         let hasErrors = false;
-        for (let i4 = 0; i4 < interstitial.assetList.length; i4++) {
-          const asset = interstitial.assetList[i4];
+        for (let i5 = 0; i5 < interstitial.assetList.length; i5++) {
+          const asset = interstitial.assetList[i5];
           const timelineStart = eventStart + sumDuration;
           asset.startOffset = sumDuration;
           asset.timelineStart = timelineStart;
@@ -25490,10 +25499,10 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
               } else {
                 const assetList = targetItem.event.assetList;
                 const eventTime = time - (targetItem[timelineType] || targetItem).start;
-                for (let i4 = assetList.length; i4--; ) {
-                  const asset = assetList[i4];
+                for (let i5 = assetList.length; i5--; ) {
+                  const asset = assetList[i5];
                   if (asset.duration && eventTime >= asset.startOffset && eventTime < asset.startOffset + asset.duration) {
-                    assetIndex = i4;
+                    assetIndex = i5;
                     break;
                   }
                 }
@@ -26231,8 +26240,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         }
         const interstitialEvents = this.schedule.events;
         if (this.bufferedPos < Number.MAX_VALUE && interstitialEvents) {
-          for (let i4 = 0; i4 < interstitialEvents.length; i4++) {
-            const interstitial = interstitialEvents[i4];
+          for (let i5 = 0; i5 < interstitialEvents.length; i5++) {
+            const interstitial = interstitialEvents[i5];
             if (interstitial.cue.post) {
               var _this$schedule$items2;
               const scheduleIndex = this.schedule.findEventIndex(interstitial.identifier);
@@ -26390,10 +26399,10 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
           if (!this.playbackDisabled) {
             if (isInterstitial) {
               const bufferIndex = schedule.findAssetIndex(item.event, this.bufferedPos);
-              item.event.assetList.forEach((asset, i4) => {
+              item.event.assetList.forEach((asset, i5) => {
                 const player = this.getAssetPlayer(asset.identifier);
                 if (player) {
-                  if (i4 === bufferIndex) {
+                  if (i5 === bufferIndex) {
                     player.loadSource();
                   }
                   player.resumeBuffering();
@@ -26493,11 +26502,11 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
             interstitial.assetListLoader = assetListLoader;
           }
         } else if (!playOnce && assetListLength) {
-          for (let i4 = assetListIndex; i4 < assetListLength; i4++) {
-            const _asset = interstitial.assetList[i4];
+          for (let i5 = assetListIndex; i5 < assetListLength; i5++) {
+            const _asset = interstitial.assetList[i5];
             const playerIndex = this.getAssetPlayerQueueIndex(_asset.identifier);
             if ((playerIndex === -1 || this.playerQueue[playerIndex].destroyed) && !_asset.error) {
-              this.createAssetPlayer(interstitial, _asset, i4);
+              this.createAssetPlayer(interstitial, _asset, i5);
             }
           }
           const asset = interstitial.assetList[assetListIndex];
@@ -26529,9 +26538,9 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
       // Interstitial Asset Player control
       getAssetPlayerQueueIndex(assetId) {
         const playerQueue = this.playerQueue;
-        for (let i4 = 0; i4 < playerQueue.length; i4++) {
-          if (assetId === playerQueue[i4].assetId) {
-            return i4;
+        for (let i5 = 0; i5 < playerQueue.length; i5++) {
+          if (assetId === playerQueue[i5].assetId) {
+            return i5;
           }
         }
         return -1;
@@ -26546,9 +26555,9 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
           primaryMedia
         } = this;
         if (primaryMedia) {
-          for (let i4 = 0; i4 < playerQueue.length; i4++) {
-            if (playerQueue[i4].media === primaryMedia) {
-              return playerQueue[i4];
+          for (let i5 = 0; i5 < playerQueue.length; i5++) {
+            if (playerQueue[i5].media === primaryMedia) {
+              return playerQueue[i5];
             }
           }
         }
@@ -26907,8 +26916,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         if (!interstitial.assetList.some((asset) => !asset.error)) {
           interstitial.error = error;
         } else {
-          for (let i4 = assetListIndex; i4 < interstitial.assetList.length; i4++) {
-            this.resetAssetPlayer(interstitial.assetList[i4].identifier);
+          for (let i5 = assetListIndex; i5 < interstitial.assetList.length; i5++) {
+            this.resetAssetPlayer(interstitial.assetList[i5].identifier);
           }
         }
         this.updateSchedule(true);
@@ -27109,9 +27118,9 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         }
         let timeRange;
         const fragStart = frag.start;
-        for (let i4 = 0; i4 < buffered.length; i4++) {
-          if (fragStart >= buffered[i4].start && fragStart <= buffered[i4].end) {
-            timeRange = buffered[i4];
+        for (let i5 = 0; i5 < buffered.length; i5++) {
+          if (fragStart >= buffered[i5].start && fragStart <= buffered[i5].end) {
+            timeRange = buffered[i5];
             break;
           }
         }
@@ -27143,16 +27152,16 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
           }
           data.endOffsetSubtitles = Math.max(0, endOffsetSubtitles);
           this.tracksBuffered.forEach((buffered) => {
-            for (let i4 = 0; i4 < buffered.length; ) {
-              if (buffered[i4].end <= endOffsetSubtitles) {
+            for (let i5 = 0; i5 < buffered.length; ) {
+              if (buffered[i5].end <= endOffsetSubtitles) {
                 buffered.shift();
                 continue;
-              } else if (buffered[i4].start < endOffsetSubtitles) {
-                buffered[i4].start = endOffsetSubtitles;
+              } else if (buffered[i5].start < endOffsetSubtitles) {
+                buffered[i5].start = endOffsetSubtitles;
               } else {
                 break;
               }
-              i4++;
+              i5++;
             }
           });
           this.fragmentTracker.removeFragmentsInRange(startOffset, endOffsetSubtitles, PlaylistLevelType.SUBTITLE);
@@ -27681,8 +27690,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
       }
       setStyles(styles2) {
         const attribs = ["foreground", "underline", "italics", "background", "flash"];
-        for (let i4 = 0; i4 < attribs.length; i4++) {
-          const style = attribs[i4];
+        for (let i5 = 0; i5 < attribs.length; i5++) {
+          const style = attribs[i5];
           if (styles2.hasOwnProperty(style)) {
             this[style] = styles2[style];
           }
@@ -27739,28 +27748,28 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         this.currPenState = new PenState();
         this.cueStartTime = null;
         this.logger = void 0;
-        for (let i4 = 0; i4 < NR_COLS; i4++) {
+        for (let i5 = 0; i5 < NR_COLS; i5++) {
           this.chars.push(new StyledUnicodeChar());
         }
         this.logger = logger2;
       }
       equals(other) {
-        for (let i4 = 0; i4 < NR_COLS; i4++) {
-          if (!this.chars[i4].equals(other.chars[i4])) {
+        for (let i5 = 0; i5 < NR_COLS; i5++) {
+          if (!this.chars[i5].equals(other.chars[i5])) {
             return false;
           }
         }
         return true;
       }
       copy(other) {
-        for (let i4 = 0; i4 < NR_COLS; i4++) {
-          this.chars[i4].copy(other.chars[i4]);
+        for (let i5 = 0; i5 < NR_COLS; i5++) {
+          this.chars[i5].copy(other.chars[i5]);
         }
       }
       isEmpty() {
         let empty = true;
-        for (let i4 = 0; i4 < NR_COLS; i4++) {
-          if (!this.chars[i4].isEmpty()) {
+        for (let i5 = 0; i5 < NR_COLS; i5++) {
+          if (!this.chars[i5].isEmpty()) {
             empty = false;
             break;
           }
@@ -27788,8 +27797,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
       moveCursor(relPos) {
         const newPos = this.pos + relPos;
         if (relPos > 1) {
-          for (let i4 = this.pos + 1; i4 < newPos + 1; i4++) {
-            this.chars[i4].setPenState(this.currPenState);
+          for (let i5 = this.pos + 1; i5 < newPos + 1; i5++) {
+            this.chars[i5].setPenState(this.currPenState);
           }
         }
         this.setCursor(newPos);
@@ -27814,9 +27823,9 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         this.moveCursor(1);
       }
       clearFromPos(startPos) {
-        let i4;
-        for (i4 = startPos; i4 < NR_COLS; i4++) {
-          this.chars[i4].reset();
+        let i5;
+        for (i5 = startPos; i5 < NR_COLS; i5++) {
+          this.chars[i5].reset();
         }
       }
       clear() {
@@ -27830,8 +27839,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
       getTextString() {
         const chars = [];
         let empty = true;
-        for (let i4 = 0; i4 < NR_COLS; i4++) {
-          const char = this.chars[i4].uchar;
+        for (let i5 = 0; i5 < NR_COLS; i5++) {
+          const char = this.chars[i5].uchar;
           if (char !== " ") {
             empty = false;
           }
@@ -27856,21 +27865,21 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         this.nrRollUpRows = null;
         this.lastOutputScreen = null;
         this.logger = void 0;
-        for (let i4 = 0; i4 < NR_ROWS; i4++) {
+        for (let i5 = 0; i5 < NR_ROWS; i5++) {
           this.rows.push(new Row(logger2));
         }
         this.logger = logger2;
       }
       reset() {
-        for (let i4 = 0; i4 < NR_ROWS; i4++) {
-          this.rows[i4].clear();
+        for (let i5 = 0; i5 < NR_ROWS; i5++) {
+          this.rows[i5].clear();
         }
         this.currRow = NR_ROWS - 1;
       }
       equals(other) {
         let equal = true;
-        for (let i4 = 0; i4 < NR_ROWS; i4++) {
-          if (!this.rows[i4].equals(other.rows[i4])) {
+        for (let i5 = 0; i5 < NR_ROWS; i5++) {
+          if (!this.rows[i5].equals(other.rows[i5])) {
             equal = false;
             break;
           }
@@ -27878,14 +27887,14 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         return equal;
       }
       copy(other) {
-        for (let i4 = 0; i4 < NR_ROWS; i4++) {
-          this.rows[i4].copy(other.rows[i4]);
+        for (let i5 = 0; i5 < NR_ROWS; i5++) {
+          this.rows[i5].copy(other.rows[i5]);
         }
       }
       isEmpty() {
         let empty = true;
-        for (let i4 = 0; i4 < NR_ROWS; i4++) {
-          if (!this.rows[i4].isEmpty()) {
+        for (let i5 = 0; i5 < NR_ROWS; i5++) {
+          if (!this.rows[i5].isEmpty()) {
             empty = false;
             break;
           }
@@ -27927,8 +27936,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
           newRow = this.nrRollUpRows - 1;
         }
         if (this.nrRollUpRows && this.currRow !== newRow) {
-          for (let i4 = 0; i4 < NR_ROWS; i4++) {
-            this.rows[i4].clear();
+          for (let i5 = 0; i5 < NR_ROWS; i5++) {
+            this.rows[i5].clear();
           }
           const topRowIndex = this.currRow + 1 - this.nrRollUpRows;
           const lastOutputScreen = this.lastOutputScreen;
@@ -27936,8 +27945,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
             const prevLineTime = lastOutputScreen.rows[topRowIndex].cueStartTime;
             const time = this.logger.time;
             if (prevLineTime !== null && time !== null && prevLineTime < time) {
-              for (let i4 = 0; i4 < this.nrRollUpRows; i4++) {
-                this.rows[newRow - this.nrRollUpRows + i4 + 1].copy(lastOutputScreen.rows[topRowIndex + i4]);
+              for (let i5 = 0; i5 < this.nrRollUpRows; i5++) {
+                this.rows[newRow - this.nrRollUpRows + i5 + 1].copy(lastOutputScreen.rows[topRowIndex + i5]);
               }
             }
           }
@@ -27991,10 +28000,10 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         const displayText = [];
         let text = "";
         let rowNr = -1;
-        for (let i4 = 0; i4 < NR_ROWS; i4++) {
-          const rowText = this.rows[i4].getTextString();
+        for (let i5 = 0; i5 < NR_ROWS; i5++) {
+          const rowText = this.rows[i5].getTextString();
           if (rowText) {
-            rowNr = i4 + 1;
+            rowNr = i5 + 1;
             if (asOneRow) {
               displayText.push("Row " + rowNr + ": '" + rowText + "'");
             } else {
@@ -28083,8 +28092,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         this.mode = newMode;
       }
       insertChars(chars) {
-        for (let i4 = 0; i4 < chars.length; i4++) {
-          this.writeScreen.insertChar(chars[i4]);
+        for (let i5 = 0; i5 < chars.length; i5++) {
+          this.writeScreen.insertChar(chars[i5]);
         }
         const screen = this.writeScreen === this.displayedMemory ? "DISP" : "NON_DISP";
         this.logger.log(2, () => screen + ": " + this.writeScreen.getDisplayText(true));
@@ -28236,15 +28245,15 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
        */
       addData(time, byteList) {
         this.logger.time = time;
-        for (let i4 = 0; i4 < byteList.length; i4 += 2) {
-          const a6 = byteList[i4] & 127;
-          const b5 = byteList[i4 + 1] & 127;
+        for (let i5 = 0; i5 < byteList.length; i5 += 2) {
+          const a6 = byteList[i5] & 127;
+          const b5 = byteList[i5 + 1] & 127;
           let cmdFound = false;
           let charsFound = null;
           if (a6 === 0 && b5 === 0) {
             continue;
           } else {
-            this.logger.log(3, () => "[" + numArrayToHexArray([byteList[i4], byteList[i4 + 1]]) + "] -> (" + numArrayToHexArray([a6, b5]) + ")");
+            this.logger.log(3, () => "[" + numArrayToHexArray([byteList[i5], byteList[i5 + 1]]) + "] -> (" + numArrayToHexArray([a6, b5]) + ")");
           }
           const cmdHistory = this.cmdHistory;
           const isControlCode = a6 >= 16 && a6 <= 31;
@@ -28281,7 +28290,7 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
             }
           }
           if (!cmdFound && !charsFound) {
-            this.logger.log(2, () => "Couldn't parse cleaned data " + numArrayToHexArray([a6, b5]) + " orig: " + numArrayToHexArray([byteList[i4], byteList[i4 + 1]]));
+            this.logger.log(2, () => "Couldn't parse cleaned data " + numArrayToHexArray([a6, b5]) + " orig: " + numArrayToHexArray([byteList[i5], byteList[i5 + 1]]));
           }
         }
       }
@@ -28485,8 +28494,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
        * Reset state of parser and its channels.
        */
       reset() {
-        for (let i4 = 0; i4 < Object.keys(this.channels).length; i4++) {
-          const channel = this.channels[i4];
+        for (let i5 = 0; i5 < Object.keys(this.channels).length; i5++) {
+          const channel = this.channels[i5];
           if (channel) {
             channel.reset();
           }
@@ -28497,15 +28506,15 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
        * Trigger the generation of a cue, and the start of a new one if displayScreens are not empty.
        */
       cueSplitAtTime(t3) {
-        for (let i4 = 0; i4 < this.channels.length; i4++) {
-          const channel = this.channels[i4];
+        for (let i5 = 0; i5 < this.channels.length; i5++) {
+          const channel = this.channels[i5];
           if (channel) {
             channel.cueSplitAtTime(t3);
           }
         }
       }
     };
-    VTTCue = function() {
+    VTTCue = (function() {
       if (optionalSelf != null && optionalSelf.VTTCue) {
         return self.VTTCue;
       }
@@ -28531,9 +28540,9 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         return isAllowedValue(AllowedAlignments, value);
       }
       function extend22(obj, ...rest) {
-        let i4 = 1;
-        for (; i4 < arguments.length; i4++) {
-          const cobj = arguments[i4];
+        let i5 = 1;
+        for (; i5 < arguments.length; i5++) {
+          const cobj = arguments[i5];
           for (const p3 in cobj) {
             obj[p3] = cobj[p3];
           }
@@ -28722,7 +28731,7 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         return WebVTT.convertCueToDOMTree(self, this.text);
       };
       return VTTCue2;
-    }();
+    })();
     StringDecoder = class {
       decode(data, options) {
         if (!data) {
@@ -29108,8 +29117,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
       }
       addCues(trackName, startTime, endTime, screen, cueRanges) {
         let merged = false;
-        for (let i4 = cueRanges.length; i4--; ) {
-          const cueRange = cueRanges[i4];
+        for (let i5 = cueRanges.length; i5--; ) {
+          const cueRange = cueRanges[i5];
           const overlap = intersection(cueRange[0], cueRange[1], startTime, endTime);
           if (overlap >= 0) {
             cueRange[0] = Math.min(cueRange[0], startTime);
@@ -29173,8 +29182,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
           media
         } = this;
         if (media) {
-          for (let i4 = 0; i4 < media.textTracks.length; i4++) {
-            const textTrack = media.textTracks[i4];
+          for (let i5 = 0; i5 < media.textTracks.length; i5++) {
+            const textTrack = media.textTracks[i5];
             if (canReuseVttTextTrack(textTrack, {
               name: label,
               lang: language,
@@ -29295,8 +29304,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         }
         const textTracks = media.textTracks;
         if (textTracks) {
-          for (let i4 = 0; i4 < textTracks.length; i4++) {
-            clearCurrentCues(textTracks[i4]);
+          for (let i5 = 0; i5 < textTracks.length; i5++) {
+            clearCurrentCues(textTracks[i5]);
           }
         }
       }
@@ -29318,10 +29327,10 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
               let textTrack;
               if (inUseTracks) {
                 let inUseTrack = null;
-                for (let i4 = 0; i4 < inUseTracks.length; i4++) {
-                  if (inUseTracks[i4] && canReuseVttTextTrack(inUseTracks[i4], track)) {
-                    inUseTrack = inUseTracks[i4];
-                    inUseTracks[i4] = null;
+                for (let i5 = 0; i5 < inUseTracks.length; i5++) {
+                  if (inUseTracks[i5] && canReuseVttTextTrack(inUseTracks[i5], track)) {
+                    inUseTrack = inUseTracks[i5];
+                    inUseTracks[i5] = null;
                     break;
                   }
                 }
@@ -29559,15 +29568,15 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         if (frag.type === PlaylistLevelType.MAIN && this.closedCaptionsForLevel(frag) === "NONE") {
           return;
         }
-        for (let i4 = 0; i4 < samples.length; i4++) {
-          const ccBytes = samples[i4].bytes;
+        for (let i5 = 0; i5 < samples.length; i5++) {
+          const ccBytes = samples[i5].bytes;
           if (ccBytes) {
             if (!this.cea608Parser1) {
               this.initCea608Parsers();
             }
             const ccdatas = this.extractCea608Data(ccBytes);
-            this.cea608Parser1.addData(samples[i4].pts, ccdatas[0]);
-            this.cea608Parser2.addData(samples[i4].pts, ccdatas[1]);
+            this.cea608Parser1.addData(samples[i5].pts, ccdatas[0]);
+            this.cea608Parser2.addData(samples[i5].pts, ccdatas[1]);
           }
         }
       }
@@ -30972,8 +30981,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         if (!this.media) {
           return;
         }
-        for (let i4 = 0; i4 < textTracks.length; i4++) {
-          const textTrack = textTracks[i4];
+        for (let i5 = 0; i5 < textTracks.length; i5++) {
+          const textTrack = textTracks[i5];
           if (textTrack.kind === "metadata" && textTrack.label === "id3") {
             sendAddTrackEvent(textTrack, this.media);
             return textTrack;
@@ -31002,14 +31011,14 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         if (!Cue) {
           return;
         }
-        for (let i4 = 0; i4 < samples.length; i4++) {
-          const type = samples[i4].type;
+        for (let i5 = 0; i5 < samples.length; i5++) {
+          const type = samples[i5].type;
           if (type === MetadataSchema.emsg && !enableEmsgMetadataCues || !enableID3MetadataCues) {
             continue;
           }
-          const frames = getId3Frames(samples[i4].data);
-          const startTime = samples[i4].pts;
-          let endTime = startTime + samples[i4].duration;
+          const frames = getId3Frames(samples[i5].data);
+          const startTime = samples[i5].pts;
+          let endTime = startTime + samples[i5].duration;
           if (endTime > MAX_CUE_ENDTIME) {
             endTime = MAX_CUE_ENDTIME;
           }
@@ -31033,8 +31042,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         var _this$id3Track;
         const cues = (_this$id3Track = this.id3Track) == null ? void 0 : _this$id3Track.cues;
         if (cues) {
-          for (let i4 = cues.length; i4--; ) {
-            const cue = cues[i4];
+          for (let i5 = cues.length; i5--; ) {
+            const cue = cues[i5];
             if (cue.type === type && cue.startTime < startTime && cue.endTime === MAX_CUE_ENDTIME) {
               cue.endTime = startTime;
             }
@@ -31131,9 +31140,9 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
           var _id3Track$cues;
           if ((_id3Track$cues = id3Track.cues) != null && _id3Track$cues.length) {
             const idsToRemove = Object.keys(dateRangeCuesAppended).filter((id) => !ids.includes(id));
-            for (let i4 = idsToRemove.length; i4--; ) {
+            for (let i5 = idsToRemove.length; i5--; ) {
               var _dateRangeCuesAppende;
-              const id = idsToRemove[i4];
+              const id = idsToRemove[i5];
               const cues = (_dateRangeCuesAppende = dateRangeCuesAppended[id]) == null ? void 0 : _dateRangeCuesAppende.cues;
               delete dateRangeCuesAppended[id];
               if (cues) {
@@ -31158,8 +31167,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
           return;
         }
         this.id3Track || (this.id3Track = this.createTrack(this.media));
-        for (let i4 = 0; i4 < ids.length; i4++) {
-          const id = ids[i4];
+        for (let i5 = 0; i5 < ids.length; i5++) {
+          const id = ids[i5];
           const dateRange = dateRanges[id];
           const startTime = dateRange.startTime;
           const appendedDateRangeCues = dateRangeCuesAppended[id];
@@ -31679,19 +31688,19 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         if (this.steering) {
           levels = this.steering.filterParsedLevels(levels);
           if (levels.length !== unsortedLevels.length) {
-            for (let i4 = 0; i4 < unsortedLevels.length; i4++) {
-              if (unsortedLevels[i4].pathwayId === levels[0].pathwayId) {
-                firstLevelInPlaylist = unsortedLevels[i4];
+            for (let i5 = 0; i5 < unsortedLevels.length; i5++) {
+              if (unsortedLevels[i5].pathwayId === levels[0].pathwayId) {
+                firstLevelInPlaylist = unsortedLevels[i5];
                 break;
               }
             }
           }
         }
         this._levels = levels;
-        for (let i4 = 0; i4 < levels.length; i4++) {
-          if (levels[i4] === firstLevelInPlaylist) {
+        for (let i5 = 0; i5 < levels.length; i5++) {
+          if (levels[i5] === firstLevelInPlaylist) {
             var _this$hls$userConfig;
-            this._firstLevel = i4;
+            this._firstLevel = i5;
             const firstLevelBitrate = firstLevelInPlaylist.bitrate;
             const bandwidthEstimate = this.hls.bandwidthEstimate;
             this.log(`manifest loaded, ${levels.length} level(s) found, first bitrate: ${firstLevelBitrate}`);
@@ -32385,8 +32394,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
       onManifestParsed(event, data) {
         let aac = false;
         let heaac = false;
-        for (let i4 = 0; i4 < data.levels.length; i4++) {
-          const codec = data.levels[i4].audioCodec;
+        for (let i5 = 0; i5 < data.levels.length; i5++) {
+          const codec = data.levels[i5].audioCodec;
           if (codec) {
             aac = aac || codec.indexOf("mp4a.40.2") !== -1;
             heaac = heaac || codec.indexOf("mp4a.40.5") !== -1;
@@ -33227,9 +33236,9 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
       loadClear(loadingFrag, encryptedFragments, startFragRequested) {
         if (this.emeController && this.config.emeEnabled && !this.emeController.getSelectedKeySystemFormats().length) {
           if (encryptedFragments.length) {
-            for (let i4 = 0, l3 = encryptedFragments.length; i4 < l3; i4++) {
-              const frag = encryptedFragments[i4];
-              if (loadingFrag.cc <= frag.cc && (!isMediaFragment(loadingFrag) || !isMediaFragment(frag) || loadingFrag.sn < frag.sn) || !startFragRequested && i4 == l3 - 1) {
+            for (let i5 = 0, l3 = encryptedFragments.length; i5 < l3; i5++) {
+              const frag = encryptedFragments[i5];
+              if (loadingFrag.cc <= frag.cc && (!isMediaFragment(loadingFrag) || !isMediaFragment(frag) || loadingFrag.sn < frag.sn) || !startFragRequested && i5 == l3 - 1) {
                 return this.emeController.selectKeySystemFormat(frag).then((keySystemFormat) => {
                   if (!this.emeController) {
                     return;
@@ -33715,16 +33724,16 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
               audioCodec,
               videoCodec
             } = levelParsed;
-            for (let i4 = unknownCodecs.length; i4--; ) {
-              const unknownCodec = unknownCodecs[i4];
+            for (let i5 = unknownCodecs.length; i5--; ) {
+              const unknownCodec = unknownCodecs[i5];
               if (areCodecsMediaSourceSupported(unknownCodec, "audio", preferManagedMediaSource)) {
                 levelParsed.audioCodec = audioCodec = audioCodec ? `${audioCodec},${unknownCodec}` : unknownCodec;
                 sampleEntryCodesISO.audio[audioCodec.substring(0, 4)] = 2;
-                unknownCodecs.splice(i4, 1);
+                unknownCodecs.splice(i5, 1);
               } else if (areCodecsMediaSourceSupported(unknownCodec, "video", preferManagedMediaSource)) {
                 levelParsed.videoCodec = videoCodec = videoCodec ? `${videoCodec},${unknownCodec}` : unknownCodec;
                 sampleEntryCodesISO.video[videoCodec.substring(0, 4)] = 2;
-                unknownCodecs.splice(i4, 1);
+                unknownCodecs.splice(i5, 1);
               }
             }
           }
@@ -34300,8 +34309,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         this.logger.log(`startLoad(${startPosition + (skipSeekToStartPosition ? ", <skip seek to start>" : "")})`);
         this.started = true;
         this.resumeBuffering();
-        for (let i4 = 0; i4 < this.networkControllers.length; i4++) {
-          this.networkControllers[i4].startLoad(startPosition, skipSeekToStartPosition);
+        for (let i5 = 0; i5 < this.networkControllers.length; i5++) {
+          this.networkControllers[i5].startLoad(startPosition, skipSeekToStartPosition);
           if (!this.started || !this.networkControllers) {
             break;
           }
@@ -34313,8 +34322,8 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
       stopLoad() {
         this.logger.log("stopLoad");
         this.started = false;
-        for (let i4 = 0; i4 < this.networkControllers.length; i4++) {
-          this.networkControllers[i4].stopLoad();
+        for (let i5 = 0; i5 < this.networkControllers.length; i5++) {
+          this.networkControllers[i5].stopLoad();
           if (this.started || !this.networkControllers) {
             break;
           }
@@ -34637,9 +34646,9 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
         } = this;
         if (!levels) return 0;
         const len = levels.length;
-        for (let i4 = 0; i4 < len; i4++) {
-          if (levels[i4].maxBitrate >= minAutoBitrate) {
-            return i4;
+        for (let i5 = 0; i5 < len; i5++) {
+          if (levels[i5].maxBitrate >= minAutoBitrate) {
+            return i5;
           }
         }
         return 0;
@@ -34660,10 +34669,10 @@ Schedule: ${scheduleItems.map((seg) => segmentToString(seg))} pos: ${this.timeli
           maxAutoLevel = autoLevelCapping;
         }
         if (maxHdcpLevel) {
-          for (let i4 = maxAutoLevel; i4--; ) {
-            const hdcpLevel = levels[i4].attrs["HDCP-LEVEL"];
+          for (let i5 = maxAutoLevel; i5--; ) {
+            const hdcpLevel = levels[i5].attrs["HDCP-LEVEL"];
             if (hdcpLevel && hdcpLevel <= maxHdcpLevel) {
-              return i4;
+              return i5;
             }
           }
         }
@@ -34971,8 +34980,8 @@ var require_use_sync_external_store_shim_production = __commonJS({
   "node_modules/use-sync-external-store/cjs/use-sync-external-store-shim.production.js"(exports) {
     "use strict";
     var React142 = __require("react");
-    function is2(x2, y2) {
-      return x2 === y2 && (0 !== x2 || 1 / x2 === 1 / y2) || x2 !== x2 && y2 !== y2;
+    function is2(x3, y2) {
+      return x3 === y2 && (0 !== x3 || 1 / x3 === 1 / y2) || x3 !== x3 && y2 !== y2;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is2;
     var useState60 = React142.useState;
@@ -35037,8 +35046,8 @@ var require_with_selector_production = __commonJS({
     "use strict";
     var React142 = __require("react");
     var shim = require_shim();
-    function is2(x2, y2) {
-      return x2 === y2 && (0 !== x2 || 1 / x2 === 1 / y2) || x2 !== x2 && y2 !== y2;
+    function is2(x3, y2) {
+      return x3 === y2 && (0 !== x3 || 1 / x3 === 1 / y2) || x3 !== x3 && y2 !== y2;
     }
     var objectIs = "function" === typeof Object.is ? Object.is : is2;
     var useSyncExternalStore = shim.useSyncExternalStore;
@@ -35137,11 +35146,11 @@ __export(vision_bundle_exports, {
 });
 function e2(e3, n3) {
   t: {
-    for (var r3 = ["CLOSURE_FLAGS"], i4 = t2, s3 = 0; s3 < r3.length; s3++) if (null == (i4 = i4[r3[s3]])) {
+    for (var r3 = ["CLOSURE_FLAGS"], i5 = t2, s3 = 0; s3 < r3.length; s3++) if (null == (i5 = i5[r3[s3]])) {
       r3 = null;
       break t;
     }
-    r3 = i4;
+    r3 = i5;
   }
   return null != (e3 = r3 && r3[e3]) ? e3 : n3;
 }
@@ -35156,20 +35165,20 @@ function c2(t3) {
   else {
     let n3 = 0;
     const r3 = new Uint8Array(3 * t3.length);
-    for (let i4 = 0; i4 < t3.length; i4++) {
-      var e3 = t3.charCodeAt(i4);
+    for (let i5 = 0; i5 < t3.length; i5++) {
+      var e3 = t3.charCodeAt(i5);
       if (e3 < 128) r3[n3++] = e3;
       else {
         if (e3 < 2048) r3[n3++] = e3 >> 6 | 192;
         else {
           if (e3 >= 55296 && e3 <= 57343) {
-            if (e3 <= 56319 && i4 < t3.length) {
-              const s3 = t3.charCodeAt(++i4);
+            if (e3 <= 56319 && i5 < t3.length) {
+              const s3 = t3.charCodeAt(++i5);
               if (s3 >= 56320 && s3 <= 57343) {
                 e3 = 1024 * (e3 - 55296) + s3 - 56320 + 65536, r3[n3++] = e3 >> 18 | 240, r3[n3++] = e3 >> 12 & 63 | 128, r3[n3++] = e3 >> 6 & 63 | 128, r3[n3++] = 63 & e3 | 128;
                 continue;
               }
-              i4--;
+              i5--;
             }
             e3 = 65533;
           }
@@ -35183,7 +35192,7 @@ function c2(t3) {
   return t3;
 }
 function g(t3) {
-  return !!l2 && (!!u && u.brands.some(({ brand: e3 }) => e3 && -1 != e3.indexOf(t3)));
+  return !!l2 && (!!u && u.brands.some((({ brand: e3 }) => e3 && -1 != e3.indexOf(t3))));
 }
 function m(e3) {
   var n3;
@@ -35201,25 +35210,25 @@ function v5(t3) {
 function A(t3) {
   var e3 = t3.length, n3 = 3 * e3 / 4;
   n3 % 3 ? n3 = Math.floor(n3) : -1 != "=.".indexOf(t3[e3 - 1]) && (n3 = -1 != "=.".indexOf(t3[e3 - 2]) ? n3 - 2 : n3 - 1);
-  var r3 = new Uint8Array(n3), i4 = 0;
-  return function(t4, e4) {
+  var r3 = new Uint8Array(n3), i5 = 0;
+  return (function(t4, e4) {
     function n4(e5) {
       for (; r4 < t4.length; ) {
-        var n5 = t4.charAt(r4++), i6 = T[n5];
-        if (null != i6) return i6;
+        var n5 = t4.charAt(r4++), i7 = T[n5];
+        if (null != i7) return i7;
         if (!/^[\s\xa0]*$/.test(n5)) throw Error("Unknown base64 encoding at char: " + n5);
       }
       return e5;
     }
     b();
     for (var r4 = 0; ; ) {
-      var i5 = n4(-1), s3 = n4(0), o3 = n4(64), a6 = n4(64);
-      if (64 === a6 && -1 === i5) break;
-      e4(i5 << 2 | s3 >> 4), 64 != o3 && (e4(s3 << 4 & 240 | o3 >> 2), 64 != a6 && e4(o3 << 6 & 192 | a6));
+      var i6 = n4(-1), s3 = n4(0), o3 = n4(64), a6 = n4(64);
+      if (64 === a6 && -1 === i6) break;
+      e4(i6 << 2 | s3 >> 4), 64 != o3 && (e4(s3 << 4 & 240 | o3 >> 2), 64 != a6 && e4(o3 << 6 & 192 | a6));
     }
-  }(t3, function(t4) {
-    r3[i4++] = t4;
-  }), i4 !== n3 ? r3.subarray(0, i4) : r3;
+  })(t3, (function(t4) {
+    r3[i5++] = t4;
+  })), i5 !== n3 ? r3.subarray(0, i5) : r3;
 }
 function b() {
   if (!T) {
@@ -35227,22 +35236,22 @@ function b() {
     for (var t3 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".split(""), e3 = ["+/=", "+/", "-_=", "-_.", "-_"], n3 = 0; n3 < 5; n3++) {
       var r3 = t3.concat(e3[n3].split(""));
       w[n3] = r3;
-      for (var i4 = 0; i4 < r3.length; i4++) {
-        var s3 = r3[i4];
-        void 0 === T[s3] && (T[s3] = i4);
+      for (var i5 = 0; i5 < r3.length; i5++) {
+        var s3 = r3[i5];
+        void 0 === T[s3] && (T[s3] = i5);
       }
     }
   }
 }
-function x(t3) {
+function x2(t3) {
   if (!S) {
     var e3;
     void 0 === e3 && (e3 = 0), b(), e3 = w[e3];
     var n3 = Array(Math.floor(t3.length / 3)), r3 = e3[64] || "";
     let h2 = 0, c5 = 0;
     for (; h2 < t3.length - 2; h2 += 3) {
-      var i4 = t3[h2], s3 = t3[h2 + 1], o3 = t3[h2 + 2], a6 = e3[i4 >> 2];
-      i4 = e3[(3 & i4) << 4 | s3 >> 4], s3 = e3[(15 & s3) << 2 | o3 >> 6], o3 = e3[63 & o3], n3[c5++] = a6 + i4 + s3 + o3;
+      var i5 = t3[h2], s3 = t3[h2 + 1], o3 = t3[h2 + 2], a6 = e3[i5 >> 2];
+      i5 = e3[(3 & i5) << 4 | s3 >> 4], s3 = e3[(15 & s3) << 2 | o3 >> 6], o3 = e3[63 & o3], n3[c5++] = a6 + i5 + s3 + o3;
     }
     switch (a6 = 0, o3 = r3, t3.length - h2) {
       case 2:
@@ -35284,11 +35293,11 @@ function B(t3, e3) {
 }
 function j() {
   const e3 = Error();
-  B(e3, "incident"), function(e4) {
-    t2.setTimeout(() => {
+  B(e3, "incident"), (function(e4) {
+    t2.setTimeout((() => {
       throw e4;
-    }, 0);
-  }(e3);
+    }), 0);
+  })(e3);
 }
 function V(t3) {
   return B(t3 = Error(t3), "warning"), t3;
@@ -35300,7 +35309,7 @@ function H(t3) {
   return Array.prototype.slice.call(t3);
 }
 function z(t3) {
-  return "function" == typeof Symbol && "symbol" == typeof Symbol() ? Symbol() : t3;
+  return "function" == typeof Symbol && "symbol" == typeof /* @__PURE__ */ Symbol() ? /* @__PURE__ */ Symbol() : t3;
 }
 function rt(t3) {
   return Z(t3, 34), t3;
@@ -35344,9 +35353,9 @@ function Ft(t3, e3) {
   if (t3.length > e3.length) return false;
   if (t3.length < e3.length || t3 === e3) return true;
   for (let n3 = 0; n3 < t3.length; n3++) {
-    const r3 = t3[n3], i4 = e3[n3];
-    if (r3 > i4) return false;
-    if (r3 < i4) return true;
+    const r3 = t3[n3], i5 = e3[n3];
+    if (r3 > i5) return false;
+    if (r3 < i5) return true;
   }
 }
 function Ct(t3) {
@@ -35386,8 +35395,8 @@ function Vt(t3) {
     const e3 = +("-" === t3[0]);
     Ot = Pt = 0;
     const n3 = t3.length;
-    for (let r3 = e3, i4 = (n3 - e3) % 6 + e3; i4 <= n3; r3 = i4, i4 += 6) {
-      const e4 = Number(t3.slice(r3, i4));
+    for (let r3 = e3, i5 = (n3 - e3) % 6 + e3; i5 <= n3; r3 = i5, i5 += 6) {
+      const e4 = Number(t3.slice(r3, i5));
       Ot *= 1e6, Pt = 1e6 * Pt + e4, Pt >= 4294967296 && (Ot += Math.trunc(Pt / 4294967296), Ot >>>= 0, Pt >>>= 0);
     }
     if (e3) {
@@ -35457,14 +35466,14 @@ function te(t3) {
   if ("bigint" === e3) return String(BigInt.asUintN(64, t3));
   if (Kt(t3)) {
     if ("string" === e3) return e3 = Math.trunc(Number(t3)), Number.isSafeInteger(e3) && e3 >= 0 ? t3 = String(e3) : (-1 !== (e3 = t3.indexOf(".")) && (t3 = t3.substring(0, e3)), qt2(t3) || (Vt(t3), t3 = Gt(Pt, Ot))), t3;
-    if ("number" === e3) return (t3 = Math.trunc(t3)) >= 0 && Number.isSafeInteger(t3) ? t3 : function(t4) {
+    if ("number" === e3) return (t3 = Math.trunc(t3)) >= 0 && Number.isSafeInteger(t3) ? t3 : (function(t4) {
       if (t4 < 0) {
         Nt(t4);
         const e4 = Gt(Pt, Ot);
         return t4 = Number(e4), Number.isSafeInteger(t4) ? t4 : e4;
       }
       return qt2(String(t4)) ? t4 : (Nt(t4), Dt(Pt, Ot));
-    }(t3);
+    })(t3);
   }
 }
 function ee(t3) {
@@ -35481,8 +35490,8 @@ function re(t3) {
 function ie(t3, e3, n3, r3) {
   if (null != t3 && "object" == typeof t3 && t3.Y === at) return t3;
   if (!Array.isArray(t3)) return n3 ? 2 & r3 ? (t3 = e3[Y]) ? e3 = t3 : (rt((t3 = new e3()).u), e3 = e3[Y] = t3) : e3 = new e3() : e3 = void 0, e3;
-  let i4 = n3 = tt(t3);
-  return 0 === i4 && (i4 |= 32 & r3), i4 |= 2 & r3, i4 !== n3 && nt(t3, i4), new e3(t3);
+  let i5 = n3 = tt(t3);
+  return 0 === i5 && (i5 |= 32 & r3), i5 |= 2 & r3, i5 !== n3 && nt(t3, i5), new e3(t3);
 }
 function se(t3, e3, n3) {
   if (e3) t: {
@@ -35507,15 +35516,15 @@ function se(t3, e3, n3) {
 function oe(t3) {
   if (void 0 === ce && (ce = "function" == typeof Proxy ? ye(Proxy) : null), !ce || !me()) return t3;
   let e3 = ae?.get(t3);
-  return e3 || (Math.random() > 0.01 ? t3 : (function(t4) {
+  return e3 || (Math.random() > 0.01 ? t3 : ((function(t4) {
     if (void 0 === le) {
       const t5 = new ce([], {});
       le = 1 === Array.prototype.concat.call([], t5).length;
     }
     le && "function" == typeof Symbol && Symbol.isConcatSpreadable && (t4[Symbol.isConcatSpreadable] = true);
-  }(t3), e3 = new ce(t3, { set: (t4, e4, n3) => (j(), t4[e4] = n3, true) }), function(t4, e4) {
+  })(t3), e3 = new ce(t3, { set: (t4, e4, n3) => (j(), t4[e4] = n3, true) }), (function(t4, e4) {
     (ae ||= new ue()).set(t4, e4), (he ||= new ue()).set(e4, t4);
-  }(t3, e3), e3));
+  })(t3, e3), e3));
 }
 function me() {
   return void 0 === ue && (ue = "function" == typeof WeakMap ? ye(WeakMap) : null), ue;
@@ -35534,16 +35543,16 @@ function _e(t3, e3, n3) {
     } else if (Math.random() > 0.01) return;
     var r3 = t3.length;
     n3 = { length: r3 };
-    for (var i4 = 0; i4 < Math.min(r3, 10); i4++) {
-      if (r3 <= 10) var s3 = i4;
+    for (var i5 = 0; i5 < Math.min(r3, 10); i5++) {
+      if (r3 <= 10) var s3 = i5;
       else {
         s3 = r3 / 10;
-        const t4 = Math.floor(i4 * s3);
-        s3 = t4 + Math.floor(Math.random() * (Math.floor((i4 + 1) * s3) - t4));
+        const t4 = Math.floor(i5 * s3);
+        s3 = t4 + Math.floor(Math.random() * (Math.floor((i5 + 1) * s3) - t4));
       }
       n3[s3] = t3[s3];
     }
-    Ee(t3, n3) ? ((i4 = (r3 = fe ||= new ue()).get(e3)) || (i4 = new ue(), r3.set(e3, i4)), i4.set(t3, n3)) : (j(), Te(t3, e3));
+    Ee(t3, n3) ? ((i5 = (r3 = fe ||= new ue()).get(e3)) || (i5 = new ue(), r3.set(e3, i5)), i5.set(t3, n3)) : (j(), Te(t3, e3));
   }
 }
 function ve(t3, e3) {
@@ -35552,8 +35561,8 @@ function ve(t3, e3) {
 }
 function Ee(t3, e3) {
   if (t3.length !== e3.length) return false;
-  for (const i4 in e3) {
-    var n3, r3 = Number(i4);
+  for (const i5 in e3) {
+    var n3, r3 = Number(i5);
     if ((n3 = Number.isInteger(r3)) && (n3 = t3[r3], r3 = e3[r3], n3 = !(Number.isNaN(n3) ? Number.isNaN(r3) : n3 === r3)), n3) return false;
   }
   return true;
@@ -35587,9 +35596,9 @@ function be(t3, e3, n3) {
     if (64 & r3) return t3;
     if (r3 |= 64, n3 && (r3 |= 512, n3 !== t3[0])) throw Error("mid");
     t: {
-      const i4 = (n3 = t3).length;
-      if (i4) {
-        const t4 = i4 - 1;
+      const i5 = (n3 = t3).length;
+      if (i5) {
+        const t4 = i5 - 1;
         if (ut(n3[t4])) {
           if ((e3 = t4 - (+!!(512 & (r3 |= 256)) - 1)) >= 1024) throw Error("pvtlmt");
           r3 = -33521665 & r3 | (1023 & e3) << 15;
@@ -35597,7 +35606,7 @@ function be(t3, e3, n3) {
         }
       }
       if (e3) {
-        if ((e3 = Math.max(e3, i4 - (+!!(512 & r3) - 1))) > 1024) throw Error("spvt");
+        if ((e3 = Math.max(e3, i5 - (+!!(512 & r3) - 1))) > 1024) throw Error("spvt");
         r3 = -33521665 & r3 | (1023 & e3) << 15;
       }
     }
@@ -35610,8 +35619,8 @@ function Re(t3) {
 function Fe(t3) {
   if (2 & t3.M) throw Error("Cannot mutate an immutable Map");
 }
-function Ie(t3, e3, n3, r3, i4, s3) {
-  return t3 = ie(t3, r3, n3, s3), i4 && (t3 = He(t3)), t3;
+function Ie(t3, e3, n3, r3, i5, s3) {
+  return t3 = ie(t3, r3, n3, s3), i5 && (t3 = He(t3)), t3;
 }
 function Pe(t3) {
   return t3;
@@ -35622,29 +35631,29 @@ function Oe(t3) {
 function Ne() {
   return Ce ||= new Me(rt([]), void 0, void 0, void 0, ke);
 }
-function Ue(t3, e3, n3, r3, i4) {
+function Ue(t3, e3, n3, r3, i5) {
   if (null != t3) {
-    if (Array.isArray(t3)) t3 = ft(t3) ? void 0 : i4 && 2 & tt(t3) ? t3 : De(t3, e3, n3, void 0 !== r3, i4);
+    if (Array.isArray(t3)) t3 = ft(t3) ? void 0 : i5 && 2 & tt(t3) ? t3 : De(t3, e3, n3, void 0 !== r3, i5);
     else if (ut(t3)) {
       const s3 = {};
-      for (let o3 in t3) s3[o3] = Ue(t3[o3], e3, n3, r3, i4);
+      for (let o3 in t3) s3[o3] = Ue(t3[o3], e3, n3, r3, i5);
       t3 = s3;
     } else t3 = e3(t3, r3);
     return t3;
   }
 }
-function De(t3, e3, n3, r3, i4) {
+function De(t3, e3, n3, r3, i5) {
   const s3 = r3 || n3 ? tt(t3) : 0;
   r3 = r3 ? !!(32 & s3) : void 0;
   const o3 = H(t3);
-  for (let t4 = 0; t4 < o3.length; t4++) o3[t4] = Ue(o3[t4], e3, n3, r3, i4);
+  for (let t4 = 0; t4 < o3.length; t4++) o3[t4] = Ue(o3[t4], e3, n3, r3, i5);
   return n3 && (yt(o3, t3), n3(s3, o3)), o3;
 }
 function Be(t3) {
   return Ue(t3, Ge, void 0, void 0, false);
 }
 function Ge(t3) {
-  return t3.Y === at ? t3.toJSON() : t3 instanceof Me ? t3.pa(Be) : function(t4) {
+  return t3.Y === at ? t3.toJSON() : t3 instanceof Me ? t3.pa(Be) : (function(t4) {
     switch (typeof t4) {
       case "number":
         return isFinite(t4) ? t4 : String(t4);
@@ -35656,16 +35665,16 @@ function Ge(t3) {
         if (t4) if (Array.isArray(t4)) {
           if (ft(t4)) return;
         } else {
-          if (I(t4)) return x(t4);
+          if (I(t4)) return x2(t4);
           if (t4 instanceof D) {
             const e3 = t4.ba;
-            return null == e3 ? "" : "string" == typeof e3 ? e3 : t4.ba = x(e3);
+            return null == e3 ? "" : "string" == typeof e3 ? e3 : t4.ba = x2(e3);
           }
           if (t4 instanceof Me) return t4.pa();
         }
     }
     return t4;
-  }(t3);
+  })(t3);
 }
 function je(t3, e3, n3 = st) {
   if (null != t3) {
@@ -35681,18 +35690,18 @@ function Ve(t3, e3, n3, r3) {
   return we(t3), t3 = t3.constructor, de = e3 = Xe(e3, n3, r3), e3 = new t3(e3), de = void 0, e3;
 }
 function Xe(t3, e3, n3) {
-  const r3 = n3 || 2 & e3 ? st : it, i4 = !!(32 & e3);
-  return t3 = function(t4, e4, n4) {
+  const r3 = n3 || 2 & e3 ? st : it, i5 = !!(32 & e3);
+  return t3 = (function(t4, e4, n4) {
     const r4 = H(t4);
-    var i5 = r4.length;
-    const s3 = 256 & e4 ? r4[i5 - 1] : void 0;
-    for (i5 += s3 ? -1 : 0, e4 = 512 & e4 ? 1 : 0; e4 < i5; e4++) r4[e4] = n4(r4[e4]);
+    var i6 = r4.length;
+    const s3 = 256 & e4 ? r4[i6 - 1] : void 0;
+    for (i6 += s3 ? -1 : 0, e4 = 512 & e4 ? 1 : 0; e4 < i6; e4++) r4[e4] = n4(r4[e4]);
     if (s3) {
       e4 = r4[e4] = {};
       for (const t5 in s3) e4[t5] = n4(s3[t5]);
     }
     return yt(r4, t4), r4;
-  }(t3, e3, (t4) => je(t4, i4, r3)), Z(t3, 32 | (n3 ? 2 : 0)), t3;
+  })(t3, e3, ((t4) => je(t4, i5, r3))), Z(t3, 32 | (n3 ? 2 : 0)), t3;
 }
 function He(t3) {
   const e3 = t3.u, n3 = et2(e3);
@@ -35709,45 +35718,45 @@ function Ke(t3, e3, n3, r3) {
 }
 function Ye(t3, e3, n3, r3) {
   if (-1 === n3) return null;
-  const i4 = e3 >> 15 & 1023 || 536870912;
-  if (!(n3 >= i4)) {
+  const i5 = e3 >> 15 & 1023 || 536870912;
+  if (!(n3 >= i5)) {
     var s3 = t3.length;
-    return r3 && 256 & e3 && null != (r3 = t3[s3 - 1][n3]) ? (Ke(t3, e3, i4, n3) && null != $ && ((e3 = (t3 = G ??= {})[$] || 0) >= 4 || (t3[$] = e3 + 1, j())), r3) : Ke(t3, e3, i4, n3);
+    return r3 && 256 & e3 && null != (r3 = t3[s3 - 1][n3]) ? (Ke(t3, e3, i5, n3) && null != $ && ((e3 = (t3 = G ??= {})[$] || 0) >= 4 || (t3[$] = e3 + 1, j())), r3) : Ke(t3, e3, i5, n3);
   }
   return 256 & e3 ? t3[t3.length - 1][n3] : void 0;
 }
 function $e(t3, e3, n3) {
   const r3 = t3.u;
-  let i4 = et2(r3);
-  return pt(i4), qe(r3, i4, e3, n3), t3;
+  let i5 = et2(r3);
+  return pt(i5), qe(r3, i5, e3, n3), t3;
 }
 function qe(t3, e3, n3, r3) {
-  const i4 = e3 >> 15 & 1023 || 536870912;
-  if (n3 >= i4) {
+  const i5 = e3 >> 15 & 1023 || 536870912;
+  if (n3 >= i5) {
     let s3, o3 = e3;
     if (256 & e3) s3 = t3[t3.length - 1];
     else {
       if (null == r3) return o3;
-      s3 = t3[i4 + (+!!(512 & e3) - 1)] = {}, o3 |= 256;
+      s3 = t3[i5 + (+!!(512 & e3) - 1)] = {}, o3 |= 256;
     }
-    return s3[n3] = r3, n3 < i4 && (t3[n3 + (+!!(512 & e3) - 1)] = void 0), o3 !== e3 && nt(t3, o3), o3;
+    return s3[n3] = r3, n3 < i5 && (t3[n3 + (+!!(512 & e3) - 1)] = void 0), o3 !== e3 && nt(t3, o3), o3;
   }
   return t3[n3 + (+!!(512 & e3) - 1)] = r3, 256 & e3 && (n3 in (t3 = t3[t3.length - 1]) && delete t3[n3]), e3;
 }
-function Je(t3, e3, n3, r3, i4) {
+function Je(t3, e3, n3, r3, i5) {
   var s3 = 2 & e3;
-  i4 = Ye(t3, e3, n3, i4), Array.isArray(i4) || (i4 = ot);
+  i5 = Ye(t3, e3, n3, i5), Array.isArray(i5) || (i5 = ot);
   const o3 = !(2 & r3);
   r3 = !(1 & r3);
   const a6 = !!(32 & e3);
-  let h2 = tt(i4);
-  return 0 !== h2 || !a6 || s3 || o3 ? 1 & h2 || (h2 |= 1, nt(i4, h2)) : (h2 |= 33, nt(i4, h2)), s3 ? (t3 = false, 2 & h2 || (rt(i4), t3 = !!(4 & h2)), (r3 || t3) && Object.freeze(i4)) : (s3 = !!(2 & h2) || !!(2048 & h2), r3 && s3 ? (i4 = H(i4), s3 = 1, a6 && !o3 && (s3 |= 32), nt(i4, s3), qe(t3, e3, n3, i4)) : o3 && 32 & h2 && !s3 && Q(i4, 32)), i4;
+  let h2 = tt(i5);
+  return 0 !== h2 || !a6 || s3 || o3 ? 1 & h2 || (h2 |= 1, nt(i5, h2)) : (h2 |= 33, nt(i5, h2)), s3 ? (t3 = false, 2 & h2 || (rt(i5), t3 = !!(4 & h2)), (r3 || t3) && Object.freeze(i5)) : (s3 = !!(2 & h2) || !!(2048 & h2), r3 && s3 ? (i5 = H(i5), s3 = 1, a6 && !o3 && (s3 |= 32), nt(i5, s3), qe(t3, e3, n3, i5)) : o3 && 32 & h2 && !s3 && Q(i5, 32)), i5;
 }
 function Ze(t3, e3) {
   t3 = t3.u;
   let n3 = et2(t3);
-  const r3 = Ye(t3, n3, e3), i4 = Ht(r3);
-  return null != i4 && i4 !== r3 && qe(t3, n3, e3, i4), i4;
+  const r3 = Ye(t3, n3, e3), i5 = Ht(r3);
+  return null != i5 && i5 !== r3 && qe(t3, n3, e3, i5), i5;
 }
 function Qe(t3) {
   t3 = t3.u;
@@ -35758,22 +35767,22 @@ function Qe(t3) {
 function tn() {
   return void 0 === _t ? 2 : 5;
 }
-function en(t3, e3, n3, r3, i4, s3) {
+function en(t3, e3, n3, r3, i5, s3) {
   const o3 = t3.u;
   let a6 = et2(o3);
-  r3 = 2 & a6 ? 1 : r3, s3 = !!s3, i4 = nn(o3, a6, e3, i4);
-  var h2 = tt(i4), c5 = i4;
+  r3 = 2 & a6 ? 1 : r3, s3 = !!s3, i5 = nn(o3, a6, e3, i5);
+  var h2 = tt(i5), c5 = i5;
   if (ve(c5, t3), 2 !== r3 && 1 !== r3 || Te(c5, t3), We(t3, h2, void 0, s3)) {
-    4 & h2 && (i4 = H(i4), h2 = vn(h2, a6), a6 = qe(o3, a6, e3, i4));
+    4 & h2 && (i5 = H(i5), h2 = vn(h2, a6), a6 = qe(o3, a6, e3, i5));
     let t4 = c5 = 0;
-    for (; c5 < i4.length; c5++) {
-      const e4 = n3(i4[c5]);
-      null != e4 && (i4[t4++] = e4);
+    for (; c5 < i5.length; c5++) {
+      const e4 = n3(i5[c5]);
+      null != e4 && (i5[t4++] = e4);
     }
-    t4 < c5 && (i4.length = t4), h2 = -4097 & (20 | (h2 = rn(h2, a6))), nt(i4, h2 &= -8193), 2 & h2 && Object.freeze(i4);
+    t4 < c5 && (i5.length = t4), h2 = -4097 & (20 | (h2 = rn(h2, a6))), nt(i5, h2 &= -8193), 2 & h2 && Object.freeze(i5);
   }
   let u2;
-  return 1 === r3 || 4 === r3 && 32 & h2 ? sn(h2) || (t3 = h2, (h2 |= 2) !== t3 && nt(i4, h2), Object.freeze(i4)) : (n3 = 5 === r3 && (!!(32 & h2) || sn(h2) || !!ae?.get(i4)), (2 === r3 || n3) && sn(h2) && (i4 = H(i4), h2 = En(h2 = vn(h2, a6), a6, s3), nt(i4, h2), a6 = qe(o3, a6, e3, i4)), sn(h2) || (e3 = h2, (h2 = En(h2, a6, s3)) !== e3 && nt(i4, h2)), n3 ? (u2 = oe(i4), _e(i4, t3, true)) : 2 !== r3 || s3 || ae?.delete(i4)), u2 || i4;
+  return 1 === r3 || 4 === r3 && 32 & h2 ? sn(h2) || (t3 = h2, (h2 |= 2) !== t3 && nt(i5, h2), Object.freeze(i5)) : (n3 = 5 === r3 && (!!(32 & h2) || sn(h2) || !!ae?.get(i5)), (2 === r3 || n3) && sn(h2) && (i5 = H(i5), h2 = En(h2 = vn(h2, a6), a6, s3), nt(i5, h2), a6 = qe(o3, a6, e3, i5)), sn(h2) || (e3 = h2, (h2 = En(h2, a6, s3)) !== e3 && nt(i5, h2)), n3 ? (u2 = oe(i5), _e(i5, t3, true)) : 2 !== r3 || s3 || ae?.delete(i5)), u2 || i5;
 }
 function nn(t3, e3, n3, r3) {
   return t3 = Ye(t3, e3, n3, r3), Array.isArray(t3) ? t3 : ot;
@@ -35794,8 +35803,8 @@ function on(t3) {
 }
 function an(t3, e3, n3, r3) {
   t3 = t3.u;
-  let i4 = et2(t3);
-  pt(i4), qe(t3, i4, e3, ("0" === r3 ? 0 === Number(n3) : n3 === r3) ? void 0 : n3);
+  let i5 = et2(t3);
+  pt(i5), qe(t3, i5, e3, ("0" === r3 ? 0 === Number(n3) : n3 === r3) ? void 0 : n3);
 }
 function hn(t3, e3) {
   var n3 = _s;
@@ -35808,69 +35817,69 @@ function cn(t3) {
   return Object.defineProperty(t3, q, { value: e3 }), e3;
 }
 function un(t3, e3, n3, r3) {
-  const i4 = cn(t3), s3 = ln(i4, t3, e3, n3);
-  return s3 !== r3 && (s3 && (e3 = qe(t3, e3, s3)), i4.set(n3, r3)), e3;
+  const i5 = cn(t3), s3 = ln(i5, t3, e3, n3);
+  return s3 !== r3 && (s3 && (e3 = qe(t3, e3, s3)), i5.set(n3, r3)), e3;
 }
 function ln(t3, e3, n3, r3) {
-  let i4 = t3.get(r3);
-  if (null != i4) return i4;
-  i4 = 0;
+  let i5 = t3.get(r3);
+  if (null != i5) return i5;
+  i5 = 0;
   for (let t4 = 0; t4 < r3.length; t4++) {
     const s3 = r3[t4];
-    null != Ye(e3, n3, s3) && (0 !== i4 && (n3 = qe(e3, n3, i4)), i4 = s3);
+    null != Ye(e3, n3, s3) && (0 !== i5 && (n3 = qe(e3, n3, i5)), i5 = s3);
   }
-  return t3.set(r3, i4), i4;
+  return t3.set(r3, i5), i5;
 }
 function fn(t3, e3, n3, r3) {
-  let i4, s3 = et2(t3);
+  let i5, s3 = et2(t3);
   if (null != (r3 = Ye(t3, s3, n3, r3)) && r3.Y === at) return (e3 = He(r3)) !== r3 && qe(t3, s3, n3, e3), e3.u;
   if (Array.isArray(r3)) {
     const t4 = tt(r3);
-    i4 = 2 & t4 ? Xe(r3, t4, false) : r3, i4 = Ae(i4, e3);
-  } else i4 = Ae(void 0, e3);
-  return i4 !== r3 && qe(t3, s3, n3, i4), i4;
+    i5 = 2 & t4 ? Xe(r3, t4, false) : r3, i5 = Ae(i5, e3);
+  } else i5 = Ae(void 0, e3);
+  return i5 !== r3 && qe(t3, s3, n3, i5), i5;
 }
 function dn(t3, e3, n3, r3) {
   t3 = t3.u;
-  let i4 = et2(t3);
-  return (e3 = ie(r3 = Ye(t3, i4, n3, r3), e3, false, i4)) !== r3 && null != e3 && qe(t3, i4, n3, e3), e3;
+  let i5 = et2(t3);
+  return (e3 = ie(r3 = Ye(t3, i5, n3, r3), e3, false, i5)) !== r3 && null != e3 && qe(t3, i5, n3, e3), e3;
 }
 function pn(t3, e3, n3, r3 = false) {
   if (null == (e3 = dn(t3, e3, n3, r3))) return e3;
   if (t3 = t3.u, !(2 & (r3 = et2(t3)))) {
-    const i4 = He(e3);
-    i4 !== e3 && qe(t3, r3, n3, e3 = i4);
+    const i5 = He(e3);
+    i5 !== e3 && qe(t3, r3, n3, e3 = i5);
   }
   return e3;
 }
-function gn(t3, e3, n3, r3, i4, s3, o3) {
+function gn(t3, e3, n3, r3, i5, s3, o3) {
   const a6 = t3.u;
   var h2 = !!(2 & e3);
-  i4 = h2 ? 1 : i4, s3 = !!s3, o3 &&= !h2, h2 = nn(a6, e3, r3);
+  i5 = h2 ? 1 : i5, s3 = !!s3, o3 &&= !h2, h2 = nn(a6, e3, r3);
   var c5 = tt(h2), u2 = h2;
-  if (ve(u2, t3), 2 !== i4 && 1 !== i4 || Te(u2, t3), !(u2 = !!(4 & c5))) {
+  if (ve(u2, t3), 2 !== i5 && 1 !== i5 || Te(u2, t3), !(u2 = !!(4 & c5))) {
     var l3 = h2, f3 = e3;
     const t4 = !!(2 & (c5 = rn(c5, e3)));
     t4 && (f3 |= 2);
-    let r4 = !t4, i5 = true, s4 = 0, o4 = 0;
+    let r4 = !t4, i6 = true, s4 = 0, o4 = 0;
     for (; s4 < l3.length; s4++) {
       const e4 = ie(l3[s4], n3, false, f3);
       if (e4 instanceof n3) {
         if (!t4) {
           const t5 = !!(2 & tt(e4.u));
-          r4 &&= !t5, i5 &&= t5;
+          r4 &&= !t5, i6 &&= t5;
         }
         l3[o4++] = e4;
       }
     }
-    o4 < s4 && (l3.length = o4), c5 |= 4, c5 = i5 ? 16 | c5 : -17 & c5, nt(l3, c5 = r4 ? 8 | c5 : -9 & c5), t4 && Object.freeze(l3);
+    o4 < s4 && (l3.length = o4), c5 |= 4, c5 = i6 ? 16 | c5 : -17 & c5, nt(l3, c5 = r4 ? 8 | c5 : -9 & c5), t4 && Object.freeze(l3);
   }
-  if (o3 && !(8 & c5 || !h2.length && (1 === i4 || 4 === i4 && 32 & c5))) {
+  if (o3 && !(8 & c5 || !h2.length && (1 === i5 || 4 === i5 && 32 & c5))) {
     for (sn(c5) ? (h2 = H(h2), c5 = vn(c5, e3), e3 = qe(a6, e3, r3, h2)) : Te(h2, t3), n3 = h2, o3 = c5, l3 = 0; l3 < n3.length; l3++) (c5 = n3[l3]) !== (f3 = He(c5)) && (n3[l3] = f3);
     o3 |= 8, o3 = n3.length ? -17 & o3 : 16 | o3, nt(n3, o3), c5 = o3;
   }
   let d3;
-  return 1 === i4 || 4 === i4 && 32 & c5 ? sn(c5) || (t3 = c5, (c5 |= !h2.length || 16 & c5 && (!u2 || 32 & c5) ? 2 : 2048) !== t3 && nt(h2, c5), Object.freeze(h2)) : (u2 = 5 === i4 && (!!(32 & c5) || sn(c5) || !!ae?.get(h2)), (2 === i4 || u2) && sn(c5) && (h2 = H(h2), c5 = En(c5 = vn(c5, e3), e3, s3), nt(h2, c5), e3 = qe(a6, e3, r3, h2)), sn(c5) || (r3 = c5, (c5 = En(c5, e3, s3)) !== r3 && nt(h2, c5)), u2 ? (d3 = oe(h2), _e(h2, t3, true)) : 2 !== i4 || s3 || ae?.delete(h2)), d3 || h2;
+  return 1 === i5 || 4 === i5 && 32 & c5 ? sn(c5) || (t3 = c5, (c5 |= !h2.length || 16 & c5 && (!u2 || 32 & c5) ? 2 : 2048) !== t3 && nt(h2, c5), Object.freeze(h2)) : (u2 = 5 === i5 && (!!(32 & c5) || sn(c5) || !!ae?.get(h2)), (2 === i5 || u2) && sn(c5) && (h2 = H(h2), c5 = En(c5 = vn(c5, e3), e3, s3), nt(h2, c5), e3 = qe(a6, e3, r3, h2)), sn(c5) || (r3 = c5, (c5 = En(c5, e3, s3)) !== r3 && nt(h2, c5)), u2 ? (d3 = oe(h2), _e(h2, t3, true)) : 2 !== i5 || s3 || ae?.delete(h2)), d3 || h2;
 }
 function mn(t3, e3, n3) {
   const r3 = et2(t3.u);
@@ -35883,13 +35892,13 @@ function _n(t3, e3, n3, r3) {
   null == r3 && (r3 = void 0);
   t: {
     t3 = t3.u;
-    let i4 = et2(t3);
-    if (pt(i4), null == r3) {
+    let i5 = et2(t3);
+    if (pt(i5), null == r3) {
       const r4 = cn(t3);
-      if (ln(r4, t3, i4, n3) !== e3) break t;
+      if (ln(r4, t3, i5, n3) !== e3) break t;
       r4.set(n3, 0);
-    } else i4 = un(t3, i4, n3, e3);
-    qe(t3, i4, e3, r3);
+    } else i5 = un(t3, i5, n3, e3);
+    qe(t3, i5, e3, r3);
   }
 }
 function vn(t3, e3) {
@@ -35899,8 +35908,8 @@ function En(t3, e3, n3) {
   return 32 & e3 && n3 || (t3 &= -33), t3;
 }
 function wn(t3, e3, n3, r3) {
-  const i4 = et2(t3.u);
-  pt(i4), t3 = gn(t3, i4, n3, e3, 2, true), n3 = null != r3 ? r3 : new n3(), t3.push(n3), 2 & tt(n3.u) ? Q(t3, 8) : Q(t3, 16);
+  const i5 = et2(t3.u);
+  pt(i5), t3 = gn(t3, i5, n3, e3, 2, true), n3 = null != r3 ? r3 : new n3(), t3.push(n3), 2 & tt(n3.u) ? Q(t3, 8) : Q(t3, 16);
 }
 function Tn(t3, e3) {
   return t3 ?? e3;
@@ -35937,12 +35946,12 @@ function Rn(t3, e3, n3) {
     if (pt(h2), null == n3) qe(a6, h2, e3);
     else {
       n3 = he?.get(n3) || n3;
-      var r3, i4 = tt(n3), s3 = i4, o3 = !!(2 & i4) || Object.isFrozen(n3);
-      if ((r3 = !o3) && (r3 = void 0 === vt || false), We(t3, i4)) {
-        i4 = 21, o3 && (n3 = H(n3), s3 = 0, i4 = En(i4 = vn(i4, h2), h2, true));
+      var r3, i5 = tt(n3), s3 = i5, o3 = !!(2 & i5) || Object.isFrozen(n3);
+      if ((r3 = !o3) && (r3 = void 0 === vt || false), We(t3, i5)) {
+        i5 = 21, o3 && (n3 = H(n3), s3 = 0, i5 = En(i5 = vn(i5, h2), h2, true));
         for (let t4 = 0; t4 < n3.length; t4++) n3[t4] = ee(n3[t4]);
       }
-      r3 ? (n3 = H(n3), s3 = 0, i4 = En(i4 = vn(i4, h2), h2, true)) : o3 || _e(n3, t3), i4 !== s3 && nt(n3, i4), qe(a6, h2, e3, n3);
+      r3 ? (n3 = H(n3), s3 = 0, i5 = En(i5 = vn(i5, h2), h2, true)) : o3 || _e(n3, t3), i5 !== s3 && nt(n3, i5), qe(a6, h2, e3, n3);
     }
   }
 }
@@ -35968,38 +35977,38 @@ function On(t3) {
   throw Error("Type not convertible to a Uint8Array, expected a Uint8Array, an ArrayBuffer, a base64 encoded string, a ByteString or an Array of numbers");
 }
 function Cn(t3, e3) {
-  let n3, r3 = 0, i4 = 0, s3 = 0;
+  let n3, r3 = 0, i5 = 0, s3 = 0;
   const o3 = t3.h;
   let a6 = t3.g;
   do {
     n3 = o3[a6++], r3 |= (127 & n3) << s3, s3 += 7;
   } while (s3 < 32 && 128 & n3);
-  for (s3 > 32 && (i4 |= (127 & n3) >> 4), s3 = 3; s3 < 32 && 128 & n3; s3 += 7) n3 = o3[a6++], i4 |= (127 & n3) << s3;
-  if (Xn(t3, a6), n3 < 128) return e3(r3 >>> 0, i4 >>> 0);
+  for (s3 > 32 && (i5 |= (127 & n3) >> 4), s3 = 3; s3 < 32 && 128 & n3; s3 += 7) n3 = o3[a6++], i5 |= (127 & n3) << s3;
+  if (Xn(t3, a6), n3 < 128) return e3(r3 >>> 0, i5 >>> 0);
   throw In();
 }
 function Nn(t3) {
   let e3 = 0, n3 = t3.g;
-  const r3 = n3 + 10, i4 = t3.h;
+  const r3 = n3 + 10, i5 = t3.h;
   for (; n3 < r3; ) {
-    const r4 = i4[n3++];
+    const r4 = i5[n3++];
     if (e3 |= r4, 0 == (128 & r4)) return Xn(t3, n3), !!(127 & e3);
   }
   throw In();
 }
 function Un(t3) {
   const e3 = t3.h;
-  let n3 = t3.g, r3 = e3[n3++], i4 = 127 & r3;
-  if (128 & r3 && (r3 = e3[n3++], i4 |= (127 & r3) << 7, 128 & r3 && (r3 = e3[n3++], i4 |= (127 & r3) << 14, 128 & r3 && (r3 = e3[n3++], i4 |= (127 & r3) << 21, 128 & r3 && (r3 = e3[n3++], i4 |= r3 << 28, 128 & r3 && 128 & e3[n3++] && 128 & e3[n3++] && 128 & e3[n3++] && 128 & e3[n3++] && 128 & e3[n3++]))))) throw In();
-  return Xn(t3, n3), i4;
+  let n3 = t3.g, r3 = e3[n3++], i5 = 127 & r3;
+  if (128 & r3 && (r3 = e3[n3++], i5 |= (127 & r3) << 7, 128 & r3 && (r3 = e3[n3++], i5 |= (127 & r3) << 14, 128 & r3 && (r3 = e3[n3++], i5 |= (127 & r3) << 21, 128 & r3 && (r3 = e3[n3++], i5 |= r3 << 28, 128 & r3 && 128 & e3[n3++] && 128 & e3[n3++] && 128 & e3[n3++] && 128 & e3[n3++] && 128 & e3[n3++]))))) throw In();
+  return Xn(t3, n3), i5;
 }
 function Dn(t3) {
   return Un(t3) >>> 0;
 }
 function Bn(t3) {
   var e3 = t3.h;
-  const n3 = t3.g, r3 = e3[n3], i4 = e3[n3 + 1], s3 = e3[n3 + 2];
-  return e3 = e3[n3 + 3], Xn(t3, t3.g + 4), (r3 << 0 | i4 << 8 | s3 << 16 | e3 << 24) >>> 0;
+  const n3 = t3.g, r3 = e3[n3], i5 = e3[n3 + 1], s3 = e3[n3 + 2];
+  return e3 = e3[n3 + 3], Xn(t3, t3.g + 4), (r3 << 0 | i5 << 8 | s3 << 16 | e3 << 24) >>> 0;
 }
 function Gn(t3) {
   var e3 = Bn(t3);
@@ -36069,9 +36078,9 @@ function Yn(t3) {
   }
 }
 function $n(t3, e3, n3) {
-  const r3 = t3.g.l, i4 = Dn(t3.g), s3 = t3.g.g + i4;
+  const r3 = t3.g.l, i5 = Dn(t3.g), s3 = t3.g.g + i5;
   let o3 = s3 - r3;
-  if (o3 <= 0 && (t3.g.l = s3, n3(e3, t3, void 0, void 0, void 0), o3 = s3 - t3.g.g), o3) throw Error(`Message parsing ended unexpectedly. Expected to read ${i4} bytes, instead read ${i4 - o3} bytes, either the data ended unexpectedly or the message misreported its own length`);
+  if (o3 <= 0 && (t3.g.l = s3, n3(e3, t3, void 0, void 0, void 0), o3 = s3 - t3.g.g), o3) throw Error(`Message parsing ended unexpectedly. Expected to read ${i5} bytes, instead read ${i5 - o3} bytes, either the data ended unexpectedly or the message misreported its own length`);
   return t3.g.g = s3, t3.g.l = r3, e3;
 }
 function qn(t3) {
@@ -36082,25 +36091,25 @@ function qn(t3) {
     try {
       var u2 = h2.decode(c5);
     } catch (t4) {
-      if (void 0 === i3) {
+      if (void 0 === i4) {
         try {
           h2.decode(new Uint8Array([128]));
         } catch (t5) {
         }
         try {
-          h2.decode(new Uint8Array([97])), i3 = true;
+          h2.decode(new Uint8Array([97])), i4 = true;
         } catch (t5) {
-          i3 = false;
+          i4 = false;
         }
       }
-      throw !i3 && (s2 = void 0), t4;
+      throw !i4 && (s2 = void 0), t4;
     }
   } else {
     e3 = (u2 = a6) + e3, a6 = [];
-    let i4, s3 = null;
+    let i5, s3 = null;
     for (; u2 < e3; ) {
       var l3 = t3[u2++];
-      l3 < 128 ? a6.push(l3) : l3 < 224 ? u2 >= e3 ? n2() : (i4 = t3[u2++], l3 < 194 || 128 != (192 & i4) ? (u2--, n2()) : a6.push((31 & l3) << 6 | 63 & i4)) : l3 < 240 ? u2 >= e3 - 1 ? n2() : (i4 = t3[u2++], 128 != (192 & i4) || 224 === l3 && i4 < 160 || 237 === l3 && i4 >= 160 || 128 != (192 & (h2 = t3[u2++])) ? (u2--, n2()) : a6.push((15 & l3) << 12 | (63 & i4) << 6 | 63 & h2)) : l3 <= 244 ? u2 >= e3 - 2 ? n2() : (i4 = t3[u2++], 128 != (192 & i4) || i4 - 144 + (l3 << 28) >> 30 != 0 || 128 != (192 & (h2 = t3[u2++])) || 128 != (192 & (c5 = t3[u2++])) ? (u2--, n2()) : (l3 = (7 & l3) << 18 | (63 & i4) << 12 | (63 & h2) << 6 | 63 & c5, l3 -= 65536, a6.push(55296 + (l3 >> 10 & 1023), 56320 + (1023 & l3)))) : n2(), a6.length >= 8192 && (s3 = r2(s3, a6), a6.length = 0);
+      l3 < 128 ? a6.push(l3) : l3 < 224 ? u2 >= e3 ? n2() : (i5 = t3[u2++], l3 < 194 || 128 != (192 & i5) ? (u2--, n2()) : a6.push((31 & l3) << 6 | 63 & i5)) : l3 < 240 ? u2 >= e3 - 1 ? n2() : (i5 = t3[u2++], 128 != (192 & i5) || 224 === l3 && i5 < 160 || 237 === l3 && i5 >= 160 || 128 != (192 & (h2 = t3[u2++])) ? (u2--, n2()) : a6.push((15 & l3) << 12 | (63 & i5) << 6 | 63 & h2)) : l3 <= 244 ? u2 >= e3 - 2 ? n2() : (i5 = t3[u2++], 128 != (192 & i5) || i5 - 144 + (l3 << 28) >> 30 != 0 || 128 != (192 & (h2 = t3[u2++])) || 128 != (192 & (c5 = t3[u2++])) ? (u2--, n2()) : (l3 = (7 & l3) << 18 | (63 & i5) << 12 | (63 & h2) << 6 | 63 & c5, l3 -= 65536, a6.push(55296 + (l3 >> 10 & 1023), 56320 + (1023 & l3)))) : n2(), a6.length >= 8192 && (s3 = r2(s3, a6), a6.length = 0);
     }
     u2 = r2(s3, a6);
   }
@@ -36125,7 +36134,7 @@ function rr(t3) {
     if (c5) {
       var n3 = t3[c5 - 1], r3 = ut(n3);
       r3 ? c5-- : n3 = void 0;
-      var i4 = t3;
+      var i5 = t3;
       if (r3) {
         t: {
           var s3, o3 = n3, a6 = false;
@@ -36138,8 +36147,8 @@ function rr(t3) {
         }
         o3 = null == a6 ? null != n3 : a6 !== n3;
       }
-      for (; c5 > 0 && (null == (s3 = i4[c5 - 1]) || ft(s3) || ct(s3) && 0 === s3.size); c5--) var h2 = true;
-      (i4 !== t3 || o3 || h2) && (e3 ? (h2 || o3 || a6) && (i4.length = c5) : i4 = Array.prototype.slice.call(i4, 0, c5), a6 && i4.push(a6)), h2 = i4;
+      for (; c5 > 0 && (null == (s3 = i5[c5 - 1]) || ft(s3) || ct(s3) && 0 === s3.size); c5--) var h2 = true;
+      (i5 !== t3 || o3 || h2) && (e3 ? (h2 || o3 || a6) && (i5.length = c5) : i5 = Array.prototype.slice.call(i5, 0, c5), a6 && i5.push(a6)), h2 = i5;
     } else h2 = t3;
   }
   return h2;
@@ -36195,11 +36204,11 @@ function Tr(t3, e3) {
   if (Array.isArray(e3)) {
     var n3 = tt(e3);
     if (4 & n3) return e3;
-    for (var r3 = 0, i4 = 0; r3 < e3.length; r3++) {
+    for (var r3 = 0, i5 = 0; r3 < e3.length; r3++) {
       const n4 = t3(e3[r3]);
-      null != n4 && (e3[i4++] = n4);
+      null != n4 && (e3[i5++] = n4);
     }
-    return i4 < r3 && (e3.length = i4), nt(e3, -12289 & (5 | n3)), 2 & n3 && Object.freeze(e3), e3;
+    return i5 < r3 && (e3.length = i5), nt(e3, -12289 & (5 | n3)), 2 & n3 && Object.freeze(e3), e3;
   }
 }
 function br(t3) {
@@ -36213,13 +36222,13 @@ function br(t3) {
         const a6 = !o3;
         let h2 = false;
         if (!o3) {
-          var i4 = n3.X;
-          if (i4) {
-            var s3 = i4[r4];
-            s3 && (h2 = i4.P?.[r4], (!d2 || h2) && (i4 = kr(s3)) && (o3 = n3[r4] = i4));
+          var i5 = n3.X;
+          if (i5) {
+            var s3 = i5[r4];
+            s3 && (h2 = i5.P?.[r4], (!d2 || h2) && (i5 = kr(s3)) && (o3 = n3[r4] = i5));
           }
         }
-        o3 && o3(e4, t4, r4) || (r4 = (i4 = e4).l, Yn(i4), i4.ja ? i4 = void 0 : (s3 = i4.g.g - r4, i4.g.g = r4, i4 = Wn(i4.g, s3)), r4 = t4, i4 && (mt ||= Symbol(), (s3 = r4[mt]) ? s3.push(i4) : r4[mt] = [i4])), a6 && o3 && !h2 && Wr++ < 5 && j();
+        o3 && o3(e4, t4, r4) || (r4 = (i5 = e4).l, Yn(i5), i5.ja ? i5 = void 0 : (s3 = i5.g.g - r4, i5.g.g = r4, i5 = Wn(i5.g, s3)), r4 = t4, i5 && (mt ||= /* @__PURE__ */ Symbol(), (s3 = r4[mt]) ? s3.push(i5) : r4[mt] = [i5])), a6 && o3 && !h2 && Wr++ < 5 && j();
       }
     }, t3[Ar] = e3;
   }
@@ -36229,7 +36238,7 @@ function kr(t3) {
   const e3 = (t3 = wr(t3))[0].g;
   if (t3 = t3[1]) {
     const n3 = br(t3), r3 = Ur(t3).g;
-    return (t4, i4, s3) => e3(t4, i4, s3, r3, n3);
+    return (t4, i5, s3) => e3(t4, i5, s3, r3, n3);
   }
   return e3;
 }
@@ -36237,8 +36246,8 @@ function Sr(t3, e3, n3) {
   t3[e3] = n3;
 }
 function xr(t3, e3, n3, r3) {
-  var i4 = Sr;
-  e3.g = function(t4) {
+  var i5 = Sr;
+  e3.g = (function(t4) {
     switch (typeof t4) {
       case "boolean":
         return pe ||= [0, void 0, true];
@@ -36249,7 +36258,7 @@ function xr(t3, e3, n3, r3) {
       case "object":
         return t4;
     }
-  }(t3[0]);
+  })(t3[0]);
   let s3 = 0;
   var o3 = t3[++s3];
   o3 && o3.constructor === Object && (e3.X = o3, "function" == typeof (o3 = t3[++s3]) && (e3.h = o3, e3.l = t3[++s3], o3 = t3[++s3]));
@@ -36269,7 +36278,7 @@ function xr(t3, e3, n3, r3) {
     }
     for (u2 = h2 + 1, "number" == typeof (o3 = t3[++s3]) && o3 < 0 && (u2 -= o3, o3 = t3[++s3]); h2 < u2; h2++) {
       const t4 = a6[h2];
-      i4(e3, h2, c5 ? r3(l3, c5, t4) : n3(l3, t4));
+      i5(e3, h2, c5 ? r3(l3, c5, t4) : n3(l3, t4));
     }
   }
   return e3;
@@ -36287,8 +36296,8 @@ function Mr(t3) {
 }
 function Ir(t3, e3) {
   let n3, r3;
-  const i4 = t3.h;
-  return (t4, s3, o3) => i4(t4, s3, o3, r3 ||= Pr(e3).g, n3 ||= Rr(e3));
+  const i5 = t3.h;
+  return (t4, s3, o3) => i5(t4, s3, o3, r3 ||= Pr(e3).g, n3 ||= Rr(e3));
 }
 function Pr(t3) {
   let e3 = t3[Fr];
@@ -36296,12 +36305,12 @@ function Pr(t3) {
 }
 function Cr(t3, e3) {
   const n3 = t3.g;
-  return e3 ? (t4, r3, i4) => n3(t4, r3, i4, e3) : n3;
+  return e3 ? (t4, r3, i5) => n3(t4, r3, i5, e3) : n3;
 }
 function Nr(t3, e3, n3) {
   const r3 = t3.g;
-  let i4, s3;
-  return (t4, o3, a6) => r3(t4, o3, a6, s3 ||= Ur(e3).g, i4 ||= br(e3), n3);
+  let i5, s3;
+  return (t4, o3, a6) => r3(t4, o3, a6, s3 ||= Ur(e3).g, i5 ||= br(e3), n3);
 }
 function Ur(t3) {
   let e3 = t3[Or];
@@ -36313,29 +36322,29 @@ function Dr(t3, e3) {
   if (n3 = t3.X) {
     var r3 = n3[e3];
     if (r3) {
-      var i4 = (r3 = wr(r3))[0].h;
+      var i5 = (r3 = wr(r3))[0].h;
       if (r3 = r3[1], n3 = n3.P?.[e3], !d2 || n3) {
         if (r3) {
           const e4 = Rr(r3), s3 = Pr(r3).g;
-          n3 = (n3 = t3.l) ? n3(s3, e4) : (t4, n4, r4) => i4(t4, n4, r4, s3, e4);
-        } else n3 = i4;
+          n3 = (n3 = t3.l) ? n3(s3, e4) : (t4, n4, r4) => i5(t4, n4, r4, s3, e4);
+        } else n3 = i5;
         return t3[e3] = n3;
       }
     }
   }
 }
 function Br(t3, e3, n3) {
-  for (var r3 = et2(t3), i4 = +!!(512 & r3) - 1, s3 = t3.length, o3 = 512 & r3 ? 1 : 0, a6 = s3 + (256 & r3 ? -1 : 0); o3 < a6; o3++) {
+  for (var r3 = et2(t3), i5 = +!!(512 & r3) - 1, s3 = t3.length, o3 = 512 & r3 ? 1 : 0, a6 = s3 + (256 & r3 ? -1 : 0); o3 < a6; o3++) {
     const r4 = t3[o3];
     if (null == r4) continue;
-    const s4 = o3 - i4, a7 = Dr(n3, s4);
+    const s4 = o3 - i5, a7 = Dr(n3, s4);
     if (!a7) continue;
     const h2 = n3.X;
     h2?.[s4] && !h2?.P?.[s4] && Wr++ < 5 && j(), a7(e3, r4, s4);
   }
   if (256 & r3) {
     r3 = t3[s3 - 1];
-    for (let t4 in r3) i4 = +t4, !Number.isNaN(i4) && (null != (s3 = r3[t4]) && (a6 = Dr(n3, i4))) && ((o3 = n3.X)?.[i4] && !o3?.P?.[i4] && Wr++ < 5 && j(), a6(e3, s3, i4));
+    for (let t4 in r3) i5 = +t4, !Number.isNaN(i5) && (null != (s3 = r3[t4]) && (a6 = Dr(n3, i5))) && ((o3 = n3.X)?.[i5] && !o3?.P?.[i5] && Wr++ < 5 && j(), a6(e3, s3, i5));
   }
   if (t3 = mt ? t3[mt] : void 0) for (pr(e3, e3.g.end()), n3 = 0; n3 < t3.length; n3++) pr(e3, U(t3[n3]) || new Uint8Array(0));
 }
@@ -36352,7 +36361,7 @@ function Xr(t3, e3, n3) {
   qe(t3, et2(t3), e3, n3);
 }
 function zr(t3, e3, n3) {
-  if (e3 = function(t4) {
+  if (e3 = (function(t4) {
     if (null == t4) return t4;
     const e4 = typeof t4;
     if ("bigint" === e4) return String(BigInt.asIntN(64, t4));
@@ -36360,7 +36369,7 @@ function zr(t3, e3, n3) {
       if ("string" === e4) return Zt(t4);
       if ("number" === e4) return Jt(t4);
     }
-  }(e3), null != e3) {
+  })(e3), null != e3) {
     if ("string" == typeof e3) ar(e3);
     if (null != e3) switch (gr(t3, n3, 0), typeof e3) {
       case "number":
@@ -36383,8 +36392,8 @@ function Yr(t3, e3, n3) {
 function $r(t3, e3, n3) {
   null != (e3 = re(e3)) && _r(t3, n3, c2(e3));
 }
-function qr(t3, e3, n3, r3, i4) {
-  e3 instanceof nr ? (we(e3), e3 = e3.u) : e3 = Array.isArray(e3) ? Ae(e3, r3) : void 0, vr(t3, n3, e3, i4);
+function qr(t3, e3, n3, r3, i5) {
+  e3 instanceof nr ? (we(e3), e3 = e3.u) : e3 = Array.isArray(e3) ? Ae(e3, r3) : void 0, vr(t3, n3, e3, i5);
 }
 function Jr(t3, e3, n3) {
   null != (e3 = null == e3 || "string" == typeof e3 || I(e3) || e3 instanceof D ? e3 : void 0) && _r(t3, n3, On(e3).buffer);
@@ -36422,11 +36431,11 @@ function Ai(t3, e3) {
     try {
       const r4 = new t3(), s3 = r4.u;
       br(e3)(s3, n3);
-      var i4 = r4;
+      var i5 = r4;
     } finally {
       n3.g.clear(), n3.m = -1, n3.h = -1, Qn.length < 100 && Qn.push(n3);
     }
-    return i4;
+    return i5;
   };
 }
 function bi(t3) {
@@ -36449,9 +36458,9 @@ function bi(t3) {
       }
     }();
     Br(this.u, e3, Pr(t3)), pr(e3, e3.g.end());
-    const n3 = new Uint8Array(e3.h), r3 = e3.l, i4 = r3.length;
+    const n3 = new Uint8Array(e3.h), r3 = e3.l, i5 = r3.length;
     let s3 = 0;
-    for (let t4 = 0; t4 < i4; t4++) {
+    for (let t4 = 0; t4 < i5; t4++) {
       const e4 = r3[t4];
       n3.set(e4, s3), s3 += e4.length;
     }
@@ -36480,12 +36489,12 @@ function So(t3, e3) {
   return e3 = e3 ? e3.clone() : new Es(), void 0 !== t3.displayNamesLocale ? $e(e3, 1, ne(t3.displayNamesLocale)) : void 0 === t3.displayNamesLocale && $e(e3, 1), void 0 !== t3.maxResults ? xn(e3, 2, t3.maxResults) : "maxResults" in t3 && $e(e3, 2), void 0 !== t3.scoreThreshold ? Ln(e3, 3, t3.scoreThreshold) : "scoreThreshold" in t3 && $e(e3, 3), void 0 !== t3.categoryAllowlist ? Rn(e3, 4, t3.categoryAllowlist) : "categoryAllowlist" in t3 && $e(e3, 4), void 0 !== t3.categoryDenylist ? Rn(e3, 5, t3.categoryDenylist) : "categoryDenylist" in t3 && $e(e3, 5), e3;
 }
 function xo(t3, e3 = -1, n3 = "") {
-  return { categories: t3.map((t4) => ({ index: Tn(An(t4, 1), 0) ?? -1, score: bn(t4, 2) ?? 0, categoryName: kn(t4, 3) ?? "", displayName: kn(t4, 4) ?? "" })), headIndex: e3, headName: n3 };
+  return { categories: t3.map(((t4) => ({ index: Tn(An(t4, 1), 0) ?? -1, score: bn(t4, 2) ?? 0, categoryName: kn(t4, 3) ?? "", displayName: kn(t4, 4) ?? "" }))), headIndex: e3, headName: n3 };
 }
 function Lo(t3) {
-  var e3 = en(t3, 3, Ht, tn()), n3 = en(t3, 2, Yt, tn()), r3 = en(t3, 1, re, tn()), i4 = en(t3, 9, re, tn());
+  var e3 = en(t3, 3, Ht, tn()), n3 = en(t3, 2, Yt, tn()), r3 = en(t3, 1, re, tn()), i5 = en(t3, 9, re, tn());
   const s3 = { categories: [], keypoints: [] };
-  for (let t4 = 0; t4 < e3.length; t4++) s3.categories.push({ score: e3[t4], index: n3[t4] ?? -1, categoryName: r3[t4] ?? "", displayName: i4[t4] ?? "" });
+  for (let t4 = 0; t4 < e3.length; t4++) s3.categories.push({ score: e3[t4], index: n3[t4] ?? -1, categoryName: r3[t4] ?? "", displayName: i5[t4] ?? "" });
   if ((e3 = pn(t3, is, 4)?.h()) && (s3.boundingBox = { originX: An(e3, 1) ?? 0, originY: An(e3, 2) ?? 0, width: An(e3, 3) ?? 0, height: An(e3, 4) ?? 0, angle: 0 }), pn(t3, is, 4)?.g().length) for (const e4 of pn(t3, is, 4).g()) s3.keypoints.push({ x: Ze(e4, 1) ?? 0, y: Ze(e4, 2) ?? 0, score: Ze(e4, 4) ?? 0, label: re(ze(e4, 3)) ?? "" });
   return s3;
 }
@@ -36500,14 +36509,14 @@ function Fo(t3) {
   return e3;
 }
 function Mo(t3) {
-  return Array.from(t3, (t4) => t4 > 127 ? t4 - 256 : t4);
+  return Array.from(t3, ((t4) => t4 > 127 ? t4 - 256 : t4));
 }
 function Io(t3, e3) {
   if (t3.length !== e3.length) throw Error(`Cannot compute cosine similarity between embeddings of different sizes (${t3.length} vs. ${e3.length}).`);
-  let n3 = 0, r3 = 0, i4 = 0;
-  for (let s3 = 0; s3 < t3.length; s3++) n3 += t3[s3] * e3[s3], r3 += t3[s3] * t3[s3], i4 += e3[s3] * e3[s3];
-  if (r3 <= 0 || i4 <= 0) throw Error("Cannot compute cosine similarity on embedding with 0 norm.");
-  return n3 / Math.sqrt(r3 * i4);
+  let n3 = 0, r3 = 0, i5 = 0;
+  for (let s3 = 0; s3 < t3.length; s3++) n3 += t3[s3] * e3[s3], r3 += t3[s3] * t3[s3], i5 += e3[s3] * e3[s3];
+  if (r3 <= 0 || i5 <= 0) throw Error("Cannot compute cosine similarity on embedding with 0 norm.");
+  return n3 / Math.sqrt(r3 * i5);
 }
 async function Co() {
   if (void 0 === Po) try {
@@ -36523,20 +36532,20 @@ async function No(t3, e3 = "") {
 }
 function Do() {
   var t3 = navigator;
-  return "undefined" != typeof OffscreenCanvas && (!function(t4 = navigator) {
+  return "undefined" != typeof OffscreenCanvas && (!(function(t4 = navigator) {
     return (t4 = t4.userAgent).includes("Safari") && !t4.includes("Chrome");
-  }(t3) || !!((t3 = t3.userAgent.match(/Version\/([\d]+).*Safari/)) && t3.length >= 1 && Number(t3[1]) >= 17));
+  })(t3) || !!((t3 = t3.userAgent.match(/Version\/([\d]+).*Safari/)) && t3.length >= 1 && Number(t3[1]) >= 17));
 }
 async function Bo(t3) {
   if ("function" != typeof importScripts) {
     const e3 = document.createElement("script");
-    return e3.src = t3.toString(), e3.crossOrigin = "anonymous", new Promise((t4, n3) => {
-      e3.addEventListener("load", () => {
+    return e3.src = t3.toString(), e3.crossOrigin = "anonymous", new Promise(((t4, n3) => {
+      e3.addEventListener("load", (() => {
         t4();
-      }, false), e3.addEventListener("error", (t5) => {
+      }), false), e3.addEventListener("error", ((t5) => {
         n3(t5);
-      }, false), document.body.appendChild(e3);
-    });
+      }), false), document.body.appendChild(e3);
+    }));
   }
   importScripts(t3.toString());
 }
@@ -36550,8 +36559,8 @@ function Vo(t3, e3, n3) {
   if (!t3.i.canvas) throw Error("No OpenGL canvas configured.");
   if (n3 ? t3.i._bindTextureToStream(n3) : t3.i._bindTextureToCanvas(), !(n3 = t3.i.canvas.getContext("webgl2") || t3.i.canvas.getContext("webgl"))) throw Error("Failed to obtain WebGL context from the provided canvas. `getContext()` should only be invoked with `webgl` or `webgl2`.");
   t3.i.gpuOriginForWebTexturesIsBottomLeft && n3.pixelStorei(n3.UNPACK_FLIP_Y_WEBGL, true), n3.texImage2D(n3.TEXTURE_2D, 0, n3.RGBA, n3.RGBA, n3.UNSIGNED_BYTE, e3), t3.i.gpuOriginForWebTexturesIsBottomLeft && n3.pixelStorei(n3.UNPACK_FLIP_Y_WEBGL, false);
-  const [r3, i4] = Go(e3);
-  return !t3.l || r3 === t3.i.canvas.width && i4 === t3.i.canvas.height || (t3.i.canvas.width = r3, t3.i.canvas.height = i4), [r3, i4];
+  const [r3, i5] = Go(e3);
+  return !t3.l || r3 === t3.i.canvas.width && i5 === t3.i.canvas.height || (t3.i.canvas.width = r3, t3.i.canvas.height = i5), [r3, i5];
 }
 function Xo(t3, e3, n3) {
   t3.m || console.error("No wasm multistream support detected: ensure dependency inclusion of :gl_graph_runner_internal_multi_input target");
@@ -36566,15 +36575,15 @@ function Ho(t3, e3, n3) {
 }
 function Wo(t3, e3, n3) {
   let r3 = [];
-  t3.i.simpleListeners = t3.i.simpleListeners || {}, t3.i.simpleListeners[e3] = (t4, e4, i4) => {
-    e4 ? (n3(r3, i4), r3 = []) : r3.push(t4);
+  t3.i.simpleListeners = t3.i.simpleListeners || {}, t3.i.simpleListeners[e3] = (t4, e4, i5) => {
+    e4 ? (n3(r3, i5), r3 = []) : r3.push(t4);
   };
 }
 async function zo(t3, e3, n3, r3) {
-  return t3 = await (async (t4, e4, n4, r4, i4) => {
+  return t3 = await (async (t4, e4, n4, r4, i5) => {
     if (e4 && await Bo(e4), !self.ModuleFactory) throw Error("ModuleFactory not set.");
     if (n4 && (await Bo(n4), !self.ModuleFactory)) throw Error("ModuleFactory not set.");
-    return self.Module && i4 && ((e4 = self.Module).locateFile = i4.locateFile, i4.mainScriptUrlOrBlob && (e4.mainScriptUrlOrBlob = i4.mainScriptUrlOrBlob)), i4 = await self.ModuleFactory(self.Module || i4), self.ModuleFactory = self.Module = void 0, new t4(i4, r4);
+    return self.Module && i5 && ((e4 = self.Module).locateFile = i5.locateFile, i5.mainScriptUrlOrBlob && (e4.mainScriptUrlOrBlob = i5.mainScriptUrlOrBlob)), i5 = await self.ModuleFactory(self.Module || i5), self.ModuleFactory = self.Module = void 0, new t4(i5, r4);
   })(t3, n3.wasmLoaderPath, n3.assetLoaderPath, e3, { locateFile: (t4) => t4.endsWith(".wasm") ? n3.wasmBinaryPath.toString() : n3.assetBinaryPath && t4.endsWith(".data") ? n3.assetBinaryPath.toString() : t4 }), await t3.o(r3), t3;
 }
 function Ko(t3, e3) {
@@ -36585,7 +36594,7 @@ function Yo(t3) {
   try {
     const e3 = t3.H.length;
     if (1 === e3) throw Error(t3.H[0].message);
-    if (e3 > 1) throw Error("Encountered multiple errors: " + t3.H.map((t4) => t4.message).join(", "));
+    if (e3 > 1) throw Error("Encountered multiple errors: " + t3.H.map(((t4) => t4.message)).join(", "));
   } finally {
     t3.H = [];
   }
@@ -36614,10 +36623,10 @@ function na(t3, e3, n3) {
 function ra(t3, e3) {
   const n3 = t3.g, r3 = ta(n3.createVertexArray(), "Failed to create vertex array");
   n3.bindVertexArray(r3);
-  const i4 = ta(n3.createBuffer(), "Failed to create buffer");
-  n3.bindBuffer(n3.ARRAY_BUFFER, i4), n3.enableVertexAttribArray(t3.R), n3.vertexAttribPointer(t3.R, 2, n3.FLOAT, false, 0, 0), n3.bufferData(n3.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), n3.STATIC_DRAW);
+  const i5 = ta(n3.createBuffer(), "Failed to create buffer");
+  n3.bindBuffer(n3.ARRAY_BUFFER, i5), n3.enableVertexAttribArray(t3.R), n3.vertexAttribPointer(t3.R, 2, n3.FLOAT, false, 0, 0), n3.bufferData(n3.ARRAY_BUFFER, new Float32Array([-1, -1, -1, 1, 1, 1, 1, -1]), n3.STATIC_DRAW);
   const s3 = ta(n3.createBuffer(), "Failed to create buffer");
-  return n3.bindBuffer(n3.ARRAY_BUFFER, s3), n3.enableVertexAttribArray(t3.J), n3.vertexAttribPointer(t3.J, 2, n3.FLOAT, false, 0, 0), n3.bufferData(n3.ARRAY_BUFFER, new Float32Array(e3 ? [0, 1, 0, 0, 1, 0, 1, 1] : [0, 0, 0, 1, 1, 1, 1, 0]), n3.STATIC_DRAW), n3.bindBuffer(n3.ARRAY_BUFFER, null), n3.bindVertexArray(null), new ea(n3, r3, i4, s3);
+  return n3.bindBuffer(n3.ARRAY_BUFFER, s3), n3.enableVertexAttribArray(t3.J), n3.vertexAttribPointer(t3.J, 2, n3.FLOAT, false, 0, 0), n3.bufferData(n3.ARRAY_BUFFER, new Float32Array(e3 ? [0, 1, 0, 0, 1, 0, 1, 1] : [0, 0, 0, 1, 1, 1, 1, 0]), n3.STATIC_DRAW), n3.bindBuffer(n3.ARRAY_BUFFER, null), n3.bindVertexArray(null), new ea(n3, r3, i5, s3);
 }
 function ia(t3, e3) {
   if (t3.g) {
@@ -36639,11 +36648,11 @@ function ha(t3) {
 function fa(t3, e3) {
   switch (e3) {
     case 0:
-      return t3.g.find((t4) => t4 instanceof Uint8Array);
+      return t3.g.find(((t4) => t4 instanceof Uint8Array));
     case 1:
-      return t3.g.find((t4) => t4 instanceof Float32Array);
+      return t3.g.find(((t4) => t4 instanceof Float32Array));
     case 2:
-      return t3.g.find((t4) => "undefined" != typeof WebGLTexture && t4 instanceof WebGLTexture);
+      return t3.g.find(((t4) => "undefined" != typeof WebGLTexture && t4 instanceof WebGLTexture));
     default:
       throw Error(`Type is not supported: ${e3}`);
   }
@@ -36651,7 +36660,7 @@ function fa(t3, e3) {
 function da(t3) {
   var e3 = fa(t3, 1);
   if (!e3) {
-    if (e3 = fa(t3, 0)) e3 = new Float32Array(e3).map((t4) => t4 / 255);
+    if (e3 = fa(t3, 0)) e3 = new Float32Array(e3).map(((t4) => t4 / 255));
     else {
       e3 = new Float32Array(t3.width * t3.height);
       const r3 = ga(t3);
@@ -36670,8 +36679,8 @@ function pa(t3) {
   if (!e3) {
     const n3 = ga(t3);
     e3 = _a2(t3);
-    const r3 = da(t3), i4 = ma(t3);
-    n3.texImage2D(n3.TEXTURE_2D, 0, i4, t3.width, t3.height, 0, n3.RED, n3.FLOAT, r3), va(t3);
+    const r3 = da(t3), i5 = ma(t3);
+    n3.texImage2D(n3.TEXTURE_2D, 0, i5, t3.width, t3.height, 0, n3.RED, n3.FLOAT, r3), va(t3);
   }
   return e3;
 }
@@ -36721,60 +36730,60 @@ function Ra(t3, e3, n3) {
   else {
     const r3 = e3.ma() ? e3.ka() : e3.la();
     t3.m = t3.m ?? new ca();
-    const i4 = La(t3);
-    n3((t3 = new wa([r3], e3.m, false, i4.canvas, t3.m, e3.width, e3.height)).N()), t3.close();
+    const i5 = La(t3);
+    n3((t3 = new wa([r3], e3.m, false, i5.canvas, t3.m, e3.width, e3.height)).N()), t3.close();
   }
 }
 function Fa(t3, e3, n3, r3) {
-  const i4 = function(t4) {
+  const i5 = (function(t4) {
     return t4.g || (t4.g = new ua()), t4.g;
-  }(t3), s3 = La(t3), o3 = Array.isArray(n3) ? new ImageData(new Uint8ClampedArray(n3), 1, 1) : n3;
-  sa(i4, s3, true, () => {
-    !function(t5, e4, n4, r4) {
-      const i5 = t5.g;
-      if (i5.activeTexture(i5.TEXTURE0), i5.bindTexture(i5.TEXTURE_2D, e4), i5.activeTexture(i5.TEXTURE1), i5.bindTexture(i5.TEXTURE_2D, t5.B), i5.texImage2D(i5.TEXTURE_2D, 0, i5.RGBA, i5.RGBA, i5.UNSIGNED_BYTE, n4), t5.I && function(t6, e5) {
+  })(t3), s3 = La(t3), o3 = Array.isArray(n3) ? new ImageData(new Uint8ClampedArray(n3), 1, 1) : n3;
+  sa(i5, s3, true, (() => {
+    !(function(t5, e4, n4, r4) {
+      const i6 = t5.g;
+      if (i6.activeTexture(i6.TEXTURE0), i6.bindTexture(i6.TEXTURE_2D, e4), i6.activeTexture(i6.TEXTURE1), i6.bindTexture(i6.TEXTURE_2D, t5.B), i6.texImage2D(i6.TEXTURE_2D, 0, i6.RGBA, i6.RGBA, i6.UNSIGNED_BYTE, n4), t5.I && (function(t6, e5) {
         if (t6 !== e5) return false;
         t6 = t6.entries(), e5 = e5.entries();
-        for (const [r5, i6] of t6) {
+        for (const [r5, i7] of t6) {
           t6 = r5;
-          const s4 = i6;
+          const s4 = i7;
           var n5 = e5.next();
           if (n5.done) return false;
           const [o4, a6] = n5.value;
           if (n5 = a6, t6 !== o4 || s4[0] !== n5[0] || s4[1] !== n5[1] || s4[2] !== n5[2] || s4[3] !== n5[3]) return false;
         }
         return !!e5.next().done;
-      }(t5.I, r4)) i5.activeTexture(i5.TEXTURE2), i5.bindTexture(i5.TEXTURE_2D, t5.j);
+      })(t5.I, r4)) i6.activeTexture(i6.TEXTURE2), i6.bindTexture(i6.TEXTURE_2D, t5.j);
       else {
         t5.I = r4;
         const e5 = Array(1024).fill(0);
-        r4.forEach((t6, n5) => {
+        r4.forEach(((t6, n5) => {
           if (4 !== t6.length) throw Error(`Color at index ${n5} is not a four-channel value.`);
           e5[4 * n5] = t6[0], e5[4 * n5 + 1] = t6[1], e5[4 * n5 + 2] = t6[2], e5[4 * n5 + 3] = t6[3];
-        }), i5.activeTexture(i5.TEXTURE2), i5.bindTexture(i5.TEXTURE_2D, t5.j), i5.texImage2D(i5.TEXTURE_2D, 0, i5.RGBA, 256, 1, 0, i5.RGBA, i5.UNSIGNED_BYTE, new Uint8Array(e5));
+        })), i6.activeTexture(i6.TEXTURE2), i6.bindTexture(i6.TEXTURE_2D, t5.j), i6.texImage2D(i6.TEXTURE_2D, 0, i6.RGBA, 256, 1, 0, i6.RGBA, i6.UNSIGNED_BYTE, new Uint8Array(e5));
       }
-    }(i4, e3, o3, r3), s3.clearColor(0, 0, 0, 0), s3.clear(s3.COLOR_BUFFER_BIT), s3.drawArrays(s3.TRIANGLE_FAN, 0, 4);
-    const t4 = i4.g;
+    })(i5, e3, o3, r3), s3.clearColor(0, 0, 0, 0), s3.clear(s3.COLOR_BUFFER_BIT), s3.drawArrays(s3.TRIANGLE_FAN, 0, 4);
+    const t4 = i5.g;
     t4.activeTexture(t4.TEXTURE0), t4.bindTexture(t4.TEXTURE_2D, null), t4.activeTexture(t4.TEXTURE1), t4.bindTexture(t4.TEXTURE_2D, null), t4.activeTexture(t4.TEXTURE2), t4.bindTexture(t4.TEXTURE_2D, null);
-  });
+  }));
 }
 function Ma(t3, e3, n3, r3) {
-  const i4 = La(t3), s3 = function(t4) {
+  const i5 = La(t3), s3 = (function(t4) {
     return t4.h || (t4.h = new la()), t4.h;
-  }(t3), o3 = Array.isArray(n3) ? new ImageData(new Uint8ClampedArray(n3), 1, 1) : n3, a6 = Array.isArray(r3) ? new ImageData(new Uint8ClampedArray(r3), 1, 1) : r3;
-  sa(s3, i4, true, () => {
+  })(t3), o3 = Array.isArray(n3) ? new ImageData(new Uint8ClampedArray(n3), 1, 1) : n3, a6 = Array.isArray(r3) ? new ImageData(new Uint8ClampedArray(r3), 1, 1) : r3;
+  sa(s3, i5, true, (() => {
     var t4 = s3.g;
-    t4.activeTexture(t4.TEXTURE0), t4.bindTexture(t4.TEXTURE_2D, e3), t4.activeTexture(t4.TEXTURE1), t4.bindTexture(t4.TEXTURE_2D, s3.j), t4.texImage2D(t4.TEXTURE_2D, 0, t4.RGBA, t4.RGBA, t4.UNSIGNED_BYTE, o3), t4.activeTexture(t4.TEXTURE2), t4.bindTexture(t4.TEXTURE_2D, s3.B), t4.texImage2D(t4.TEXTURE_2D, 0, t4.RGBA, t4.RGBA, t4.UNSIGNED_BYTE, a6), i4.clearColor(0, 0, 0, 0), i4.clear(i4.COLOR_BUFFER_BIT), i4.drawArrays(i4.TRIANGLE_FAN, 0, 4), i4.bindTexture(i4.TEXTURE_2D, null), (t4 = s3.g).activeTexture(t4.TEXTURE0), t4.bindTexture(t4.TEXTURE_2D, null), t4.activeTexture(t4.TEXTURE1), t4.bindTexture(t4.TEXTURE_2D, null), t4.activeTexture(t4.TEXTURE2), t4.bindTexture(t4.TEXTURE_2D, null);
-  });
+    t4.activeTexture(t4.TEXTURE0), t4.bindTexture(t4.TEXTURE_2D, e3), t4.activeTexture(t4.TEXTURE1), t4.bindTexture(t4.TEXTURE_2D, s3.j), t4.texImage2D(t4.TEXTURE_2D, 0, t4.RGBA, t4.RGBA, t4.UNSIGNED_BYTE, o3), t4.activeTexture(t4.TEXTURE2), t4.bindTexture(t4.TEXTURE_2D, s3.B), t4.texImage2D(t4.TEXTURE_2D, 0, t4.RGBA, t4.RGBA, t4.UNSIGNED_BYTE, a6), i5.clearColor(0, 0, 0, 0), i5.clear(i5.COLOR_BUFFER_BIT), i5.drawArrays(i5.TRIANGLE_FAN, 0, 4), i5.bindTexture(i5.TEXTURE_2D, null), (t4 = s3.g).activeTexture(t4.TEXTURE0), t4.bindTexture(t4.TEXTURE_2D, null), t4.activeTexture(t4.TEXTURE1), t4.bindTexture(t4.TEXTURE_2D, null), t4.activeTexture(t4.TEXTURE2), t4.bindTexture(t4.TEXTURE_2D, null);
+  }));
 }
 function Pa(t3, e3) {
   switch (e3) {
     case 0:
-      return t3.g.find((t4) => t4 instanceof ImageData);
+      return t3.g.find(((t4) => t4 instanceof ImageData));
     case 1:
-      return t3.g.find((t4) => "undefined" != typeof ImageBitmap && t4 instanceof ImageBitmap);
+      return t3.g.find(((t4) => "undefined" != typeof ImageBitmap && t4 instanceof ImageBitmap));
     case 2:
-      return t3.g.find((t4) => "undefined" != typeof WebGLTexture && t4 instanceof WebGLTexture);
+      return t3.g.find(((t4) => "undefined" != typeof WebGLTexture && t4 instanceof WebGLTexture));
     default:
       throw Error(`Type is not supported: ${e3}`);
   }
@@ -36816,39 +36825,39 @@ function Ba(t3) {
 }
 function Ga(t3) {
   const e3 = Na(t3);
-  return sa(Ua(t3), e3, true, () => function(t4, e4) {
+  return sa(Ua(t3), e3, true, (() => (function(t4, e4) {
     const n3 = t4.canvas;
     if (n3.width === t4.width && n3.height === t4.height) return e4();
-    const r3 = n3.width, i4 = n3.height;
-    return n3.width = t4.width, n3.height = t4.height, t4 = e4(), n3.width = r3, n3.height = i4, t4;
-  }(t3, () => {
+    const r3 = n3.width, i5 = n3.height;
+    return n3.width = t4.width, n3.height = t4.height, t4 = e4(), n3.width = r3, n3.height = i5, t4;
+  })(t3, (() => {
     if (e3.bindFramebuffer(e3.FRAMEBUFFER, null), e3.clearColor(0, 0, 0, 0), e3.clear(e3.COLOR_BUFFER_BIT), e3.drawArrays(e3.TRIANGLE_FAN, 0, 4), !(t3.canvas instanceof OffscreenCanvas)) throw Error("Conversion to ImageBitmap requires that the MediaPipe Tasks is initialized with an OffscreenCanvas");
     return t3.canvas.transferToImageBitmap();
-  }));
+  }))));
 }
 function Xa(...t3) {
-  return t3.map(([t4, e3]) => ({ start: t4, end: e3 }));
+  return t3.map((([t4, e3]) => ({ start: t4, end: e3 })));
 }
 async function Ka(t3, e3, n3) {
-  return async function(t4, e4, n4, r3) {
+  return (async function(t4, e4, n4, r3) {
     return zo(t4, e4, n4, r3);
-  }(t3, n3.canvas ?? (Do() ? void 0 : document.createElement("canvas")), e3, n3);
+  })(t3, n3.canvas ?? (Do() ? void 0 : document.createElement("canvas")), e3, n3);
 }
 function Ya(t3, e3, n3, r3) {
   if (t3.V) {
     const s3 = new fs();
     if (n3?.regionOfInterest) {
       if (!t3.sa) throw Error("This task doesn't support region-of-interest.");
-      var i4 = n3.regionOfInterest;
-      if (i4.left >= i4.right || i4.top >= i4.bottom) throw Error("Expected RectF with left < right and top < bottom.");
-      if (i4.left < 0 || i4.top < 0 || i4.right > 1 || i4.bottom > 1) throw Error("Expected RectF values to be in [0,1].");
-      Ln(s3, 1, (i4.left + i4.right) / 2), Ln(s3, 2, (i4.top + i4.bottom) / 2), Ln(s3, 4, i4.right - i4.left), Ln(s3, 3, i4.bottom - i4.top);
+      var i5 = n3.regionOfInterest;
+      if (i5.left >= i5.right || i5.top >= i5.bottom) throw Error("Expected RectF with left < right and top < bottom.");
+      if (i5.left < 0 || i5.top < 0 || i5.right > 1 || i5.bottom > 1) throw Error("Expected RectF values to be in [0,1].");
+      Ln(s3, 1, (i5.left + i5.right) / 2), Ln(s3, 2, (i5.top + i5.bottom) / 2), Ln(s3, 4, i5.right - i5.left), Ln(s3, 3, i5.bottom - i5.top);
     } else Ln(s3, 1, 0.5), Ln(s3, 2, 0.5), Ln(s3, 4, 1), Ln(s3, 3, 1);
     if (n3?.rotationDegrees) {
       if (n3?.rotationDegrees % 90 != 0) throw Error("Expected rotation to be a multiple of 90\xB0.");
       if (Ln(s3, 5, -Math.PI * n3.rotationDegrees / 180), n3?.rotationDegrees % 180 != 0) {
         const [t4, r4] = Go(e3);
-        n3 = bn(s3, 3) * r4 / t4, i4 = bn(s3, 4) * t4 / r4, Ln(s3, 4, n3), Ln(s3, 3, i4);
+        n3 = bn(s3, 3) * r4 / t4, i5 = bn(s3, 4) * t4 / r4, Ln(s3, 4, n3), Ln(s3, 3, i5);
       }
     }
     t3.g.addProtoToStream(s3.g(), "mediapipe.NormalizedRect", t3.V, r3);
@@ -36864,10 +36873,10 @@ function qa(t3, e3, n3, r3) {
   Ya(t3, e3, n3, r3);
 }
 function Ja(t3, e3, n3, r3) {
-  var i4 = e3.data;
+  var i5 = e3.data;
   const s3 = e3.width, o3 = s3 * (e3 = e3.height);
-  if ((i4 instanceof Uint8Array || i4 instanceof Float32Array) && i4.length !== o3) throw Error("Unsupported channel count: " + i4.length / o3);
-  return t3 = new wa([i4], n3, false, t3.g.i.canvas, t3.R, s3, e3), r3 ? t3.clone() : t3;
+  if ((i5 instanceof Uint8Array || i5 instanceof Float32Array) && i5.length !== o3) throw Error("Unsupported channel count: " + i5.length / o3);
+  return t3 = new wa([i5], n3, false, t3.g.i.canvas, t3.R, s3, e3), r3 ? t3.clone() : t3;
 }
 function uh(t3) {
   t3.j = { faceLandmarks: [], faceBlendshapes: [], facialTransformationMatrixes: [] };
@@ -36880,8 +36889,8 @@ function gh(t3) {
 }
 function mh(t3, e3 = true) {
   const n3 = [];
-  for (const i4 of t3) {
-    var r3 = es(i4);
+  for (const i5 of t3) {
+    var r3 = es(i5);
     t3 = [];
     for (const n4 of r3.g()) r3 = e3 && null != An(n4, 1) ? Tn(An(n4, 1), 0) : -1, t3.push({ score: bn(n4, 2) ?? 0, index: r3, categoryName: kn(n4, 3) ?? "", displayName: kn(n4, 4) ?? "" });
     n3.push(t3);
@@ -36929,7 +36938,7 @@ function Kh(t3) {
     Zo(t3);
   }
 }
-var t2, i3, s2, o2, a5, h, u, l2, f2, d2, p2, E, w, T, k, S, L, R, P, O, D, G, W, K, Y, $, q, J, Z, Q, tt, et2, nt, ot, at, ht, dt, gt, mt, _t, vt, wt, Tt, At, bt, kt, St, xt, Lt, Rt, Mt, It, Pt, Ot, zt, ae, he, ce, ue, le, fe, de, pe, ge, ke, Se, xe, Le, Me, Ce, zn, Qn, tr, nr, sr, or, hr, cr, Er, Ar, Lr, Fr, Or, Hr, Wr, Qr, ti, ei, ni, ri, ii, si, oi, ai, hi, ci, ui, li, fi, di, pi, gi, mi, yi, _i, vi, Ei, wi, ki, Si, xi, Li, Ri, Fi, Mi, Ii, Pi, Oi, Ci, Ni, Ui, Di, Vi, Xi, Hi, Wi, $i, qi, Ji, Zi, Qi, ts, es, ns, rs, is, ss, os, as, hs, cs, us, ls, fs, ds, ps, gs, ms, ys, _s, vs, Es, ws, Ts, As, bs, ks, Ss, xs, Ls, Rs, Fs, Ms, Is, Ps, Os, Cs, Ns, Us, Ds, Bs, Gs, js, Vs, Xs, Hs, Ws, zs, Ks, Ys, $s, qs, Js, Zs, Qs, to, eo, no, ro, io, so, oo, ao, ho, co, uo, lo, fo, po, go, mo, yo, _o, vo, Eo, wo, To, Ao, bo, ko, Po, Oo, Uo, Qo, ea, ca, ua, la, Ea, wa, Ta, Aa, Ia, ja, Va, Ha, Wa, za, Za, Qa, th, eh, nh, rh, ih, sh, oh, ah, hh, ch, lh, fh, dh, yh, vh, Eh, bh, kh, Sh, xh, Fh, Mh, Ih, Ph, Oh, Ch, Nh, Uh, Dh, Bh, Gh, jh, Vh, Xh, Hh, Wh, Yh;
+var t2, i4, s2, o2, a5, h, u, l2, f2, d2, p2, E, w, T, k, S, L, R, P, O, D, G, W, K, Y, $, q, J, Z, Q, tt, et2, nt, ot, at, ht, dt, gt, mt, _t, vt, wt, Tt, At, bt, kt, St, xt, Lt, Rt, Mt, It, Pt, Ot, zt, ae, he, ce, ue, le, fe, de, pe, ge, ke, Se, xe, Le, Me, Ce, zn, Qn, tr, nr, sr, or, hr, cr, Er, Ar, Lr, Fr, Or, Hr, Wr, Qr, ti, ei, ni, ri, ii, si, oi, ai, hi, ci, ui, li, fi, di, pi, gi, mi, yi, _i, vi, Ei, wi, ki, Si, xi, Li, Ri, Fi, Mi, Ii, Pi, Oi, Ci, Ni, Ui, Di, Vi, Xi, Hi, Wi, $i, qi, Ji, Zi, Qi, ts, es, ns, rs, is, ss, os, as, hs, cs, us, ls, fs, ds, ps, gs, ms, ys, _s, vs, Es, ws, Ts, As, bs, ks, Ss, xs, Ls, Rs, Fs, Ms, Is, Ps, Os, Cs, Ns, Us, Ds, Bs, Gs, js, Vs, Xs, Hs, Ws, zs, Ks, Ys, $s, qs, Js, Zs, Qs, to, eo, no, ro, io, so, oo, ao, ho, co, uo, lo, fo, po, go, mo, yo, _o, vo, Eo, wo, To, Ao, bo, ko, Po, Oo, Uo, Qo, ea, ca, ua, la, Ea, wa, Ta, Aa, Ia, ja, Va, Ha, Wa, za, Za, Qa, th, eh, nh, rh, ih, sh, oh, ah, hh, ch, lh, fh, dh, yh, vh, Eh, bh, kh, Sh, xh, Fh, Mh, Ih, Ph, Oh, Ch, Nh, Uh, Dh, Bh, Gh, jh, Vh, Xh, Hh, Wh, Yh;
 var init_vision_bundle = __esm({
   "node_modules/@mediapipe/tasks-vision/vision_bundle.mjs"() {
     t2 = "undefined" != typeof self ? self : {};
@@ -36958,7 +36967,7 @@ var init_vision_bundle = __esm({
         return new Uint8Array(U(this) || 0);
       }
     };
-    W = "function" == typeof Symbol && "symbol" == typeof Symbol();
+    W = "function" == typeof Symbol && "symbol" == typeof /* @__PURE__ */ Symbol();
     K = z();
     Y = z("0di");
     $ = z("2ex");
@@ -37003,11 +37012,11 @@ var init_vision_bundle = __esm({
     _t = Object.freeze({});
     Object.freeze({});
     vt = Object.freeze({});
-    wt = Et((t3) => "number" == typeof t3);
-    Tt = Et((t3) => "string" == typeof t3);
-    At = Et((t3) => "boolean" == typeof t3);
+    wt = Et(((t3) => "number" == typeof t3));
+    Tt = Et(((t3) => "string" == typeof t3));
+    At = Et(((t3) => "boolean" == typeof t3));
     bt = "function" == typeof t2.BigInt && "bigint" == typeof t2.BigInt(0);
-    kt = Et((t3) => bt ? t3 >= xt && t3 <= Rt : "-" === t3[0] ? Ft(t3, St) : Ft(t3, Lt));
+    kt = Et(((t3) => bt ? t3 >= xt && t3 <= Rt : "-" === t3[0] ? Ft(t3, St) : Ft(t3, Lt)));
     St = Number.MIN_SAFE_INTEGER.toString();
     xt = bt ? BigInt(Number.MIN_SAFE_INTEGER) : void 0;
     Lt = Number.MAX_SAFE_INTEGER.toString();
@@ -37017,7 +37026,7 @@ var init_vision_bundle = __esm({
     Ot = 0;
     zt = /^-?([1-9][0-9]*|0)(\.[0-9]+)?$/;
     ke = {};
-    Se = function() {
+    Se = (function() {
       try {
         return v5(new class extends Map {
           constructor() {
@@ -37027,7 +37036,7 @@ var init_vision_bundle = __esm({
       } catch {
         return true;
       }
-    }();
+    })();
     xe = class {
       constructor() {
         this.g = /* @__PURE__ */ new Map();
@@ -37071,12 +37080,12 @@ var init_vision_bundle = __esm({
     Me = class extends Le {
       constructor(t3, e3, n3 = Re, r3 = Re) {
         super();
-        let i4 = tt(t3);
-        i4 |= 64, nt(t3, i4), this.M = i4, this.U = e3, this.T = n3, this.aa = this.U ? Ie : r3;
+        let i5 = tt(t3);
+        i5 |= 64, nt(t3, i5), this.M = i5, this.U = e3, this.T = n3, this.aa = this.U ? Ie : r3;
         for (let s3 = 0; s3 < t3.length; s3++) {
           const o3 = t3[s3], a6 = n3(o3[0], false, true);
           let h2 = o3[1];
-          e3 ? void 0 === h2 && (h2 = null) : h2 = r3(o3[1], false, true, void 0, void 0, i4), super.set(a6, h2);
+          e3 ? void 0 === h2 && (h2 = null) : h2 = r3(o3[1], false, true, void 0, void 0, i5), super.set(a6, h2);
         }
       }
       pa(t3 = Pe) {
@@ -37105,9 +37114,9 @@ var init_vision_bundle = __esm({
         return new gt(t3, Me.prototype.get, this);
       }
       forEach(t3, e3) {
-        super.forEach((n3, r3) => {
+        super.forEach(((n3, r3) => {
           t3.call(e3, this.get(r3), r3, this);
-        });
+        }));
       }
       set(t3, e3) {
         return Fe(this), null == (t3 = this.T(t3, true, false)) ? this : null == e3 ? (super.delete(t3), this) : super.set(t3, this.aa(e3, true, true, this.U, false, this.M));
@@ -37181,59 +37190,59 @@ var init_vision_bundle = __esm({
         this.g = t3, this.h = e3, this.qa = n3;
       }
     };
-    Ar = Symbol();
-    Lr = Symbol();
-    Fr = Symbol();
-    Or = Symbol();
-    Hr = Vr(function(t3, e3, n3, r3, i4) {
-      return 2 === t3.h && (t3 = $n(t3, Ae([void 0, void 0], r3), i4), pt(r3 = et2(e3)), (i4 = Ye(e3, r3, n3)) instanceof Me ? 0 != (2 & i4.M) ? ((i4 = i4.Z()).push(t3), qe(e3, r3, n3, i4)) : i4.Qa(t3) : Array.isArray(i4) ? (2 & tt(i4) && qe(e3, r3, n3, i4 = on(i4)), i4.push(t3)) : qe(e3, r3, n3, [t3]), true);
-    }, function(t3, e3, n3, r3, i4) {
-      if (e3 instanceof Me) e3.forEach((e4, s3) => {
-        vr(t3, n3, Ae([s3, e4], r3), i4);
-      });
+    Ar = /* @__PURE__ */ Symbol();
+    Lr = /* @__PURE__ */ Symbol();
+    Fr = /* @__PURE__ */ Symbol();
+    Or = /* @__PURE__ */ Symbol();
+    Hr = Vr((function(t3, e3, n3, r3, i5) {
+      return 2 === t3.h && (t3 = $n(t3, Ae([void 0, void 0], r3), i5), pt(r3 = et2(e3)), (i5 = Ye(e3, r3, n3)) instanceof Me ? 0 != (2 & i5.M) ? ((i5 = i5.Z()).push(t3), qe(e3, r3, n3, i5)) : i5.Qa(t3) : Array.isArray(i5) ? (2 & tt(i5) && qe(e3, r3, n3, i5 = on(i5)), i5.push(t3)) : qe(e3, r3, n3, [t3]), true);
+    }), (function(t3, e3, n3, r3, i5) {
+      if (e3 instanceof Me) e3.forEach(((e4, s3) => {
+        vr(t3, n3, Ae([s3, e4], r3), i5);
+      }));
       else if (Array.isArray(e3)) for (let s3 = 0; s3 < e3.length; s3++) {
         const o3 = e3[s3];
-        Array.isArray(o3) && vr(t3, n3, Ae(o3, r3), i4);
+        Array.isArray(o3) && vr(t3, n3, Ae(o3, r3), i5);
       }
-    });
+    }));
     Wr = 0;
-    ti = Gr(function(t3, e3, n3) {
+    ti = Gr((function(t3, e3, n3) {
       if (1 !== t3.h) return false;
       var r3 = t3.g;
       t3 = Bn(r3);
-      const i4 = Bn(r3);
-      r3 = 2 * (i4 >> 31) + 1;
-      const s3 = i4 >>> 20 & 2047;
-      return t3 = 4294967296 * (1048575 & i4) + t3, Xr(e3, n3, 2047 == s3 ? t3 ? NaN : r3 * (1 / 0) : 0 == s3 ? 5e-324 * r3 * t3 : r3 * Math.pow(2, s3 - 1075) * (t3 + 4503599627370496)), true;
-    }, function(t3, e3, n3) {
+      const i5 = Bn(r3);
+      r3 = 2 * (i5 >> 31) + 1;
+      const s3 = i5 >>> 20 & 2047;
+      return t3 = 4294967296 * (1048575 & i5) + t3, Xr(e3, n3, 2047 == s3 ? t3 ? NaN : r3 * (1 / 0) : 0 == s3 ? 5e-324 * r3 * t3 : r3 * Math.pow(2, s3 - 1075) * (t3 + 4503599627370496)), true;
+    }), (function(t3, e3, n3) {
       null != (e3 = Ht(e3)) && (gr(t3, n3, 1), t3 = t3.g, (n3 = It ||= new DataView(new ArrayBuffer(8))).setFloat64(0, +e3, true), Pt = n3.getUint32(0, true), Ot = n3.getUint32(4, true), dr(t3, Pt), dr(t3, Ot));
-    });
-    ei = Gr(function(t3, e3, n3) {
+    }));
+    ei = Gr((function(t3, e3, n3) {
       return 5 === t3.h && (Xr(e3, n3, Gn(t3.g)), true);
-    }, function(t3, e3, n3) {
+    }), (function(t3, e3, n3) {
       null != (e3 = Ht(e3)) && (gr(t3, n3, 5), t3 = t3.g, Ut(e3), dr(t3, Pt));
-    });
-    ni = jr(Zr, function(t3, e3, n3) {
+    }));
+    ni = jr(Zr, (function(t3, e3, n3) {
       if (null != (e3 = Tr(Ht, e3))) for (let o3 = 0; o3 < e3.length; o3++) {
-        var r3 = t3, i4 = n3, s3 = e3[o3];
-        null != s3 && (gr(r3, i4, 5), r3 = r3.g, Ut(s3), dr(r3, Pt));
+        var r3 = t3, i5 = n3, s3 = e3[o3];
+        null != s3 && (gr(r3, i5, 5), r3 = r3.g, Ut(s3), dr(r3, Pt));
       }
-    });
-    ri = jr(Zr, function(t3, e3, n3) {
+    }));
+    ri = jr(Zr, (function(t3, e3, n3) {
       if (null != (e3 = Tr(Ht, e3)) && e3.length) {
         gr(t3, n3, 2), lr(t3.g, 4 * e3.length);
         for (let r3 = 0; r3 < e3.length; r3++) n3 = t3.g, Ut(e3[r3]), dr(n3, Pt);
       }
-    });
-    ii = Gr(function(t3, e3, n3) {
+    }));
+    ii = Gr((function(t3, e3, n3) {
       return 0 === t3.h && (Xr(e3, n3, Cn(t3.g, Bt)), true);
-    }, zr);
-    si = Gr(function(t3, e3, n3) {
+    }), zr);
+    si = Gr((function(t3, e3, n3) {
       return 0 === t3.h && (Xr(e3, n3, 0 === (t3 = Cn(t3.g, Bt)) ? void 0 : t3), true);
-    }, zr);
-    oi = Gr(function(t3, e3, n3) {
+    }), zr);
+    oi = Gr((function(t3, e3, n3) {
       return 0 === t3.h && (Xr(e3, n3, Cn(t3.g, Dt)), true);
-    }, function(t3, e3, n3) {
+    }), (function(t3, e3, n3) {
       if (null != (e3 = te(e3))) {
         if ("string" == typeof e3) ir(e3);
         if (null != e3) switch (gr(t3, n3, 0), typeof e3) {
@@ -37247,80 +37256,80 @@ var init_vision_bundle = __esm({
             n3 = ir(e3), ur(t3.g, n3.h, n3.g);
         }
       }
-    });
-    ai = Gr(function(t3, e3, n3) {
+    }));
+    ai = Gr((function(t3, e3, n3) {
       return 0 === t3.h && (Xr(e3, n3, Un(t3.g)), true);
-    }, Kr);
-    hi = jr(function(t3, e3, n3) {
+    }), Kr);
+    hi = jr((function(t3, e3, n3) {
       return (0 === t3.h || 2 === t3.h) && (e3 = Je(e3, et2(e3), n3, 2, false), 2 == t3.h ? Zn(t3, Un, e3) : e3.push(Un(t3.g)), true);
-    }, function(t3, e3, n3) {
+    }), (function(t3, e3, n3) {
       if (null != (e3 = Tr(Yt, e3)) && e3.length) {
         n3 = mr(t3, n3);
         for (let n4 = 0; n4 < e3.length; n4++) fr(t3.g, e3[n4]);
         yr(t3, n3);
       }
-    });
-    ci = Gr(function(t3, e3, n3) {
+    }));
+    ci = Gr((function(t3, e3, n3) {
       return 0 === t3.h && (Xr(e3, n3, 0 === (t3 = Un(t3.g)) ? void 0 : t3), true);
-    }, Kr);
-    ui = Gr(function(t3, e3, n3) {
+    }), Kr);
+    ui = Gr((function(t3, e3, n3) {
       return 0 === t3.h && (Xr(e3, n3, Nn(t3.g)), true);
-    }, Yr);
-    li = Gr(function(t3, e3, n3) {
+    }), Yr);
+    li = Gr((function(t3, e3, n3) {
       return 0 === t3.h && (Xr(e3, n3, false === (t3 = Nn(t3.g)) ? void 0 : t3), true);
-    }, Yr);
-    fi = jr(function(t3, e3, n3) {
+    }), Yr);
+    fi = jr((function(t3, e3, n3) {
       if (2 !== t3.h) return false;
       t3 = qn(t3);
       const r3 = et2(e3);
       return pt(r3), Je(e3, r3, n3, 2).push(t3), true;
-    }, function(t3, e3, n3) {
+    }), (function(t3, e3, n3) {
       if (null != (e3 = Tr(re, e3))) for (let o3 = 0; o3 < e3.length; o3++) {
-        var r3 = t3, i4 = n3, s3 = e3[o3];
-        null != s3 && _r(r3, i4, c2(s3));
+        var r3 = t3, i5 = n3, s3 = e3[o3];
+        null != s3 && _r(r3, i5, c2(s3));
       }
-    });
-    di = Gr(function(t3, e3, n3) {
+    }));
+    di = Gr((function(t3, e3, n3) {
       return 2 === t3.h && (Xr(e3, n3, "" === (t3 = qn(t3)) ? void 0 : t3), true);
-    }, $r);
-    pi = Gr(function(t3, e3, n3) {
+    }), $r);
+    pi = Gr((function(t3, e3, n3) {
       return 2 === t3.h && (Xr(e3, n3, qn(t3)), true);
-    }, $r);
-    gi = Vr(function(t3, e3, n3, r3, i4) {
-      return 2 === t3.h && ($n(t3, fn(e3, r3, n3, true), i4), true);
-    }, qr);
-    mi = Vr(function(t3, e3, n3, r3, i4) {
-      return 2 === t3.h && ($n(t3, fn(e3, r3, n3), i4), true);
-    }, qr);
-    Qr = new Er(function(t3, e3, n3, r3, i4) {
+    }), $r);
+    gi = Vr((function(t3, e3, n3, r3, i5) {
+      return 2 === t3.h && ($n(t3, fn(e3, r3, n3, true), i5), true);
+    }), qr);
+    mi = Vr((function(t3, e3, n3, r3, i5) {
+      return 2 === t3.h && ($n(t3, fn(e3, r3, n3), i5), true);
+    }), qr);
+    Qr = new Er((function(t3, e3, n3, r3, i5) {
       if (2 !== t3.h) return false;
       r3 = Ae(void 0, r3);
       let s3 = et2(e3);
       pt(s3);
       let o3 = Je(e3, s3, n3, 3);
-      return s3 = et2(e3), 4 & tt(o3) && (o3 = H(o3), nt(o3, -2079 & (1 | tt(o3))), qe(e3, s3, n3, o3)), o3.push(r3), $n(t3, r3, i4), true;
-    }, function(t3, e3, n3, r3, i4) {
-      if (Array.isArray(e3)) for (let s3 = 0; s3 < e3.length; s3++) qr(t3, e3[s3], n3, r3, i4);
-    }, true);
-    yi = Vr(function(t3, e3, n3, r3, i4, s3) {
-      return 2 === t3.h && (un(e3, et2(e3), s3, n3), $n(t3, e3 = fn(e3, r3, n3), i4), true);
-    }, qr);
-    _i = Gr(function(t3, e3, n3) {
+      return s3 = et2(e3), 4 & tt(o3) && (o3 = H(o3), nt(o3, -2079 & (1 | tt(o3))), qe(e3, s3, n3, o3)), o3.push(r3), $n(t3, r3, i5), true;
+    }), (function(t3, e3, n3, r3, i5) {
+      if (Array.isArray(e3)) for (let s3 = 0; s3 < e3.length; s3++) qr(t3, e3[s3], n3, r3, i5);
+    }), true);
+    yi = Vr((function(t3, e3, n3, r3, i5, s3) {
+      return 2 === t3.h && (un(e3, et2(e3), s3, n3), $n(t3, e3 = fn(e3, r3, n3), i5), true);
+    }), qr);
+    _i = Gr((function(t3, e3, n3) {
       return 2 === t3.h && (Xr(e3, n3, Jn(t3)), true);
-    }, Jr);
-    vi = jr(function(t3, e3, n3) {
+    }), Jr);
+    vi = jr((function(t3, e3, n3) {
       return (0 === t3.h || 2 === t3.h) && (e3 = Je(e3, et2(e3), n3, 2, false), 2 == t3.h ? Zn(t3, Dn, e3) : e3.push(Dn(t3.g)), true);
-    }, function(t3, e3, n3) {
+    }), (function(t3, e3, n3) {
       if (null != (e3 = Tr($t, e3))) for (let o3 = 0; o3 < e3.length; o3++) {
-        var r3 = t3, i4 = n3, s3 = e3[o3];
-        null != s3 && (gr(r3, i4, 0), lr(r3.g, s3));
+        var r3 = t3, i5 = n3, s3 = e3[o3];
+        null != s3 && (gr(r3, i5, 0), lr(r3.g, s3));
       }
-    });
-    Ei = Gr(function(t3, e3, n3) {
+    }));
+    Ei = Gr((function(t3, e3, n3) {
       return 0 === t3.h && (Xr(e3, n3, Un(t3.g)), true);
-    }, function(t3, e3, n3) {
+    }), (function(t3, e3, n3) {
       null != (e3 = Yt(e3)) && (e3 = parseInt(e3, 10), gr(t3, n3, 0), fr(t3.g, e3));
-    });
+    }));
     wi = class {
       constructor(t3, e3) {
         this.h = t3, this.g = e3, this.l = pn, this.m = yn, this.defaultValue = void 0;
@@ -37331,9 +37340,9 @@ var init_vision_bundle = __esm({
         super(t3);
       }
     };
-    Si = [0, di, Gr(function(t3, e3, n3) {
+    Si = [0, di, Gr((function(t3, e3, n3) {
       return 2 === t3.h && (Xr(e3, n3, (t3 = Jn(t3)) === N() ? void 0 : t3), true);
-    }, function(t3, e3, n3) {
+    }), (function(t3, e3, n3) {
       if (null != e3) {
         if (e3 instanceof nr) {
           const r3 = e3.Ta;
@@ -37342,22 +37351,22 @@ var init_vision_bundle = __esm({
         if (Array.isArray(e3)) return;
       }
       Jr(t3, e3, n3);
-    })];
+    }))];
     xi = [0, ai, Ei, ui, -1, hi, Ei, -1];
     Li = class extends nr {
       constructor() {
         super();
       }
     };
-    Ri = [0, ui, pi, ui, Ei, -1, jr(function(t3, e3, n3) {
+    Ri = [0, ui, pi, ui, Ei, -1, jr((function(t3, e3, n3) {
       return (0 === t3.h || 2 === t3.h) && (e3 = Je(e3, et2(e3), n3, 2, false), 2 == t3.h ? Zn(t3, jn, e3) : e3.push(Un(t3.g)), true);
-    }, function(t3, e3, n3) {
+    }), (function(t3, e3, n3) {
       if (null != (e3 = Tr(Yt, e3)) && e3.length) {
         n3 = mr(t3, n3);
         for (let n4 = 0; n4 < e3.length; n4++) fr(t3.g, e3[n4]);
         yr(t3, n3);
       }
-    }), pi, -1, [0, ui, -1], Ei, ui, -1];
+    })), pi, -1, [0, ui, -1], Ei, ui, -1];
     Fi = [0, pi, -2];
     Mi = class extends nr {
       constructor() {
@@ -37692,23 +37701,23 @@ var init_vision_bundle = __esm({
         var t3 = this.u;
         const e3 = et2(t3);
         const n3 = 2 & e3;
-        return t3 = function(t4, e4, n4) {
+        return t3 = (function(t4, e4, n4) {
           var r3 = yo;
-          const i4 = 2 & e4;
+          const i5 = 2 & e4;
           let s3 = false;
           if (null == n4) {
-            if (i4) return Ne();
+            if (i5) return Ne();
             n4 = [];
           } else if (n4.constructor === Me) {
-            if (0 == (2 & n4.M) || i4) return n4;
+            if (0 == (2 & n4.M) || i5) return n4;
             n4 = n4.Z();
           } else Array.isArray(n4) ? s3 = !!(2 & tt(n4)) : n4 = [];
-          if (i4) {
+          if (i5) {
             if (!n4.length) return Ne();
             s3 || (s3 = true, rt(n4));
           } else s3 && (s3 = false, n4 = on(n4));
           return s3 || (64 & tt(n4) ? Q(n4, 32) : 32 & e4 && Z(n4, 32)), qe(t4, e4, 2, r3 = new Me(n4, r3, se, void 0)), r3;
-        }(t3, e3, Ye(t3, e3, 2)), !n3 && yo && (t3.va = true), t3;
+        })(t3, e3, Ye(t3, e3, 2)), !n3 && yo && (t3.va = true), t3;
       }
     });
     Ni[458105876] = [0, _o, Hr, [true, ii, [0, pi, -1, fi]]], Ui[458105876] = 1;
@@ -37758,39 +37767,39 @@ var init_vision_bundle = __esm({
           const e4 = t3.baseOptions || {};
           if (t3.baseOptions?.modelAssetBuffer && t3.baseOptions?.modelAssetPath) throw Error("Cannot set both baseOptions.modelAssetPath and baseOptions.modelAssetBuffer");
           if (!(pn(this.baseOptions, Ss, 1)?.g() || pn(this.baseOptions, Ss, 1)?.h() || t3.baseOptions?.modelAssetBuffer || t3.baseOptions?.modelAssetPath)) throw Error("Either baseOptions.modelAssetPath or baseOptions.modelAssetBuffer must be set");
-          if (function(t4, e5) {
+          if ((function(t4, e5) {
             let n3 = pn(t4.baseOptions, bs, 3);
             if (!n3) {
-              var r3 = n3 = new bs(), i4 = new Mi();
-              _n(r3, 4, ks, i4);
+              var r3 = n3 = new bs(), i5 = new Mi();
+              _n(r3, 4, ks, i5);
             }
             "delegate" in e5 && ("GPU" === e5.delegate ? (e5 = n3, r3 = new Li(), _n(e5, 2, ks, r3)) : (e5 = n3, r3 = new Mi(), _n(e5, 4, ks, r3))), yn(t4.baseOptions, 0, 3, n3);
-          }(this, e4), e4.modelAssetPath) return fetch(e4.modelAssetPath.toString()).then((t4) => {
+          })(this, e4), e4.modelAssetPath) return fetch(e4.modelAssetPath.toString()).then(((t4) => {
             if (t4.ok) return t4.arrayBuffer();
             throw Error(`Failed to fetch model: ${e4.modelAssetPath} (${t4.status})`);
-          }).then((t4) => {
+          })).then(((t4) => {
             try {
               this.g.i.FS_unlink("/model.dat");
             } catch {
             }
             this.g.i.FS_createDataFile("/", "model.dat", new Uint8Array(t4), true, false, false), Ko(this, "/model.dat"), this.m(), this.J();
-          });
+          }));
           if (e4.modelAssetBuffer instanceof Uint8Array) Ko(this, e4.modelAssetBuffer);
-          else if (e4.modelAssetBuffer) return async function(t4) {
+          else if (e4.modelAssetBuffer) return (async function(t4) {
             const e5 = [];
             for (var n3 = 0; ; ) {
-              const { done: r3, value: i4 } = await t4.read();
+              const { done: r3, value: i5 } = await t4.read();
               if (r3) break;
-              e5.push(i4), n3 += i4.length;
+              e5.push(i5), n3 += i5.length;
             }
             if (0 === e5.length) return new Uint8Array(0);
             if (1 === e5.length) return e5[0];
             t4 = new Uint8Array(n3), n3 = 0;
             for (const r3 of e5) t4.set(r3, n3), n3 += r3.length;
             return t4;
-          }(e4.modelAssetBuffer).then((t4) => {
+          })(e4.modelAssetBuffer).then(((t4) => {
             Ko(this, t4), this.m(), this.J();
-          });
+          }));
         }
         return this.m(), this.J(), Promise.resolve();
       }
@@ -37798,15 +37807,15 @@ var init_vision_bundle = __esm({
       }
       ga() {
         let t3;
-        if (this.g.ga((e3) => {
+        if (this.g.ga(((e3) => {
           t3 = Ji(e3);
-        }), !t3) throw Error("Failed to retrieve CalculatorGraphConfig");
+        })), !t3) throw Error("Failed to retrieve CalculatorGraphConfig");
         return t3;
       }
       setGraph(t3, e3) {
-        this.g.attachErrorListener((t4, e4) => {
+        this.g.attachErrorListener(((t4, e4) => {
           this.H.push(Error(e4));
-        }), this.g.Oa(), this.g.setGraph(t3, e3), this.A = void 0, Yo(this);
+        })), this.g.Oa(), this.g.setGraph(t3, e3), this.A = void 0, Yo(this);
       }
       finishProcessing() {
         this.g.finishProcessing(), Yo(this);
@@ -37815,12 +37824,12 @@ var init_vision_bundle = __esm({
         this.A = void 0, this.g.closeGraph();
       }
     };
-    Qo.prototype.close = Qo.prototype.close, function(e3, n3) {
+    Qo.prototype.close = Qo.prototype.close, (function(e3, n3) {
       e3 = e3.split(".");
-      var r3, i4 = t2;
-      e3[0] in i4 || void 0 === i4.execScript || i4.execScript("var " + e3[0]);
-      for (; e3.length && (r3 = e3.shift()); ) e3.length || void 0 === n3 ? i4 = i4[r3] && i4[r3] !== Object.prototype[r3] ? i4[r3] : i4[r3] = {} : i4[r3] = n3;
-    }("TaskRunner", Qo);
+      var r3, i5 = t2;
+      e3[0] in i5 || void 0 === i5.execScript || i5.execScript("var " + e3[0]);
+      for (; e3.length && (r3 = e3.shift()); ) e3.length || void 0 === n3 ? i5 = i5[r3] && i5[r3] !== Object.prototype[r3] ? i5[r3] : i5[r3] = {} : i5[r3] = n3;
+    })("TaskRunner", Qo);
     ea = class {
       constructor(t3, e3, n3, r3) {
         this.g = t3, this.h = e3, this.m = n3, this.l = r3;
@@ -37898,8 +37907,8 @@ var init_vision_bundle = __esm({
       }
     };
     wa = class {
-      constructor(t3, e3, n3, r3, i4, s3, o3) {
-        this.g = t3, this.m = e3, this.j = n3, this.canvas = r3, this.l = i4, this.width = s3, this.height = o3, this.j && (0 === --Ta && console.error("You seem to be creating MPMask instances without invoking .close(). This leaks resources."));
+      constructor(t3, e3, n3, r3, i5, s3, o3) {
+        this.g = t3, this.m = e3, this.j = n3, this.canvas = r3, this.l = i5, this.width = s3, this.height = o3, this.j && (0 === --Ta && console.error("You seem to be creating MPMask instances without invoking .close(). This leaks resources."));
       }
       Ja() {
         return !!fa(this, 0);
@@ -37911,7 +37920,7 @@ var init_vision_bundle = __esm({
         return !!fa(this, 2);
       }
       la() {
-        return (e3 = fa(t3 = this, 0)) || (e3 = da(t3), e3 = new Uint8Array(e3.map((t4) => 255 * t4)), t3.g.push(e3)), e3;
+        return (e3 = fa(t3 = this, 0)) || (e3 = da(t3), e3 = new Uint8Array(e3.map(((t4) => 255 * t4))), t3.g.push(e3)), e3;
         var t3, e3;
       }
       ka() {
@@ -37932,9 +37941,9 @@ var init_vision_bundle = __esm({
               const t4 = ga(this), e4 = ya(this);
               t4.activeTexture(t4.TEXTURE1), n3 = oa(e4, t4, this.m ? t4.LINEAR : t4.NEAREST), t4.bindTexture(t4.TEXTURE_2D, n3);
               const r3 = ma(this);
-              t4.texImage2D(t4.TEXTURE_2D, 0, r3, this.width, this.height, 0, t4.RED, t4.FLOAT, null), t4.bindTexture(t4.TEXTURE_2D, null), aa(e4, t4, n3), sa(e4, t4, false, () => {
+              t4.texImage2D(t4.TEXTURE_2D, 0, r3, this.width, this.height, 0, t4.RED, t4.FLOAT, null), t4.bindTexture(t4.TEXTURE_2D, null), aa(e4, t4, n3), sa(e4, t4, false, (() => {
                 _a2(this), t4.clearColor(0, 0, 0, 0), t4.clear(t4.COLOR_BUFFER_BIT), t4.drawArrays(t4.TRIANGLE_FAN, 0, 4), va(this);
-              }), ha(e4), va(this);
+              })), ha(e4), va(this);
             }
           }
           t3.push(n3);
@@ -37956,8 +37965,8 @@ var init_vision_bundle = __esm({
         if (t3) {
           var n3 = xa(this);
           e3 = ba(e3), n3.save();
-          var r3 = n3.canvas, i4 = 0;
-          for (const s3 of t3) n3.fillStyle = ka(e3.fillColor, { index: i4, from: s3 }), n3.strokeStyle = ka(e3.color, { index: i4, from: s3 }), n3.lineWidth = ka(e3.lineWidth, { index: i4, from: s3 }), (t3 = new Path2D()).arc(s3.x * r3.width, s3.y * r3.height, ka(e3.radius, { index: i4, from: s3 }), 0, 2 * Math.PI), n3.fill(t3), n3.stroke(t3), ++i4;
+          var r3 = n3.canvas, i5 = 0;
+          for (const s3 of t3) n3.fillStyle = ka(e3.fillColor, { index: i5, from: s3 }), n3.strokeStyle = ka(e3.color, { index: i5, from: s3 }), n3.lineWidth = ka(e3.lineWidth, { index: i5, from: s3 }), (t3 = new Path2D()).arc(s3.x * r3.width, s3.y * r3.height, ka(e3.radius, { index: i5, from: s3 }), 0, 2 * Math.PI), n3.fill(t3), n3.stroke(t3), ++i5;
           n3.restore();
         }
       }
@@ -37965,11 +37974,11 @@ var init_vision_bundle = __esm({
         if (t3 && e3) {
           var r3 = xa(this);
           n3 = ba(n3), r3.save();
-          var i4 = r3.canvas, s3 = 0;
+          var i5 = r3.canvas, s3 = 0;
           for (const o3 of e3) {
             r3.beginPath(), e3 = t3[o3.start];
             const a6 = t3[o3.end];
-            e3 && a6 && (r3.strokeStyle = ka(n3.color, { index: s3, from: e3, to: a6 }), r3.lineWidth = ka(n3.lineWidth, { index: s3, from: e3, to: a6 }), r3.moveTo(e3.x * i4.width, e3.y * i4.height), r3.lineTo(a6.x * i4.width, a6.y * i4.height)), ++s3, r3.stroke();
+            e3 && a6 && (r3.strokeStyle = ka(n3.color, { index: s3, from: e3, to: a6 }), r3.lineWidth = ka(n3.lineWidth, { index: s3, from: e3, to: a6 }), r3.moveTo(e3.x * i5.width, e3.y * i5.height), r3.lineTo(a6.x * i5.width, a6.y * i5.height)), ++s3, r3.stroke();
           }
           r3.restore();
         }
@@ -37979,31 +37988,31 @@ var init_vision_bundle = __esm({
         e3 = ba(e3), n3.save(), n3.beginPath(), n3.lineWidth = ka(e3.lineWidth, {}), n3.strokeStyle = ka(e3.color, {}), n3.fillStyle = ka(e3.fillColor, {}), n3.moveTo(t3.originX, t3.originY), n3.lineTo(t3.originX + t3.width, t3.originY), n3.lineTo(t3.originX + t3.width, t3.originY + t3.height), n3.lineTo(t3.originX, t3.originY + t3.height), n3.lineTo(t3.originX, t3.originY), n3.stroke(), n3.fill(), n3.restore();
       }
       za(t3, e3, n3 = [0, 0, 0, 255]) {
-        this.l ? function(t4, e4, n4, r3) {
-          const i4 = La(t4);
-          Ra(t4, e4, (e5) => {
-            Fa(t4, e5, n4, r3), (e5 = xa(t4)).drawImage(i4.canvas, 0, 0, e5.canvas.width, e5.canvas.height);
-          });
-        }(this, t3, n3, e3) : Fa(this, t3.N(), n3, e3);
+        this.l ? (function(t4, e4, n4, r3) {
+          const i5 = La(t4);
+          Ra(t4, e4, ((e5) => {
+            Fa(t4, e5, n4, r3), (e5 = xa(t4)).drawImage(i5.canvas, 0, 0, e5.canvas.width, e5.canvas.height);
+          }));
+        })(this, t3, n3, e3) : Fa(this, t3.N(), n3, e3);
       }
       Aa(t3, e3, n3) {
-        this.l ? function(t4, e4, n4, r3) {
-          const i4 = La(t4);
-          Ra(t4, e4, (e5) => {
-            Ma(t4, e5, n4, r3), (e5 = xa(t4)).drawImage(i4.canvas, 0, 0, e5.canvas.width, e5.canvas.height);
-          });
-        }(this, t3, e3, n3) : Ma(this, t3.N(), e3, n3);
+        this.l ? (function(t4, e4, n4, r3) {
+          const i5 = La(t4);
+          Ra(t4, e4, ((e5) => {
+            Ma(t4, e5, n4, r3), (e5 = xa(t4)).drawImage(i5.canvas, 0, 0, e5.canvas.width, e5.canvas.height);
+          }));
+        })(this, t3, e3, n3) : Ma(this, t3.N(), e3, n3);
       }
       close() {
         this.g?.close(), this.g = void 0, this.h?.close(), this.h = void 0, this.m?.close(), this.m = void 0;
       }
     };
-    Ia.prototype.close = Ia.prototype.close, Ia.prototype.drawConfidenceMask = Ia.prototype.Aa, Ia.prototype.drawCategoryMask = Ia.prototype.za, Ia.prototype.drawBoundingBox = Ia.prototype.ya, Ia.prototype.drawConnectors = Ia.prototype.Ba, Ia.prototype.drawLandmarks = Ia.prototype.Ca, Ia.lerp = function(t3, e3, n3, r3, i4) {
-      return Sa(r3 * (1 - (t3 - e3) / (n3 - e3)) + i4 * (1 - (n3 - t3) / (n3 - e3)), r3, i4);
+    Ia.prototype.close = Ia.prototype.close, Ia.prototype.drawConfidenceMask = Ia.prototype.Aa, Ia.prototype.drawCategoryMask = Ia.prototype.za, Ia.prototype.drawBoundingBox = Ia.prototype.ya, Ia.prototype.drawConnectors = Ia.prototype.Ba, Ia.prototype.drawLandmarks = Ia.prototype.Ca, Ia.lerp = function(t3, e3, n3, r3, i5) {
+      return Sa(r3 * (1 - (t3 - e3) / (n3 - e3)) + i5 * (1 - (n3 - t3) / (n3 - e3)), r3, i5);
     }, Ia.clamp = Sa;
     ja = class {
-      constructor(t3, e3, n3, r3, i4, s3, o3) {
-        this.g = t3, this.j = e3, this.m = n3, this.canvas = r3, this.l = i4, this.width = s3, this.height = o3, (this.j || this.m) && (0 === --Va && console.error("You seem to be creating MPImage instances without invoking .close(). This leaks resources."));
+      constructor(t3, e3, n3, r3, i5, s3, o3) {
+        this.g = t3, this.j = e3, this.m = n3, this.canvas = r3, this.l = i5, this.width = s3, this.height = o3, (this.j || this.m) && (0 === --Va && console.error("You seem to be creating MPImage instances without invoking .close(). This leaks resources."));
       }
       Ia() {
         return !!Pa(this, 0);
@@ -38031,9 +38040,9 @@ var init_vision_bundle = __esm({
           if (e3 instanceof ImageData) n3 = new ImageData(e3.data, this.width, this.height);
           else if (e3 instanceof WebGLTexture) {
             const t4 = Na(this), e4 = Ua(this);
-            t4.activeTexture(t4.TEXTURE1), n3 = oa(e4, t4), t4.bindTexture(t4.TEXTURE_2D, n3), t4.texImage2D(t4.TEXTURE_2D, 0, t4.RGBA, this.width, this.height, 0, t4.RGBA, t4.UNSIGNED_BYTE, null), t4.bindTexture(t4.TEXTURE_2D, null), aa(e4, t4, n3), sa(e4, t4, false, () => {
+            t4.activeTexture(t4.TEXTURE1), n3 = oa(e4, t4), t4.bindTexture(t4.TEXTURE_2D, n3), t4.texImage2D(t4.TEXTURE_2D, 0, t4.RGBA, this.width, this.height, 0, t4.RGBA, t4.UNSIGNED_BYTE, null), t4.bindTexture(t4.TEXTURE_2D, null), aa(e4, t4, n3), sa(e4, t4, false, (() => {
               Da(this), t4.clearColor(0, 0, 0, 0), t4.clear(t4.COLOR_BUFFER_BIT), t4.drawArrays(t4.TRIANGLE_FAN, 0, 4), Ba(this);
-            }), ha(e4), Ba(this);
+            })), ha(e4), Ba(this);
           } else {
             if (!(e3 instanceof ImageBitmap)) throw Error(`Type is not supported: ${e3}`);
             Ca(this), Da(this), n3 = Ga(this), Ba(this);
@@ -38048,13 +38057,13 @@ var init_vision_bundle = __esm({
     };
     ja.prototype.close = ja.prototype.close, ja.prototype.clone = ja.prototype.clone, ja.prototype.getAsWebGLTexture = ja.prototype.N, ja.prototype.getAsImageBitmap = ja.prototype.Fa, ja.prototype.getAsImageData = ja.prototype.Ga, ja.prototype.hasWebGLTexture = ja.prototype.S, ja.prototype.hasImageBitmap = ja.prototype.na, ja.prototype.hasImageData = ja.prototype.Ia;
     Va = 250;
-    Ha = /* @__PURE__ */ function(t3) {
+    Ha = /* @__PURE__ */ (function(t3) {
       return class extends t3 {
         Oa() {
           this.i._registerModelResourcesGraphService();
         }
       };
-    }((Wa = class {
+    })((Wa = class {
       constructor(t3, e3) {
         this.l = true, this.i = t3, this.g = null, this.h = 0, this.m = "function" == typeof this.i._addIntToInputStream, void 0 !== e3 ? this.i.canvas = e3 : Do() ? this.i.canvas = new OffscreenCanvas(1, 1) : (console.warn("OffscreenCanvas not supported and GraphRunner constructor glCanvas parameter is undefined. Creating backup canvas."), this.i.canvas = document.createElement("canvas"));
       }
@@ -38069,12 +38078,12 @@ var init_vision_bundle = __esm({
         const n3 = t3.length, r3 = this.i._malloc(n3);
         this.i.HEAPU8.set(t3, r3), e3 ? this.i._changeBinaryGraph(n3, r3) : this.i._changeTextGraph(n3, r3), this.i._free(r3);
       }
-      configureAudio(t3, e3, n3, r3, i4) {
-        this.i._configureAudio || console.warn('Attempting to use configureAudio without support for input audio. Is build dep ":gl_graph_runner_audio" missing?'), jo(this, r3 || "input_audio", (r4) => {
-          jo(this, i4 = i4 || "audio_header", (i5) => {
-            this.i._configureAudio(r4, i5, t3, e3, n3);
-          });
-        });
+      configureAudio(t3, e3, n3, r3, i5) {
+        this.i._configureAudio || console.warn('Attempting to use configureAudio without support for input audio. Is build dep ":gl_graph_runner_audio" missing?'), jo(this, r3 || "input_audio", ((r4) => {
+          jo(this, i5 = i5 || "audio_header", ((i6) => {
+            this.i._configureAudio(r4, i6, t3, e3, n3);
+          }));
+        }));
       }
       setAutoResizeCanvas(t3) {
         this.l = t3;
@@ -38086,11 +38095,11 @@ var init_vision_bundle = __esm({
         this.i.gpuOriginForWebTexturesIsBottomLeft = t3;
       }
       ga(t3) {
-        Ho(this, "__graph_config__", (e3) => {
+        Ho(this, "__graph_config__", ((e3) => {
           t3(e3);
-        }), jo(this, "__graph_config__", (t4) => {
+        })), jo(this, "__graph_config__", ((t4) => {
           this.i._getGraphConfig(t4, void 0);
-        }), delete this.i.simpleListeners.__graph_config__;
+        })), delete this.i.simpleListeners.__graph_config__;
       }
       attachErrorListener(t3) {
         this.i.errorListener = t3;
@@ -38101,288 +38110,288 @@ var init_vision_bundle = __esm({
       addAudioToStream(t3, e3, n3) {
         this.addAudioToStreamWithShape(t3, 0, 0, e3, n3);
       }
-      addAudioToStreamWithShape(t3, e3, n3, r3, i4) {
+      addAudioToStreamWithShape(t3, e3, n3, r3, i5) {
         const s3 = 4 * t3.length;
-        this.h !== s3 && (this.g && this.i._free(this.g), this.g = this.i._malloc(s3), this.h = s3), this.i.HEAPF32.set(t3, this.g / 4), jo(this, r3, (t4) => {
-          this.i._addAudioToInputStream(this.g, e3, n3, t4, i4);
-        });
+        this.h !== s3 && (this.g && this.i._free(this.g), this.g = this.i._malloc(s3), this.h = s3), this.i.HEAPF32.set(t3, this.g / 4), jo(this, r3, ((t4) => {
+          this.i._addAudioToInputStream(this.g, e3, n3, t4, i5);
+        }));
       }
       addGpuBufferToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
-          const [r3, i4] = Vo(this, t3, e4);
-          this.i._addBoundTextureToStream(e4, r3, i4, n3);
-        });
+        jo(this, e3, ((e4) => {
+          const [r3, i5] = Vo(this, t3, e4);
+          this.i._addBoundTextureToStream(e4, r3, i5, n3);
+        }));
       }
       addBoolToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           this.i._addBoolToInputStream(t3, e4, n3);
-        });
+        }));
       }
       addDoubleToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           this.i._addDoubleToInputStream(t3, e4, n3);
-        });
+        }));
       }
       addFloatToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           this.i._addFloatToInputStream(t3, e4, n3);
-        });
+        }));
       }
       addIntToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           this.i._addIntToInputStream(t3, e4, n3);
-        });
+        }));
       }
       addUintToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           this.i._addUintToInputStream(t3, e4, n3);
-        });
+        }));
       }
       addStringToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
-          jo(this, t3, (t4) => {
+        jo(this, e3, ((e4) => {
+          jo(this, t3, ((t4) => {
             this.i._addStringToInputStream(t4, e4, n3);
-          });
-        });
+          }));
+        }));
       }
       addStringRecordToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
-          Xo(this, Object.keys(t3), (r3) => {
-            Xo(this, Object.values(t3), (i4) => {
-              this.i._addFlatHashMapToInputStream(r3, i4, Object.keys(t3).length, e4, n3);
-            });
-          });
-        });
+        jo(this, e3, ((e4) => {
+          Xo(this, Object.keys(t3), ((r3) => {
+            Xo(this, Object.values(t3), ((i5) => {
+              this.i._addFlatHashMapToInputStream(r3, i5, Object.keys(t3).length, e4, n3);
+            }));
+          }));
+        }));
       }
       addProtoToStream(t3, e3, n3, r3) {
-        jo(this, n3, (n4) => {
-          jo(this, e3, (e4) => {
-            const i4 = this.i._malloc(t3.length);
-            this.i.HEAPU8.set(t3, i4), this.i._addProtoToInputStream(i4, t3.length, e4, n4, r3), this.i._free(i4);
-          });
-        });
+        jo(this, n3, ((n4) => {
+          jo(this, e3, ((e4) => {
+            const i5 = this.i._malloc(t3.length);
+            this.i.HEAPU8.set(t3, i5), this.i._addProtoToInputStream(i5, t3.length, e4, n4, r3), this.i._free(i5);
+          }));
+        }));
       }
       addEmptyPacketToStream(t3, e3) {
-        jo(this, t3, (t4) => {
+        jo(this, t3, ((t4) => {
           this.i._addEmptyPacketToInputStream(t4, e3);
-        });
+        }));
       }
       addBoolVectorToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const r3 = this.i._allocateBoolVector(t3.length);
           if (!r3) throw Error("Unable to allocate new bool vector on heap.");
           for (const e5 of t3) this.i._addBoolVectorEntry(r3, e5);
           this.i._addBoolVectorToInputStream(r3, e4, n3);
-        });
+        }));
       }
       addDoubleVectorToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const r3 = this.i._allocateDoubleVector(t3.length);
           if (!r3) throw Error("Unable to allocate new double vector on heap.");
           for (const e5 of t3) this.i._addDoubleVectorEntry(r3, e5);
           this.i._addDoubleVectorToInputStream(r3, e4, n3);
-        });
+        }));
       }
       addFloatVectorToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const r3 = this.i._allocateFloatVector(t3.length);
           if (!r3) throw Error("Unable to allocate new float vector on heap.");
           for (const e5 of t3) this.i._addFloatVectorEntry(r3, e5);
           this.i._addFloatVectorToInputStream(r3, e4, n3);
-        });
+        }));
       }
       addIntVectorToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const r3 = this.i._allocateIntVector(t3.length);
           if (!r3) throw Error("Unable to allocate new int vector on heap.");
           for (const e5 of t3) this.i._addIntVectorEntry(r3, e5);
           this.i._addIntVectorToInputStream(r3, e4, n3);
-        });
+        }));
       }
       addUintVectorToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const r3 = this.i._allocateUintVector(t3.length);
           if (!r3) throw Error("Unable to allocate new unsigned int vector on heap.");
           for (const e5 of t3) this.i._addUintVectorEntry(r3, e5);
           this.i._addUintVectorToInputStream(r3, e4, n3);
-        });
+        }));
       }
       addStringVectorToStream(t3, e3, n3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const r3 = this.i._allocateStringVector(t3.length);
           if (!r3) throw Error("Unable to allocate new string vector on heap.");
-          for (const e5 of t3) jo(this, e5, (t4) => {
+          for (const e5 of t3) jo(this, e5, ((t4) => {
             this.i._addStringVectorEntry(r3, t4);
-          });
+          }));
           this.i._addStringVectorToInputStream(r3, e4, n3);
-        });
+        }));
       }
       addBoolToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           this.i._addBoolToInputSidePacket(t3, e4);
-        });
+        }));
       }
       addDoubleToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           this.i._addDoubleToInputSidePacket(t3, e4);
-        });
+        }));
       }
       addFloatToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           this.i._addFloatToInputSidePacket(t3, e4);
-        });
+        }));
       }
       addIntToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           this.i._addIntToInputSidePacket(t3, e4);
-        });
+        }));
       }
       addUintToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           this.i._addUintToInputSidePacket(t3, e4);
-        });
+        }));
       }
       addStringToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
-          jo(this, t3, (t4) => {
+        jo(this, e3, ((e4) => {
+          jo(this, t3, ((t4) => {
             this.i._addStringToInputSidePacket(t4, e4);
-          });
-        });
+          }));
+        }));
       }
       addProtoToInputSidePacket(t3, e3, n3) {
-        jo(this, n3, (n4) => {
-          jo(this, e3, (e4) => {
+        jo(this, n3, ((n4) => {
+          jo(this, e3, ((e4) => {
             const r3 = this.i._malloc(t3.length);
             this.i.HEAPU8.set(t3, r3), this.i._addProtoToInputSidePacket(r3, t3.length, e4, n4), this.i._free(r3);
-          });
-        });
+          }));
+        }));
       }
       addBoolVectorToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const n3 = this.i._allocateBoolVector(t3.length);
           if (!n3) throw Error("Unable to allocate new bool vector on heap.");
           for (const e5 of t3) this.i._addBoolVectorEntry(n3, e5);
           this.i._addBoolVectorToInputSidePacket(n3, e4);
-        });
+        }));
       }
       addDoubleVectorToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const n3 = this.i._allocateDoubleVector(t3.length);
           if (!n3) throw Error("Unable to allocate new double vector on heap.");
           for (const e5 of t3) this.i._addDoubleVectorEntry(n3, e5);
           this.i._addDoubleVectorToInputSidePacket(n3, e4);
-        });
+        }));
       }
       addFloatVectorToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const n3 = this.i._allocateFloatVector(t3.length);
           if (!n3) throw Error("Unable to allocate new float vector on heap.");
           for (const e5 of t3) this.i._addFloatVectorEntry(n3, e5);
           this.i._addFloatVectorToInputSidePacket(n3, e4);
-        });
+        }));
       }
       addIntVectorToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const n3 = this.i._allocateIntVector(t3.length);
           if (!n3) throw Error("Unable to allocate new int vector on heap.");
           for (const e5 of t3) this.i._addIntVectorEntry(n3, e5);
           this.i._addIntVectorToInputSidePacket(n3, e4);
-        });
+        }));
       }
       addUintVectorToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const n3 = this.i._allocateUintVector(t3.length);
           if (!n3) throw Error("Unable to allocate new unsigned int vector on heap.");
           for (const e5 of t3) this.i._addUintVectorEntry(n3, e5);
           this.i._addUintVectorToInputSidePacket(n3, e4);
-        });
+        }));
       }
       addStringVectorToInputSidePacket(t3, e3) {
-        jo(this, e3, (e4) => {
+        jo(this, e3, ((e4) => {
           const n3 = this.i._allocateStringVector(t3.length);
           if (!n3) throw Error("Unable to allocate new string vector on heap.");
-          for (const e5 of t3) jo(this, e5, (t4) => {
+          for (const e5 of t3) jo(this, e5, ((t4) => {
             this.i._addStringVectorEntry(n3, t4);
-          });
+          }));
           this.i._addStringVectorToInputSidePacket(n3, e4);
-        });
+        }));
       }
       attachBoolListener(t3, e3) {
-        Ho(this, t3, e3), jo(this, t3, (t4) => {
+        Ho(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachBoolListener(t4);
-        });
+        }));
       }
       attachBoolVectorListener(t3, e3) {
-        Wo(this, t3, e3), jo(this, t3, (t4) => {
+        Wo(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachBoolVectorListener(t4);
-        });
+        }));
       }
       attachIntListener(t3, e3) {
-        Ho(this, t3, e3), jo(this, t3, (t4) => {
+        Ho(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachIntListener(t4);
-        });
+        }));
       }
       attachIntVectorListener(t3, e3) {
-        Wo(this, t3, e3), jo(this, t3, (t4) => {
+        Wo(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachIntVectorListener(t4);
-        });
+        }));
       }
       attachUintListener(t3, e3) {
-        Ho(this, t3, e3), jo(this, t3, (t4) => {
+        Ho(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachUintListener(t4);
-        });
+        }));
       }
       attachUintVectorListener(t3, e3) {
-        Wo(this, t3, e3), jo(this, t3, (t4) => {
+        Wo(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachUintVectorListener(t4);
-        });
+        }));
       }
       attachDoubleListener(t3, e3) {
-        Ho(this, t3, e3), jo(this, t3, (t4) => {
+        Ho(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachDoubleListener(t4);
-        });
+        }));
       }
       attachDoubleVectorListener(t3, e3) {
-        Wo(this, t3, e3), jo(this, t3, (t4) => {
+        Wo(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachDoubleVectorListener(t4);
-        });
+        }));
       }
       attachFloatListener(t3, e3) {
-        Ho(this, t3, e3), jo(this, t3, (t4) => {
+        Ho(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachFloatListener(t4);
-        });
+        }));
       }
       attachFloatVectorListener(t3, e3) {
-        Wo(this, t3, e3), jo(this, t3, (t4) => {
+        Wo(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachFloatVectorListener(t4);
-        });
+        }));
       }
       attachStringListener(t3, e3) {
-        Ho(this, t3, e3), jo(this, t3, (t4) => {
+        Ho(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachStringListener(t4);
-        });
+        }));
       }
       attachStringVectorListener(t3, e3) {
-        Wo(this, t3, e3), jo(this, t3, (t4) => {
+        Wo(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachStringVectorListener(t4);
-        });
+        }));
       }
       attachProtoListener(t3, e3, n3) {
-        Ho(this, t3, e3), jo(this, t3, (t4) => {
+        Ho(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachProtoListener(t4, n3 || false);
-        });
+        }));
       }
       attachProtoVectorListener(t3, e3, n3) {
-        Wo(this, t3, e3), jo(this, t3, (t4) => {
+        Wo(this, t3, e3), jo(this, t3, ((t4) => {
           this.i._attachProtoVectorListener(t4, n3 || false);
-        });
+        }));
       }
       attachAudioListener(t3, e3, n3) {
-        this.i._attachAudioListener || console.warn('Attempting to use attachAudioListener without support for output audio. Is build dep ":gl_graph_runner_audio_out" missing?'), Ho(this, t3, (t4, n4) => {
+        this.i._attachAudioListener || console.warn('Attempting to use attachAudioListener without support for output audio. Is build dep ":gl_graph_runner_audio_out" missing?'), Ho(this, t3, ((t4, n4) => {
           t4 = new Float32Array(t4.buffer, t4.byteOffset, t4.length / 4), e3(t4, n4);
-        }), jo(this, t3, (t4) => {
+        })), jo(this, t3, ((t4) => {
           this.i._attachAudioListener(t4, n3 || false);
-        });
+        }));
       }
       finishProcessing() {
         this.i._waitUntilIdle();
@@ -38395,20 +38404,20 @@ var init_vision_bundle = __esm({
         return this.i;
       }
       ta(t3, e3, n3) {
-        jo(this, e3, (e4) => {
-          const [r3, i4] = Vo(this, t3, e4);
-          this.ia._addBoundTextureAsImageToStream(e4, r3, i4, n3);
-        });
+        jo(this, e3, ((e4) => {
+          const [r3, i5] = Vo(this, t3, e4);
+          this.ia._addBoundTextureAsImageToStream(e4, r3, i5, n3);
+        }));
       }
       W(t3, e3) {
-        Ho(this, t3, e3), jo(this, t3, (t4) => {
+        Ho(this, t3, e3), jo(this, t3, ((t4) => {
           this.ia._attachImageListener(t4);
-        });
+        }));
       }
       fa(t3, e3) {
-        Wo(this, t3, e3), jo(this, t3, (t4) => {
+        Wo(this, t3, e3), jo(this, t3, ((t4) => {
           this.ia._attachImageVectorListener(t4);
-        });
+        }));
       }
     }));
     za = class extends Ha {
@@ -38451,12 +38460,12 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, Is, this.h);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.face_detector.FaceDetectorGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect_in"), ji(n3, "DETECTIONS:detections"), n3.o(e3), zi(t3, n3), this.g.attachProtoVectorListener("detections", (t4, e4) => {
+        Bi(n3, "mediapipe.tasks.vision.face_detector.FaceDetectorGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect_in"), ji(n3, "DETECTIONS:detections"), n3.o(e3), zi(t3, n3), this.g.attachProtoVectorListener("detections", ((t4, e4) => {
           for (const e5 of t4) t4 = ss(e5), this.j.detections.push(Lo(t4));
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("detections", (t4) => {
+        })), this.g.attachEmptyPacketListener("detections", ((t4) => {
           $o(this, t4);
-        }), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     Qa.prototype.detectForVideo = Qa.prototype.F, Qa.prototype.detect = Qa.prototype.D, Qa.prototype.setOptions = Qa.prototype.o, Qa.createFromModelPath = async function(t3, e3) {
@@ -38501,22 +38510,22 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, js, this.h);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.face_landmarker.FaceLandmarkerGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "NORM_LANDMARKS:face_landmarks"), n3.o(e3), zi(t3, n3), this.g.attachProtoVectorListener("face_landmarks", (t4, e4) => {
+        Bi(n3, "mediapipe.tasks.vision.face_landmarker.FaceLandmarkerGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "NORM_LANDMARKS:face_landmarks"), n3.o(e3), zi(t3, n3), this.g.attachProtoVectorListener("face_landmarks", ((t4, e4) => {
           for (const e5 of t4) t4 = cs(e5), this.j.faceLandmarks.push(Ro(t4));
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("face_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("face_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.outputFaceBlendshapes && (Yi(t3, "blendshapes"), ji(n3, "BLENDSHAPES:blendshapes"), this.g.attachProtoVectorListener("blendshapes", (t4, e4) => {
+        })), this.outputFaceBlendshapes && (Yi(t3, "blendshapes"), ji(n3, "BLENDSHAPES:blendshapes"), this.g.attachProtoVectorListener("blendshapes", ((t4, e4) => {
           if (this.outputFaceBlendshapes) for (const e5 of t4) t4 = es(e5), this.j.faceBlendshapes.push(xo(t4.g() ?? []));
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("blendshapes", (t4) => {
+        })), this.g.attachEmptyPacketListener("blendshapes", ((t4) => {
           $o(this, t4);
-        })), this.outputFacialTransformationMatrixes && (Yi(t3, "face_geometry"), ji(n3, "FACE_GEOMETRY:face_geometry"), this.g.attachProtoVectorListener("face_geometry", (t4, e4) => {
+        }))), this.outputFacialTransformationMatrixes && (Yi(t3, "face_geometry"), ji(n3, "FACE_GEOMETRY:face_geometry"), this.g.attachProtoVectorListener("face_geometry", ((t4, e4) => {
           if (this.outputFacialTransformationMatrixes) for (const e5 of t4) (t4 = pn(Cs(e5), us, 2)) && this.j.facialTransformationMatrixes.push({ rows: Tn(An(t4, 1), 0) ?? 0, columns: Tn(An(t4, 2), 0) ?? 0, data: en(t4, 3, Ht, tn()).slice() ?? [] });
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("face_geometry", (t4) => {
+        })), this.g.attachEmptyPacketListener("face_geometry", ((t4) => {
           $o(this, t4);
-        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        }))), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     lh.prototype.detectForVideo = lh.prototype.F, lh.prototype.detect = lh.prototype.D, lh.prototype.setOptions = lh.prototype.o, lh.createFromModelPath = function(t3, e3) {
@@ -38549,22 +38558,22 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, Xs, this.j);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.face_stylizer.FaceStylizerGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "STYLIZED_IMAGE:stylized_image"), n3.o(e3), zi(t3, n3), this.g.W("stylized_image", (t4, e4) => {
-          var n4 = !this.h, r3 = t4.data, i4 = t4.width;
-          const s3 = i4 * (t4 = t4.height);
+        Bi(n3, "mediapipe.tasks.vision.face_stylizer.FaceStylizerGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "STYLIZED_IMAGE:stylized_image"), n3.o(e3), zi(t3, n3), this.g.W("stylized_image", ((t4, e4) => {
+          var n4 = !this.h, r3 = t4.data, i5 = t4.width;
+          const s3 = i5 * (t4 = t4.height);
           if (r3 instanceof Uint8Array) if (r3.length === 3 * s3) {
             const e5 = new Uint8ClampedArray(4 * s3);
             for (let t5 = 0; t5 < s3; ++t5) e5[4 * t5] = r3[3 * t5], e5[4 * t5 + 1] = r3[3 * t5 + 1], e5[4 * t5 + 2] = r3[3 * t5 + 2], e5[4 * t5 + 3] = 255;
-            r3 = new ImageData(e5, i4, t4);
+            r3 = new ImageData(e5, i5, t4);
           } else {
             if (r3.length !== 4 * s3) throw Error("Unsupported channel count: " + r3.length / s3);
-            r3 = new ImageData(new Uint8ClampedArray(r3.buffer, r3.byteOffset, r3.length), i4, t4);
+            r3 = new ImageData(new Uint8ClampedArray(r3.buffer, r3.byteOffset, r3.length), i5, t4);
           }
           else if (!(r3 instanceof WebGLTexture)) throw Error(`Unsupported format: ${r3.constructor.name}`);
-          i4 = new ja([r3], false, false, this.g.i.canvas, this.R, i4, t4), this.s = n4 = n4 ? i4.clone() : i4, this.h && this.h(n4), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("stylized_image", (t4) => {
+          i5 = new ja([r3], false, false, this.g.i.canvas, this.R, i5, t4), this.s = n4 = n4 ? i5.clone() : i5, this.h && this.h(n4), $o(this, e4);
+        })), this.g.attachEmptyPacketListener("stylized_image", ((t4) => {
           this.s = null, this.h && this.h(null), $o(this, t4);
-        }), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     fh.prototype.stylize = fh.prototype.Ra, fh.prototype.setOptions = fh.prototype.o, fh.createFromModelPath = function(t3, e3) {
@@ -38604,7 +38613,7 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, io, this.j);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.gesture_recognizer.GestureRecognizerGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "HAND_GESTURES:hand_gestures"), ji(n3, "LANDMARKS:hand_landmarks"), ji(n3, "WORLD_LANDMARKS:world_hand_landmarks"), ji(n3, "HANDEDNESS:handedness"), n3.o(e3), zi(t3, n3), this.g.attachProtoVectorListener("hand_landmarks", (t4, e4) => {
+        Bi(n3, "mediapipe.tasks.vision.gesture_recognizer.GestureRecognizerGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "HAND_GESTURES:hand_gestures"), ji(n3, "LANDMARKS:hand_landmarks"), ji(n3, "WORLD_LANDMARKS:world_hand_landmarks"), ji(n3, "HANDEDNESS:handedness"), n3.o(e3), zi(t3, n3), this.g.attachProtoVectorListener("hand_landmarks", ((t4, e4) => {
           for (const e5 of t4) {
             t4 = cs(e5);
             const n4 = [];
@@ -38612,9 +38621,9 @@ var init_vision_bundle = __esm({
             this.landmarks.push(n4);
           }
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("hand_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("hand_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.g.attachProtoVectorListener("world_hand_landmarks", (t4, e4) => {
+        })), this.g.attachProtoVectorListener("world_hand_landmarks", ((t4, e4) => {
           for (const e5 of t4) {
             t4 = as(e5);
             const n4 = [];
@@ -38622,17 +38631,17 @@ var init_vision_bundle = __esm({
             this.worldLandmarks.push(n4);
           }
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("world_hand_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("world_hand_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.g.attachProtoVectorListener("hand_gestures", (t4, e4) => {
+        })), this.g.attachProtoVectorListener("hand_gestures", ((t4, e4) => {
           this.gestures.push(...mh(t4, false)), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("hand_gestures", (t4) => {
+        })), this.g.attachEmptyPacketListener("hand_gestures", ((t4) => {
           $o(this, t4);
-        }), this.g.attachProtoVectorListener("handedness", (t4, e4) => {
+        })), this.g.attachProtoVectorListener("handedness", ((t4, e4) => {
           this.handedness.push(...mh(t4)), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("handedness", (t4) => {
+        })), this.g.attachEmptyPacketListener("handedness", ((t4) => {
           $o(this, t4);
-        }), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     yh.prototype.recognizeForVideo = yh.prototype.Na, yh.prototype.recognize = yh.prototype.Ma, yh.prototype.setOptions = yh.prototype.o, yh.createFromModelPath = function(t3, e3) {
@@ -38667,29 +38676,29 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, ro, this.h);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.hand_landmarker.HandLandmarkerGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "LANDMARKS:hand_landmarks"), ji(n3, "WORLD_LANDMARKS:world_hand_landmarks"), ji(n3, "HANDEDNESS:handedness"), n3.o(e3), zi(t3, n3), this.g.attachProtoVectorListener("hand_landmarks", (t4, e4) => {
+        Bi(n3, "mediapipe.tasks.vision.hand_landmarker.HandLandmarkerGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "LANDMARKS:hand_landmarks"), ji(n3, "WORLD_LANDMARKS:world_hand_landmarks"), ji(n3, "HANDEDNESS:handedness"), n3.o(e3), zi(t3, n3), this.g.attachProtoVectorListener("hand_landmarks", ((t4, e4) => {
           for (const e5 of t4) t4 = cs(e5), this.landmarks.push(Ro(t4));
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("hand_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("hand_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.g.attachProtoVectorListener("world_hand_landmarks", (t4, e4) => {
+        })), this.g.attachProtoVectorListener("world_hand_landmarks", ((t4, e4) => {
           for (const e5 of t4) t4 = as(e5), this.worldLandmarks.push(Fo(t4));
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("world_hand_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("world_hand_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.g.attachProtoVectorListener("handedness", (t4, e4) => {
+        })), this.g.attachProtoVectorListener("handedness", ((t4, e4) => {
           var n4 = this.handedness, r3 = n4.push;
-          const i4 = [];
+          const i5 = [];
           for (const e5 of t4) {
             t4 = es(e5);
             const n5 = [];
             for (const e6 of t4.g()) n5.push({ score: bn(e6, 2) ?? 0, index: Tn(An(e6, 1), 0) ?? -1, categoryName: kn(e6, 3) ?? "", displayName: kn(e6, 4) ?? "" });
-            i4.push(n5);
+            i5.push(n5);
           }
-          r3.call(n4, ...i4), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("handedness", (t4) => {
+          r3.call(n4, ...i5), $o(this, e4);
+        })), this.g.attachEmptyPacketListener("handedness", ((t4) => {
           $o(this, t4);
-        }), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     vh.prototype.detectForVideo = vh.prototype.F, vh.prototype.detect = vh.prototype.D, vh.prototype.setOptions = vh.prototype.o, vh.createFromModelPath = function(t3, e3) {
@@ -38718,62 +38727,62 @@ var init_vision_bundle = __esm({
         return this.C = "function" == typeof e3 ? e3 : n3, wh(this), $a(this, t3, r3), Th(this);
       }
       F(t3, e3, n3, r3) {
-        const i4 = "function" != typeof n3 ? n3 : {};
-        return this.C = "function" == typeof n3 ? n3 : r3, wh(this), qa(this, t3, i4, e3), Th(this);
+        const i5 = "function" != typeof n3 ? n3 : {};
+        return this.C = "function" == typeof n3 ? n3 : r3, wh(this), qa(this, t3, i5, e3), Th(this);
       }
       m() {
         var t3 = new $i();
         Ki(t3, "input_frames_image"), Yi(t3, "pose_landmarks"), Yi(t3, "pose_world_landmarks"), Yi(t3, "face_landmarks"), Yi(t3, "left_hand_landmarks"), Yi(t3, "left_hand_world_landmarks"), Yi(t3, "right_hand_landmarks"), Yi(t3, "right_hand_world_landmarks");
         const e3 = new Ci(), n3 = new ki();
-        an(n3, 1, ne("type.googleapis.com/mediapipe.tasks.vision.holistic_landmarker.proto.HolisticLandmarkerGraphOptions"), ""), function(t4, e4) {
+        an(n3, 1, ne("type.googleapis.com/mediapipe.tasks.vision.holistic_landmarker.proto.HolisticLandmarkerGraphOptions"), ""), (function(t4, e4) {
           if (null != e4) if (Array.isArray(e4)) $e(t4, 2, De(e4, Ge, void 0, void 0, false));
           else {
             if (!("string" == typeof e4 || e4 instanceof D || I(e4))) throw Error("invalid value in Any.value field: " + e4 + " expected a ByteString, a base64 encoded string, a Uint8Array or a jspb array");
             an(t4, 2, lt(e4, false, false), N());
           }
-        }(n3, this.j.g());
+        })(n3, this.j.g());
         const r3 = new Vi();
-        Bi(r3, "mediapipe.tasks.vision.holistic_landmarker.HolisticLandmarkerGraph"), wn(r3, 8, ki, n3), Gi(r3, "IMAGE:input_frames_image"), ji(r3, "POSE_LANDMARKS:pose_landmarks"), ji(r3, "POSE_WORLD_LANDMARKS:pose_world_landmarks"), ji(r3, "FACE_LANDMARKS:face_landmarks"), ji(r3, "LEFT_HAND_LANDMARKS:left_hand_landmarks"), ji(r3, "LEFT_HAND_WORLD_LANDMARKS:left_hand_world_landmarks"), ji(r3, "RIGHT_HAND_LANDMARKS:right_hand_landmarks"), ji(r3, "RIGHT_HAND_WORLD_LANDMARKS:right_hand_world_landmarks"), r3.o(e3), zi(t3, r3), qo(this, t3), this.g.attachProtoListener("pose_landmarks", (t4, e4) => {
+        Bi(r3, "mediapipe.tasks.vision.holistic_landmarker.HolisticLandmarkerGraph"), wn(r3, 8, ki, n3), Gi(r3, "IMAGE:input_frames_image"), ji(r3, "POSE_LANDMARKS:pose_landmarks"), ji(r3, "POSE_WORLD_LANDMARKS:pose_world_landmarks"), ji(r3, "FACE_LANDMARKS:face_landmarks"), ji(r3, "LEFT_HAND_LANDMARKS:left_hand_landmarks"), ji(r3, "LEFT_HAND_WORLD_LANDMARKS:left_hand_world_landmarks"), ji(r3, "RIGHT_HAND_LANDMARKS:right_hand_landmarks"), ji(r3, "RIGHT_HAND_WORLD_LANDMARKS:right_hand_world_landmarks"), r3.o(e3), zi(t3, r3), qo(this, t3), this.g.attachProtoListener("pose_landmarks", ((t4, e4) => {
           Ah(t4, this.h.poseLandmarks), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("pose_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("pose_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.g.attachProtoListener("pose_world_landmarks", (t4, e4) => {
+        })), this.g.attachProtoListener("pose_world_landmarks", ((t4, e4) => {
           var n4 = this.h.poseWorldLandmarks;
           t4 = as(t4), n4.push(Fo(t4)), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("pose_world_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("pose_world_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.outputPoseSegmentationMasks && (ji(r3, "POSE_SEGMENTATION_MASK:pose_segmentation_mask"), Jo(this, "pose_segmentation_mask"), this.g.W("pose_segmentation_mask", (t4, e4) => {
+        })), this.outputPoseSegmentationMasks && (ji(r3, "POSE_SEGMENTATION_MASK:pose_segmentation_mask"), Jo(this, "pose_segmentation_mask"), this.g.W("pose_segmentation_mask", ((t4, e4) => {
           this.h.poseSegmentationMasks = [Ja(this, t4, true, !this.C)], $o(this, e4);
-        }), this.g.attachEmptyPacketListener("pose_segmentation_mask", (t4) => {
+        })), this.g.attachEmptyPacketListener("pose_segmentation_mask", ((t4) => {
           this.h.poseSegmentationMasks = [], $o(this, t4);
-        })), this.g.attachProtoListener("face_landmarks", (t4, e4) => {
+        }))), this.g.attachProtoListener("face_landmarks", ((t4, e4) => {
           Ah(t4, this.h.faceLandmarks), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("face_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("face_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.outputFaceBlendshapes && (Yi(t3, "extra_blendshapes"), ji(r3, "FACE_BLENDSHAPES:extra_blendshapes"), this.g.attachProtoListener("extra_blendshapes", (t4, e4) => {
+        })), this.outputFaceBlendshapes && (Yi(t3, "extra_blendshapes"), ji(r3, "FACE_BLENDSHAPES:extra_blendshapes"), this.g.attachProtoListener("extra_blendshapes", ((t4, e4) => {
           var n4 = this.h.faceBlendshapes;
           this.outputFaceBlendshapes && (t4 = es(t4), n4.push(xo(t4.g() ?? []))), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("extra_blendshapes", (t4) => {
+        })), this.g.attachEmptyPacketListener("extra_blendshapes", ((t4) => {
           $o(this, t4);
-        })), this.g.attachProtoListener("left_hand_landmarks", (t4, e4) => {
+        }))), this.g.attachProtoListener("left_hand_landmarks", ((t4, e4) => {
           Ah(t4, this.h.leftHandLandmarks), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("left_hand_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("left_hand_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.g.attachProtoListener("left_hand_world_landmarks", (t4, e4) => {
+        })), this.g.attachProtoListener("left_hand_world_landmarks", ((t4, e4) => {
           var n4 = this.h.leftHandWorldLandmarks;
           t4 = as(t4), n4.push(Fo(t4)), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("left_hand_world_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("left_hand_world_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.g.attachProtoListener("right_hand_landmarks", (t4, e4) => {
+        })), this.g.attachProtoListener("right_hand_landmarks", ((t4, e4) => {
           Ah(t4, this.h.rightHandLandmarks), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("right_hand_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("right_hand_landmarks", ((t4) => {
           $o(this, t4);
-        }), this.g.attachProtoListener("right_hand_world_landmarks", (t4, e4) => {
+        })), this.g.attachProtoListener("right_hand_world_landmarks", ((t4, e4) => {
           var n4 = this.h.rightHandWorldLandmarks;
           t4 = as(t4), n4.push(Fo(t4)), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("right_hand_world_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("right_hand_world_landmarks", ((t4) => {
           $o(this, t4);
-        }), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     bh.prototype.detectForVideo = bh.prototype.F, bh.prototype.detect = bh.prototype.D, bh.prototype.setOptions = bh.prototype.o, bh.createFromModelPath = function(t3, e3) {
@@ -38808,14 +38817,14 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, fo, this.h);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.image_classifier.ImageClassifierGraph"), Gi(n3, "IMAGE:input_image"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "CLASSIFICATIONS:classifications"), n3.o(e3), zi(t3, n3), this.g.attachProtoListener("classifications", (t4, e4) => {
-          this.j = function(t5) {
-            const e5 = { classifications: mn(t5, ds, 1).map((t6) => xo(pn(t6, Qi, 4)?.g() ?? [], Tn(An(t6, 2), 0), kn(t6, 3))) };
+        Bi(n3, "mediapipe.tasks.vision.image_classifier.ImageClassifierGraph"), Gi(n3, "IMAGE:input_image"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "CLASSIFICATIONS:classifications"), n3.o(e3), zi(t3, n3), this.g.attachProtoListener("classifications", ((t4, e4) => {
+          this.j = (function(t5) {
+            const e5 = { classifications: mn(t5, ds, 1).map(((t6) => xo(pn(t6, Qi, 4)?.g() ?? [], Tn(An(t6, 2), 0), kn(t6, 3)))) };
             return null != Qt(ze(t5, 2)) && (e5.timestampMs = Tn(Qt(ze(t5, 2)), 0)), e5;
-          }(ps(t4)), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("classifications", (t4) => {
+          })(ps(t4)), $o(this, e4);
+        })), this.g.attachEmptyPacketListener("classifications", ((t4) => {
           $o(this, t4);
-        }), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     kh.prototype.classifyForVideo = kh.prototype.xa, kh.prototype.classify = kh.prototype.wa, kh.prototype.setOptions = kh.prototype.o, kh.createFromModelPath = function(t3, e3) {
@@ -38851,9 +38860,9 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, go, this.h);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.image_embedder.ImageEmbedderGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "EMBEDDINGS:embeddings_out"), n3.o(e3), zi(t3, n3), this.g.attachProtoListener("embeddings_out", (t4, e4) => {
-          t4 = vs(t4), this.embeddings = function(t5) {
-            return { embeddings: mn(t5, ys, 1).map((t6) => {
+        Bi(n3, "mediapipe.tasks.vision.image_embedder.ImageEmbedderGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "EMBEDDINGS:embeddings_out"), n3.o(e3), zi(t3, n3), this.g.attachProtoListener("embeddings_out", ((t4, e4) => {
+          t4 = vs(t4), this.embeddings = (function(t5) {
+            return { embeddings: mn(t5, ys, 1).map(((t6) => {
               const e5 = { headIndex: Tn(An(t6, 3), 0) ?? -1, headName: kn(t6, 4) ?? "" };
               if (void 0 !== dn(t6, gs, hn(t6, 1))) t6 = en(t6 = pn(t6, gs, hn(t6, 1)), 1, Ht, tn()), e5.floatEmbedding = t6.slice();
               else {
@@ -38861,11 +38870,11 @@ var init_vision_bundle = __esm({
                 e5.quantizedEmbedding = pn(t6, ms, hn(t6, 2))?.ra()?.ua() ?? n4;
               }
               return e5;
-            }), timestampMs: Tn(Qt(ze(t5, 2)), 0) };
-          }(t4), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("embeddings_out", (t4) => {
+            })), timestampMs: Tn(Qt(ze(t5, 2)), 0) };
+          })(t4), $o(this, e4);
+        })), this.g.attachEmptyPacketListener("embeddings_out", ((t4) => {
           $o(this, t4);
-        }), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     Sh.cosineSimilarity = function(t3, e3) {
@@ -38887,9 +38896,9 @@ var init_vision_bundle = __esm({
         this.confidenceMasks = t3, this.categoryMask = e3, this.qualityScores = n3;
       }
       close() {
-        this.confidenceMasks?.forEach((t3) => {
+        this.confidenceMasks?.forEach(((t3) => {
           t3.close();
-        }), this.categoryMask?.close();
+        })), this.categoryMask?.close();
       }
     };
     xh.prototype.close = xh.prototype.close;
@@ -38907,21 +38916,21 @@ var init_vision_bundle = __esm({
         return void 0 !== t3.displayNamesLocale ? $e(this.h, 2, ne(t3.displayNamesLocale)) : "displayNamesLocale" in t3 && $e(this.h, 2), "outputCategoryMask" in t3 && (this.outputCategoryMask = t3.outputCategoryMask ?? false), "outputConfidenceMasks" in t3 && (this.outputConfidenceMasks = t3.outputConfidenceMasks ?? true), super.l(t3);
       }
       J() {
-        !function(t3) {
-          const e3 = mn(t3.ga(), Vi, 1).filter((t4) => kn(t4, 1).includes("mediapipe.tasks.TensorsToSegmentationCalculator"));
+        !(function(t3) {
+          const e3 = mn(t3.ga(), Vi, 1).filter(((t4) => kn(t4, 1).includes("mediapipe.tasks.TensorsToSegmentationCalculator")));
           if (t3.s = [], e3.length > 1) throw Error("The graph has more than one mediapipe.tasks.TensorsToSegmentationCalculator.");
-          1 === e3.length && (pn(e3[0], Ci, 7)?.l()?.g() ?? /* @__PURE__ */ new Map()).forEach((e4, n3) => {
+          1 === e3.length && (pn(e3[0], Ci, 7)?.l()?.g() ?? /* @__PURE__ */ new Map()).forEach(((e4, n3) => {
             t3.s[Number(n3)] = kn(e4, 1);
-          });
-        }(this);
+          }));
+        })(this);
       }
       ha(t3, e3, n3) {
         const r3 = "function" != typeof e3 ? e3 : {};
         return this.j = "function" == typeof e3 ? e3 : n3, Lh(this), $a(this, t3, r3), Rh(this);
       }
       Pa(t3, e3, n3, r3) {
-        const i4 = "function" != typeof n3 ? n3 : {};
-        return this.j = "function" == typeof n3 ? n3 : r3, Lh(this), qa(this, t3, i4, e3), Rh(this);
+        const i5 = "function" != typeof n3 ? n3 : {};
+        return this.j = "function" == typeof n3 ? n3 : r3, Lh(this), qa(this, t3, i5, e3), Rh(this);
       }
       Ha() {
         return this.s;
@@ -38932,19 +38941,19 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, wo, this.h);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.image_segmenter.ImageSegmenterGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), n3.o(e3), zi(t3, n3), qo(this, t3), this.outputConfidenceMasks && (Yi(t3, "confidence_masks"), ji(n3, "CONFIDENCE_MASKS:confidence_masks"), Jo(this, "confidence_masks"), this.g.fa("confidence_masks", (t4, e4) => {
-          this.confidenceMasks = t4.map((t5) => Ja(this, t5, true, !this.j)), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("confidence_masks", (t4) => {
+        Bi(n3, "mediapipe.tasks.vision.image_segmenter.ImageSegmenterGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), n3.o(e3), zi(t3, n3), qo(this, t3), this.outputConfidenceMasks && (Yi(t3, "confidence_masks"), ji(n3, "CONFIDENCE_MASKS:confidence_masks"), Jo(this, "confidence_masks"), this.g.fa("confidence_masks", ((t4, e4) => {
+          this.confidenceMasks = t4.map(((t5) => Ja(this, t5, true, !this.j))), $o(this, e4);
+        })), this.g.attachEmptyPacketListener("confidence_masks", ((t4) => {
           this.confidenceMasks = [], $o(this, t4);
-        })), this.outputCategoryMask && (Yi(t3, "category_mask"), ji(n3, "CATEGORY_MASK:category_mask"), Jo(this, "category_mask"), this.g.W("category_mask", (t4, e4) => {
+        }))), this.outputCategoryMask && (Yi(t3, "category_mask"), ji(n3, "CATEGORY_MASK:category_mask"), Jo(this, "category_mask"), this.g.W("category_mask", ((t4, e4) => {
           this.categoryMask = Ja(this, t4, false, !this.j), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("category_mask", (t4) => {
+        })), this.g.attachEmptyPacketListener("category_mask", ((t4) => {
           this.categoryMask = void 0, $o(this, t4);
-        })), Yi(t3, "quality_scores"), ji(n3, "QUALITY_SCORES:quality_scores"), this.g.attachFloatVectorListener("quality_scores", (t4, e4) => {
+        }))), Yi(t3, "quality_scores"), ji(n3, "QUALITY_SCORES:quality_scores"), this.g.attachFloatVectorListener("quality_scores", ((t4, e4) => {
           this.qualityScores = t4, $o(this, e4);
-        }), this.g.attachEmptyPacketListener("quality_scores", (t4) => {
+        })), this.g.attachEmptyPacketListener("quality_scores", ((t4) => {
           this.categoryMask = void 0, $o(this, t4);
-        }), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     Fh.prototype.getLabels = Fh.prototype.Ha, Fh.prototype.segmentForVideo = Fh.prototype.Pa, Fh.prototype.segment = Fh.prototype.ha, Fh.prototype.setOptions = Fh.prototype.o, Fh.createFromModelPath = function(t3, e3) {
@@ -38959,9 +38968,9 @@ var init_vision_bundle = __esm({
         this.confidenceMasks = t3, this.categoryMask = e3, this.qualityScores = n3;
       }
       close() {
-        this.confidenceMasks?.forEach((t3) => {
+        this.confidenceMasks?.forEach(((t3) => {
           t3.close();
-        }), this.categoryMask?.close();
+        })), this.categoryMask?.close();
       }
     };
     Mh.prototype.close = Mh.prototype.close;
@@ -39011,7 +39020,7 @@ var init_vision_bundle = __esm({
         return "outputCategoryMask" in t3 && (this.outputCategoryMask = t3.outputCategoryMask ?? false), "outputConfidenceMasks" in t3 && (this.outputConfidenceMasks = t3.outputConfidenceMasks ?? true), super.l(t3);
       }
       ha(t3, e3, n3, r3) {
-        const i4 = "function" != typeof n3 ? n3 : {};
+        const i5 = "function" != typeof n3 ? n3 : {};
         this.j = "function" == typeof n3 ? n3 : r3, this.qualityScores = this.categoryMask = this.confidenceMasks = void 0, n3 = this.B + 1, r3 = new Vh();
         const s3 = new Gh();
         var o3 = new Ih();
@@ -39024,7 +39033,7 @@ var init_vision_bundle = __esm({
           for (a6 of (o3 = new Bh(), e3.scribble)) Sn(e3 = new Uh(), 3, true), Ln(e3, 1, a6.x), Ln(e3, 2, a6.y), wn(o3, 1, Uh, e3);
           _n(s3, 15, jh, o3);
         }
-        wn(r3, 1, Gh, s3), this.g.addProtoToStream(r3.g(), "drishti.RenderData", "roi_in", n3), $a(this, t3, i4);
+        wn(r3, 1, Gh, s3), this.g.addProtoToStream(r3.g(), "drishti.RenderData", "roi_in", n3), $a(this, t3, i5);
         t: {
           try {
             const t4 = new Mh(this.confidenceMasks, this.categoryMask, this.qualityScores);
@@ -39046,19 +39055,19 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, wo, this.h);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.interactive_segmenter.InteractiveSegmenterGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "ROI:roi_in"), Gi(n3, "NORM_RECT:norm_rect_in"), n3.o(e3), zi(t3, n3), qo(this, t3), this.outputConfidenceMasks && (Yi(t3, "confidence_masks"), ji(n3, "CONFIDENCE_MASKS:confidence_masks"), Jo(this, "confidence_masks"), this.g.fa("confidence_masks", (t4, e4) => {
-          this.confidenceMasks = t4.map((t5) => Ja(this, t5, true, !this.j)), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("confidence_masks", (t4) => {
+        Bi(n3, "mediapipe.tasks.vision.interactive_segmenter.InteractiveSegmenterGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "ROI:roi_in"), Gi(n3, "NORM_RECT:norm_rect_in"), n3.o(e3), zi(t3, n3), qo(this, t3), this.outputConfidenceMasks && (Yi(t3, "confidence_masks"), ji(n3, "CONFIDENCE_MASKS:confidence_masks"), Jo(this, "confidence_masks"), this.g.fa("confidence_masks", ((t4, e4) => {
+          this.confidenceMasks = t4.map(((t5) => Ja(this, t5, true, !this.j))), $o(this, e4);
+        })), this.g.attachEmptyPacketListener("confidence_masks", ((t4) => {
           this.confidenceMasks = [], $o(this, t4);
-        })), this.outputCategoryMask && (Yi(t3, "category_mask"), ji(n3, "CATEGORY_MASK:category_mask"), Jo(this, "category_mask"), this.g.W("category_mask", (t4, e4) => {
+        }))), this.outputCategoryMask && (Yi(t3, "category_mask"), ji(n3, "CATEGORY_MASK:category_mask"), Jo(this, "category_mask"), this.g.W("category_mask", ((t4, e4) => {
           this.categoryMask = Ja(this, t4, false, !this.j), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("category_mask", (t4) => {
+        })), this.g.attachEmptyPacketListener("category_mask", ((t4) => {
           this.categoryMask = void 0, $o(this, t4);
-        })), Yi(t3, "quality_scores"), ji(n3, "QUALITY_SCORES:quality_scores"), this.g.attachFloatVectorListener("quality_scores", (t4, e4) => {
+        }))), Yi(t3, "quality_scores"), ji(n3, "QUALITY_SCORES:quality_scores"), this.g.attachFloatVectorListener("quality_scores", ((t4, e4) => {
           this.qualityScores = t4, $o(this, e4);
-        }), this.g.attachEmptyPacketListener("quality_scores", (t4) => {
+        })), this.g.attachEmptyPacketListener("quality_scores", ((t4) => {
           this.categoryMask = void 0, $o(this, t4);
-        }), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     Xh.prototype.segment = Xh.prototype.ha, Xh.prototype.setOptions = Xh.prototype.o, Xh.createFromModelPath = function(t3, e3) {
@@ -39093,12 +39102,12 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, Ao, this.h);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.ObjectDetectorGraph"), Gi(n3, "IMAGE:input_frame_gpu"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "DETECTIONS:detections"), n3.o(e3), zi(t3, n3), this.g.attachProtoVectorListener("detections", (t4, e4) => {
+        Bi(n3, "mediapipe.tasks.vision.ObjectDetectorGraph"), Gi(n3, "IMAGE:input_frame_gpu"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "DETECTIONS:detections"), n3.o(e3), zi(t3, n3), this.g.attachProtoVectorListener("detections", ((t4, e4) => {
           for (const e5 of t4) t4 = ss(e5), this.j.detections.push(Lo(t4));
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("detections", (t4) => {
+        })), this.g.attachEmptyPacketListener("detections", ((t4) => {
           $o(this, t4);
-        }), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     Hh.prototype.detectForVideo = Hh.prototype.F, Hh.prototype.detect = Hh.prototype.D, Hh.prototype.setOptions = Hh.prototype.o, Hh.createFromModelPath = async function(t3, e3) {
@@ -39113,9 +39122,9 @@ var init_vision_bundle = __esm({
         this.landmarks = t3, this.worldLandmarks = e3, this.segmentationMasks = n3;
       }
       close() {
-        this.segmentationMasks?.forEach((t3) => {
+        this.segmentationMasks?.forEach(((t3) => {
           t3.close();
-        });
+        }));
       }
     };
     Wh.prototype.close = Wh.prototype.close;
@@ -39137,8 +39146,8 @@ var init_vision_bundle = __esm({
         return this.s = "function" == typeof e3 ? e3 : n3, zh(this), $a(this, t3, r3), Kh(this);
       }
       F(t3, e3, n3, r3) {
-        const i4 = "function" != typeof n3 ? n3 : {};
-        return this.s = "function" == typeof n3 ? n3 : r3, zh(this), qa(this, t3, i4, e3), Kh(this);
+        const i5 = "function" != typeof n3 ? n3 : {};
+        return this.s = "function" == typeof n3 ? n3 : r3, zh(this), qa(this, t3, i5, e3), Kh(this);
       }
       m() {
         var t3 = new $i();
@@ -39146,23 +39155,23 @@ var init_vision_bundle = __esm({
         const e3 = new Ci();
         er(e3, ko, this.h);
         const n3 = new Vi();
-        Bi(n3, "mediapipe.tasks.vision.pose_landmarker.PoseLandmarkerGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "NORM_LANDMARKS:normalized_landmarks"), ji(n3, "WORLD_LANDMARKS:world_landmarks"), n3.o(e3), zi(t3, n3), qo(this, t3), this.g.attachProtoVectorListener("normalized_landmarks", (t4, e4) => {
+        Bi(n3, "mediapipe.tasks.vision.pose_landmarker.PoseLandmarkerGraph"), Gi(n3, "IMAGE:image_in"), Gi(n3, "NORM_RECT:norm_rect"), ji(n3, "NORM_LANDMARKS:normalized_landmarks"), ji(n3, "WORLD_LANDMARKS:world_landmarks"), n3.o(e3), zi(t3, n3), qo(this, t3), this.g.attachProtoVectorListener("normalized_landmarks", ((t4, e4) => {
           this.landmarks = [];
           for (const e5 of t4) t4 = cs(e5), this.landmarks.push(Ro(t4));
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("normalized_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("normalized_landmarks", ((t4) => {
           this.landmarks = [], $o(this, t4);
-        }), this.g.attachProtoVectorListener("world_landmarks", (t4, e4) => {
+        })), this.g.attachProtoVectorListener("world_landmarks", ((t4, e4) => {
           this.worldLandmarks = [];
           for (const e5 of t4) t4 = as(e5), this.worldLandmarks.push(Fo(t4));
           $o(this, e4);
-        }), this.g.attachEmptyPacketListener("world_landmarks", (t4) => {
+        })), this.g.attachEmptyPacketListener("world_landmarks", ((t4) => {
           this.worldLandmarks = [], $o(this, t4);
-        }), this.outputSegmentationMasks && (ji(n3, "SEGMENTATION_MASK:segmentation_masks"), Jo(this, "segmentation_masks"), this.g.fa("segmentation_masks", (t4, e4) => {
-          this.segmentationMasks = t4.map((t5) => Ja(this, t5, true, !this.s)), $o(this, e4);
-        }), this.g.attachEmptyPacketListener("segmentation_masks", (t4) => {
+        })), this.outputSegmentationMasks && (ji(n3, "SEGMENTATION_MASK:segmentation_masks"), Jo(this, "segmentation_masks"), this.g.fa("segmentation_masks", ((t4, e4) => {
+          this.segmentationMasks = t4.map(((t5) => Ja(this, t5, true, !this.s))), $o(this, e4);
+        })), this.g.attachEmptyPacketListener("segmentation_masks", ((t4) => {
           this.segmentationMasks = [], $o(this, t4);
-        })), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
+        }))), t3 = t3.g(), this.setGraph(new Uint8Array(t3), true);
       }
     };
     Yh.prototype.detectForVideo = Yh.prototype.F, Yh.prototype.detect = Yh.prototype.D, Yh.prototype.setOptions = Yh.prototype.o, Yh.createFromModelPath = function(t3, e3) {
@@ -39251,8 +39260,8 @@ function objectZIndex(el, camera, zIndexRange) {
 var epsilon = (value) => Math.abs(value) < 1e-10 ? 0 : value;
 function getCSSMatrix(matrix3, multipliers, prepend = "") {
   let matrix3d = "matrix3d(";
-  for (let i4 = 0; i4 !== 16; i4++) {
-    matrix3d += epsilon(multipliers[i4] * matrix3.elements[i4]) + (i4 !== 15 ? "," : ")");
+  for (let i5 = 0; i5 !== 16; i5++) {
+    matrix3d += epsilon(multipliers[i5] * matrix3.elements[i5]) + (i5 !== 15 ? "," : ")");
   }
   return prepend + matrix3d;
 }
@@ -39595,7 +39604,7 @@ function CycleRaycast({
           renderStatus();
         }
         if (prev) clone2 = prev(clone2, state);
-        for (let i4 = 0; i4 < Math.round(cycle.current) % clone2.length; i4++) {
+        for (let i5 = 0; i5 < Math.round(cycle.current) % clone2.length; i5++) {
           const first2 = clone2.shift();
           clone2 = [...clone2, first2];
         }
@@ -39681,7 +39690,7 @@ var createStoreImpl = (createState) => {
   const initialState = state = createState(setState, getState, api);
   return api;
 };
-var createStore = (createState) => createState ? createStoreImpl(createState) : createStoreImpl;
+var createStore = ((createState) => createState ? createStoreImpl(createState) : createStoreImpl);
 
 // node_modules/zustand/esm/react.mjs
 import React4 from "/virtual/react.js";
@@ -39701,7 +39710,7 @@ var createImpl = (createState) => {
   Object.assign(useBoundStore, api);
   return useBoundStore;
 };
-var create = (createState) => createState ? createImpl(createState) : createImpl;
+var create = ((createState) => createState ? createImpl(createState) : createImpl);
 
 // node_modules/@react-three/drei/core/Progress.js
 var saveLastTotalLoaded = 0;
@@ -40105,15 +40114,15 @@ function determinant3() {
   for (var _len2 = arguments.length, terms = new Array(_len2), _key2 = 0; _key2 < _len2; _key2++) {
     terms[_key2] = arguments[_key2];
   }
-  var a6 = terms[0], b5 = terms[1], c5 = terms[2], d3 = terms[3], e3 = terms[4], f3 = terms[5], g2 = terms[6], h2 = terms[7], i4 = terms[8];
-  return a6 * e3 * i4 + b5 * f3 * g2 + c5 * d3 * h2 - c5 * e3 * g2 - b5 * d3 * i4 - a6 * f3 * h2;
+  var a6 = terms[0], b5 = terms[1], c5 = terms[2], d3 = terms[3], e3 = terms[4], f3 = terms[5], g2 = terms[6], h2 = terms[7], i5 = terms[8];
+  return a6 * e3 * i5 + b5 * f3 * g2 + c5 * d3 * h2 - c5 * e3 * g2 - b5 * d3 * i5 - a6 * f3 * h2;
 }
 function matrixSum3(m1, m2) {
   var sum = [];
   var m1Array = m1.toArray();
   var m2Array = m2.toArray();
-  for (var i4 = 0; i4 < m1Array.length; i4++) {
-    sum[i4] = m1Array[i4] + m2Array[i4];
+  for (var i5 = 0; i5 < m1Array.length; i5++) {
+    sum[i5] = m1Array[i5] + m2Array[i5];
   }
   return new Matrix3().fromArray(sum);
 }
@@ -40122,7 +40131,7 @@ function matrixSum3(m1, m2) {
 function _arrayWithHoles(arr) {
   if (Array.isArray(arr)) return arr;
 }
-function _iterableToArrayLimit(arr, i4) {
+function _iterableToArrayLimit(arr, i5) {
   var _i2 = arr == null ? null : typeof Symbol !== "undefined" && arr[Symbol.iterator] || arr["@@iterator"];
   if (_i2 == null) return;
   var _arr = [];
@@ -40132,7 +40141,7 @@ function _iterableToArrayLimit(arr, i4) {
   try {
     for (_i2 = _i2.call(arr); !(_n2 = (_s2 = _i2.next()).done); _n2 = true) {
       _arr.push(_s2.value);
-      if (i4 && _arr.length === i4) break;
+      if (i5 && _arr.length === i5) break;
     }
   } catch (err) {
     _d = true;
@@ -40148,7 +40157,7 @@ function _iterableToArrayLimit(arr, i4) {
 }
 function _arrayLikeToArray(arr, len) {
   if (len == null || len > arr.length) len = arr.length;
-  for (var i4 = 0, arr2 = new Array(len); i4 < len; i4++) arr2[i4] = arr[i4];
+  for (var i5 = 0, arr2 = new Array(len); i5 < len; i5++) arr2[i5] = arr[i5];
   return arr2;
 }
 function _unsupportedIterableToArray(o3, minLen) {
@@ -40162,8 +40171,8 @@ function _unsupportedIterableToArray(o3, minLen) {
 function _nonIterableRest() {
   throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
 }
-function _slicedToArray(arr, i4) {
-  return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i4) || _unsupportedIterableToArray(arr, i4) || _nonIterableRest();
+function _slicedToArray(arr, i5) {
+  return _arrayWithHoles(arr) || _iterableToArrayLimit(arr, i5) || _unsupportedIterableToArray(arr, i5) || _nonIterableRest();
 }
 function _arrayWithoutHoles(arr) {
   if (Array.isArray(arr)) return _arrayLikeToArray(arr);
@@ -40194,9 +40203,9 @@ function _construct(Parent, args, Class) {
 }
 function triangleDeterminant(triangle4) {
   var _triangle$4 = _slicedToArray(triangle4[0], 2), x1 = _triangle$4[0], y1 = _triangle$4[1];
-  var _triangle$5 = _slicedToArray(triangle4[1], 2), x2 = _triangle$5[0], y2 = _triangle$5[1];
+  var _triangle$5 = _slicedToArray(triangle4[1], 2), x22 = _triangle$5[0], y2 = _triangle$5[1];
   var _triangle$6 = _slicedToArray(triangle4[2], 2), x3 = _triangle$6[0], y3 = _triangle$6[1];
-  return determinant3(x1, y1, 1, x2, y2, 1, x3, y3, 1);
+  return determinant3(x1, y1, 1, x22, y2, 1, x3, y3, 1);
 }
 function arePointsCollinear(points) {
   return triangleDeterminant(points) === 0;
@@ -40244,15 +40253,15 @@ function fibonacciOnSphere(buffer2, _ref) {
   var samples = buffer2.length / 3;
   var offset = 2 / samples;
   var increment = Math.PI * (3 - 2.2360679775);
-  for (var i4 = 0; i4 < buffer2.length; i4 += 3) {
-    var y2 = i4 * offset - 1 + offset / 2;
+  for (var i5 = 0; i5 < buffer2.length; i5 += 3) {
+    var y2 = i5 * offset - 1 + offset / 2;
     var distance = Math.sqrt(1 - Math.pow(y2, 2));
-    var phi = i4 % samples * increment;
-    var x2 = Math.cos(phi) * distance;
+    var phi = i5 % samples * increment;
+    var x3 = Math.cos(phi) * distance;
     var z2 = Math.sin(phi) * distance;
-    buffer2[i4] = x2 * radius;
-    buffer2[i4 + 1] = y2 * radius;
-    buffer2[i4 + 2] = z2 * radius;
+    buffer2[i5] = x3 * radius;
+    buffer2[i5 + 1] = y2 * radius;
+    buffer2[i5 + 2] = z2 * radius;
   }
 }
 function vectorEquals(a6, b5) {
@@ -40273,8 +40282,8 @@ function lexicographic(a6, b5) {
 function convexHull(_points) {
   var points = _points.sort(lexicographic);
   var lUpper = [points[0], points[1]];
-  for (var i4 = 2; i4 < points.length; i4++) {
-    lUpper.push(points[i4]);
+  for (var i5 = 2; i5 < points.length; i5++) {
+    lUpper.push(points[i5]);
     while (lUpper.length > 2 && doThreePointsMakeARight(_toConsumableArray(lUpper.slice(-3)))) {
       lUpper.splice(lUpper.length - 2, 1);
     }
@@ -40291,10 +40300,10 @@ function convexHull(_points) {
   var c5 = [].concat(lUpper, lLower);
   return c5;
 }
-function remap(x2, _ref2, _ref3) {
+function remap(x3, _ref2, _ref3) {
   var _ref4 = _slicedToArray(_ref2, 2), low1 = _ref4[0], high1 = _ref4[1];
   var _ref5 = _slicedToArray(_ref3, 2), low2 = _ref5[0], high2 = _ref5[1];
-  return low2 + (x2 - low1) * (high2 - low2) / (high1 - low1);
+  return low2 + (x3 - low1) * (high2 - low2) / (high1 - low1);
 }
 function fade(t3) {
   return t3 * t3 * t3 * (t3 * (t3 * 6 - 15) + 10);
@@ -40305,15 +40314,15 @@ function lerp(v0, v12, t3) {
 function inverseLerp(v0, v12, t3) {
   return (t3 - v0) / (v12 - v0);
 }
-function normalize(x2, y2, z2) {
-  var m2 = Math.sqrt(x2 * x2 + y2 * y2 + z2 * z2);
-  return [x2 / m2, y2 / m2, z2 / m2];
+function normalize(x3, y2, z2) {
+  var m2 = Math.sqrt(x3 * x3 + y2 * y2 + z2 * z2);
+  return [x3 / m2, y2 / m2, z2 / m2];
 }
-function pointOnCubeToPointOnSphere(x2, y2, z2) {
-  var x22 = x2 * x2;
+function pointOnCubeToPointOnSphere(x3, y2, z2) {
+  var x22 = x3 * x3;
   var y22 = y2 * y2;
   var z22 = z2 * z2;
-  var nx = x2 * Math.sqrt(1 - (y22 + z22) / 2 + y22 * z22 / 3);
+  var nx = x3 * Math.sqrt(1 - (y22 + z22) / 2 + y22 * z22 / 3);
   var ny = y2 * Math.sqrt(1 - (z22 + x22) / 2 + z22 * x22 / 3);
   var nz = z2 * Math.sqrt(1 - (x22 + y22) / 2 + x22 * y22 / 3);
   return [nx, ny, nz];
@@ -40321,23 +40330,23 @@ function pointOnCubeToPointOnSphere(x2, y2, z2) {
 function rotateVectorOnVector(a6, b5) {
   var v6 = new Vector33().crossVectors(a6, b5);
   var c5 = a6.dot(b5);
-  var i4 = new Matrix32().identity();
+  var i5 = new Matrix32().identity();
   var vx = new Matrix32().set(0, -v6.z, v6.y, v6.z, 0, -v6.x, -v6.y, v6.x, 0);
   var vxsquared = new Matrix32().multiplyMatrices(vx, vx).multiplyScalar(1 / (1 + c5));
-  var _final = matrixSum3(matrixSum3(i4, vx), vxsquared);
+  var _final = matrixSum3(matrixSum3(i5, vx), vxsquared);
   return _final;
 }
-function pointToCoordinate(x2, y2, z2) {
+function pointToCoordinate(x3, y2, z2) {
   var lat = Math.asin(y2);
-  var lon = Math.atan2(x2, -z2);
+  var lon = Math.atan2(x3, -z2);
   return [lat, lon];
 }
 function coordinateToPoint(lat, lon) {
   var y2 = Math.sin(lat);
   var r3 = Math.cos(lat);
-  var x2 = Math.sin(lon) * r3;
+  var x3 = Math.sin(lon) * r3;
   var z2 = -Math.cos(lon) * r3;
-  return [x2, y2, z2];
+  return [x3, y2, z2];
 }
 function planeSegmentIntersection(plane, segment) {
   var _segment = _slicedToArray(segment, 2), a6 = _segment[0], b5 = _segment[1];
@@ -40360,16 +40369,16 @@ function get3DFromIndex(index2, size) {
   var z2 = index2 / a6;
   var b5 = index2 - a6 * z2;
   var y2 = b5 / rx;
-  var x2 = b5 % rx;
-  return [x2, y2, z2];
+  var x3 = b5 % rx;
+  return [x3, y2, z2];
 }
 function getIndexFrom2D(coords, size) {
   return coords[0] + size[0] * coords[1];
 }
 function get2DFromIndex(index2, columns) {
-  var x2 = index2 % columns;
+  var x3 = index2 % columns;
   var y2 = Math.floor(index2 / columns);
-  return [x2, y2];
+  return [x3, y2];
 }
 var misc = /* @__PURE__ */ Object.freeze({
   __proto__: null,
@@ -40407,16 +40416,16 @@ function _classCallCheck(instance2, Constructor) {
 }
 
 // node_modules/maath/dist/index-0332b2ed.esm.js
-var Grad = function Grad2(x2, y2, z2) {
+var Grad = function Grad2(x3, y2, z2) {
   var _this = this;
   _classCallCheck(this, Grad2);
-  _defineProperty(this, "dot2", function(x3, y3) {
-    return _this.x * x3 + _this.y * y3;
+  _defineProperty(this, "dot2", function(x4, y3) {
+    return _this.x * x4 + _this.y * y3;
   });
-  _defineProperty(this, "dot3", function(x3, y3, z3) {
-    return _this.x * x3 + _this.y * y3 + _this.z * z3;
+  _defineProperty(this, "dot3", function(x4, y3, z3) {
+    return _this.x * x4 + _this.y * y3 + _this.z * z3;
   });
-  this.x = x2;
+  this.x = x3;
   this.y = y2;
   this.z = z2;
 };
@@ -40432,15 +40441,15 @@ var seed = function seed2(_seed) {
   if (_seed < 256) {
     _seed |= _seed << 8;
   }
-  for (var i4 = 0; i4 < 256; i4++) {
+  for (var i5 = 0; i5 < 256; i5++) {
     var v6;
-    if (i4 & 1) {
-      v6 = p[i4] ^ _seed & 255;
+    if (i5 & 1) {
+      v6 = p[i5] ^ _seed & 255;
     } else {
-      v6 = p[i4] ^ _seed >> 8 & 255;
+      v6 = p[i5] ^ _seed >> 8 & 255;
     }
-    perm[i4] = perm[i4 + 256] = v6;
-    gradP[i4] = gradP[i4 + 256] = grad3[v6 % 12];
+    perm[i5] = perm[i5 + 256] = v6;
+    gradP[i5] = gradP[i5 + 256] = grad3[v6 % 12];
   }
 };
 seed(0);
@@ -40455,8 +40464,8 @@ function normalizeSeed(seed3) {
   } else if (typeof seed3 === "string") {
     var string = seed3;
     seed3 = 0;
-    for (var i4 = 0; i4 < string.length; i4++) {
-      seed3 = (seed3 + (i4 + 1) * (string.charCodeAt(i4) % 96)) % 2147483647;
+    for (var i5 = 0; i5 < string.length; i5++) {
+      seed3 = (seed3 + (i5 + 1) * (string.charCodeAt(i5) % 96)) % 2147483647;
     }
   }
   if (seed3 === 0) {
@@ -40500,47 +40509,47 @@ var linear = function linear2(t3) {
   return t3;
 };
 var sine = {
-  "in": function _in(x2) {
-    return 1 - Math.cos(x2 * Math.PI / 2);
+  "in": function _in(x3) {
+    return 1 - Math.cos(x3 * Math.PI / 2);
   },
-  out: function out(x2) {
-    return Math.sin(x2 * Math.PI / 2);
+  out: function out(x3) {
+    return Math.sin(x3 * Math.PI / 2);
   },
-  inOut: function inOut(x2) {
-    return -(Math.cos(Math.PI * x2) - 1) / 2;
+  inOut: function inOut(x3) {
+    return -(Math.cos(Math.PI * x3) - 1) / 2;
   }
 };
 var cubic = {
-  "in": function _in2(x2) {
-    return x2 * x2 * x2;
+  "in": function _in2(x3) {
+    return x3 * x3 * x3;
   },
-  out: function out2(x2) {
-    return 1 - Math.pow(1 - x2, 3);
+  out: function out2(x3) {
+    return 1 - Math.pow(1 - x3, 3);
   },
-  inOut: function inOut2(x2) {
-    return x2 < 0.5 ? 4 * x2 * x2 * x2 : 1 - Math.pow(-2 * x2 + 2, 3) / 2;
+  inOut: function inOut2(x3) {
+    return x3 < 0.5 ? 4 * x3 * x3 * x3 : 1 - Math.pow(-2 * x3 + 2, 3) / 2;
   }
 };
 var quint = {
-  "in": function _in3(x2) {
-    return x2 * x2 * x2 * x2 * x2;
+  "in": function _in3(x3) {
+    return x3 * x3 * x3 * x3 * x3;
   },
-  out: function out3(x2) {
-    return 1 - Math.pow(1 - x2, 5);
+  out: function out3(x3) {
+    return 1 - Math.pow(1 - x3, 5);
   },
-  inOut: function inOut3(x2) {
-    return x2 < 0.5 ? 16 * x2 * x2 * x2 * x2 * x2 : 1 - Math.pow(-2 * x2 + 2, 5) / 2;
+  inOut: function inOut3(x3) {
+    return x3 < 0.5 ? 16 * x3 * x3 * x3 * x3 * x3 : 1 - Math.pow(-2 * x3 + 2, 5) / 2;
   }
 };
 var circ = {
-  "in": function _in4(x2) {
-    return 1 - Math.sqrt(1 - Math.pow(x2, 2));
+  "in": function _in4(x3) {
+    return 1 - Math.sqrt(1 - Math.pow(x3, 2));
   },
-  out: function out4(x2) {
-    return Math.sqrt(1 - Math.pow(x2 - 1, 2));
+  out: function out4(x3) {
+    return Math.sqrt(1 - Math.pow(x3 - 1, 2));
   },
-  inOut: function inOut4(x2) {
-    return x2 < 0.5 ? (1 - Math.sqrt(1 - Math.pow(2 * x2, 2))) / 2 : (Math.sqrt(1 - Math.pow(-2 * x2 + 2, 2)) + 1) / 2;
+  inOut: function inOut4(x3) {
+    return x3 < 0.5 ? (1 - Math.sqrt(1 - Math.pow(2 * x3, 2))) / 2 : (Math.sqrt(1 - Math.pow(-2 * x3 + 2, 2)) + 1) / 2;
   }
 };
 var quart = {
@@ -40555,14 +40564,14 @@ var quart = {
   }
 };
 var expo = {
-  "in": function _in6(x2) {
-    return x2 === 0 ? 0 : Math.pow(2, 10 * x2 - 10);
+  "in": function _in6(x3) {
+    return x3 === 0 ? 0 : Math.pow(2, 10 * x3 - 10);
   },
-  out: function out6(x2) {
-    return x2 === 1 ? 1 : 1 - Math.pow(2, -10 * x2);
+  out: function out6(x3) {
+    return x3 === 1 ? 1 : 1 - Math.pow(2, -10 * x3);
   },
-  inOut: function inOut6(x2) {
-    return x2 === 0 ? 0 : x2 === 1 ? 1 : x2 < 0.5 ? Math.pow(2, 20 * x2 - 10) / 2 : (2 - Math.pow(2, -20 * x2 + 10)) / 2;
+  inOut: function inOut6(x3) {
+    return x3 === 0 ? 0 : x3 === 1 ? 1 : x3 < 0.5 ? Math.pow(2, 20 * x3 - 10) / 2 : (2 - Math.pow(2, -20 * x3 + 10)) / 2;
   }
 };
 function damp(current, prop, target2) {
@@ -41075,17 +41084,17 @@ function PresentationControls({
     },
     onDrag: ({
       down,
-      delta: [x2, y2],
+      delta: [x3, y2],
       memo: [oldY, oldX] = animation.rotation || rInitial
     }) => {
-      if (!enabled) return [y2, x2];
+      if (!enabled) return [y2, x3];
       if (cursor) explDomElement.style.cursor = down ? "grabbing" : "grab";
-      x2 = MathUtils.clamp(oldX + x2 / size.width * Math.PI * speed, ...rAzimuth);
+      x3 = MathUtils.clamp(oldX + x3 / size.width * Math.PI * speed, ...rAzimuth);
       y2 = MathUtils.clamp(oldY + y2 / size.height * Math.PI * speed, ...rPolar);
       animation.scale = down && y2 > rPolar[1] / 2 ? zoom : 1;
-      animation.rotation = snap && !down ? rInitial : [y2, x2, 0];
+      animation.rotation = snap && !down ? rInitial : [y2, x3, 0];
       animation.damping = snap && !down && typeof snap !== "boolean" ? snap : damping;
-      return [y2, x2];
+      return [y2, x3];
     }
   }, {
     target: global ? explDomElement : void 0
@@ -41101,7 +41110,7 @@ import * as React11 from "/virtual/react.js";
 // node_modules/zustand/esm/middleware.mjs
 var subscribeWithSelectorImpl = (fn2) => (set, get, api) => {
   const origSubscribe = api.subscribe;
-  api.subscribe = (selector, optListener, options) => {
+  api.subscribe = ((selector, optListener, options) => {
     let listener = selector;
     if (optListener) {
       const equalityFn = (options == null ? void 0 : options.equalityFn) || Object.is;
@@ -41118,7 +41127,7 @@ var subscribeWithSelectorImpl = (fn2) => (set, get, api) => {
       }
     }
     return origSubscribe(listener);
-  };
+  });
   const initialState = fn2(set, get, api);
   return initialState;
 };
@@ -41255,28 +41264,28 @@ var updateSplineTexture = (texture, splineCurve, offset = 0) => {
   splineCurve.updateArcLengths();
   const points = splineCurve.getSpacedPoints(numberOfPoints);
   const frenetFrames = splineCurve.computeFrenetFrames(numberOfPoints, true);
-  for (let i4 = 0; i4 < numberOfPoints; i4++) {
-    const rowOffset = Math.floor(i4 / TEXTURE_WIDTH);
-    const rowIndex = i4 % TEXTURE_WIDTH;
-    let pt2 = points[i4];
+  for (let i5 = 0; i5 < numberOfPoints; i5++) {
+    const rowOffset = Math.floor(i5 / TEXTURE_WIDTH);
+    const rowIndex = i5 % TEXTURE_WIDTH;
+    let pt2 = points[i5];
     setTextureValue(texture, rowIndex, pt2.x, pt2.y, pt2.z, 0 + rowOffset + TEXTURE_HEIGHT * offset);
-    pt2 = frenetFrames.tangents[i4];
+    pt2 = frenetFrames.tangents[i5];
     setTextureValue(texture, rowIndex, pt2.x, pt2.y, pt2.z, 1 + rowOffset + TEXTURE_HEIGHT * offset);
-    pt2 = frenetFrames.normals[i4];
+    pt2 = frenetFrames.normals[i5];
     setTextureValue(texture, rowIndex, pt2.x, pt2.y, pt2.z, 2 + rowOffset + TEXTURE_HEIGHT * offset);
-    pt2 = frenetFrames.binormals[i4];
+    pt2 = frenetFrames.binormals[i5];
     setTextureValue(texture, rowIndex, pt2.x, pt2.y, pt2.z, 3 + rowOffset + TEXTURE_HEIGHT * offset);
   }
   texture.needsUpdate = true;
 };
-var setTextureValue = (texture, index2, x2, y2, z2, o3) => {
+var setTextureValue = (texture, index2, x3, y2, z2, o3) => {
   const image = texture.image;
   const { data } = image;
-  const i4 = CHANNELS * TEXTURE_WIDTH * o3;
-  data[index2 * CHANNELS + i4 + 0] = x2;
-  data[index2 * CHANNELS + i4 + 1] = y2;
-  data[index2 * CHANNELS + i4 + 2] = z2;
-  data[index2 * CHANNELS + i4 + 3] = 1;
+  const i5 = CHANNELS * TEXTURE_WIDTH * o3;
+  data[index2 * CHANNELS + i5 + 0] = x3;
+  data[index2 * CHANNELS + i5 + 1] = y2;
+  data[index2 * CHANNELS + i5 + 2] = z2;
+  data[index2 * CHANNELS + i5 + 3] = 1;
 };
 var getUniforms = (splineTexture) => ({
   spineTexture: { value: splineTexture },
@@ -41416,8 +41425,8 @@ function mergeVertices(geometry3, tolerance = 1e-4) {
   const morphAttrsArrays = {};
   const newIndices = [];
   const getters = ["getX", "getY", "getZ", "getW"];
-  for (let i4 = 0, l3 = attributeNames.length; i4 < l3; i4++) {
-    const name = attributeNames[i4];
+  for (let i5 = 0, l3 = attributeNames.length; i5 < l3; i5++) {
+    const name = attributeNames[i5];
     attrArrays[name] = [];
     const morphAttr = geometry3.morphAttributes[name];
     if (morphAttr) {
@@ -41426,8 +41435,8 @@ function mergeVertices(geometry3, tolerance = 1e-4) {
   }
   const decimalShift = Math.log10(1 / tolerance);
   const shiftMultiplier = Math.pow(10, decimalShift);
-  for (let i4 = 0; i4 < vertexCount; i4++) {
-    const index2 = indices ? indices.getX(i4) : i4;
+  for (let i5 = 0; i5 < vertexCount; i5++) {
+    const index2 = indices ? indices.getX(i5) : i5;
     let hash2 = "";
     for (let j2 = 0, l3 = attributeNames.length; j2 < l3; j2++) {
       const name = attributeNames[j2];
@@ -41463,8 +41472,8 @@ function mergeVertices(geometry3, tolerance = 1e-4) {
     }
   }
   const result = geometry3.clone();
-  for (let i4 = 0, l3 = attributeNames.length; i4 < l3; i4++) {
-    const name = attributeNames[i4];
+  for (let i5 = 0, l3 = attributeNames.length; i5 < l3; i5++) {
+    const name = attributeNames[i5];
     const oldAttribute = geometry3.getAttribute(name);
     const buffer2 = new oldAttribute.array.constructor(attrArrays[name]);
     const attribute = new BufferAttribute2(buffer2, oldAttribute.itemSize, oldAttribute.normalized);
@@ -41492,8 +41501,8 @@ function toTrianglesDrawMode(geometry3, drawMode) {
       const indices = [];
       const position2 = geometry3.getAttribute("position");
       if (position2 !== void 0) {
-        for (let i4 = 0; i4 < position2.count; i4++) {
-          indices.push(i4);
+        for (let i5 = 0; i5 < position2.count; i5++) {
+          indices.push(i5);
         }
         geometry3.setIndex(indices);
         index2 = geometry3.getIndex();
@@ -41508,21 +41517,21 @@ function toTrianglesDrawMode(geometry3, drawMode) {
     const newIndices = [];
     if (index2) {
       if (drawMode === TriangleFanDrawMode) {
-        for (let i4 = 1; i4 <= numberOfTriangles; i4++) {
+        for (let i5 = 1; i5 <= numberOfTriangles; i5++) {
           newIndices.push(index2.getX(0));
-          newIndices.push(index2.getX(i4));
-          newIndices.push(index2.getX(i4 + 1));
+          newIndices.push(index2.getX(i5));
+          newIndices.push(index2.getX(i5 + 1));
         }
       } else {
-        for (let i4 = 0; i4 < numberOfTriangles; i4++) {
-          if (i4 % 2 === 0) {
-            newIndices.push(index2.getX(i4));
-            newIndices.push(index2.getX(i4 + 1));
-            newIndices.push(index2.getX(i4 + 2));
+        for (let i5 = 0; i5 < numberOfTriangles; i5++) {
+          if (i5 % 2 === 0) {
+            newIndices.push(index2.getX(i5));
+            newIndices.push(index2.getX(i5 + 1));
+            newIndices.push(index2.getX(i5 + 2));
           } else {
-            newIndices.push(index2.getX(i4 + 2));
-            newIndices.push(index2.getX(i4 + 1));
-            newIndices.push(index2.getX(i4));
+            newIndices.push(index2.getX(i5 + 2));
+            newIndices.push(index2.getX(i5 + 1));
+            newIndices.push(index2.getX(i5));
           }
         }
       }
@@ -41548,16 +41557,16 @@ function toCreasedNormals(geometry3, creaseAngle = Math.PI / 3) {
   const tempNorm = new Vector38();
   const tempNorm2 = new Vector38();
   function hashVertex(v6) {
-    const x2 = ~~(v6.x * hashMultiplier);
+    const x3 = ~~(v6.x * hashMultiplier);
     const y2 = ~~(v6.y * hashMultiplier);
     const z2 = ~~(v6.z * hashMultiplier);
-    return `${x2},${y2},${z2}`;
+    return `${x3},${y2},${z2}`;
   }
   const resultGeometry = geometry3.index ? geometry3.toNonIndexed() : geometry3;
   const posAttr = resultGeometry.attributes.position;
   const vertexMap = {};
-  for (let i4 = 0, l3 = posAttr.count / 3; i4 < l3; i4++) {
-    const i32 = 3 * i4;
+  for (let i5 = 0, l3 = posAttr.count / 3; i5 < l3; i5++) {
+    const i32 = 3 * i5;
     const a6 = verts[0].fromBufferAttribute(posAttr, i32 + 0);
     const b5 = verts[1].fromBufferAttribute(posAttr, i32 + 1);
     const c5 = verts[2].fromBufferAttribute(posAttr, i32 + 2);
@@ -41575,8 +41584,8 @@ function toCreasedNormals(geometry3, creaseAngle = Math.PI / 3) {
   }
   const normalArray = new Float32Array(posAttr.count * 3);
   const normAttr = new BufferAttribute2(normalArray, 3, false);
-  for (let i4 = 0, l3 = posAttr.count / 3; i4 < l3; i4++) {
-    const i32 = 3 * i4;
+  for (let i5 = 0, l3 = posAttr.count / 3; i5 < l3; i5++) {
+    const i32 = 3 * i5;
     const a6 = verts[0].fromBufferAttribute(posAttr, i32 + 0);
     const b5 = verts[1].fromBufferAttribute(posAttr, i32 + 1);
     const c5 = verts[2].fromBufferAttribute(posAttr, i32 + 2);
@@ -41680,13 +41689,13 @@ var fdeb = new u8([
 var clim = new u8([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
 var freb = function(eb, start) {
   var b5 = new u16(31);
-  for (var i4 = 0; i4 < 31; ++i4) {
-    b5[i4] = start += 1 << eb[i4 - 1];
+  for (var i5 = 0; i5 < 31; ++i5) {
+    b5[i5] = start += 1 << eb[i5 - 1];
   }
   var r3 = new u32(b5[30]);
-  for (var i4 = 1; i4 < 30; ++i4) {
-    for (var j2 = b5[i4]; j2 < b5[i4 + 1]; ++j2) {
-      r3[j2] = j2 - b5[i4] << 5 | i4;
+  for (var i5 = 1; i5 < 30; ++i5) {
+    for (var j2 = b5[i5]; j2 < b5[i5 + 1]; ++j2) {
+      r3[j2] = j2 - b5[i5] << 5 | i5;
     }
   }
   return [b5, r3];
@@ -41699,33 +41708,33 @@ var _b = freb(fdeb, 0);
 var fd = _b[0];
 var revfd = _b[1];
 var rev = new u16(32768);
-for (i4 = 0; i4 < 32768; ++i4) {
-  x2 = (i4 & 43690) >>> 1 | (i4 & 21845) << 1;
-  x2 = (x2 & 52428) >>> 2 | (x2 & 13107) << 2;
-  x2 = (x2 & 61680) >>> 4 | (x2 & 3855) << 4;
-  rev[i4] = ((x2 & 65280) >>> 8 | (x2 & 255) << 8) >>> 1;
+for (i = 0; i < 32768; ++i) {
+  x = (i & 43690) >>> 1 | (i & 21845) << 1;
+  x = (x & 52428) >>> 2 | (x & 13107) << 2;
+  x = (x & 61680) >>> 4 | (x & 3855) << 4;
+  rev[i] = ((x & 65280) >>> 8 | (x & 255) << 8) >>> 1;
 }
-var x2;
-var i4;
-var hMap = function(cd, mb, r3) {
+var x;
+var i;
+var hMap = (function(cd, mb, r3) {
   var s3 = cd.length;
-  var i4 = 0;
+  var i5 = 0;
   var l3 = new u16(mb);
-  for (; i4 < s3; ++i4)
-    ++l3[cd[i4] - 1];
+  for (; i5 < s3; ++i5)
+    ++l3[cd[i5] - 1];
   var le2 = new u16(mb);
-  for (i4 = 0; i4 < mb; ++i4) {
-    le2[i4] = le2[i4 - 1] + l3[i4 - 1] << 1;
+  for (i5 = 0; i5 < mb; ++i5) {
+    le2[i5] = le2[i5 - 1] + l3[i5 - 1] << 1;
   }
   var co2;
   if (r3) {
     co2 = new u16(1 << mb);
     var rvb = 15 - mb;
-    for (i4 = 0; i4 < s3; ++i4) {
-      if (cd[i4]) {
-        var sv = i4 << 4 | cd[i4];
-        var r_1 = mb - cd[i4];
-        var v6 = le2[cd[i4] - 1]++ << r_1;
+    for (i5 = 0; i5 < s3; ++i5) {
+      if (cd[i5]) {
+        var sv = i5 << 4 | cd[i5];
+        var r_1 = mb - cd[i5];
+        var v6 = le2[cd[i5] - 1]++ << r_1;
         for (var m2 = v6 | (1 << r_1) - 1; v6 <= m2; ++v6) {
           co2[rev[v6] >>> rvb] = sv;
         }
@@ -41733,38 +41742,38 @@ var hMap = function(cd, mb, r3) {
     }
   } else {
     co2 = new u16(s3);
-    for (i4 = 0; i4 < s3; ++i4) {
-      if (cd[i4]) {
-        co2[i4] = rev[le2[cd[i4] - 1]++] >>> 15 - cd[i4];
+    for (i5 = 0; i5 < s3; ++i5) {
+      if (cd[i5]) {
+        co2[i5] = rev[le2[cd[i5] - 1]++] >>> 15 - cd[i5];
       }
     }
   }
   return co2;
-};
+});
 var flt = new u8(288);
-for (i4 = 0; i4 < 144; ++i4)
-  flt[i4] = 8;
-var i4;
-for (i4 = 144; i4 < 256; ++i4)
-  flt[i4] = 9;
-var i4;
-for (i4 = 256; i4 < 280; ++i4)
-  flt[i4] = 7;
-var i4;
-for (i4 = 280; i4 < 288; ++i4)
-  flt[i4] = 8;
-var i4;
+for (i = 0; i < 144; ++i)
+  flt[i] = 8;
+var i;
+for (i = 144; i < 256; ++i)
+  flt[i] = 9;
+var i;
+for (i = 256; i < 280; ++i)
+  flt[i] = 7;
+var i;
+for (i = 280; i < 288; ++i)
+  flt[i] = 8;
+var i;
 var fdt = new u8(32);
-for (i4 = 0; i4 < 32; ++i4)
-  fdt[i4] = 5;
-var i4;
+for (i = 0; i < 32; ++i)
+  fdt[i] = 5;
+var i;
 var flrm = /* @__PURE__ */ hMap(flt, 9, 1);
 var fdrm = /* @__PURE__ */ hMap(fdt, 5, 1);
 var max = function(a6) {
   var m2 = a6[0];
-  for (var i4 = 1; i4 < a6.length; ++i4) {
-    if (a6[i4] > m2)
-      m2 = a6[i4];
+  for (var i5 = 1; i5 < a6.length; ++i5) {
+    if (a6[i5] > m2)
+      m2 = a6[i5];
   }
   return m2;
 };
@@ -41833,28 +41842,28 @@ var inflt = function(dat, buf, st2) {
         pos += 14;
         var ldt = new u8(tl);
         var clt = new u8(19);
-        for (var i4 = 0; i4 < hcLen; ++i4) {
-          clt[clim[i4]] = bits(dat, pos + i4 * 3, 7);
+        for (var i5 = 0; i5 < hcLen; ++i5) {
+          clt[clim[i5]] = bits(dat, pos + i5 * 3, 7);
         }
         pos += hcLen * 3;
         var clb = max(clt), clbmsk = (1 << clb) - 1;
         var clm = hMap(clt, clb, 1);
-        for (var i4 = 0; i4 < tl; ) {
+        for (var i5 = 0; i5 < tl; ) {
           var r3 = clm[bits(dat, pos, clbmsk)];
           pos += r3 & 15;
           var s3 = r3 >>> 4;
           if (s3 < 16) {
-            ldt[i4++] = s3;
+            ldt[i5++] = s3;
           } else {
             var c5 = 0, n3 = 0;
             if (s3 == 16)
-              n3 = 3 + bits(dat, pos, 3), pos += 2, c5 = ldt[i4 - 1];
+              n3 = 3 + bits(dat, pos, 3), pos += 2, c5 = ldt[i5 - 1];
             else if (s3 == 17)
               n3 = 3 + bits(dat, pos, 7), pos += 3;
             else if (s3 == 18)
               n3 = 11 + bits(dat, pos, 127), pos += 7;
             while (n3--)
-              ldt[i4++] = c5;
+              ldt[i5++] = c5;
           }
         }
         var lt2 = ldt.subarray(0, hLit), dt2 = ldt.subarray(hLit);
@@ -41892,8 +41901,8 @@ var inflt = function(dat, buf, st2) {
       } else {
         var add3 = sym - 254;
         if (sym > 264) {
-          var i4 = sym - 257, b5 = fleb[i4];
-          add3 = bits(dat, pos, (1 << b5) - 1) + fl[i4];
+          var i5 = sym - 257, b5 = fleb[i5];
+          add3 = bits(dat, pos, (1 << b5) - 1) + fl[i5];
           pos += b5;
         }
         var d3 = dm[bits16(dat, pos) & dms], dsym = d3 >>> 4;
@@ -41999,9 +42008,9 @@ var MarchingCubes = class extends Mesh3 {
     function lerp2(a6, b5, t3) {
       return a6 + (b5 - a6) * t3;
     }
-    function VIntX(q3, offset, isol, x2, y2, z2, valp1, valp2, c_offset1, c_offset2) {
+    function VIntX(q3, offset, isol, x3, y2, z2, valp1, valp2, c_offset1, c_offset2) {
       const mu = (isol - valp1) / (valp2 - valp1), nc = scope.normal_cache;
-      vlist[offset + 0] = x2 + mu * scope.delta;
+      vlist[offset + 0] = x3 + mu * scope.delta;
       vlist[offset + 1] = y2;
       vlist[offset + 2] = z2;
       nlist[offset + 0] = lerp2(nc[q3 + 0], nc[q3 + 3], mu);
@@ -42011,9 +42020,9 @@ var MarchingCubes = class extends Mesh3 {
       clist[offset + 1] = lerp2(scope.palette[c_offset1 * 3 + 1], scope.palette[c_offset2 * 3 + 1], mu);
       clist[offset + 2] = lerp2(scope.palette[c_offset1 * 3 + 2], scope.palette[c_offset2 * 3 + 2], mu);
     }
-    function VIntY(q3, offset, isol, x2, y2, z2, valp1, valp2, c_offset1, c_offset2) {
+    function VIntY(q3, offset, isol, x3, y2, z2, valp1, valp2, c_offset1, c_offset2) {
       const mu = (isol - valp1) / (valp2 - valp1), nc = scope.normal_cache;
-      vlist[offset + 0] = x2;
+      vlist[offset + 0] = x3;
       vlist[offset + 1] = y2 + mu * scope.delta;
       vlist[offset + 2] = z2;
       const q22 = q3 + scope.yd * 3;
@@ -42024,9 +42033,9 @@ var MarchingCubes = class extends Mesh3 {
       clist[offset + 1] = lerp2(scope.palette[c_offset1 * 3 + 1], scope.palette[c_offset2 * 3 + 1], mu);
       clist[offset + 2] = lerp2(scope.palette[c_offset1 * 3 + 2], scope.palette[c_offset2 * 3 + 2], mu);
     }
-    function VIntZ(q3, offset, isol, x2, y2, z2, valp1, valp2, c_offset1, c_offset2) {
+    function VIntZ(q3, offset, isol, x3, y2, z2, valp1, valp2, c_offset1, c_offset2) {
       const mu = (isol - valp1) / (valp2 - valp1), nc = scope.normal_cache;
-      vlist[offset + 0] = x2;
+      vlist[offset + 0] = x3;
       vlist[offset + 1] = y2;
       vlist[offset + 2] = z2 + mu * scope.delta;
       const q22 = q3 + scope.zd * 3;
@@ -42130,13 +42139,13 @@ var MarchingCubes = class extends Mesh3 {
         VIntZ(qy * 3, 33, isol, fx, fy2, fz, field2, field6, qy, qyz);
       }
       cubeindex <<= 4;
-      let o1, o22, o3, numtris = 0, i4 = 0;
-      while (triTable[cubeindex + i4] != -1) {
-        o1 = cubeindex + i4;
+      let o1, o22, o3, numtris = 0, i5 = 0;
+      while (triTable[cubeindex + i5] != -1) {
+        o1 = cubeindex + i5;
         o22 = o1 + 1;
         o3 = o1 + 2;
         posnormtriv(vlist, nlist, clist, 3 * triTable[o1], 3 * triTable[o22], 3 * triTable[o3]);
-        i4 += 3;
+        i5 += 3;
         numtris++;
       }
       return numtris;
@@ -42233,7 +42242,7 @@ var MarchingCubes = class extends Mesh3 {
       let max_x = Math.floor(xs2 + radius);
       if (max_x > this.size - 1)
         max_x = this.size - 1;
-      let x2, y2, z2, y_offset, z_offset, fx, fy, fz, fz2, fy2, val;
+      let x3, y2, z2, y_offset, z_offset, fx, fy, fz, fz2, fy2, val;
       for (z2 = min_z; z2 < max_z; z2++) {
         z_offset = this.size2 * z2;
         fz = z2 / this.size - ballz;
@@ -42242,16 +42251,16 @@ var MarchingCubes = class extends Mesh3 {
           y_offset = z_offset + this.size * y2;
           fy = y2 / this.size - bally;
           fy2 = fy * fy;
-          for (x2 = min_x; x2 < max_x; x2++) {
-            fx = x2 / this.size - ballx;
+          for (x3 = min_x; x3 < max_x; x3++) {
+            fx = x3 / this.size - ballx;
             val = strength / (1e-6 + fx * fx + fy2 + fz2) - subtract;
             if (val > 0) {
-              this.field[y_offset + x2] += val * sign;
-              const ratio = Math.sqrt((x2 - xs2) * (x2 - xs2) + (y2 - ys2) * (y2 - ys2) + (z2 - zs2) * (z2 - zs2)) / radius;
+              this.field[y_offset + x3] += val * sign;
+              const ratio = Math.sqrt((x3 - xs2) * (x3 - xs2) + (y2 - ys2) * (y2 - ys2) + (z2 - zs2) * (z2 - zs2)) / radius;
               const contrib = 1 - ratio * ratio * ratio * (ratio * (ratio * 6 - 15) + 10);
-              this.palette[(y_offset + x2) * 3 + 0] += ballColor.r * contrib;
-              this.palette[(y_offset + x2) * 3 + 1] += ballColor.g * contrib;
-              this.palette[(y_offset + x2) * 3 + 2] += ballColor.b * contrib;
+              this.palette[(y_offset + x3) * 3 + 0] += ballColor.r * contrib;
+              this.palette[(y_offset + x3) * 3 + 1] += ballColor.g * contrib;
+              this.palette[(y_offset + x3) * 3 + 2] += ballColor.b * contrib;
             }
           }
         }
@@ -42259,16 +42268,16 @@ var MarchingCubes = class extends Mesh3 {
     };
     this.addPlaneX = function(strength, subtract) {
       const size = this.size, yd = this.yd, zd = this.zd, field = this.field;
-      let x2, y2, z2, xx, val, xdiv, cxy, dist = size * Math.sqrt(strength / subtract);
+      let x3, y2, z2, xx, val, xdiv, cxy, dist = size * Math.sqrt(strength / subtract);
       if (dist > size)
         dist = size;
-      for (x2 = 0; x2 < dist; x2++) {
-        xdiv = x2 / size;
+      for (x3 = 0; x3 < dist; x3++) {
+        xdiv = x3 / size;
         xx = xdiv * xdiv;
         val = strength / (1e-4 + xx) - subtract;
         if (val > 0) {
           for (y2 = 0; y2 < size; y2++) {
-            cxy = x2 + y2 * yd;
+            cxy = x3 + y2 * yd;
             for (z2 = 0; z2 < size; z2++) {
               field[zd * z2 + cxy] += val;
             }
@@ -42278,7 +42287,7 @@ var MarchingCubes = class extends Mesh3 {
     };
     this.addPlaneY = function(strength, subtract) {
       const size = this.size, yd = this.yd, zd = this.zd, field = this.field;
-      let x2, y2, z2, yy, val, ydiv, cy, cxy, dist = size * Math.sqrt(strength / subtract);
+      let x3, y2, z2, yy, val, ydiv, cy, cxy, dist = size * Math.sqrt(strength / subtract);
       if (dist > size)
         dist = size;
       for (y2 = 0; y2 < dist; y2++) {
@@ -42287,8 +42296,8 @@ var MarchingCubes = class extends Mesh3 {
         val = strength / (1e-4 + yy) - subtract;
         if (val > 0) {
           cy = y2 * yd;
-          for (x2 = 0; x2 < size; x2++) {
-            cxy = cy + x2;
+          for (x3 = 0; x3 < size; x3++) {
+            cxy = cy + x3;
             for (z2 = 0; z2 < size; z2++)
               field[zd * z2 + cxy] += val;
           }
@@ -42297,7 +42306,7 @@ var MarchingCubes = class extends Mesh3 {
     };
     this.addPlaneZ = function(strength, subtract) {
       const size = this.size, yd = this.yd, zd = this.zd, field = this.field;
-      let x2, y2, z2, zz, val, zdiv, cz, cyz, dist = size * Math.sqrt(strength / subtract);
+      let x3, y2, z2, zz, val, zdiv, cz, cyz, dist = size * Math.sqrt(strength / subtract);
       if (dist > size)
         dist = size;
       for (z2 = 0; z2 < dist; z2++) {
@@ -42308,18 +42317,18 @@ var MarchingCubes = class extends Mesh3 {
           cz = zd * z2;
           for (y2 = 0; y2 < size; y2++) {
             cyz = cz + y2 * yd;
-            for (x2 = 0; x2 < size; x2++)
-              field[cyz + x2] += val;
+            for (x3 = 0; x3 < size; x3++)
+              field[cyz + x3] += val;
           }
         }
       }
     };
-    this.setCell = function(x2, y2, z2, value) {
-      const index2 = this.size2 * z2 + this.size * y2 + x2;
+    this.setCell = function(x3, y2, z2, value) {
+      const index2 = this.size2 * z2 + this.size * y2 + x3;
       this.field[index2] = value;
     };
-    this.getCell = function(x2, y2, z2) {
-      const index2 = this.size2 * z2 + this.size * y2 + x2;
+    this.getCell = function(x3, y2, z2) {
+      const index2 = this.size2 * z2 + this.size * y2 + x3;
       return this.field[index2];
     };
     this.blur = function(intensity = 1) {
@@ -42327,15 +42336,15 @@ var MarchingCubes = class extends Mesh3 {
       const fieldCopy = field.slice();
       const size = this.size;
       const size2 = this.size2;
-      for (let x2 = 0; x2 < size; x2++) {
+      for (let x3 = 0; x3 < size; x3++) {
         for (let y2 = 0; y2 < size; y2++) {
           for (let z2 = 0; z2 < size; z2++) {
-            const index2 = size2 * z2 + size * y2 + x2;
+            const index2 = size2 * z2 + size * y2 + x3;
             let val = fieldCopy[index2];
             let count = 1;
             for (let x22 = -1; x22 <= 1; x22 += 2) {
-              const x3 = x22 + x2;
-              if (x3 < 0 || x3 >= size)
+              const x32 = x22 + x3;
+              if (x32 < 0 || x32 >= size)
                 continue;
               for (let y22 = -1; y22 <= 1; y22 += 2) {
                 const y3 = y22 + y2;
@@ -42345,7 +42354,7 @@ var MarchingCubes = class extends Mesh3 {
                   const z3 = z22 + z2;
                   if (z3 < 0 || z3 >= size)
                     continue;
-                  const index22 = size2 * z3 + size * y3 + x3;
+                  const index22 = size2 * z3 + size * y3 + x32;
                   const val2 = fieldCopy[index22];
                   count++;
                   val += intensity * (val2 - val) / count;
@@ -42358,10 +42367,10 @@ var MarchingCubes = class extends Mesh3 {
       }
     };
     this.reset = function() {
-      for (let i4 = 0; i4 < this.size3; i4++) {
-        this.normal_cache[i4 * 3] = 0;
-        this.field[i4] = 0;
-        this.palette[i4 * 3] = this.palette[i4 * 3 + 1] = this.palette[i4 * 3 + 2] = 0;
+      for (let i5 = 0; i5 < this.size3; i5++) {
+        this.normal_cache[i5 * 3] = 0;
+        this.field[i5] = 0;
+        this.palette[i5 * 3] = this.palette[i5 * 3 + 1] = this.palette[i5 * 3 + 2] = 0;
       }
     };
     this.update = function() {
@@ -42373,9 +42382,9 @@ var MarchingCubes = class extends Mesh3 {
         for (let y2 = 1; y2 < smin2; y2++) {
           const y_offset = z_offset + this.size * y2;
           const fy = (y2 - this.halfsize) / this.halfsize;
-          for (let x2 = 1; x2 < smin2; x2++) {
-            const fx = (x2 - this.halfsize) / this.halfsize;
-            const q3 = y_offset + x2;
+          for (let x3 = 1; x3 < smin2; x3++) {
+            const fx = (x3 - this.halfsize) / this.halfsize;
+            const q3 = y_offset + x3;
             polygonize(fx, fy, fz, q3, this.isolation);
           }
         }
@@ -46881,14 +46890,14 @@ var SimplexNoise = class {
       [3, 2, 0, 1],
       [3, 2, 1, 0]
     ]);
-    __publicField2(this, "dot", (g2, x2, y2) => {
-      return g2[0] * x2 + g2[1] * y2;
+    __publicField2(this, "dot", (g2, x3, y2) => {
+      return g2[0] * x3 + g2[1] * y2;
     });
-    __publicField2(this, "dot3", (g2, x2, y2, z2) => {
-      return g2[0] * x2 + g2[1] * y2 + g2[2] * z2;
+    __publicField2(this, "dot3", (g2, x3, y2, z2) => {
+      return g2[0] * x3 + g2[1] * y2 + g2[2] * z2;
     });
-    __publicField2(this, "dot4", (g2, x2, y2, z2, w2) => {
-      return g2[0] * x2 + g2[1] * y2 + g2[2] * z2 + g2[3] * w2;
+    __publicField2(this, "dot4", (g2, x3, y2, z2, w2) => {
+      return g2[0] * x3 + g2[1] * y2 + g2[2] * z2 + g2[3] * w2;
     });
     __publicField2(this, "noise", (xin, yin) => {
       let n0;
@@ -46896,11 +46905,11 @@ var SimplexNoise = class {
       let n22;
       const F22 = 0.5 * (Math.sqrt(3) - 1);
       const s3 = (xin + yin) * F22;
-      const i4 = Math.floor(xin + s3);
+      const i5 = Math.floor(xin + s3);
       const j2 = Math.floor(yin + s3);
       const G22 = (3 - Math.sqrt(3)) / 6;
-      const t3 = (i4 + j2) * G22;
-      const X0 = i4 - t3;
+      const t3 = (i5 + j2) * G22;
+      const X0 = i5 - t3;
       const Y0 = j2 - t3;
       const x0 = xin - X0;
       const y0 = yin - Y0;
@@ -46912,9 +46921,9 @@ var SimplexNoise = class {
       }
       const x1 = x0 - i1 + G22;
       const y1 = y0 - j1 + G22;
-      const x2 = x0 - 1 + 2 * G22;
+      const x22 = x0 - 1 + 2 * G22;
       const y2 = y0 - 1 + 2 * G22;
-      const ii2 = i4 & 255;
+      const ii2 = i5 & 255;
       const jj = j2 & 255;
       const gi0 = this.perm[ii2 + this.perm[jj]] % 12;
       const gi1 = this.perm[ii2 + i1 + this.perm[jj + j1]] % 12;
@@ -46933,12 +46942,12 @@ var SimplexNoise = class {
         t1 *= t1;
         n1 = t1 * t1 * this.dot(this.grad3[gi1], x1, y1);
       }
-      let t22 = 0.5 - x2 * x2 - y2 * y2;
+      let t22 = 0.5 - x22 * x22 - y2 * y2;
       if (t22 < 0) {
         n22 = 0;
       } else {
         t22 *= t22;
-        n22 = t22 * t22 * this.dot(this.grad3[gi2], x2, y2);
+        n22 = t22 * t22 * this.dot(this.grad3[gi2], x22, y2);
       }
       return 70 * (n0 + n1 + n22);
     });
@@ -46949,12 +46958,12 @@ var SimplexNoise = class {
       let n3;
       const F32 = 1 / 3;
       const s3 = (xin + yin + zin) * F32;
-      const i4 = Math.floor(xin + s3);
+      const i5 = Math.floor(xin + s3);
       const j2 = Math.floor(yin + s3);
       const k2 = Math.floor(zin + s3);
       const G32 = 1 / 6;
-      const t3 = (i4 + j2 + k2) * G32;
-      const X0 = i4 - t3;
+      const t3 = (i5 + j2 + k2) * G32;
+      const X0 = i5 - t3;
       const Y0 = j2 - t3;
       const Z0 = k2 - t3;
       const x0 = xin - X0;
@@ -47016,13 +47025,13 @@ var SimplexNoise = class {
       const x1 = x0 - i1 + G32;
       const y1 = y0 - j1 + G32;
       const z1 = z0 - k1 + G32;
-      const x2 = x0 - i22 + 2 * G32;
+      const x22 = x0 - i22 + 2 * G32;
       const y2 = y0 - j22 + 2 * G32;
       const z2 = z0 - k22 + 2 * G32;
       const x3 = x0 - 1 + 3 * G32;
       const y3 = y0 - 1 + 3 * G32;
       const z3 = z0 - 1 + 3 * G32;
-      const ii2 = i4 & 255;
+      const ii2 = i5 & 255;
       const jj = j2 & 255;
       const kk = k2 & 255;
       const gi0 = this.perm[ii2 + this.perm[jj + this.perm[kk]]] % 12;
@@ -47043,12 +47052,12 @@ var SimplexNoise = class {
         t1 *= t1;
         n1 = t1 * t1 * this.dot3(this.grad3[gi1], x1, y1, z1);
       }
-      let t22 = 0.6 - x2 * x2 - y2 * y2 - z2 * z2;
+      let t22 = 0.6 - x22 * x22 - y2 * y2 - z2 * z2;
       if (t22 < 0) {
         n22 = 0;
       } else {
         t22 *= t22;
-        n22 = t22 * t22 * this.dot3(this.grad3[gi2], x2, y2, z2);
+        n22 = t22 * t22 * this.dot3(this.grad3[gi2], x22, y2, z2);
       }
       let t32 = 0.6 - x3 * x3 - y3 * y3 - z3 * z3;
       if (t32 < 0) {
@@ -47059,7 +47068,7 @@ var SimplexNoise = class {
       }
       return 32 * (n0 + n1 + n22 + n3);
     });
-    __publicField2(this, "noise4d", (x2, y2, z2, w2) => {
+    __publicField2(this, "noise4d", (x3, y2, z2, w2) => {
       const grad4 = this.grad4;
       const simplex = this.simplex;
       const perm2 = this.perm;
@@ -47070,17 +47079,17 @@ var SimplexNoise = class {
       let n22;
       let n3;
       let n4;
-      const s3 = (x2 + y2 + z2 + w2) * F4;
-      const i4 = Math.floor(x2 + s3);
+      const s3 = (x3 + y2 + z2 + w2) * F4;
+      const i5 = Math.floor(x3 + s3);
       const j2 = Math.floor(y2 + s3);
       const k2 = Math.floor(z2 + s3);
       const l3 = Math.floor(w2 + s3);
-      const t3 = (i4 + j2 + k2 + l3) * G4;
-      const X0 = i4 - t3;
+      const t3 = (i5 + j2 + k2 + l3) * G4;
+      const X0 = i5 - t3;
       const Y0 = j2 - t3;
       const Z0 = k2 - t3;
       const W0 = l3 - t3;
-      const x0 = x2 - X0;
+      const x0 = x3 - X0;
       const y0 = y2 - Y0;
       const z0 = z2 - Z0;
       const w0 = w2 - W0;
@@ -47123,7 +47132,7 @@ var SimplexNoise = class {
       const y22 = y0 - j22 + 2 * G4;
       const z22 = z0 - k22 + 2 * G4;
       const w22 = w0 - l22 + 2 * G4;
-      const x3 = x0 - i32 + 3 * G4;
+      const x32 = x0 - i32 + 3 * G4;
       const y3 = y0 - j3 + 3 * G4;
       const z3 = z0 - k3 + 3 * G4;
       const w3 = w0 - l32 + 3 * G4;
@@ -47131,7 +47140,7 @@ var SimplexNoise = class {
       const y4 = y0 - 1 + 4 * G4;
       const z4 = z0 - 1 + 4 * G4;
       const w4 = w0 - 1 + 4 * G4;
-      const ii2 = i4 & 255;
+      const ii2 = i5 & 255;
       const jj = j2 & 255;
       const kk = k2 & 255;
       const ll = l3 & 255;
@@ -47161,12 +47170,12 @@ var SimplexNoise = class {
         t22 *= t22;
         n22 = t22 * t22 * this.dot4(grad4[gi2], x22, y22, z22, w22);
       }
-      let t32 = 0.6 - x3 * x3 - y3 * y3 - z3 * z3 - w3 * w3;
+      let t32 = 0.6 - x32 * x32 - y3 * y3 - z3 * z3 - w3 * w3;
       if (t32 < 0) {
         n3 = 0;
       } else {
         t32 *= t32;
-        n3 = t32 * t32 * this.dot4(grad4[gi3], x3, y3, z3, w3);
+        n3 = t32 * t32 * this.dot4(grad4[gi3], x32, y3, z3, w3);
       }
       let t4 = 0.6 - x4 * x4 - y4 * y4 - z4 * z4 - w4 * w4;
       if (t4 < 0) {
@@ -47177,11 +47186,11 @@ var SimplexNoise = class {
       }
       return 27 * (n0 + n1 + n22 + n3 + n4);
     });
-    for (let i4 = 0; i4 < 256; i4++) {
-      this.p[i4] = Math.floor(r3.random() * 256);
+    for (let i5 = 0; i5 < 256; i5++) {
+      this.p[i5] = Math.floor(r3.random() * 256);
     }
-    for (let i4 = 0; i4 < 512; i4++) {
-      this.perm[i4] = this.p[i4 & 255];
+    for (let i5 = 0; i5 < 512; i5++) {
+      this.perm[i5] = this.p[i5 & 255];
     }
   }
 };
@@ -47541,21 +47550,21 @@ function retarget(target2, source, options = {}) {
   }
   if (options.preservePosition) {
     bonesPosition = [];
-    for (let i4 = 0; i4 < bones.length; i4++) {
-      bonesPosition.push(bones[i4].position.clone());
+    for (let i5 = 0; i5 < bones.length; i5++) {
+      bonesPosition.push(bones[i5].position.clone());
     }
   }
   if (options.preserveMatrix) {
     target2.updateMatrixWorld();
     target2.matrixWorld.identity();
-    for (let i4 = 0; i4 < target2.children.length; ++i4) {
-      target2.children[i4].updateMatrixWorld(true);
+    for (let i5 = 0; i5 < target2.children.length; ++i5) {
+      target2.children[i5].updateMatrixWorld(true);
     }
   }
   if (options.offsets) {
     bindBones = [];
-    for (let i4 = 0; i4 < bones.length; ++i4) {
-      bone = bones[i4];
+    for (let i5 = 0; i5 < bones.length; ++i5) {
+      bone = bones[i5];
       name = options.names[bone.name] || bone.name;
       if (options.offsets[name]) {
         bone.matrix.multiply(options.offsets[name]);
@@ -47565,8 +47574,8 @@ function retarget(target2, source, options = {}) {
       bindBones.push(bone.matrixWorld.clone());
     }
   }
-  for (let i4 = 0; i4 < bones.length; ++i4) {
-    bone = bones[i4];
+  for (let i5 = 0; i5 < bones.length; ++i5) {
+    bone = bones[i5];
     name = options.names[bone.name] || bone.name;
     boneTo = getBoneByName(name, sourceBones);
     globalMatrix.copy(bone.matrixWorld);
@@ -47600,11 +47609,11 @@ function retarget(target2, source, options = {}) {
     bone.updateMatrixWorld();
   }
   if (options.preservePosition) {
-    for (let i4 = 0; i4 < bones.length; ++i4) {
-      bone = bones[i4];
+    for (let i5 = 0; i5 < bones.length; ++i5) {
+      bone = bones[i5];
       name = options.names[bone.name] || bone.name;
       if (name !== options.hip) {
-        bone.position.copy(bonesPosition[i4]);
+        bone.position.copy(bonesPosition[i5]);
       }
     }
   }
@@ -47624,8 +47633,8 @@ function retargetClip(target2, source, clip, options = {}) {
   mixer.clipAction(clip).play();
   mixer.update(0);
   source.updateMatrixWorld();
-  for (let i4 = 0; i4 < numFrames; ++i4) {
-    const time = i4 * delta;
+  for (let i5 = 0; i5 < numFrames; ++i5) {
+    const time = i5 * delta;
     retarget(target2, source, options);
     for (let j2 = 0; j2 < bones.length; ++j2) {
       name = options.names[bones[j2].name] || bones[j2].name;
@@ -47641,13 +47650,13 @@ function retargetClip(target2, source, clip, options = {}) {
             };
           }
           if (options.useFirstFramePosition) {
-            if (i4 === 0) {
+            if (i5 === 0) {
               positionOffset = bone.position.clone();
             }
             bone.position.sub(positionOffset);
           }
-          boneData.pos.times[i4] = time;
-          bone.position.toArray(boneData.pos.values, i4 * 3);
+          boneData.pos.times[i5] = time;
+          bone.position.toArray(boneData.pos.values, i5 * 3);
         }
         if (!boneData.quat) {
           boneData.quat = {
@@ -47655,15 +47664,15 @@ function retargetClip(target2, source, clip, options = {}) {
             values: new Float32Array(numFrames * 4)
           };
         }
-        boneData.quat.times[i4] = time;
-        bone.quaternion.toArray(boneData.quat.values, i4 * 4);
+        boneData.quat.times[i5] = time;
+        bone.quaternion.toArray(boneData.quat.values, i5 * 4);
       }
     }
     mixer.update(delta);
     source.updateMatrixWorld();
   }
-  for (let i4 = 0; i4 < boneDatas.length; ++i4) {
-    boneData = boneDatas[i4];
+  for (let i5 = 0; i5 < boneDatas.length; ++i5) {
+    boneData = boneDatas[i5];
     if (boneData) {
       if (boneData.pos) {
         convertedTracks.push(
@@ -47710,9 +47719,9 @@ function clone(source) {
   return clone2;
 }
 function getBoneByName(name, skeleton) {
-  for (let i4 = 0, bones = getBones(skeleton); i4 < bones.length; i4++) {
-    if (name === bones[i4].name)
-      return bones[i4];
+  for (let i5 = 0, bones = getBones(skeleton); i5 < bones.length; i5++) {
+    if (name === bones[i5].name)
+      return bones[i5];
   }
 }
 function getBones(skeleton) {
@@ -47725,8 +47734,8 @@ function getHelperFromSkeleton(skeleton) {
 }
 function parallelTraverse(a6, b5, callback) {
   callback(a6, b5);
-  for (let i4 = 0; i4 < a6.children.length; i4++) {
-    parallelTraverse(a6.children[i4], b5.children[i4], callback);
+  for (let i5 = 0; i5 < a6.children.length; i5++) {
+    parallelTraverse(a6.children[i5], b5.children[i5], callback);
   }
 }
 var SkeletonUtils = { retarget, retargetClip, clone };
@@ -47757,22 +47766,22 @@ var MeshSurfaceSampler = class {
     const positionAttribute = this.positionAttribute;
     const weightAttribute = this.weightAttribute;
     const faceWeights = new Float32Array(positionAttribute.count / 3);
-    for (let i4 = 0; i4 < positionAttribute.count; i4 += 3) {
+    for (let i5 = 0; i5 < positionAttribute.count; i5 += 3) {
       let faceWeight = 1;
       if (weightAttribute) {
-        faceWeight = weightAttribute.getX(i4) + weightAttribute.getX(i4 + 1) + weightAttribute.getX(i4 + 2);
+        faceWeight = weightAttribute.getX(i5) + weightAttribute.getX(i5 + 1) + weightAttribute.getX(i5 + 2);
       }
-      _face.a.fromBufferAttribute(positionAttribute, i4);
-      _face.b.fromBufferAttribute(positionAttribute, i4 + 1);
-      _face.c.fromBufferAttribute(positionAttribute, i4 + 2);
+      _face.a.fromBufferAttribute(positionAttribute, i5);
+      _face.b.fromBufferAttribute(positionAttribute, i5 + 1);
+      _face.c.fromBufferAttribute(positionAttribute, i5 + 2);
       faceWeight *= _face.getArea();
-      faceWeights[i4 / 3] = faceWeight;
+      faceWeights[i5 / 3] = faceWeight;
     }
     this.distribution = new Float32Array(positionAttribute.count / 3);
     let cumulativeTotal = 0;
-    for (let i4 = 0; i4 < faceWeights.length; i4++) {
-      cumulativeTotal += faceWeights[i4];
-      this.distribution[i4] = cumulativeTotal;
+    for (let i5 = 0; i5 < faceWeights.length; i5++) {
+      cumulativeTotal += faceWeights[i5];
+      this.distribution[i5] = cumulativeTotal;
     }
     return this;
   }
@@ -47788,17 +47797,17 @@ var MeshSurfaceSampler = class {
     const cumulativeTotal = this.distribution[this.distribution.length - 1];
     return this.binarySearch(this.randomFunction() * cumulativeTotal);
   }
-  binarySearch(x2) {
+  binarySearch(x3) {
     const dist = this.distribution;
     let start = 0;
     let end = dist.length - 1;
     let index2 = -1;
     while (start <= end) {
       const mid = Math.ceil((start + end) / 2);
-      if (mid === 0 || dist[mid - 1] <= x2 && dist[mid] > x2) {
+      if (mid === 0 || dist[mid - 1] <= x3 && dist[mid] > x3) {
         index2 = mid;
         break;
-      } else if (x2 < dist[mid]) {
+      } else if (x3 < dist[mid]) {
         end = mid - 1;
       } else {
         start = mid + 1;
@@ -47900,8 +47909,8 @@ var EventDispatcher = class {
     if (listenerArray !== void 0) {
       event.target = this;
       const array = listenerArray.slice(0);
-      for (let i4 = 0, l3 = array.length; i4 < l3; i4++) {
-        array[i4].call(this, event);
+      for (let i5 = 0, l3 = array.length; i5 < l3; i5++) {
+        array[i5].call(this, event);
       }
       event.target = null;
     }
@@ -48065,11 +48074,11 @@ var FirstPersonControls = class extends EventDispatcher {
           break;
       }
     });
-    __publicField5(this, "lookAt", (x2, y2, z2) => {
-      if (x2 instanceof Vector313) {
-        this.target.copy(x2);
+    __publicField5(this, "lookAt", (x3, y2, z2) => {
+      if (x3 instanceof Vector313) {
+        this.target.copy(x3);
       } else if (y2 && z2) {
-        this.target.set(x2, y2, z2);
+        this.target.set(x3, y2, z2);
       }
       this.object.lookAt(this.target);
       this.setOrientation();
@@ -48205,9 +48214,9 @@ var TransformControls = class extends Object3D {
     __publicField6(this, "objectChangeEvent", { type: "objectChange" });
     __publicField6(this, "intersectObjectWithRay", (object, raycaster, includeInvisible) => {
       const allIntersections = raycaster.intersectObject(object, true);
-      for (let i4 = 0; i4 < allIntersections.length; i4++) {
-        if (allIntersections[i4].object.visible || includeInvisible) {
-          return allIntersections[i4];
+      for (let i5 = 0; i5 < allIntersections.length; i5++) {
+        if (allIntersections[i5].object.visible || includeInvisible) {
+          return allIntersections[i5];
         }
       }
       return false;
@@ -48654,8 +48663,8 @@ var TransformControlsGizmo = class extends Object3D {
       handles = handles.concat(this.picker[this.mode].children);
       handles = handles.concat(this.gizmo[this.mode].children);
       handles = handles.concat(this.helper[this.mode].children);
-      for (let i4 = 0; i4 < handles.length; i4++) {
-        const handle = handles[i4];
+      for (let i5 = 0; i5 < handles.length; i5++) {
+        const handle = handles[i5];
         handle.visible = true;
         handle.rotation.set(0, 0, 0);
         handle.position.copy(this.worldPosition);
@@ -48913,8 +48922,8 @@ var TransformControlsGizmo = class extends Object3D {
     const CircleGeometry = (radius, arc) => {
       const geometry3 = new BufferGeometry4();
       const vertices = [];
-      for (let i4 = 0; i4 <= 64 * arc; ++i4) {
-        vertices.push(0, Math.cos(i4 / 32 * Math.PI) * radius, Math.sin(i4 / 32 * Math.PI) * radius);
+      for (let i5 = 0; i5 <= 64 * arc; ++i5) {
+        vertices.push(0, Math.cos(i5 / 32 * Math.PI) * radius, Math.sin(i5 / 32 * Math.PI) * radius);
       }
       geometry3.setAttribute("position", new Float32BufferAttribute3(vertices, 3));
       return geometry3;
@@ -49081,12 +49090,12 @@ var TransformControlsGizmo = class extends Object3D {
     const setupGizmo = (gizmoMap) => {
       const gizmo = new Object3D();
       for (let name in gizmoMap) {
-        for (let i4 = gizmoMap[name].length; i4--; ) {
-          const object = gizmoMap[name][i4][0].clone();
-          const position2 = gizmoMap[name][i4][1];
-          const rotation3 = gizmoMap[name][i4][2];
-          const scale3 = gizmoMap[name][i4][3];
-          const tag = gizmoMap[name][i4][4];
+        for (let i5 = gizmoMap[name].length; i5--; ) {
+          const object = gizmoMap[name][i5][0].clone();
+          const position2 = gizmoMap[name][i5][1];
+          const rotation3 = gizmoMap[name][i5][2];
+          const scale3 = gizmoMap[name][i5][3];
+          const tag = gizmoMap[name][i5][4];
           object.name = name;
           object.tag = tag;
           if (position2) {
@@ -49802,9 +49811,9 @@ var TrackballControls = class extends EventDispatcher {
           const dx = event.touches[0].pageX - event.touches[1].pageX;
           const dy = event.touches[0].pageY - event.touches[1].pageY;
           this._touchZoomDistanceEnd = this._touchZoomDistanceStart = Math.sqrt(dx * dx + dy * dy);
-          const x2 = (event.touches[0].pageX + event.touches[1].pageX) / 2;
+          const x3 = (event.touches[0].pageX + event.touches[1].pageX) / 2;
           const y2 = (event.touches[0].pageY + event.touches[1].pageY) / 2;
-          this._panStart.copy(this.getMouseOnScreen(x2, y2));
+          this._panStart.copy(this.getMouseOnScreen(x3, y2));
           this._panEnd.copy(this._panStart);
           break;
       }
@@ -49823,9 +49832,9 @@ var TrackballControls = class extends EventDispatcher {
           const dx = event.touches[0].pageX - event.touches[1].pageX;
           const dy = event.touches[0].pageY - event.touches[1].pageY;
           this._touchZoomDistanceEnd = Math.sqrt(dx * dx + dy * dy);
-          const x2 = (event.touches[0].pageX + event.touches[1].pageX) / 2;
+          const x3 = (event.touches[0].pageX + event.touches[1].pageX) / 2;
           const y2 = (event.touches[0].pageY + event.touches[1].pageY) / 2;
-          this._panEnd.copy(this.getMouseOnScreen(x2, y2));
+          this._panEnd.copy(this.getMouseOnScreen(x3, y2));
           break;
       }
     });
@@ -50299,11 +50308,11 @@ var OrbitControls = class extends EventDispatcher {
       }
       performCursorZoom = true;
       const rect = scope.domElement.getBoundingClientRect();
-      const x2 = event.clientX - rect.left;
+      const x3 = event.clientX - rect.left;
       const y2 = event.clientY - rect.top;
       const w2 = rect.width;
       const h2 = rect.height;
-      mouse.x = x2 / w2 * 2 - 1;
+      mouse.x = x3 / w2 * 2 - 1;
       mouse.y = -(y2 / h2) * 2 + 1;
       dollyDirection.set(mouse.x, mouse.y, 1).unproject(scope.object).sub(scope.object.position).normalize();
     }
@@ -50387,18 +50396,18 @@ var OrbitControls = class extends EventDispatcher {
       if (pointers.length == 1) {
         rotateStart.set(pointers[0].pageX, pointers[0].pageY);
       } else {
-        const x2 = 0.5 * (pointers[0].pageX + pointers[1].pageX);
+        const x3 = 0.5 * (pointers[0].pageX + pointers[1].pageX);
         const y2 = 0.5 * (pointers[0].pageY + pointers[1].pageY);
-        rotateStart.set(x2, y2);
+        rotateStart.set(x3, y2);
       }
     }
     function handleTouchStartPan() {
       if (pointers.length == 1) {
         panStart.set(pointers[0].pageX, pointers[0].pageY);
       } else {
-        const x2 = 0.5 * (pointers[0].pageX + pointers[1].pageX);
+        const x3 = 0.5 * (pointers[0].pageX + pointers[1].pageX);
         const y2 = 0.5 * (pointers[0].pageY + pointers[1].pageY);
-        panStart.set(x2, y2);
+        panStart.set(x3, y2);
       }
     }
     function handleTouchStartDolly() {
@@ -50424,9 +50433,9 @@ var OrbitControls = class extends EventDispatcher {
         rotateEnd.set(event.pageX, event.pageY);
       } else {
         const position2 = getSecondPointerPosition(event);
-        const x2 = 0.5 * (event.pageX + position2.x);
+        const x3 = 0.5 * (event.pageX + position2.x);
         const y2 = 0.5 * (event.pageY + position2.y);
-        rotateEnd.set(x2, y2);
+        rotateEnd.set(x3, y2);
       }
       rotateDelta.subVectors(rotateEnd, rotateStart).multiplyScalar(scope.rotateSpeed);
       const element = scope.domElement;
@@ -50441,9 +50450,9 @@ var OrbitControls = class extends EventDispatcher {
         panEnd.set(event.pageX, event.pageY);
       } else {
         const position2 = getSecondPointerPosition(event);
-        const x2 = 0.5 * (event.pageX + position2.x);
+        const x3 = 0.5 * (event.pageX + position2.x);
         const y2 = 0.5 * (event.pageY + position2.y);
-        panEnd.set(x2, y2);
+        panEnd.set(x3, y2);
       }
       panDelta.subVectors(panEnd, panStart).multiplyScalar(scope.panSpeed);
       pan(panDelta.x, panDelta.y);
@@ -50683,9 +50692,9 @@ var OrbitControls = class extends EventDispatcher {
     }
     function removePointer(event) {
       delete pointerPositions[event.pointerId];
-      for (let i4 = 0; i4 < pointers.length; i4++) {
-        if (pointers[i4].pointerId == event.pointerId) {
-          pointers.splice(i4, 1);
+      for (let i5 = 0; i5 < pointers.length; i5++) {
+        if (pointers[i5].pointerId == event.pointerId) {
+          pointers.splice(i5, 1);
           return;
         }
       }
@@ -50745,24 +50754,24 @@ var __publicField11 = (obj, key, value) => {
   return value;
 };
 var STATE = {
-  IDLE: Symbol(),
-  ROTATE: Symbol(),
-  PAN: Symbol(),
-  SCALE: Symbol(),
-  FOV: Symbol(),
-  FOCUS: Symbol(),
-  ZROTATE: Symbol(),
-  TOUCH_MULTI: Symbol(),
-  ANIMATION_FOCUS: Symbol(),
-  ANIMATION_ROTATE: Symbol()
+  IDLE: /* @__PURE__ */ Symbol(),
+  ROTATE: /* @__PURE__ */ Symbol(),
+  PAN: /* @__PURE__ */ Symbol(),
+  SCALE: /* @__PURE__ */ Symbol(),
+  FOV: /* @__PURE__ */ Symbol(),
+  FOCUS: /* @__PURE__ */ Symbol(),
+  ZROTATE: /* @__PURE__ */ Symbol(),
+  TOUCH_MULTI: /* @__PURE__ */ Symbol(),
+  ANIMATION_FOCUS: /* @__PURE__ */ Symbol(),
+  ANIMATION_ROTATE: /* @__PURE__ */ Symbol()
 };
 var INPUT = {
-  NONE: Symbol(),
-  ONE_FINGER: Symbol(),
-  ONE_FINGER_SWITCHED: Symbol(),
-  TWO_FINGER: Symbol(),
-  MULT_FINGER: Symbol(),
-  CURSOR: Symbol()
+  NONE: /* @__PURE__ */ Symbol(),
+  ONE_FINGER: /* @__PURE__ */ Symbol(),
+  ONE_FINGER_SWITCHED: /* @__PURE__ */ Symbol(),
+  TWO_FINGER: /* @__PURE__ */ Symbol(),
+  MULT_FINGER: /* @__PURE__ */ Symbol(),
+  CURSOR: /* @__PURE__ */ Symbol()
 };
 var _center = {
   x: 0,
@@ -50888,8 +50897,8 @@ var ArcballControls = class extends EventDispatcher {
       if (!this.enabled) {
         return;
       }
-      for (let i4 = 0; i4 < this.mouseActions.length; i4++) {
-        if (this.mouseActions[i4].mouse == 2) {
+      for (let i5 = 0; i5 < this.mouseActions.length; i5++) {
+        if (this.mouseActions[i5].mouse == 2) {
           event.preventDefault();
           break;
         }
@@ -50995,10 +51004,10 @@ var ArcballControls = class extends EventDispatcher {
     __publicField11(this, "onPointerUp", (event) => {
       if (event.pointerType == "touch" && this._input != INPUT.CURSOR) {
         const nTouch = this._touchCurrent.length;
-        for (let i4 = 0; i4 < nTouch; i4++) {
-          if (this._touchCurrent[i4].pointerId == event.pointerId) {
-            this._touchCurrent.splice(i4, 1);
-            this._touchStart.splice(i4, 1);
+        for (let i5 = 0; i5 < nTouch; i5++) {
+          if (this._touchCurrent[i5].pointerId == event.pointerId) {
+            this._touchCurrent.splice(i5, 1);
+            this._touchStart.splice(i5, 1);
             break;
           }
         }
@@ -51126,10 +51135,10 @@ var ArcballControls = class extends EventDispatcher {
                   }
                 }
                 this._v3_1.setFromMatrixPosition(this._cameraMatrixState);
-                const x2 = this._v3_1.distanceTo(this._gizmos.position);
-                let xNew = x2 / size;
+                const x3 = this._v3_1.distanceTo(this._gizmos.position);
+                let xNew = x3 / size;
                 xNew = MathUtils4.clamp(xNew, this.minDistance, this.maxDistance);
-                const y2 = x2 * Math.tan(MathUtils4.DEG2RAD * this.camera.fov * 0.5);
+                const y2 = x3 * Math.tan(MathUtils4.DEG2RAD * this.camera.fov * 0.5);
                 let newFov = MathUtils4.RAD2DEG * (Math.atan(y2 / xNew) * 2);
                 if (newFov > this.maxFov) {
                   newFov = this.maxFov;
@@ -51137,7 +51146,7 @@ var ArcballControls = class extends EventDispatcher {
                   newFov = this.minFov;
                 }
                 const newDistance = y2 / Math.tan(MathUtils4.DEG2RAD * (newFov / 2));
-                size = x2 / newDistance;
+                size = x3 / newDistance;
                 this.setFov(newFov);
                 this.applyTransformMatrix(this.applyScale(size, this._gizmos.position, false));
               }
@@ -51371,18 +51380,18 @@ var ArcballControls = class extends EventDispatcher {
                   size = Math.pow(this.scaleFactor, movement * screenNotches);
                 }
                 this._v3_1.setFromMatrixPosition(this._cameraMatrixState);
-                const x2 = this._v3_1.distanceTo(this._gizmos.position);
-                let xNew = x2 / size;
+                const x3 = this._v3_1.distanceTo(this._gizmos.position);
+                let xNew = x3 / size;
                 xNew = MathUtils4.clamp(xNew, this.minDistance, this.maxDistance);
-                const y2 = x2 * Math.tan(MathUtils4.DEG2RAD * this._fovState * 0.5);
+                const y2 = x3 * Math.tan(MathUtils4.DEG2RAD * this._fovState * 0.5);
                 let newFov = MathUtils4.RAD2DEG * (Math.atan(y2 / xNew) * 2);
                 newFov = MathUtils4.clamp(newFov, this.minFov, this.maxFov);
                 const newDistance = y2 / Math.tan(MathUtils4.DEG2RAD * (newFov / 2));
-                size = x2 / newDistance;
+                size = x3 / newDistance;
                 this._v3_2.setFromMatrixPosition(this._gizmoMatrixState);
                 this.setFov(newFov);
                 this.applyTransformMatrix(this.applyScale(size, this._v3_2, false));
-                const direction2 = this._gizmos.position.clone().sub(this.camera.position).normalize().multiplyScalar(newDistance / x2);
+                const direction2 = this._gizmos.position.clone().sub(this.camera.position).normalize().multiplyScalar(newDistance / x3);
                 this._m4_1.makeTranslation(direction2.x, direction2.y, direction2.z);
               }
             }
@@ -51584,9 +51593,9 @@ var ArcballControls = class extends EventDispatcher {
         let clientX = 0;
         let clientY = 0;
         const nFingers = this._touchCurrent.length;
-        for (let i4 = 0; i4 < nFingers; i4++) {
-          clientX += this._touchCurrent[i4].clientX;
-          clientY += this._touchCurrent[i4].clientY;
+        for (let i5 = 0; i5 < nFingers; i5++) {
+          clientX += this._touchCurrent[i5].clientX;
+          clientY += this._touchCurrent[i5].clientY;
         }
         this.setCenter(clientX / nFingers, clientY / nFingers);
         this._startCursorPosition.setY(this.getCursorNDC(_center.x, _center.y, this.domElement).y * 0.5);
@@ -51598,9 +51607,9 @@ var ArcballControls = class extends EventDispatcher {
         let clientX = 0;
         let clientY = 0;
         const nFingers = this._touchCurrent.length;
-        for (let i4 = 0; i4 < nFingers; i4++) {
-          clientX += this._touchCurrent[i4].clientX;
-          clientY += this._touchCurrent[i4].clientY;
+        for (let i5 = 0; i5 < nFingers; i5++) {
+          clientX += this._touchCurrent[i5].clientX;
+          clientY += this._touchCurrent[i5].clientY;
         }
         this.setCenter(clientX / nFingers, clientY / nFingers);
         const screenNotches = 8;
@@ -51613,18 +51622,18 @@ var ArcballControls = class extends EventDispatcher {
           size = Math.pow(this.scaleFactor, movement * screenNotches);
         }
         this._v3_1.setFromMatrixPosition(this._cameraMatrixState);
-        const x2 = this._v3_1.distanceTo(this._gizmos.position);
-        let xNew = x2 / size;
+        const x3 = this._v3_1.distanceTo(this._gizmos.position);
+        let xNew = x3 / size;
         xNew = MathUtils4.clamp(xNew, this.minDistance, this.maxDistance);
-        const y2 = x2 * Math.tan(MathUtils4.DEG2RAD * this._fovState * 0.5);
+        const y2 = x3 * Math.tan(MathUtils4.DEG2RAD * this._fovState * 0.5);
         let newFov = MathUtils4.RAD2DEG * (Math.atan(y2 / xNew) * 2);
         newFov = MathUtils4.clamp(newFov, this.minFov, this.maxFov);
         const newDistance = y2 / Math.tan(MathUtils4.DEG2RAD * (newFov / 2));
-        size = x2 / newDistance;
+        size = x3 / newDistance;
         this._v3_2.setFromMatrixPosition(this._gizmoMatrixState);
         this.setFov(newFov);
         this.applyTransformMatrix(this.applyScale(size, this._v3_2, false));
-        const direction2 = this._gizmos.position.clone().sub(this.camera.position).normalize().multiplyScalar(newDistance / x2);
+        const direction2 = this._gizmos.position.clone().sub(this.camera.position).normalize().multiplyScalar(newDistance / x3);
         this._m4_1.makeTranslation(direction2.x, direction2.y, direction2.z);
         this.dispatchEvent(_changeEvent2);
       }
@@ -51679,9 +51688,9 @@ var ArcballControls = class extends EventDispatcher {
         key,
         state
       };
-      for (let i4 = 0; i4 < this.mouseActions.length; i4++) {
-        if (this.mouseActions[i4].mouse == action.mouse && this.mouseActions[i4].key == action.key) {
-          this.mouseActions.splice(i4, 1, action);
+      for (let i5 = 0; i5 < this.mouseActions.length; i5++) {
+        if (this.mouseActions[i5].mouse == action.mouse && this.mouseActions[i5].key == action.key) {
+          this.mouseActions.splice(i5, 1, action);
           return true;
         }
       }
@@ -51690,15 +51699,15 @@ var ArcballControls = class extends EventDispatcher {
     });
     __publicField11(this, "getOpFromAction", (mouse, key) => {
       let action;
-      for (let i4 = 0; i4 < this.mouseActions.length; i4++) {
-        action = this.mouseActions[i4];
+      for (let i5 = 0; i5 < this.mouseActions.length; i5++) {
+        action = this.mouseActions[i5];
         if (action.mouse == mouse && action.key == key) {
           return action.operation;
         }
       }
       if (key) {
-        for (let i4 = 0; i4 < this.mouseActions.length; i4++) {
-          action = this.mouseActions[i4];
+        for (let i5 = 0; i5 < this.mouseActions.length; i5++) {
+          action = this.mouseActions[i5];
           if (action.mouse == mouse && action.key == null) {
             return action.operation;
           }
@@ -51708,15 +51717,15 @@ var ArcballControls = class extends EventDispatcher {
     });
     __publicField11(this, "getOpStateFromAction", (mouse, key) => {
       let action;
-      for (let i4 = 0; i4 < this.mouseActions.length; i4++) {
-        action = this.mouseActions[i4];
+      for (let i5 = 0; i5 < this.mouseActions.length; i5++) {
+        action = this.mouseActions[i5];
         if (action.mouse == mouse && action.key == key) {
           return action.state;
         }
       }
       if (key) {
-        for (let i4 = 0; i4 < this.mouseActions.length; i4++) {
-          action = this.mouseActions[i4];
+        for (let i5 = 0; i5 < this.mouseActions.length; i5++) {
+          action = this.mouseActions[i5];
           if (action.mouse == mouse && action.key == null) {
             return action.state;
           }
@@ -51728,9 +51737,9 @@ var ArcballControls = class extends EventDispatcher {
       return Math.atan2(p22.clientY - p1.clientY, p22.clientX - p1.clientX) * 180 / Math.PI;
     });
     __publicField11(this, "updateTouchEvent", (event) => {
-      for (let i4 = 0; i4 < this._touchCurrent.length; i4++) {
-        if (this._touchCurrent[i4].pointerId == event.pointerId) {
-          this._touchCurrent.splice(i4, 1, event);
+      for (let i5 = 0; i5 < this._touchCurrent.length; i5++) {
+        if (this._touchCurrent[i5].pointerId == event.pointerId) {
+          this._touchCurrent.splice(i5, 1, event);
           break;
         }
       }
@@ -52159,10 +52168,10 @@ var ArcballControls = class extends EventDispatcher {
         this.camera.updateProjectionMatrix();
       }
     });
-    __publicField11(this, "setTarget", (x2, y2, z2) => {
+    __publicField11(this, "setTarget", (x3, y2, z2) => {
       if (this.camera) {
-        this.target.set(x2, y2, z2);
-        this._gizmos.position.set(x2, y2, z2);
+        this.target.set(x3, y2, z2);
+        this._gizmos.position.set(x3, y2, z2);
         const tbRadius = this.calculateTbRadius(this.camera);
         if (tbRadius !== void 0) {
           this._tbRadius = tbRadius;
@@ -52192,9 +52201,9 @@ var ArcballControls = class extends EventDispatcher {
       raycaster.far = camera2.far;
       raycaster.setFromCamera(cursor, camera2);
       const intersect = raycaster.intersectObjects(this.scene.children, true);
-      for (let i4 = 0; i4 < intersect.length; i4++) {
-        if (intersect[i4].object.uuid != this._gizmos.uuid && intersect[i4].face) {
-          return intersect[i4].point.clone();
+      for (let i5 = 0; i5 < intersect.length; i5++) {
+        if (intersect[i5].object.uuid != this._gizmos.uuid && intersect[i5].face) {
+          return intersect[i5].point.clone();
         }
       }
       return null;
@@ -52203,13 +52212,13 @@ var ArcballControls = class extends EventDispatcher {
       if (camera2 instanceof OrthographicCamera3) {
         this._v2_1.copy(this.getCursorPosition(cursorX, cursorY, canvas));
         this._v3_1.set(this._v2_1.x, this._v2_1.y, 0);
-        const x2 = Math.pow(this._v2_1.x, 2);
+        const x22 = Math.pow(this._v2_1.x, 2);
         const y2 = Math.pow(this._v2_1.y, 2);
         const r22 = Math.pow(this._tbRadius, 2);
-        if (x2 + y2 <= r22 * 0.5) {
-          this._v3_1.setZ(Math.sqrt(r22 - (x2 + y2)));
+        if (x22 + y2 <= r22 * 0.5) {
+          this._v3_1.setZ(Math.sqrt(r22 - (x22 + y2)));
         } else {
-          this._v3_1.setZ(r22 * 0.5 / Math.sqrt(x2 + y2));
+          this._v3_1.setZ(r22 * 0.5 / Math.sqrt(x22 + y2));
         }
         return this._v3_1;
       }
@@ -52280,8 +52289,8 @@ var ArcballControls = class extends EventDispatcher {
         }
         const m2 = h2 / l3;
         const q3 = cameraGizmoDistance;
-        const x2 = -q3 / m2;
-        const rayLength = Math.sqrt(Math.pow(q3, 2) + Math.pow(x2, 2));
+        const x3 = -q3 / m2;
+        const rayLength = Math.sqrt(Math.pow(q3, 2) + Math.pow(x3, 2));
         rayDir.multiplyScalar(rayLength);
         rayDir.z = 0;
         return rayDir;
@@ -53099,8 +53108,8 @@ var EffectComposer = class {
     }
   }
   isLastEnabledPass(passIndex) {
-    for (let i4 = passIndex + 1; i4 < this.passes.length; i4++) {
-      if (this.passes[i4].enabled) {
+    for (let i5 = passIndex + 1; i5 < this.passes.length; i5++) {
+      if (this.passes[i5].enabled) {
         return false;
       }
     }
@@ -53113,11 +53122,11 @@ var EffectComposer = class {
     const currentRenderTarget = this.renderer.getRenderTarget();
     let maskActive = false;
     const il = this.passes.length;
-    for (let i4 = 0; i4 < il; i4++) {
-      const pass = this.passes[i4];
+    for (let i5 = 0; i5 < il; i5++) {
+      const pass = this.passes[i5];
       if (pass.enabled === false)
         continue;
-      pass.renderToScreen = this.renderToScreen && this.isLastEnabledPass(i4);
+      pass.renderToScreen = this.renderToScreen && this.isLastEnabledPass(i5);
       pass.render(this.renderer, this.writeBuffer, this.readBuffer, deltaTime, maskActive);
       if (pass.needsSwap) {
         if (maskActive) {
@@ -53162,8 +53171,8 @@ var EffectComposer = class {
     const effectiveHeight = this._height * this._pixelRatio;
     this.renderTarget1.setSize(effectiveWidth, effectiveHeight);
     this.renderTarget2.setSize(effectiveWidth, effectiveHeight);
-    for (let i4 = 0; i4 < this.passes.length; i4++) {
-      this.passes[i4].setSize(effectiveWidth, effectiveHeight);
+    for (let i5 = 0; i5 < this.passes.length; i5++) {
+      this.passes[i5].setSize(effectiveWidth, effectiveHeight);
     }
   }
   setPixelRatio(pixelRatio) {
@@ -53243,8 +53252,8 @@ function decodeText(array) {
     return new TextDecoder().decode(array);
   }
   let s3 = "";
-  for (let i4 = 0, il = array.length; i4 < il; i4++) {
-    s3 += String.fromCharCode(array[i4]);
+  for (let i5 = 0, il = array.length; i5 < il; i5++) {
+    s3 += String.fromCharCode(array[i5]);
   }
   try {
     return decodeURIComponent(escape(s3));
@@ -53428,16 +53437,16 @@ var GLTFLoader = class extends Loader2 {
       meshoptDecoder: this.meshoptDecoder
     });
     parser.fileLoader.setRequestHeader(this.requestHeader);
-    for (let i4 = 0; i4 < this.pluginCallbacks.length; i4++) {
-      const plugin = this.pluginCallbacks[i4](parser);
+    for (let i5 = 0; i5 < this.pluginCallbacks.length; i5++) {
+      const plugin = this.pluginCallbacks[i5](parser);
       if (!plugin.name)
         console.error("THREE.GLTFLoader: Invalid plugin found: missing name");
       plugins[plugin.name] = plugin;
       extensions2[plugin.name] = true;
     }
     if (json.extensionsUsed) {
-      for (let i4 = 0; i4 < json.extensionsUsed.length; ++i4) {
-        const extensionName = json.extensionsUsed[i4];
+      for (let i5 = 0; i5 < json.extensionsUsed.length; ++i5) {
+        const extensionName = json.extensionsUsed[i5];
         const extensionsRequired = json.extensionsRequired || [];
         switch (extensionName) {
           case EXTENSIONS.KHR_MATERIALS_UNLIT:
@@ -54173,17 +54182,17 @@ var GLTFMeshGpuInstancing = class {
         const q3 = new Quaternion11();
         const s3 = new Vector321(1, 1, 1);
         const instancedMesh = new InstancedMesh2(mesh.geometry, mesh.material, count);
-        for (let i4 = 0; i4 < count; i4++) {
+        for (let i5 = 0; i5 < count; i5++) {
           if (attributes.TRANSLATION) {
-            p3.fromBufferAttribute(attributes.TRANSLATION, i4);
+            p3.fromBufferAttribute(attributes.TRANSLATION, i5);
           }
           if (attributes.ROTATION) {
-            q3.fromBufferAttribute(attributes.ROTATION, i4);
+            q3.fromBufferAttribute(attributes.ROTATION, i5);
           }
           if (attributes.SCALE) {
-            s3.fromBufferAttribute(attributes.SCALE, i4);
+            s3.fromBufferAttribute(attributes.SCALE, i5);
           }
-          instancedMesh.setMatrixAt(i4, m2.compose(p3, q3, s3));
+          instancedMesh.setMatrixAt(i5, m2.compose(p3, q3, s3));
         }
         for (const attributeName in attributes) {
           if (attributeName === "_COLOR_0") {
@@ -54336,8 +54345,8 @@ var GLTFCubicSplineInterpolant = class extends Interpolant {
   }
   copySampleValue_(index2) {
     const result = this.resultBuffer, values = this.sampleValues, valueSize = this.valueSize, offset = index2 * valueSize * 3 + valueSize;
-    for (let i4 = 0; i4 !== valueSize; i4++) {
-      result[i4] = values[offset + i4];
+    for (let i5 = 0; i5 !== valueSize; i5++) {
+      result[i5] = values[offset + i5];
     }
     return result;
   }
@@ -54357,12 +54366,12 @@ var GLTFCubicSplineInterpolant = class extends Interpolant {
     const s3 = ppp - pp;
     const s0 = 1 - s22;
     const s1 = s3 - pp + p3;
-    for (let i4 = 0; i4 !== stride; i4++) {
-      const p0 = values[offset0 + i4 + stride];
-      const m0 = values[offset0 + i4 + stride2] * td2;
-      const p1 = values[offset1 + i4 + stride];
-      const m1 = values[offset1 + i4] * td2;
-      result[i4] = s0 * p0 + s1 * m0 + s22 * p1 + s3 * m1;
+    for (let i5 = 0; i5 !== stride; i5++) {
+      const p0 = values[offset0 + i5 + stride];
+      const m0 = values[offset0 + i5 + stride2] * td2;
+      const p1 = values[offset1 + i5 + stride];
+      const m1 = values[offset1 + i5] * td2;
+      result[i5] = s0 * p0 + s1 * m0 + s22 * p1 + s3 * m1;
     }
     return result;
   }
@@ -54499,8 +54508,8 @@ function addMorphTargets(geometry3, targets, parser) {
   let hasMorphPosition = false;
   let hasMorphNormal = false;
   let hasMorphColor = false;
-  for (let i4 = 0, il = targets.length; i4 < il; i4++) {
-    const target2 = targets[i4];
+  for (let i5 = 0, il = targets.length; i5 < il; i5++) {
+    const target2 = targets[i5];
     if (target2.POSITION !== void 0)
       hasMorphPosition = true;
     if (target2.NORMAL !== void 0)
@@ -54515,8 +54524,8 @@ function addMorphTargets(geometry3, targets, parser) {
   const pendingPositionAccessors = [];
   const pendingNormalAccessors = [];
   const pendingColorAccessors = [];
-  for (let i4 = 0, il = targets.length; i4 < il; i4++) {
-    const target2 = targets[i4];
+  for (let i5 = 0, il = targets.length; i5 < il; i5++) {
+    const target2 = targets[i5];
     if (hasMorphPosition) {
       const pendingAccessor = target2.POSITION !== void 0 ? parser.getDependency("accessor", target2.POSITION) : geometry3.attributes.position;
       pendingPositionAccessors.push(pendingAccessor);
@@ -54551,16 +54560,16 @@ function addMorphTargets(geometry3, targets, parser) {
 function updateMorphTargets(mesh, meshDef) {
   mesh.updateMorphTargets();
   if (meshDef.weights !== void 0) {
-    for (let i4 = 0, il = meshDef.weights.length; i4 < il; i4++) {
-      mesh.morphTargetInfluences[i4] = meshDef.weights[i4];
+    for (let i5 = 0, il = meshDef.weights.length; i5 < il; i5++) {
+      mesh.morphTargetInfluences[i5] = meshDef.weights[i5];
     }
   }
   if (meshDef.extras && Array.isArray(meshDef.extras.targetNames)) {
     const targetNames = meshDef.extras.targetNames;
     if (mesh.morphTargetInfluences.length === targetNames.length) {
       mesh.morphTargetDictionary = {};
-      for (let i4 = 0, il = targetNames.length; i4 < il; i4++) {
-        mesh.morphTargetDictionary[targetNames[i4]] = i4;
+      for (let i5 = 0, il = targetNames.length; i5 < il; i5++) {
+        mesh.morphTargetDictionary[targetNames[i5]] = i5;
       }
     } else {
       console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.");
@@ -54576,8 +54585,8 @@ function createPrimitiveKey(primitiveDef) {
     geometryKey = primitiveDef.indices + ":" + createAttributesKey(primitiveDef.attributes) + ":" + primitiveDef.mode;
   }
   if (primitiveDef.targets !== void 0) {
-    for (let i4 = 0, il = primitiveDef.targets.length; i4 < il; i4++) {
-      geometryKey += ":" + createAttributesKey(primitiveDef.targets[i4]);
+    for (let i5 = 0, il = primitiveDef.targets.length; i5 < il; i5++) {
+      geometryKey += ":" + createAttributesKey(primitiveDef.targets[i5]);
     }
   }
   return geometryKey;
@@ -54585,8 +54594,8 @@ function createPrimitiveKey(primitiveDef) {
 function createAttributesKey(attributes) {
   let attributesKey = "";
   const keys = Object.keys(attributes).sort();
-  for (let i4 = 0, il = keys.length; i4 < il; i4++) {
-    attributesKey += keys[i4] + ":" + attributes[keys[i4]] + ";";
+  for (let i5 = 0, il = keys.length; i5 < il; i5++) {
+    attributesKey += keys[i5] + ":" + attributes[keys[i5]] + ";";
   }
   return attributesKey;
 }
@@ -54707,8 +54716,8 @@ var GLTFParser = class {
     const meshDefs = this.json.meshes || [];
     for (let skinIndex = 0, skinLength = skinDefs.length; skinIndex < skinLength; skinIndex++) {
       const joints = skinDefs[skinIndex].joints;
-      for (let i4 = 0, il = joints.length; i4 < il; i4++) {
-        nodeDefs[joints[i4]].isBone = true;
+      for (let i5 = 0, il = joints.length; i5 < il; i5++) {
+        nodeDefs[joints[i5]].isBone = true;
       }
     }
     for (let nodeIndex = 0, nodeLength = nodeDefs.length; nodeIndex < nodeLength; nodeIndex++) {
@@ -54751,8 +54760,8 @@ var GLTFParser = class {
       if (mappings != null) {
         this.associations.set(clone2, mappings);
       }
-      for (const [i4, child] of original.children.entries()) {
-        updateMappings(child, clone2.children[i4]);
+      for (const [i5, child] of original.children.entries()) {
+        updateMappings(child, clone2.children[i5]);
       }
     };
     updateMappings(object, ref);
@@ -54762,8 +54771,8 @@ var GLTFParser = class {
   _invokeOne(func) {
     const extensions2 = Object.values(this.plugins);
     extensions2.push(this);
-    for (let i4 = 0; i4 < extensions2.length; i4++) {
-      const result = func(extensions2[i4]);
+    for (let i5 = 0; i5 < extensions2.length; i5++) {
+      const result = func(extensions2[i5]);
       if (result)
         return result;
     }
@@ -54773,8 +54782,8 @@ var GLTFParser = class {
     const extensions2 = Object.values(this.plugins);
     extensions2.unshift(this);
     const pending = [];
-    for (let i4 = 0; i4 < extensions2.length; i4++) {
-      const result = func(extensions2[i4]);
+    for (let i5 = 0; i5 < extensions2.length; i5++) {
+      const result = func(extensions2[i5]);
       if (result)
         pending.push(result);
     }
@@ -54979,15 +54988,15 @@ var GLTFParser = class {
             bufferAttribute.normalized
           );
         }
-        for (let i4 = 0, il = sparseIndices.length; i4 < il; i4++) {
-          const index2 = sparseIndices[i4];
-          bufferAttribute.setX(index2, sparseValues[i4 * itemSize]);
+        for (let i5 = 0, il = sparseIndices.length; i5 < il; i5++) {
+          const index2 = sparseIndices[i5];
+          bufferAttribute.setX(index2, sparseValues[i5 * itemSize]);
           if (itemSize >= 2)
-            bufferAttribute.setY(index2, sparseValues[i4 * itemSize + 1]);
+            bufferAttribute.setY(index2, sparseValues[i5 * itemSize + 1]);
           if (itemSize >= 3)
-            bufferAttribute.setZ(index2, sparseValues[i4 * itemSize + 2]);
+            bufferAttribute.setZ(index2, sparseValues[i5 * itemSize + 2]);
           if (itemSize >= 4)
-            bufferAttribute.setW(index2, sparseValues[i4 * itemSize + 3]);
+            bufferAttribute.setW(index2, sparseValues[i5 * itemSize + 3]);
           if (itemSize >= 5)
             throw new Error("THREE.GLTFLoader: Unsupported itemSize in sparse BufferAttribute.");
         }
@@ -55320,8 +55329,8 @@ var GLTFParser = class {
       });
     }
     const pending = [];
-    for (let i4 = 0, il = primitives.length; i4 < il; i4++) {
-      const primitive = primitives[i4];
+    for (let i5 = 0, il = primitives.length; i5 < il; i5++) {
+      const primitive = primitives[i5];
       const cacheKey = createPrimitiveKey(primitive);
       const cached = cache[cacheKey];
       if (cached) {
@@ -55351,8 +55360,8 @@ var GLTFParser = class {
     const meshDef = json.meshes[meshIndex];
     const primitives = meshDef.primitives;
     const pending = [];
-    for (let i4 = 0, il = primitives.length; i4 < il; i4++) {
-      const material = primitives[i4].material === void 0 ? createDefaultMaterial(this.cache) : this.getDependency("material", primitives[i4].material);
+    for (let i5 = 0, il = primitives.length; i5 < il; i5++) {
+      const material = primitives[i5].material === void 0 ? createDefaultMaterial(this.cache) : this.getDependency("material", primitives[i5].material);
       pending.push(material);
     }
     pending.push(parser.loadGeometries(primitives));
@@ -55360,11 +55369,11 @@ var GLTFParser = class {
       const materials = results.slice(0, results.length - 1);
       const geometries = results[results.length - 1];
       const meshes = [];
-      for (let i4 = 0, il = geometries.length; i4 < il; i4++) {
-        const geometry3 = geometries[i4];
-        const primitive = primitives[i4];
+      for (let i5 = 0, il = geometries.length; i5 < il; i5++) {
+        const geometry3 = geometries[i5];
+        const primitive = primitives[i5];
         let mesh;
-        const material = materials[i4];
+        const material = materials[i5];
         if (primitive.mode === WEBGL_CONSTANTS.TRIANGLES || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_STRIP || primitive.mode === WEBGL_CONSTANTS.TRIANGLE_FAN || primitive.mode === void 0) {
           mesh = meshDef.isSkinnedMesh === true ? new SkinnedMesh(geometry3, material) : new Mesh8(geometry3, material);
           if (mesh.isSkinnedMesh === true) {
@@ -55396,10 +55405,10 @@ var GLTFParser = class {
         parser.assignFinalMaterial(mesh);
         meshes.push(mesh);
       }
-      for (let i4 = 0, il = meshes.length; i4 < il; i4++) {
-        parser.associations.set(meshes[i4], {
+      for (let i5 = 0, il = meshes.length; i5 < il; i5++) {
+        parser.associations.set(meshes[i5], {
           meshes: meshIndex,
-          primitives: i4
+          primitives: i5
         });
       }
       if (meshes.length === 1) {
@@ -55411,8 +55420,8 @@ var GLTFParser = class {
       if (meshDef.extensions)
         addUnknownExtensionsToUserData(extensions2, group, meshDef);
       parser.associations.set(group, { meshes: meshIndex });
-      for (let i4 = 0, il = meshes.length; i4 < il; i4++) {
-        group.add(meshes[i4]);
+      for (let i5 = 0, il = meshes.length; i5 < il; i5++) {
+        group.add(meshes[i5]);
       }
       return group;
     });
@@ -55453,8 +55462,8 @@ var GLTFParser = class {
   loadSkin(skinIndex) {
     const skinDef = this.json.skins[skinIndex];
     const pending = [];
-    for (let i4 = 0, il = skinDef.joints.length; i4 < il; i4++) {
-      pending.push(this._loadNodeShallow(skinDef.joints[i4]));
+    for (let i5 = 0, il = skinDef.joints.length; i5 < il; i5++) {
+      pending.push(this._loadNodeShallow(skinDef.joints[i5]));
     }
     if (skinDef.inverseBindMatrices !== void 0) {
       pending.push(this.getDependency("accessor", skinDef.inverseBindMatrices));
@@ -55466,17 +55475,17 @@ var GLTFParser = class {
       const jointNodes = results;
       const bones = [];
       const boneInverses = [];
-      for (let i4 = 0, il = jointNodes.length; i4 < il; i4++) {
-        const jointNode = jointNodes[i4];
+      for (let i5 = 0, il = jointNodes.length; i5 < il; i5++) {
+        const jointNode = jointNodes[i5];
         if (jointNode) {
           bones.push(jointNode);
           const mat2 = new Matrix48();
           if (inverseBindMatrices !== null) {
-            mat2.fromArray(inverseBindMatrices.array, i4 * 16);
+            mat2.fromArray(inverseBindMatrices.array, i5 * 16);
           }
           boneInverses.push(mat2);
         } else {
-          console.warn('THREE.GLTFLoader: Joint "%s" could not be found.', skinDef.joints[i4]);
+          console.warn('THREE.GLTFLoader: Joint "%s" could not be found.', skinDef.joints[i5]);
         }
       }
       return new Skeleton(bones, boneInverses);
@@ -55497,8 +55506,8 @@ var GLTFParser = class {
     const pendingOutputAccessors = [];
     const pendingSamplers = [];
     const pendingTargets = [];
-    for (let i4 = 0, il = animationDef.channels.length; i4 < il; i4++) {
-      const channel = animationDef.channels[i4];
+    for (let i5 = 0, il = animationDef.channels.length; i5 < il; i5++) {
+      const channel = animationDef.channels[i5];
       const sampler = animationDef.samplers[channel.sampler];
       const target2 = channel.target;
       const name = target2.node;
@@ -55525,12 +55534,12 @@ var GLTFParser = class {
       const samplers = dependencies[3];
       const targets = dependencies[4];
       const tracks = [];
-      for (let i4 = 0, il = nodes.length; i4 < il; i4++) {
-        const node = nodes[i4];
-        const inputAccessor = inputAccessors[i4];
-        const outputAccessor = outputAccessors[i4];
-        const sampler = samplers[i4];
-        const target2 = targets[i4];
+      for (let i5 = 0, il = nodes.length; i5 < il; i5++) {
+        const node = nodes[i5];
+        const inputAccessor = inputAccessors[i5];
+        const outputAccessor = outputAccessors[i5];
+        const sampler = samplers[i5];
+        const target2 = targets[i5];
         if (node === void 0)
           continue;
         if (node.updateMatrix) {
@@ -55558,8 +55567,8 @@ var GLTFParser = class {
         node.traverse(function(o3) {
           if (!o3.isMesh)
             return;
-          for (let i4 = 0, il = nodeDef.weights.length; i4 < il; i4++) {
-            o3.morphTargetInfluences[i4] = nodeDef.weights[i4];
+          for (let i5 = 0, il = nodeDef.weights.length; i5 < il; i5++) {
+            o3.morphTargetInfluences[i5] = nodeDef.weights[i5];
           }
         });
       }
@@ -55578,8 +55587,8 @@ var GLTFParser = class {
     const nodePending = parser._loadNodeShallow(nodeIndex);
     const childPending = [];
     const childrenDef = nodeDef.children || [];
-    for (let i4 = 0, il = childrenDef.length; i4 < il; i4++) {
-      childPending.push(parser.getDependency("node", childrenDef[i4]));
+    for (let i5 = 0, il = childrenDef.length; i5 < il; i5++) {
+      childPending.push(parser.getDependency("node", childrenDef[i5]));
     }
     const skeletonPending = nodeDef.skin === void 0 ? Promise.resolve(null) : parser.getDependency("skin", nodeDef.skin);
     return Promise.all([nodePending, Promise.all(childPending), skeletonPending]).then(function(results) {
@@ -55593,8 +55602,8 @@ var GLTFParser = class {
           mesh.bind(skeleton, _identityMatrix);
         });
       }
-      for (let i4 = 0, il = children.length; i4 < il; i4++) {
-        node.add(children[i4]);
+      for (let i5 = 0, il = children.length; i5 < il; i5++) {
+        node.add(children[i5]);
       }
       return node;
     });
@@ -55641,8 +55650,8 @@ var GLTFParser = class {
         node = new Object3D2();
       }
       if (node !== objects[0]) {
-        for (let i4 = 0, il = objects.length; i4 < il; i4++) {
-          node.add(objects[i4]);
+        for (let i5 = 0, il = objects.length; i5 < il; i5++) {
+          node.add(objects[i5]);
         }
       }
       if (nodeDef.name) {
@@ -55692,12 +55701,12 @@ var GLTFParser = class {
       addUnknownExtensionsToUserData(extensions2, scene, sceneDef);
     const nodeIds = sceneDef.nodes || [];
     const pending = [];
-    for (let i4 = 0, il = nodeIds.length; i4 < il; i4++) {
-      pending.push(parser.getDependency("node", nodeIds[i4]));
+    for (let i5 = 0, il = nodeIds.length; i5 < il; i5++) {
+      pending.push(parser.getDependency("node", nodeIds[i5]));
     }
     return Promise.all(pending).then(function(nodes) {
-      for (let i4 = 0, il = nodes.length; i4 < il; i4++) {
-        scene.add(nodes[i4]);
+      for (let i5 = 0, il = nodes.length; i5 < il; i5++) {
+        scene.add(nodes[i5]);
       }
       const reduceAssociations = (node) => {
         const reducedAssociations = /* @__PURE__ */ new Map();
@@ -55817,8 +55826,8 @@ function computeBounds(geometry3, primitiveDef, parser) {
   if (targets !== void 0) {
     const maxDisplacement = new Vector321();
     const vector = new Vector321();
-    for (let i4 = 0, il = targets.length; i4 < il; i4++) {
-      const target2 = targets[i4];
+    for (let i5 = 0, il = targets.length; i5 < il; i5++) {
+      const target2 = targets[i5];
       if (target2.POSITION !== void 0) {
         const accessor = parser.json.accessors[target2.POSITION];
         const min = accessor.min;
@@ -55891,7 +55900,7 @@ var DecalGeometry = class extends BufferGeometry7 {
     this.setAttribute("normal", new Float32BufferAttribute4(normals, 3));
     this.setAttribute("uv", new Float32BufferAttribute4(uvs, 2));
     function generate() {
-      let i4;
+      let i5;
       let decalVertices = [];
       const vertex = new Vector322();
       const normal2 = new Vector322();
@@ -55904,15 +55913,15 @@ var DecalGeometry = class extends BufferGeometry7 {
       const normalAttribute = geometry3.attributes.normal;
       if (geometry3.index !== null) {
         const index2 = geometry3.index;
-        for (i4 = 0; i4 < index2.count; i4++) {
-          vertex.fromBufferAttribute(positionAttribute, index2.getX(i4));
-          normal2.fromBufferAttribute(normalAttribute, index2.getX(i4));
+        for (i5 = 0; i5 < index2.count; i5++) {
+          vertex.fromBufferAttribute(positionAttribute, index2.getX(i5));
+          normal2.fromBufferAttribute(normalAttribute, index2.getX(i5));
           pushDecalVertex(decalVertices, vertex, normal2);
         }
       } else {
-        for (i4 = 0; i4 < positionAttribute.count; i4++) {
-          vertex.fromBufferAttribute(positionAttribute, i4);
-          normal2.fromBufferAttribute(normalAttribute, i4);
+        for (i5 = 0; i5 < positionAttribute.count; i5++) {
+          vertex.fromBufferAttribute(positionAttribute, i5);
+          normal2.fromBufferAttribute(normalAttribute, i5);
           pushDecalVertex(decalVertices, vertex, normal2);
         }
       }
@@ -55922,8 +55931,8 @@ var DecalGeometry = class extends BufferGeometry7 {
       decalVertices = clipGeometry(decalVertices, plane.set(0, -1, 0));
       decalVertices = clipGeometry(decalVertices, plane.set(0, 0, 1));
       decalVertices = clipGeometry(decalVertices, plane.set(0, 0, -1));
-      for (i4 = 0; i4 < decalVertices.length; i4++) {
-        const decalVertex = decalVertices[i4];
+      for (i5 = 0; i5 < decalVertices.length; i5++) {
+        const decalVertex = decalVertices[i5];
         uvs.push(0.5 + decalVertex.position.x / size.x, 0.5 + decalVertex.position.y / size.y);
         decalVertex.position.applyMatrix4(projectorMatrix);
         vertices.push(decalVertex.position.x, decalVertex.position.y, decalVertex.position.z);
@@ -55939,35 +55948,35 @@ var DecalGeometry = class extends BufferGeometry7 {
     function clipGeometry(inVertices, plane2) {
       const outVertices = [];
       const s3 = 0.5 * Math.abs(size.dot(plane2));
-      for (let i4 = 0; i4 < inVertices.length; i4 += 3) {
+      for (let i5 = 0; i5 < inVertices.length; i5 += 3) {
         let v1Out, v2Out, v3Out, total = 0;
         let nV1, nV2, nV3, nV4;
-        const d1 = inVertices[i4 + 0].position.dot(plane2) - s3;
-        const d22 = inVertices[i4 + 1].position.dot(plane2) - s3;
-        const d3 = inVertices[i4 + 2].position.dot(plane2) - s3;
+        const d1 = inVertices[i5 + 0].position.dot(plane2) - s3;
+        const d22 = inVertices[i5 + 1].position.dot(plane2) - s3;
+        const d3 = inVertices[i5 + 2].position.dot(plane2) - s3;
         v1Out = d1 > 0;
         v2Out = d22 > 0;
         v3Out = d3 > 0;
         total = (v1Out ? 1 : 0) + (v2Out ? 1 : 0) + (v3Out ? 1 : 0);
         switch (total) {
           case 0: {
-            outVertices.push(inVertices[i4]);
-            outVertices.push(inVertices[i4 + 1]);
-            outVertices.push(inVertices[i4 + 2]);
+            outVertices.push(inVertices[i5]);
+            outVertices.push(inVertices[i5 + 1]);
+            outVertices.push(inVertices[i5 + 2]);
             break;
           }
           case 1: {
             if (v1Out) {
-              nV1 = inVertices[i4 + 1];
-              nV2 = inVertices[i4 + 2];
-              nV3 = clip(inVertices[i4], nV1, plane2, s3);
-              nV4 = clip(inVertices[i4], nV2, plane2, s3);
+              nV1 = inVertices[i5 + 1];
+              nV2 = inVertices[i5 + 2];
+              nV3 = clip(inVertices[i5], nV1, plane2, s3);
+              nV4 = clip(inVertices[i5], nV2, plane2, s3);
             }
             if (v2Out) {
-              nV1 = inVertices[i4];
-              nV2 = inVertices[i4 + 2];
-              nV3 = clip(inVertices[i4 + 1], nV1, plane2, s3);
-              nV4 = clip(inVertices[i4 + 1], nV2, plane2, s3);
+              nV1 = inVertices[i5];
+              nV2 = inVertices[i5 + 2];
+              nV3 = clip(inVertices[i5 + 1], nV1, plane2, s3);
+              nV4 = clip(inVertices[i5 + 1], nV2, plane2, s3);
               outVertices.push(nV3);
               outVertices.push(nV2.clone());
               outVertices.push(nV1.clone());
@@ -55977,10 +55986,10 @@ var DecalGeometry = class extends BufferGeometry7 {
               break;
             }
             if (v3Out) {
-              nV1 = inVertices[i4];
-              nV2 = inVertices[i4 + 1];
-              nV3 = clip(inVertices[i4 + 2], nV1, plane2, s3);
-              nV4 = clip(inVertices[i4 + 2], nV2, plane2, s3);
+              nV1 = inVertices[i5];
+              nV2 = inVertices[i5 + 1];
+              nV3 = clip(inVertices[i5 + 2], nV1, plane2, s3);
+              nV4 = clip(inVertices[i5 + 2], nV2, plane2, s3);
             }
             outVertices.push(nV1.clone());
             outVertices.push(nV2.clone());
@@ -55992,25 +56001,25 @@ var DecalGeometry = class extends BufferGeometry7 {
           }
           case 2: {
             if (!v1Out) {
-              nV1 = inVertices[i4].clone();
-              nV2 = clip(nV1, inVertices[i4 + 1], plane2, s3);
-              nV3 = clip(nV1, inVertices[i4 + 2], plane2, s3);
+              nV1 = inVertices[i5].clone();
+              nV2 = clip(nV1, inVertices[i5 + 1], plane2, s3);
+              nV3 = clip(nV1, inVertices[i5 + 2], plane2, s3);
               outVertices.push(nV1);
               outVertices.push(nV2);
               outVertices.push(nV3);
             }
             if (!v2Out) {
-              nV1 = inVertices[i4 + 1].clone();
-              nV2 = clip(nV1, inVertices[i4 + 2], plane2, s3);
-              nV3 = clip(nV1, inVertices[i4], plane2, s3);
+              nV1 = inVertices[i5 + 1].clone();
+              nV2 = clip(nV1, inVertices[i5 + 2], plane2, s3);
+              nV3 = clip(nV1, inVertices[i5], plane2, s3);
               outVertices.push(nV1);
               outVertices.push(nV2);
               outVertices.push(nV3);
             }
             if (!v3Out) {
-              nV1 = inVertices[i4 + 2].clone();
-              nV2 = clip(nV1, inVertices[i4], plane2, s3);
-              nV3 = clip(nV1, inVertices[i4 + 1], plane2, s3);
+              nV1 = inVertices[i5 + 2].clone();
+              nV2 = clip(nV1, inVertices[i5], plane2, s3);
+              nV3 = clip(nV1, inVertices[i5 + 1], plane2, s3);
               outVertices.push(nV1);
               outVertices.push(nV2);
               outVertices.push(nV3);
@@ -56339,8 +56348,8 @@ var SelectionBox = class {
       }
     }
     if (object.children.length > 0) {
-      for (let x2 = 0; x2 < object.children.length; x2++) {
-        this.searchChildInFrustum(frustum2, object.children[x2]);
+      for (let x3 = 0; x3 < object.children.length; x3++) {
+        this.searchChildInFrustum(frustum2, object.children[x3]);
       }
     }
   }
@@ -56468,8 +56477,8 @@ var AsciiEffect = class {
       const oImgData = oCtx.getImageData(0, 0, iWidth, iHeight).data;
       let strChars = "";
       for (let y2 = 0; y2 < iHeight; y2 += 2) {
-        for (let x2 = 0; x2 < iWidth; x2++) {
-          const iOffset = (y2 * iWidth + x2) * 4;
+        for (let x3 = 0; x3 < iWidth; x3++) {
+          const iOffset = (y2 * iWidth + x3) * 4;
           const iRed = oImgData[iOffset];
           const iGreen = oImgData[iOffset + 1];
           const iBlue = oImgData[iOffset + 2];
@@ -56566,14 +56575,14 @@ function calcBSplinePoint(p3, U2, P2, u2) {
 }
 function calcBasisFunctionDerivatives(span, u2, p3, n3, U2) {
   const zeroArr = [];
-  for (let i4 = 0; i4 <= p3; ++i4)
-    zeroArr[i4] = 0;
+  for (let i5 = 0; i5 <= p3; ++i5)
+    zeroArr[i5] = 0;
   const ders = [];
-  for (let i4 = 0; i4 <= n3; ++i4)
-    ders[i4] = zeroArr.slice(0);
+  for (let i5 = 0; i5 <= n3; ++i5)
+    ders[i5] = zeroArr.slice(0);
   const ndu = [];
-  for (let i4 = 0; i4 <= p3; ++i4)
-    ndu[i4] = zeroArr.slice(0);
+  for (let i5 = 0; i5 <= p3; ++i5)
+    ndu[i5] = zeroArr.slice(0);
   ndu[0][0] = 1;
   const left = zeroArr.slice(0);
   const right = zeroArr.slice(0);
@@ -56598,8 +56607,8 @@ function calcBasisFunctionDerivatives(span, u2, p3, n3, U2) {
     let s1 = 0;
     let s22 = 1;
     const a6 = [];
-    for (let i4 = 0; i4 <= p3; ++i4) {
-      a6[i4] = zeroArr.slice(0);
+    for (let i5 = 0; i5 <= p3; ++i5) {
+      a6[i5] = zeroArr.slice(0);
     }
     a6[0][0] = 1;
     for (let k2 = 1; k2 <= n3; ++k2) {
@@ -56641,13 +56650,13 @@ function calcBSplineDerivatives(p3, U2, P2, u2, nd) {
   const span = findSpan(p3, u2, U2);
   const nders = calcBasisFunctionDerivatives(span, u2, p3, du, U2);
   const Pw = [];
-  for (let i4 = 0; i4 < P2.length; ++i4) {
-    const point = P2[i4].clone();
+  for (let i5 = 0; i5 < P2.length; ++i5) {
+    const point = P2[i5].clone();
     const w2 = point.w;
     point.x *= w2;
     point.y *= w2;
     point.z *= w2;
-    Pw[i4] = point;
+    Pw[i5] = point;
   }
   for (let k2 = 0; k2 <= du; ++k2) {
     const point = Pw[span - p3].clone().multiplyScalar(nders[k2][0]);
@@ -56661,16 +56670,16 @@ function calcBSplineDerivatives(p3, U2, P2, u2, nd) {
   }
   return CK;
 }
-function calcKoverI(k2, i4) {
+function calcKoverI(k2, i5) {
   let nom = 1;
   for (let j2 = 2; j2 <= k2; ++j2) {
     nom *= j2;
   }
   let denom = 1;
-  for (let j2 = 2; j2 <= i4; ++j2) {
+  for (let j2 = 2; j2 <= i5; ++j2) {
     denom *= j2;
   }
-  for (let j2 = 2; j2 <= k2 - i4; ++j2) {
+  for (let j2 = 2; j2 <= k2 - i5; ++j2) {
     denom *= j2;
   }
   return nom / denom;
@@ -56679,16 +56688,16 @@ function calcRationalCurveDerivatives(Pders) {
   const nd = Pders.length;
   const Aders = [];
   const wders = [];
-  for (let i4 = 0; i4 < nd; ++i4) {
-    const point = Pders[i4];
-    Aders[i4] = new Vector324(point.x, point.y, point.z);
-    wders[i4] = point.w;
+  for (let i5 = 0; i5 < nd; ++i5) {
+    const point = Pders[i5];
+    Aders[i5] = new Vector324(point.x, point.y, point.z);
+    wders[i5] = point.w;
   }
   const CK = [];
   for (let k2 = 0; k2 < nd; ++k2) {
     const v6 = Aders[k2].clone();
-    for (let i4 = 1; i4 <= k2; ++i4) {
-      v6.sub(CK[k2 - i4].clone().multiplyScalar(calcKoverI(k2, i4) * wders[i4]));
+    for (let i5 = 1; i5 <= k2; ++i5) {
+      v6.sub(CK[k2 - i5].clone().multiplyScalar(calcKoverI(k2, i5) * wders[i5]));
     }
     CK[k2] = v6.divideScalar(wders[0]);
   }
@@ -56708,9 +56717,9 @@ var NURBSCurve = class extends Curve {
     this.controlPoints = [];
     this.startKnot = startKnot || 0;
     this.endKnot = endKnot || this.knots.length - 1;
-    for (let i4 = 0; i4 < controlPoints.length; ++i4) {
-      const point = controlPoints[i4];
-      this.controlPoints[i4] = new Vector43(point.x, point.y, point.z, point.w);
+    for (let i5 = 0; i5 < controlPoints.length; ++i5) {
+      const point = controlPoints[i5];
+      this.controlPoints[i5] = new Vector43(point.x, point.y, point.z, point.w);
     }
   }
   getPoint(t3, optionalTarget) {
@@ -57191,8 +57200,8 @@ var FBXTreeParser = class {
   // The top level morph deformer node has type "BlendShape" and sub nodes have type "BlendShapeChannel"
   parseMorphTargets(relationships, deformerNodes) {
     const rawMorphTargets = [];
-    for (let i4 = 0; i4 < relationships.children.length; i4++) {
-      const child = relationships.children[i4];
+    for (let i5 = 0; i5 < relationships.children.length; i5++) {
+      const child = relationships.children[i5];
       const morphTargetNode = deformerNodes[child.ID];
       const rawMorphTarget = {
         name: morphTargetNode.attrName,
@@ -57293,14 +57302,14 @@ var FBXTreeParser = class {
     relationships.parents.forEach(function(parent) {
       for (const ID in skeletons) {
         const skeleton = skeletons[ID];
-        skeleton.rawBones.forEach(function(rawBone, i4) {
+        skeleton.rawBones.forEach(function(rawBone, i5) {
           if (rawBone.ID === parent.ID) {
             const subBone = bone;
             bone = new Bone2();
             bone.matrixWorld.copy(rawBone.transformLink);
             bone.name = name ? PropertyBinding2.sanitizeNodeName(name) : "";
             bone.ID = id;
-            skeleton.bones[i4] = bone;
+            skeleton.bones[i5] = bone;
             if (subBone !== null) {
               bone.add(subBone);
             }
@@ -57663,20 +57672,20 @@ var GeometryParser = class {
       normalAttribute.applyNormalMatrix(normalMatrix);
       geo.setAttribute("normal", normalAttribute);
     }
-    buffers.uvs.forEach(function(uvBuffer, i4) {
+    buffers.uvs.forEach(function(uvBuffer, i5) {
       if (UV1 === "uv2")
-        i4++;
-      const name = i4 === 0 ? "uv" : `uv${i4}`;
-      geo.setAttribute(name, new Float32BufferAttribute5(buffers.uvs[i4], 2));
+        i5++;
+      const name = i5 === 0 ? "uv" : `uv${i5}`;
+      geo.setAttribute(name, new Float32BufferAttribute5(buffers.uvs[i5], 2));
     });
     if (geoInfo.material && geoInfo.material.mappingType !== "AllSame") {
       let prevMaterialIndex = buffers.materialIndex[0];
       let startIndex = 0;
-      buffers.materialIndex.forEach(function(currentIndex, i4) {
+      buffers.materialIndex.forEach(function(currentIndex, i5) {
         if (currentIndex !== prevMaterialIndex) {
-          geo.addGroup(startIndex, i4 - startIndex, prevMaterialIndex);
+          geo.addGroup(startIndex, i5 - startIndex, prevMaterialIndex);
           prevMaterialIndex = currentIndex;
-          startIndex = i4;
+          startIndex = i5;
         }
       });
       if (geo.groups.length > 0) {
@@ -57708,23 +57717,23 @@ var GeometryParser = class {
     }
     if (geoNode.LayerElementUV) {
       geoInfo.uv = [];
-      let i4 = 0;
-      while (geoNode.LayerElementUV[i4]) {
-        if (geoNode.LayerElementUV[i4].UV) {
-          geoInfo.uv.push(this.parseUVs(geoNode.LayerElementUV[i4]));
+      let i5 = 0;
+      while (geoNode.LayerElementUV[i5]) {
+        if (geoNode.LayerElementUV[i5].UV) {
+          geoInfo.uv.push(this.parseUVs(geoNode.LayerElementUV[i5]));
         }
-        i4++;
+        i5++;
       }
     }
     geoInfo.weightTable = {};
     if (skeleton !== null) {
       geoInfo.skeleton = skeleton;
-      skeleton.rawBones.forEach(function(rawBone, i4) {
+      skeleton.rawBones.forEach(function(rawBone, i5) {
         rawBone.indices.forEach(function(index2, j2) {
           if (geoInfo.weightTable[index2] === void 0)
             geoInfo.weightTable[index2] = [];
           geoInfo.weightTable[index2].push({
-            id: i4,
+            id: i5,
             weight: rawBone.weights[j2]
           });
         });
@@ -57802,9 +57811,9 @@ var GeometryParser = class {
           weights.push(0);
           weightIndices.push(0);
         }
-        for (let i4 = 0; i4 < 4; ++i4) {
-          faceWeights.push(weights[i4]);
-          faceWeightIndices.push(weightIndices[i4]);
+        for (let i5 = 0; i5 < 4; ++i5) {
+          faceWeights.push(weights[i5]);
+          faceWeightIndices.push(weightIndices[i5]);
         }
       }
       if (geoInfo.normal) {
@@ -57815,13 +57824,13 @@ var GeometryParser = class {
         materialIndex = getData(polygonVertexIndex, polygonIndex, vertexIndex, geoInfo.material)[0];
       }
       if (geoInfo.uv) {
-        geoInfo.uv.forEach(function(uv, i4) {
+        geoInfo.uv.forEach(function(uv, i5) {
           const data = getData(polygonVertexIndex, polygonIndex, vertexIndex, uv);
-          if (faceUVs[i4] === void 0) {
-            faceUVs[i4] = [];
+          if (faceUVs[i5] === void 0) {
+            faceUVs[i5] = [];
           }
-          faceUVs[i4].push(data[0]);
-          faceUVs[i4].push(data[1]);
+          faceUVs[i5].push(data[0]);
+          faceUVs[i5].push(data[1]);
         });
       }
       faceLength++;
@@ -57852,52 +57861,52 @@ var GeometryParser = class {
   }
   // Generate data for a single face in a geometry. If the face is a quad then split it into 2 tris
   genFace(buffers, geoInfo, facePositionIndexes, materialIndex, faceNormals, faceColors, faceUVs, faceWeights, faceWeightIndices, faceLength) {
-    for (let i4 = 2; i4 < faceLength; i4++) {
+    for (let i5 = 2; i5 < faceLength; i5++) {
       buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[0]]);
       buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[1]]);
       buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[2]]);
-      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[(i4 - 1) * 3]]);
-      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[(i4 - 1) * 3 + 1]]);
-      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[(i4 - 1) * 3 + 2]]);
-      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[i4 * 3]]);
-      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[i4 * 3 + 1]]);
-      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[i4 * 3 + 2]]);
+      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[(i5 - 1) * 3]]);
+      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[(i5 - 1) * 3 + 1]]);
+      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[(i5 - 1) * 3 + 2]]);
+      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[i5 * 3]]);
+      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[i5 * 3 + 1]]);
+      buffers.vertex.push(geoInfo.vertexPositions[facePositionIndexes[i5 * 3 + 2]]);
       if (geoInfo.skeleton) {
         buffers.vertexWeights.push(faceWeights[0]);
         buffers.vertexWeights.push(faceWeights[1]);
         buffers.vertexWeights.push(faceWeights[2]);
         buffers.vertexWeights.push(faceWeights[3]);
-        buffers.vertexWeights.push(faceWeights[(i4 - 1) * 4]);
-        buffers.vertexWeights.push(faceWeights[(i4 - 1) * 4 + 1]);
-        buffers.vertexWeights.push(faceWeights[(i4 - 1) * 4 + 2]);
-        buffers.vertexWeights.push(faceWeights[(i4 - 1) * 4 + 3]);
-        buffers.vertexWeights.push(faceWeights[i4 * 4]);
-        buffers.vertexWeights.push(faceWeights[i4 * 4 + 1]);
-        buffers.vertexWeights.push(faceWeights[i4 * 4 + 2]);
-        buffers.vertexWeights.push(faceWeights[i4 * 4 + 3]);
+        buffers.vertexWeights.push(faceWeights[(i5 - 1) * 4]);
+        buffers.vertexWeights.push(faceWeights[(i5 - 1) * 4 + 1]);
+        buffers.vertexWeights.push(faceWeights[(i5 - 1) * 4 + 2]);
+        buffers.vertexWeights.push(faceWeights[(i5 - 1) * 4 + 3]);
+        buffers.vertexWeights.push(faceWeights[i5 * 4]);
+        buffers.vertexWeights.push(faceWeights[i5 * 4 + 1]);
+        buffers.vertexWeights.push(faceWeights[i5 * 4 + 2]);
+        buffers.vertexWeights.push(faceWeights[i5 * 4 + 3]);
         buffers.weightsIndices.push(faceWeightIndices[0]);
         buffers.weightsIndices.push(faceWeightIndices[1]);
         buffers.weightsIndices.push(faceWeightIndices[2]);
         buffers.weightsIndices.push(faceWeightIndices[3]);
-        buffers.weightsIndices.push(faceWeightIndices[(i4 - 1) * 4]);
-        buffers.weightsIndices.push(faceWeightIndices[(i4 - 1) * 4 + 1]);
-        buffers.weightsIndices.push(faceWeightIndices[(i4 - 1) * 4 + 2]);
-        buffers.weightsIndices.push(faceWeightIndices[(i4 - 1) * 4 + 3]);
-        buffers.weightsIndices.push(faceWeightIndices[i4 * 4]);
-        buffers.weightsIndices.push(faceWeightIndices[i4 * 4 + 1]);
-        buffers.weightsIndices.push(faceWeightIndices[i4 * 4 + 2]);
-        buffers.weightsIndices.push(faceWeightIndices[i4 * 4 + 3]);
+        buffers.weightsIndices.push(faceWeightIndices[(i5 - 1) * 4]);
+        buffers.weightsIndices.push(faceWeightIndices[(i5 - 1) * 4 + 1]);
+        buffers.weightsIndices.push(faceWeightIndices[(i5 - 1) * 4 + 2]);
+        buffers.weightsIndices.push(faceWeightIndices[(i5 - 1) * 4 + 3]);
+        buffers.weightsIndices.push(faceWeightIndices[i5 * 4]);
+        buffers.weightsIndices.push(faceWeightIndices[i5 * 4 + 1]);
+        buffers.weightsIndices.push(faceWeightIndices[i5 * 4 + 2]);
+        buffers.weightsIndices.push(faceWeightIndices[i5 * 4 + 3]);
       }
       if (geoInfo.color) {
         buffers.colors.push(faceColors[0]);
         buffers.colors.push(faceColors[1]);
         buffers.colors.push(faceColors[2]);
-        buffers.colors.push(faceColors[(i4 - 1) * 3]);
-        buffers.colors.push(faceColors[(i4 - 1) * 3 + 1]);
-        buffers.colors.push(faceColors[(i4 - 1) * 3 + 2]);
-        buffers.colors.push(faceColors[i4 * 3]);
-        buffers.colors.push(faceColors[i4 * 3 + 1]);
-        buffers.colors.push(faceColors[i4 * 3 + 2]);
+        buffers.colors.push(faceColors[(i5 - 1) * 3]);
+        buffers.colors.push(faceColors[(i5 - 1) * 3 + 1]);
+        buffers.colors.push(faceColors[(i5 - 1) * 3 + 2]);
+        buffers.colors.push(faceColors[i5 * 3]);
+        buffers.colors.push(faceColors[i5 * 3 + 1]);
+        buffers.colors.push(faceColors[i5 * 3 + 2]);
       }
       if (geoInfo.material && geoInfo.material.mappingType !== "AllSame") {
         buffers.materialIndex.push(materialIndex);
@@ -57908,12 +57917,12 @@ var GeometryParser = class {
         buffers.normal.push(faceNormals[0]);
         buffers.normal.push(faceNormals[1]);
         buffers.normal.push(faceNormals[2]);
-        buffers.normal.push(faceNormals[(i4 - 1) * 3]);
-        buffers.normal.push(faceNormals[(i4 - 1) * 3 + 1]);
-        buffers.normal.push(faceNormals[(i4 - 1) * 3 + 2]);
-        buffers.normal.push(faceNormals[i4 * 3]);
-        buffers.normal.push(faceNormals[i4 * 3 + 1]);
-        buffers.normal.push(faceNormals[i4 * 3 + 2]);
+        buffers.normal.push(faceNormals[(i5 - 1) * 3]);
+        buffers.normal.push(faceNormals[(i5 - 1) * 3 + 1]);
+        buffers.normal.push(faceNormals[(i5 - 1) * 3 + 2]);
+        buffers.normal.push(faceNormals[i5 * 3]);
+        buffers.normal.push(faceNormals[i5 * 3 + 1]);
+        buffers.normal.push(faceNormals[i5 * 3 + 2]);
       }
       if (geoInfo.uv) {
         geoInfo.uv.forEach(function(uv, j2) {
@@ -57921,10 +57930,10 @@ var GeometryParser = class {
             buffers.uvs[j2] = [];
           buffers.uvs[j2].push(faceUVs[j2][0]);
           buffers.uvs[j2].push(faceUVs[j2][1]);
-          buffers.uvs[j2].push(faceUVs[j2][(i4 - 1) * 2]);
-          buffers.uvs[j2].push(faceUVs[j2][(i4 - 1) * 2 + 1]);
-          buffers.uvs[j2].push(faceUVs[j2][i4 * 2]);
-          buffers.uvs[j2].push(faceUVs[j2][i4 * 2 + 1]);
+          buffers.uvs[j2].push(faceUVs[j2][(i5 - 1) * 2]);
+          buffers.uvs[j2].push(faceUVs[j2][(i5 - 1) * 2 + 1]);
+          buffers.uvs[j2].push(faceUVs[j2][i5 * 2]);
+          buffers.uvs[j2].push(faceUVs[j2][i5 * 2 + 1]);
         });
       }
     }
@@ -57954,11 +57963,11 @@ var GeometryParser = class {
     const indices = morphGeoNode.Indexes !== void 0 ? morphGeoNode.Indexes.a : [];
     const length = parentGeo.attributes.position.count * 3;
     const morphPositions = new Float32Array(length);
-    for (let i4 = 0; i4 < indices.length; i4++) {
-      const morphIndex = indices[i4] * 3;
-      morphPositions[morphIndex] = morphPositionsSparse[i4 * 3];
-      morphPositions[morphIndex + 1] = morphPositionsSparse[i4 * 3 + 1];
-      morphPositions[morphIndex + 2] = morphPositionsSparse[i4 * 3 + 2];
+    for (let i5 = 0; i5 < indices.length; i5++) {
+      const morphIndex = indices[i5] * 3;
+      morphPositions[morphIndex] = morphPositionsSparse[i5 * 3];
+      morphPositions[morphIndex + 1] = morphPositionsSparse[i5 * 3 + 1];
+      morphPositions[morphIndex + 2] = morphPositionsSparse[i5 * 3 + 2];
     }
     const morphGeoInfo = {
       vertexIndices,
@@ -58040,8 +58049,8 @@ var GeometryParser = class {
     }
     const materialIndexBuffer = MaterialNode.Materials.a;
     const materialIndices = [];
-    for (let i4 = 0; i4 < materialIndexBuffer.length; ++i4) {
-      materialIndices.push(i4);
+    for (let i5 = 0; i5 < materialIndexBuffer.length; ++i5) {
+      materialIndices.push(i5);
     }
     return {
       dataSize: 1,
@@ -58068,8 +58077,8 @@ var GeometryParser = class {
     const knots = geoNode.KnotVector.a;
     const controlPoints = [];
     const pointsValues = geoNode.Points.a;
-    for (let i4 = 0, l3 = pointsValues.length; i4 < l3; i4 += 4) {
-      controlPoints.push(new Vector44().fromArray(pointsValues, i4));
+    for (let i5 = 0, l3 = pointsValues.length; i5 < l3; i5 += 4) {
+      controlPoints.push(new Vector44().fromArray(pointsValues, i5));
     }
     let startKnot, endKnot;
     if (geoNode.Form === "Closed") {
@@ -58077,8 +58086,8 @@ var GeometryParser = class {
     } else if (geoNode.Form === "Periodic") {
       startKnot = degree;
       endKnot = knots.length - 1 - startKnot;
-      for (let i4 = 0; i4 < degree; ++i4) {
-        controlPoints.push(controlPoints[i4]);
+      for (let i5 = 0; i5 < degree; ++i5) {
+        controlPoints.push(controlPoints[i5]);
       }
     }
     const curve = new NURBSCurve(degree, knots, controlPoints, startKnot, endKnot);
@@ -58166,11 +58175,11 @@ var AnimationParser = class {
       const connection = connections.get(parseInt(nodeID));
       if (connection !== void 0) {
         const children = connection.children;
-        children.forEach(function(child, i4) {
+        children.forEach(function(child, i5) {
           if (curveNodesMap.has(child.ID)) {
             const curveNode = curveNodesMap.get(child.ID);
             if (curveNode.curves.x !== void 0 || curveNode.curves.y !== void 0 || curveNode.curves.z !== void 0) {
-              if (layerCurveNodes[i4] === void 0) {
+              if (layerCurveNodes[i5] === void 0) {
                 const modelID = connections.get(child.ID).parents.filter(function(parent) {
                   return parent.relationship !== void 0;
                 })[0].ID;
@@ -58200,13 +58209,13 @@ var AnimationParser = class {
                     node.preRotation = rawModel.PreRotation.value;
                   if ("PostRotation" in rawModel)
                     node.postRotation = rawModel.PostRotation.value;
-                  layerCurveNodes[i4] = node;
+                  layerCurveNodes[i5] = node;
                 }
               }
-              if (layerCurveNodes[i4])
-                layerCurveNodes[i4][curveNode.attr] = curveNode;
+              if (layerCurveNodes[i5])
+                layerCurveNodes[i5][curveNode.attr] = curveNode;
             } else if (curveNode.curves.morph !== void 0) {
-              if (layerCurveNodes[i4] === void 0) {
+              if (layerCurveNodes[i5] === void 0) {
                 const deformerID = connections.get(child.ID).parents.filter(function(parent) {
                   return parent.relationship !== void 0;
                 })[0].ID;
@@ -58218,9 +58227,9 @@ var AnimationParser = class {
                   modelName: rawModel.attrName ? PropertyBinding2.sanitizeNodeName(rawModel.attrName) : "",
                   morphName: fbxTree.Objects.Deformer[deformerID].attrName
                 };
-                layerCurveNodes[i4] = node;
+                layerCurveNodes[i5] = node;
               }
-              layerCurveNodes[i4][curveNode.attr] = curveNode;
+              layerCurveNodes[i5][curveNode.attr] = curveNode;
             }
           }
         });
@@ -58336,14 +58345,14 @@ var AnimationParser = class {
     const quaternion = new Quaternion12();
     const euler = new Euler5();
     const quaternionValues = [];
-    for (let i4 = 0; i4 < values.length; i4 += 3) {
-      euler.set(values[i4], values[i4 + 1], values[i4 + 2], eulerOrder);
+    for (let i5 = 0; i5 < values.length; i5 += 3) {
+      euler.set(values[i5], values[i5 + 1], values[i5 + 2], eulerOrder);
       quaternion.setFromEuler(euler);
       if (preRotation !== void 0)
         quaternion.premultiply(preRotation);
       if (postRotation !== void 0)
         quaternion.multiply(postRotation);
-      quaternion.toArray(quaternionValues, i4 / 3 * 4);
+      quaternion.toArray(quaternionValues, i5 / 3 * 4);
     }
     return new QuaternionKeyframeTrack3(modelName + ".quaternion", times, quaternionValues);
   }
@@ -58375,8 +58384,8 @@ var AnimationParser = class {
     if (times.length > 1) {
       let targetIndex = 1;
       let lastValue = times[0];
-      for (let i4 = 1; i4 < times.length; i4++) {
-        const currentValue = times[i4];
+      for (let i5 = 1; i5 < times.length; i5++) {
+        const currentValue = times[i5];
         if (currentValue !== lastValue) {
           times[targetIndex] = currentValue;
           lastValue = currentValue;
@@ -58428,28 +58437,28 @@ var AnimationParser = class {
   // These will be converted to quaternions which don't support values greater than
   // PI, so we'll interpolate large rotations
   interpolateRotations(curve) {
-    for (let i4 = 1; i4 < curve.values.length; i4++) {
-      const initialValue = curve.values[i4 - 1];
-      const valuesSpan = curve.values[i4] - initialValue;
+    for (let i5 = 1; i5 < curve.values.length; i5++) {
+      const initialValue = curve.values[i5 - 1];
+      const valuesSpan = curve.values[i5] - initialValue;
       const absoluteSpan = Math.abs(valuesSpan);
       if (absoluteSpan >= 180) {
         const numSubIntervals = absoluteSpan / 180;
         const step = valuesSpan / numSubIntervals;
         let nextValue = initialValue + step;
-        const initialTime = curve.times[i4 - 1];
-        const timeSpan = curve.times[i4] - initialTime;
+        const initialTime = curve.times[i5 - 1];
+        const timeSpan = curve.times[i5] - initialTime;
         const interval = timeSpan / numSubIntervals;
         let nextTime = initialTime + interval;
         const interpolatedTimes = [];
         const interpolatedValues = [];
-        while (nextTime < curve.times[i4]) {
+        while (nextTime < curve.times[i5]) {
           interpolatedTimes.push(nextTime);
           nextTime += interval;
           interpolatedValues.push(nextValue);
           nextValue += step;
         }
-        curve.times = inject(curve.times, i4, interpolatedTimes);
-        curve.values = inject(curve.values, i4, interpolatedValues);
+        curve.times = inject(curve.times, i5, interpolatedTimes);
+        curve.values = inject(curve.values, i5, interpolatedValues);
       }
     }
   }
@@ -58484,7 +58493,7 @@ var TextParser = class {
     this.currentPropName = "";
     const scope = this;
     const split = text.split(/[\r\n]+/);
-    split.forEach(function(line, i4) {
+    split.forEach(function(line, i5) {
       const matchComment = line.match(/^[\s\t]*;/);
       const matchEmpty = line.match(/^[\s\t]*$/);
       if (matchComment || matchEmpty)
@@ -58495,7 +58504,7 @@ var TextParser = class {
       if (matchBeginning) {
         scope.parseNodeBegin(line, matchBeginning);
       } else if (matchProperty) {
-        scope.parseNodeProperty(line, matchProperty, split[++i4]);
+        scope.parseNodeProperty(line, matchProperty, split[++i5]);
       } else if (matchEnd) {
         scope.popStack();
       } else if (line.match(/^[^\s\t}]/)) {
@@ -58679,7 +58688,7 @@ var BinaryParser = class {
     if (endOffset === 0)
       return null;
     const propertyList = [];
-    for (let i4 = 0; i4 < numProperties; i4++) {
+    for (let i5 = 0; i5 < numProperties; i5++) {
       propertyList.push(this.parseProperty(reader));
     }
     const id = propertyList.length > 0 ? propertyList[0] : "";
@@ -58713,8 +58722,8 @@ var BinaryParser = class {
       }
     } else if (name === "Connections" && subNode.name === "C") {
       const array = [];
-      subNode.propertyList.forEach(function(property, i4) {
-        if (i4 !== 0)
+      subNode.propertyList.forEach(function(property, i5) {
+        if (i5 !== 0)
           array.push(property);
       });
       if (node.connections === void 0) {
@@ -58854,7 +58863,7 @@ var BinaryReader = class {
   }
   getBooleanArray(size) {
     const a6 = [];
-    for (let i4 = 0; i4 < size; i4++) {
+    for (let i5 = 0; i5 < size; i5++) {
       a6.push(this.getBoolean());
     }
     return a6;
@@ -58876,7 +58885,7 @@ var BinaryReader = class {
   }
   getInt32Array(size) {
     const a6 = [];
-    for (let i4 = 0; i4 < size; i4++) {
+    for (let i5 = 0; i5 < size; i5++) {
       a6.push(this.getInt32());
     }
     return a6;
@@ -58912,7 +58921,7 @@ var BinaryReader = class {
   }
   getInt64Array(size) {
     const a6 = [];
-    for (let i4 = 0; i4 < size; i4++) {
+    for (let i5 = 0; i5 < size; i5++) {
       a6.push(this.getInt64());
     }
     return a6;
@@ -58936,7 +58945,7 @@ var BinaryReader = class {
   }
   getFloat32Array(size) {
     const a6 = [];
-    for (let i4 = 0; i4 < size; i4++) {
+    for (let i5 = 0; i5 < size; i5++) {
       a6.push(this.getFloat32());
     }
     return a6;
@@ -58948,7 +58957,7 @@ var BinaryReader = class {
   }
   getFloat64Array(size) {
     const a6 = [];
-    for (let i4 = 0; i4 < size; i4++) {
+    for (let i5 = 0; i5 < size; i5++) {
       a6.push(this.getFloat64());
     }
     return a6;
@@ -58960,8 +58969,8 @@ var BinaryReader = class {
   }
   getString(size) {
     let a6 = [];
-    for (let i4 = 0; i4 < size; i4++) {
-      a6[i4] = this.getUint8();
+    for (let i5 = 0; i5 < size; i5++) {
+      a6[i5] = this.getUint8();
     }
     const nullByte = a6.indexOf(0);
     if (nullByte >= 0)
@@ -59008,9 +59017,9 @@ function isFbxFormatASCII(text) {
     cursor++;
     return result;
   }
-  for (let i4 = 0; i4 < CORRECT.length; ++i4) {
+  for (let i5 = 0; i5 < CORRECT.length; ++i5) {
     const num = read2(1);
-    if (num === CORRECT[i4]) {
+    if (num === CORRECT[i5]) {
       return false;
     }
   }
@@ -59167,13 +59176,13 @@ function convertArrayBufferToString(buffer2, from, to2) {
   return decodeText(new Uint8Array(buffer2, from, to2));
 }
 function append(a6, b5) {
-  for (let i4 = 0, j2 = a6.length, l3 = b5.length; i4 < l3; i4++, j2++) {
-    a6[j2] = b5[i4];
+  for (let i5 = 0, j2 = a6.length, l3 = b5.length; i5 < l3; i5++, j2++) {
+    a6[j2] = b5[i5];
   }
 }
 function slice(a6, b5, from, to2) {
-  for (let i4 = from, j2 = 0; i4 < to2; i4++, j2++) {
-    a6[j2] = b5[i4];
+  for (let i5 = from, j2 = 0; i5 < to2; i5++, j2++) {
+    a6[j2] = b5[i5];
   }
   return a6;
 }
@@ -59242,8 +59251,8 @@ function createPaths(text, size, data, options) {
   const line_height = (data.boundingBox.yMax - data.boundingBox.yMin + data.underlineThickness) * scale3;
   const paths = [];
   let offsetX = 0, offsetY = 0;
-  for (let i4 = 0; i4 < chars.length; i4++) {
-    const char = chars[i4];
+  for (let i5 = 0; i5 < chars.length; i5++) {
+    const char = chars[i5];
     if (char === "\n") {
       offsetX = 0;
       offsetY -= line_height * options.lineHeight;
@@ -59264,36 +59273,36 @@ function createPath(char, scale3, offsetX, offsetY, data) {
     return;
   }
   const path = new ShapePath();
-  let x2, y2, cpx, cpy, cpx1, cpy1, cpx2, cpy2;
+  let x3, y2, cpx, cpy, cpx1, cpy1, cpx2, cpy2;
   if (glyph.o) {
     const outline = glyph._cachedOutline || (glyph._cachedOutline = glyph.o.split(" "));
-    for (let i4 = 0, l3 = outline.length; i4 < l3; ) {
-      const action = outline[i4++];
+    for (let i5 = 0, l3 = outline.length; i5 < l3; ) {
+      const action = outline[i5++];
       switch (action) {
         case "m":
-          x2 = parseInt(outline[i4++]) * scale3 + offsetX;
-          y2 = parseInt(outline[i4++]) * scale3 + offsetY;
-          path.moveTo(x2, y2);
+          x3 = parseInt(outline[i5++]) * scale3 + offsetX;
+          y2 = parseInt(outline[i5++]) * scale3 + offsetY;
+          path.moveTo(x3, y2);
           break;
         case "l":
-          x2 = parseInt(outline[i4++]) * scale3 + offsetX;
-          y2 = parseInt(outline[i4++]) * scale3 + offsetY;
-          path.lineTo(x2, y2);
+          x3 = parseInt(outline[i5++]) * scale3 + offsetX;
+          y2 = parseInt(outline[i5++]) * scale3 + offsetY;
+          path.lineTo(x3, y2);
           break;
         case "q":
-          cpx = parseInt(outline[i4++]) * scale3 + offsetX;
-          cpy = parseInt(outline[i4++]) * scale3 + offsetY;
-          cpx1 = parseInt(outline[i4++]) * scale3 + offsetX;
-          cpy1 = parseInt(outline[i4++]) * scale3 + offsetY;
+          cpx = parseInt(outline[i5++]) * scale3 + offsetX;
+          cpy = parseInt(outline[i5++]) * scale3 + offsetY;
+          cpx1 = parseInt(outline[i5++]) * scale3 + offsetX;
+          cpy1 = parseInt(outline[i5++]) * scale3 + offsetY;
           path.quadraticCurveTo(cpx1, cpy1, cpx, cpy);
           break;
         case "b":
-          cpx = parseInt(outline[i4++]) * scale3 + offsetX;
-          cpy = parseInt(outline[i4++]) * scale3 + offsetY;
-          cpx1 = parseInt(outline[i4++]) * scale3 + offsetX;
-          cpy1 = parseInt(outline[i4++]) * scale3 + offsetY;
-          cpx2 = parseInt(outline[i4++]) * scale3 + offsetX;
-          cpy2 = parseInt(outline[i4++]) * scale3 + offsetY;
+          cpx = parseInt(outline[i5++]) * scale3 + offsetX;
+          cpy = parseInt(outline[i5++]) * scale3 + offsetY;
+          cpx1 = parseInt(outline[i5++]) * scale3 + offsetX;
+          cpy1 = parseInt(outline[i5++]) * scale3 + offsetY;
+          cpx2 = parseInt(outline[i5++]) * scale3 + offsetX;
+          cpy2 = parseInt(outline[i5++]) * scale3 + offsetY;
           path.bezierCurveTo(cpx1, cpy1, cpx2, cpy2, cpx, cpy);
           break;
       }
@@ -59338,9 +59347,9 @@ var WorkerPool = class {
     }
   }
   _getIdleWorker() {
-    for (let i4 = 0; i4 < this.pool; i4++)
-      if (!(this.workerStatus & 1 << i4))
-        return i4;
+    for (let i5 = 0; i5 < this.pool; i5++)
+      if (!(this.workerStatus & 1 << i5))
+        return i5;
     return -1;
   }
   _onMessage(workerId, msg) {
@@ -59558,7 +59567,7 @@ function read(data) {
   const sgdByteLength = headerReader._nextUint64();
   const levelByteLength = levelCount * 3 * 8;
   const levelReader = new BufferReader(data, KTX2_ID.length + headerByteLength, levelByteLength, true);
-  for (let i4 = 0; i4 < levelCount; i4++) {
+  for (let i5 = 0; i5 < levelCount; i5++) {
     container.levels.push({
       levelData: new Uint8Array(data.buffer, data.byteOffset + levelReader._nextUint64(), levelReader._nextUint64()),
       uncompressedByteLength: levelReader._nextUint64()
@@ -59598,7 +59607,7 @@ function read(data) {
   const sampleStart = 6;
   const sampleWords = 4;
   const numSamples = (dfd.descriptorBlockSize / 4 - sampleStart) / sampleWords;
-  for (let i4 = 0; i4 < numSamples; i4++) {
+  for (let i5 = 0; i5 < numSamples; i5++) {
     const sample = {
       bitOffset: dfdReader._nextUint16(),
       bitLength: dfdReader._nextUint8(),
@@ -59614,7 +59623,7 @@ function read(data) {
       sample.sampleLower = dfdReader._nextUint32();
       sample.sampleUpper = dfdReader._nextUint32();
     }
-    dfd.samples[i4] = sample;
+    dfd.samples[i5] = sample;
   }
   container.dataFormatDescriptor.length = 0;
   container.dataFormatDescriptor.push(dfd);
@@ -59641,7 +59650,7 @@ function read(data) {
   const tablesByteLength = sgdReader._nextUint32();
   const extendedByteLength = sgdReader._nextUint32();
   const imageDescs = [];
-  for (let i4 = 0; i4 < levelCount; i4++) {
+  for (let i5 = 0; i5 < levelCount; i5++) {
     imageDescs.push({
       imageFlags: sgdReader._nextUint32(),
       rgbSliceByteOffset: sgdReader._nextUint32(),
@@ -60110,8 +60119,8 @@ var KTX2Loader = /* @__PURE__ */ (() => {
       let transcoderFormat;
       let engineFormat;
       const options = basisFormat === BasisFormat.ETC1S ? ETC1S_OPTIONS : UASTC_OPTIONS;
-      for (let i4 = 0; i4 < options.length; i4++) {
-        const opt = options[i4];
+      for (let i5 = 0; i5 < options.length; i5++) {
+        const opt = options[i5];
         if (!config[opt.if])
           continue;
         if (!opt.basisFormat.includes(basisFormat))
@@ -60138,14 +60147,14 @@ var KTX2Loader = /* @__PURE__ */ (() => {
       if (arrays.length === 1)
         return arrays[0];
       let totalByteLength = 0;
-      for (let i4 = 0; i4 < arrays.length; i4++) {
-        const array = arrays[i4];
+      for (let i5 = 0; i5 < arrays.length; i5++) {
+        const array = arrays[i5];
         totalByteLength += array.byteLength;
       }
       const result = new Uint8Array(totalByteLength);
       let byteOffset = 0;
-      for (let i4 = 0; i4 < arrays.length; i4++) {
-        const array = arrays[i4];
+      for (let i5 = 0; i5 < arrays.length; i5++) {
+        const array = arrays[i5];
         result.set(array, byteOffset);
         byteOffset += array.byteLength;
       }
@@ -60297,17 +60306,17 @@ var RGBELoader = class extends DataTextureLoader {
     }, RGBE_VALID_PROGRAMTYPE = 1, RGBE_VALID_FORMAT = 2, RGBE_VALID_DIMENSIONS = 4, NEWLINE = "\n", fgets = function(buffer22, lineLimit, consume) {
       const chunkSize = 128;
       lineLimit = !lineLimit ? 1024 : lineLimit;
-      let p3 = buffer22.pos, i4 = -1, len = 0, s3 = "", chunk = String.fromCharCode.apply(null, new Uint16Array(buffer22.subarray(p3, p3 + chunkSize)));
-      while (0 > (i4 = chunk.indexOf(NEWLINE)) && len < lineLimit && p3 < buffer22.byteLength) {
+      let p3 = buffer22.pos, i5 = -1, len = 0, s3 = "", chunk = String.fromCharCode.apply(null, new Uint16Array(buffer22.subarray(p3, p3 + chunkSize)));
+      while (0 > (i5 = chunk.indexOf(NEWLINE)) && len < lineLimit && p3 < buffer22.byteLength) {
         s3 += chunk;
         len += chunk.length;
         p3 += chunkSize;
         chunk += String.fromCharCode.apply(null, new Uint16Array(buffer22.subarray(p3, p3 + chunkSize)));
       }
-      if (-1 < i4) {
+      if (-1 < i5) {
         if (false !== consume)
-          buffer22.pos += len + i4 + 1;
-        return s3 + chunk.slice(0, i4);
+          buffer22.pos += len + i5 + 1;
+        return s3 + chunk.slice(0, i5);
       }
       return false;
     }, RGBE_ReadHeader = function(buffer22) {
@@ -60409,7 +60418,7 @@ var RGBELoader = class extends DataTextureLoader {
           }
           if (isEncodedRun) {
             const byteValue = buffer22[pos++];
-            for (let i4 = 0; i4 < count; i4++) {
+            for (let i5 = 0; i5 < count; i5++) {
               scanline_buffer[ptr++] = byteValue;
             }
           } else {
@@ -60419,15 +60428,15 @@ var RGBELoader = class extends DataTextureLoader {
           }
         }
         const l3 = scanline_width;
-        for (let i4 = 0; i4 < l3; i4++) {
+        for (let i5 = 0; i5 < l3; i5++) {
           let off = 0;
-          data_rgba[offset] = scanline_buffer[i4 + off];
+          data_rgba[offset] = scanline_buffer[i5 + off];
           off += scanline_width;
-          data_rgba[offset + 1] = scanline_buffer[i4 + off];
+          data_rgba[offset + 1] = scanline_buffer[i5 + off];
           off += scanline_width;
-          data_rgba[offset + 2] = scanline_buffer[i4 + off];
+          data_rgba[offset + 2] = scanline_buffer[i5 + off];
           off += scanline_width;
-          data_rgba[offset + 3] = scanline_buffer[i4 + off];
+          data_rgba[offset + 3] = scanline_buffer[i5 + off];
           offset += 4;
         }
         num_scanlines--;
@@ -60549,9 +60558,9 @@ var EXRLoader = class extends DataTextureLoader2 {
     const logBase = Math.pow(2.7182818, 2.2);
     function reverseLutFromBitmap(bitmap, lut) {
       var k2 = 0;
-      for (var i4 = 0; i4 < USHORT_RANGE; ++i4) {
-        if (i4 == 0 || bitmap[i4 >> 3] & 1 << (i4 & 7)) {
-          lut[k2++] = i4;
+      for (var i5 = 0; i5 < USHORT_RANGE; ++i5) {
+        if (i5 == 0 || bitmap[i5 >> 3] & 1 << (i5 & 7)) {
+          lut[k2++] = i5;
         }
       }
       var n3 = k2 - 1;
@@ -60560,11 +60569,11 @@ var EXRLoader = class extends DataTextureLoader2 {
       return n3;
     }
     function hufClearDecTable(hdec) {
-      for (var i4 = 0; i4 < HUF_DECSIZE; i4++) {
-        hdec[i4] = {};
-        hdec[i4].len = 0;
-        hdec[i4].lit = 0;
-        hdec[i4].p = null;
+      for (var i5 = 0; i5 < HUF_DECSIZE; i5++) {
+        hdec[i5] = {};
+        hdec[i5].len = 0;
+        hdec[i5].lit = 0;
+        hdec[i5].p = null;
       }
     }
     const getBitsReturn = { l: 0, c: 0, lc: 0 };
@@ -60580,20 +60589,20 @@ var EXRLoader = class extends DataTextureLoader2 {
     }
     const hufTableBuffer = new Array(59);
     function hufCanonicalCodeTable(hcode) {
-      for (var i4 = 0; i4 <= 58; ++i4)
-        hufTableBuffer[i4] = 0;
-      for (var i4 = 0; i4 < HUF_ENCSIZE; ++i4)
-        hufTableBuffer[hcode[i4]] += 1;
+      for (var i5 = 0; i5 <= 58; ++i5)
+        hufTableBuffer[i5] = 0;
+      for (var i5 = 0; i5 < HUF_ENCSIZE; ++i5)
+        hufTableBuffer[hcode[i5]] += 1;
       var c5 = 0;
-      for (var i4 = 58; i4 > 0; --i4) {
-        var nc = c5 + hufTableBuffer[i4] >> 1;
-        hufTableBuffer[i4] = c5;
+      for (var i5 = 58; i5 > 0; --i5) {
+        var nc = c5 + hufTableBuffer[i5] >> 1;
+        hufTableBuffer[i5] = c5;
         c5 = nc;
       }
-      for (var i4 = 0; i4 < HUF_ENCSIZE; ++i4) {
-        var l3 = hcode[i4];
+      for (var i5 = 0; i5 < HUF_ENCSIZE; ++i5) {
+        var l3 = hcode[i5];
         if (l3 > 0)
-          hcode[i4] = l3 | hufTableBuffer[l3]++ << 6;
+          hcode[i5] = l3 | hufTableBuffer[l3]++ << 6;
       }
     }
     function hufUnpackEncTable(uInt8Array2, inDataView, inOffset, ni2, im, iM, hcode) {
@@ -60656,8 +60665,8 @@ var EXRLoader = class extends DataTextureLoader2 {
           if (pl.p) {
             var p3 = pl.p;
             pl.p = new Array(pl.lit);
-            for (var i4 = 0; i4 < pl.lit - 1; ++i4) {
-              pl.p[i4] = p3[i4];
+            for (var i5 = 0; i5 < pl.lit - 1; ++i5) {
+              pl.p[i5] = p3[i5];
             }
           } else {
             pl.p = new Array(1);
@@ -60665,7 +60674,7 @@ var EXRLoader = class extends DataTextureLoader2 {
           pl.p[pl.lit - 1] = im;
         } else if (l3) {
           var plOffset = 0;
-          for (var i4 = 1 << HUF_DECBITS - l3; i4 > 0; i4--) {
+          for (var i5 = 1 << HUF_DECBITS - l3; i5 > 0; i5--) {
             var pl = hdecod[(c5 << HUF_DECBITS - l3) + plOffset];
             if (pl.len || pl.p) {
               throw "Invalid table entry";
@@ -60876,9 +60885,9 @@ var EXRLoader = class extends DataTextureLoader2 {
           }
         }
       }
-      var i4 = 8 - ni2 & 7;
-      c5 >>= i4;
-      lc -= i4;
+      var i5 = 8 - ni2 & 7;
+      c5 >>= i5;
+      lc -= i5;
       while (lc > 0) {
         var pl = decodingTable[c5 << HUF_DECBITS - lc & HUF_DECMASK];
         if (pl.len) {
@@ -60915,8 +60924,8 @@ var EXRLoader = class extends DataTextureLoader2 {
       hufDecode(freq, hdec, uInt8Array2, inDataView, inOffset, nBits, iM, nRaw, outBuffer, outOffset);
     }
     function applyLut(lut, data, nData) {
-      for (var i4 = 0; i4 < nData; ++i4) {
-        data[i4] = lut[data[i4]];
+      for (var i5 = 0; i5 < nData; ++i5) {
+        data[i5] = lut[data[i5]];
       }
     }
     function predictor(source) {
@@ -60949,14 +60958,14 @@ var EXRLoader = class extends DataTextureLoader2 {
         if (l3 < 0) {
           var count = -l3;
           size -= count + 1;
-          for (var i4 = 0; i4 < count; i4++) {
+          for (var i5 = 0; i5 < count; i5++) {
             out7.push(reader.getUint8(p3++));
           }
         } else {
           var count = l3;
           size -= 2;
           var value = reader.getUint8(p3++);
-          for (var i4 = 0; i4 < count + 1; i4++) {
+          for (var i5 = 0; i5 < count + 1; i5++) {
             out7.push(value);
           }
         }
@@ -61046,11 +61055,11 @@ var EXRLoader = class extends DataTextureLoader2 {
           continue;
         for (var y2 = 0; y2 < height; ++y2) {
           const offset2 = rowOffsets[comp][y2];
-          for (var x2 = 0; x2 < width; ++x2) {
-            halfRow[x2] = dataView.getUint16(offset2 + x2 * INT16_SIZE * type, true);
+          for (var x3 = 0; x3 < width; ++x3) {
+            halfRow[x3] = dataView.getUint16(offset2 + x3 * INT16_SIZE * type, true);
           }
-          for (var x2 = 0; x2 < width; ++x2) {
-            dataView.setFloat32(offset2 + x2 * INT16_SIZE * type, decodeFloat16(halfRow[x2]), true);
+          for (var x3 = 0; x3 < width; ++x3) {
+            dataView.setFloat32(offset2 + x3 * INT16_SIZE * type, decodeFloat16(halfRow[x3]), true);
           }
         }
       }
@@ -61204,18 +61213,18 @@ var EXRLoader = class extends DataTextureLoader2 {
       }
     }
     function csc709Inverse(data) {
-      for (var i4 = 0; i4 < 64; ++i4) {
-        var y2 = data[0][i4];
-        var cb = data[1][i4];
-        var cr2 = data[2][i4];
-        data[0][i4] = y2 + 1.5747 * cr2;
-        data[1][i4] = y2 - 0.1873 * cb - 0.4682 * cr2;
-        data[2][i4] = y2 + 1.8556 * cb;
+      for (var i5 = 0; i5 < 64; ++i5) {
+        var y2 = data[0][i5];
+        var cb = data[1][i5];
+        var cr2 = data[2][i5];
+        data[0][i5] = y2 + 1.5747 * cr2;
+        data[1][i5] = y2 - 0.1873 * cb - 0.4682 * cr2;
+        data[2][i5] = y2 + 1.8556 * cb;
       }
     }
     function convertToHalf(src, dst, idx) {
-      for (var i4 = 0; i4 < 64; ++i4) {
-        dst[idx + i4] = DataUtils2.toHalfFloat(toLinear(src[i4]));
+      for (var i5 = 0; i5 < 64; ++i5) {
+        dst[idx + i5] = DataUtils2.toHalfFloat(toLinear(src[i5]));
       }
     }
     function toLinear(float) {
@@ -61251,14 +61260,14 @@ var EXRLoader = class extends DataTextureLoader2 {
       var bitmap = new Uint8Array(BITMAP_SIZE);
       var outBufferEnd = 0;
       var pizChannelData = new Array(info.channels);
-      for (var i4 = 0; i4 < info.channels; i4++) {
-        pizChannelData[i4] = {};
-        pizChannelData[i4]["start"] = outBufferEnd;
-        pizChannelData[i4]["end"] = pizChannelData[i4]["start"];
-        pizChannelData[i4]["nx"] = info.width;
-        pizChannelData[i4]["ny"] = info.lines;
-        pizChannelData[i4]["size"] = info.type;
-        outBufferEnd += pizChannelData[i4].nx * pizChannelData[i4].ny * pizChannelData[i4].size;
+      for (var i5 = 0; i5 < info.channels; i5++) {
+        pizChannelData[i5] = {};
+        pizChannelData[i5]["start"] = outBufferEnd;
+        pizChannelData[i5]["end"] = pizChannelData[i5]["start"];
+        pizChannelData[i5]["nx"] = info.width;
+        pizChannelData[i5]["ny"] = info.lines;
+        pizChannelData[i5]["size"] = info.type;
+        outBufferEnd += pizChannelData[i5].nx * pizChannelData[i5].ny * pizChannelData[i5].size;
       }
       var minNonZero = parseUint16(inDataView, inOffset);
       var maxNonZero = parseUint16(inDataView, inOffset);
@@ -61266,17 +61275,17 @@ var EXRLoader = class extends DataTextureLoader2 {
         throw "Something is wrong with PIZ_COMPRESSION BITMAP_SIZE";
       }
       if (minNonZero <= maxNonZero) {
-        for (var i4 = 0; i4 < maxNonZero - minNonZero + 1; i4++) {
-          bitmap[i4 + minNonZero] = parseUint8(inDataView, inOffset);
+        for (var i5 = 0; i5 < maxNonZero - minNonZero + 1; i5++) {
+          bitmap[i5 + minNonZero] = parseUint8(inDataView, inOffset);
         }
       }
       var lut = new Uint16Array(USHORT_RANGE);
       var maxValue = reverseLutFromBitmap(bitmap, lut);
       var length = parseUint32(inDataView, inOffset);
       hufUncompress(info.array, inDataView, inOffset, length, outBuffer, outBufferEnd);
-      for (var i4 = 0; i4 < info.channels; ++i4) {
-        var cd = pizChannelData[i4];
-        for (var j2 = 0; j2 < pizChannelData[i4].size; ++j2) {
+      for (var i5 = 0; i5 < info.channels; ++i5) {
+        var cd = pizChannelData[i5];
+        for (var j2 = 0; j2 < pizChannelData[i5].size; ++j2) {
           wav2Decode(outBuffer, cd.start + j2, cd.nx, cd.size, cd.ny, cd.nx * cd.size, maxValue);
         }
       }
@@ -61374,9 +61383,9 @@ var EXRLoader = class extends DataTextureLoader2 {
       }
       var channels = EXRHeader.channels;
       var channelData = new Array(info.channels);
-      for (var i4 = 0; i4 < info.channels; ++i4) {
-        var cd = channelData[i4] = {};
-        var channel = channels[i4];
+      for (var i5 = 0; i5 < info.channels; ++i5) {
+        var cd = channelData[i5] = {};
+        var channel = channels[i5];
         cd.name = channel.name;
         cd.compression = UNKNOWN;
         cd.decoded = false;
@@ -61390,8 +61399,8 @@ var EXRLoader = class extends DataTextureLoader2 {
       };
       for (var offset2 = 0; offset2 < info.channels; ++offset2) {
         var cd = channelData[offset2];
-        for (var i4 = 0; i4 < channelRules.length; ++i4) {
-          var rule = channelRules[i4];
+        for (var i5 = 0; i5 < channelRules.length; ++i5) {
+          var rule = channelRules[i5];
           if (cd.name == rule.name) {
             cd.compression = rule.compression;
             if (rule.index >= 0) {
@@ -61439,8 +61448,8 @@ var EXRLoader = class extends DataTextureLoader2 {
       }
       var outBufferEnd = 0;
       var rowOffsets = new Array(channelData.length);
-      for (var i4 = 0; i4 < rowOffsets.length; ++i4) {
-        rowOffsets[i4] = new Array();
+      for (var i5 = 0; i5 < rowOffsets.length; ++i5) {
+        rowOffsets[i5] = new Array();
       }
       for (var y2 = 0; y2 < info.lines; ++y2) {
         for (var chan = 0; chan < channelData.length; ++chan) {
@@ -61449,8 +61458,8 @@ var EXRLoader = class extends DataTextureLoader2 {
         }
       }
       lossyDctDecode(cscSet, rowOffsets, channelData, acBuffer, dcBuffer, outBuffer);
-      for (var i4 = 0; i4 < channelData.length; ++i4) {
-        var cd = channelData[i4];
+      for (var i5 = 0; i5 < channelData.length; ++i5) {
+        var cd = channelData[i5];
         if (cd.decoded)
           continue;
         switch (cd.compression) {
@@ -61458,8 +61467,8 @@ var EXRLoader = class extends DataTextureLoader2 {
             var row = 0;
             var rleOffset = 0;
             for (var y2 = 0; y2 < info.lines; ++y2) {
-              var rowOffsetBytes = rowOffsets[i4][row];
-              for (var x2 = 0; x2 < cd.width; ++x2) {
+              var rowOffsetBytes = rowOffsets[i5][row];
+              for (var x3 = 0; x3 < cd.width; ++x3) {
                 for (var byte = 0; byte < INT16_SIZE * cd.type; ++byte) {
                   outBuffer[rowOffsetBytes++] = rleBuffer[rleOffset + byte * cd.width * cd.height];
                 }
@@ -61491,14 +61500,14 @@ var EXRLoader = class extends DataTextureLoader2 {
       return stringValue;
     }
     function parseRational(dataView, offset2) {
-      var x2 = parseInt32(dataView, offset2);
+      var x3 = parseInt32(dataView, offset2);
       var y2 = parseUint32(dataView, offset2);
-      return [x2, y2];
+      return [x3, y2];
     }
     function parseTimecode(dataView, offset2) {
-      var x2 = parseUint32(dataView, offset2);
+      var x3 = parseUint32(dataView, offset2);
       var y2 = parseUint32(dataView, offset2);
-      return [x2, y2];
+      return [x3, y2];
     }
     function parseInt32(dataView, offset2) {
       var Int32 = dataView.getInt32(offset2.value, true);
@@ -61620,15 +61629,15 @@ var EXRLoader = class extends DataTextureLoader2 {
       return lineOrders[lineOrder];
     }
     function parseV2f(dataView, offset2) {
-      var x2 = parseFloat32(dataView, offset2);
+      var x3 = parseFloat32(dataView, offset2);
       var y2 = parseFloat32(dataView, offset2);
-      return [x2, y2];
+      return [x3, y2];
     }
     function parseV3f(dataView, offset2) {
-      var x2 = parseFloat32(dataView, offset2);
+      var x3 = parseFloat32(dataView, offset2);
       var y2 = parseFloat32(dataView, offset2);
       var z2 = parseFloat32(dataView, offset2);
-      return [x2, y2, z2];
+      return [x3, y2, z2];
     }
     function parseValue(dataView, buffer22, offset2, type, size) {
       if (type === "string" || type === "stringvector" || type === "iccProfile") {
@@ -61779,7 +61788,7 @@ var EXRLoader = class extends DataTextureLoader2 {
         throw "EXRLoader.parse: unsupported pixelType " + EXRDecoder2.type + " for " + EXRHeader2.compression + ".";
       }
       EXRDecoder2.blockCount = (EXRHeader2.dataWindow.yMax + 1) / EXRDecoder2.scanlineBlockSize;
-      for (var i4 = 0; i4 < EXRDecoder2.blockCount; i4++)
+      for (var i5 = 0; i5 < EXRDecoder2.blockCount; i5++)
         parseInt64(dataView, offset2);
       EXRDecoder2.outputChannels = EXRDecoder2.channels == 3 ? 4 : EXRDecoder2.channels;
       const size = EXRDecoder2.width * EXRDecoder2.height * EXRDecoder2.outputChannels;
@@ -61829,9 +61838,9 @@ var EXRLoader = class extends DataTextureLoader2 {
           break;
         for (let channelID = 0; channelID < EXRDecoder.channels; channelID++) {
           const cOff = channelOffsets[EXRHeader.channels[channelID].name];
-          for (let x2 = 0; x2 < EXRDecoder.width; x2++) {
-            tmpOffset.value = (line_y * (EXRDecoder.channels * EXRDecoder.width) + channelID * EXRDecoder.width + x2) * EXRDecoder.inputSize;
-            const outIndex = (EXRDecoder.height - 1 - true_y) * (EXRDecoder.width * EXRDecoder.outputChannels) + x2 * EXRDecoder.outputChannels + cOff;
+          for (let x3 = 0; x3 < EXRDecoder.width; x3++) {
+            tmpOffset.value = (line_y * (EXRDecoder.channels * EXRDecoder.width) + channelID * EXRDecoder.width + x3) * EXRDecoder.inputSize;
+            const outIndex = (EXRDecoder.height - 1 - true_y) * (EXRDecoder.width * EXRDecoder.outputChannels) + x3 * EXRDecoder.outputChannels + cOff;
             EXRDecoder.byteArray[outIndex] = EXRDecoder.getter(viewer, tmpOffset);
           }
         }
@@ -61973,8 +61982,8 @@ var SVGLoader = /* @__PURE__ */ (() => {
           path.userData = { node, style };
         }
         const childNodes = node.childNodes;
-        for (let i4 = 0; i4 < childNodes.length; i4++) {
-          const node2 = childNodes[i4];
+        for (let i5 = 0; i5 < childNodes.length; i5++) {
+          const node2 = childNodes[i5];
           if (isDefsNode && node2.nodeName !== "style" && node2.nodeName !== "defs") {
             continue;
           }
@@ -62000,8 +62009,8 @@ var SVGLoader = /* @__PURE__ */ (() => {
         if (d3 === "" || d3 === "none")
           return null;
         const commands = d3.match(/[a-df-z][^a-df-z]*/gi);
-        for (let i4 = 0, l3 = commands.length; i4 < l3; i4++) {
-          const command = commands[i4];
+        for (let i5 = 0, l3 = commands.length; i5 < l3; i5++) {
+          const command = commands[i5];
           const type = command.charAt(0);
           const data2 = command.slice(1).trim();
           if (isFirstPoint === true) {
@@ -62310,8 +62319,8 @@ var SVGLoader = /* @__PURE__ */ (() => {
       function parseCSSStylesheet(node) {
         if (!node.sheet || !node.sheet.cssRules || !node.sheet.cssRules.length)
           return;
-        for (let i4 = 0; i4 < node.sheet.cssRules.length; i4++) {
-          const stylesheet = node.sheet.cssRules[i4];
+        for (let i5 = 0; i5 < node.sheet.cssRules.length; i5++) {
+          const stylesheet = node.sheet.cssRules[i5];
           if (stylesheet.type !== 1)
             continue;
           const selectorList = stylesheet.selectorText.split(/,/gm).filter(Boolean).map((i22) => i22.trim());
@@ -62367,7 +62376,7 @@ var SVGLoader = /* @__PURE__ */ (() => {
         return ang;
       }
       function parseRectNode(node) {
-        const x2 = parseFloatWithUnits(node.getAttribute("x") || 0);
+        const x3 = parseFloatWithUnits(node.getAttribute("x") || 0);
         const y2 = parseFloatWithUnits(node.getAttribute("y") || 0);
         const rx = parseFloatWithUnits(node.getAttribute("rx") || node.getAttribute("ry") || 0);
         const ry = parseFloatWithUnits(node.getAttribute("ry") || node.getAttribute("rx") || 0);
@@ -62375,33 +62384,33 @@ var SVGLoader = /* @__PURE__ */ (() => {
         const h2 = parseFloatWithUnits(node.getAttribute("height"));
         const bci = 1 - 0.551915024494;
         const path = new ShapePath2();
-        path.moveTo(x2 + rx, y2);
-        path.lineTo(x2 + w2 - rx, y2);
+        path.moveTo(x3 + rx, y2);
+        path.lineTo(x3 + w2 - rx, y2);
         if (rx !== 0 || ry !== 0) {
-          path.bezierCurveTo(x2 + w2 - rx * bci, y2, x2 + w2, y2 + ry * bci, x2 + w2, y2 + ry);
+          path.bezierCurveTo(x3 + w2 - rx * bci, y2, x3 + w2, y2 + ry * bci, x3 + w2, y2 + ry);
         }
-        path.lineTo(x2 + w2, y2 + h2 - ry);
+        path.lineTo(x3 + w2, y2 + h2 - ry);
         if (rx !== 0 || ry !== 0) {
-          path.bezierCurveTo(x2 + w2, y2 + h2 - ry * bci, x2 + w2 - rx * bci, y2 + h2, x2 + w2 - rx, y2 + h2);
+          path.bezierCurveTo(x3 + w2, y2 + h2 - ry * bci, x3 + w2 - rx * bci, y2 + h2, x3 + w2 - rx, y2 + h2);
         }
-        path.lineTo(x2 + rx, y2 + h2);
+        path.lineTo(x3 + rx, y2 + h2);
         if (rx !== 0 || ry !== 0) {
-          path.bezierCurveTo(x2 + rx * bci, y2 + h2, x2, y2 + h2 - ry * bci, x2, y2 + h2 - ry);
+          path.bezierCurveTo(x3 + rx * bci, y2 + h2, x3, y2 + h2 - ry * bci, x3, y2 + h2 - ry);
         }
-        path.lineTo(x2, y2 + ry);
+        path.lineTo(x3, y2 + ry);
         if (rx !== 0 || ry !== 0) {
-          path.bezierCurveTo(x2, y2 + ry * bci, x2 + rx * bci, y2, x2 + rx, y2);
+          path.bezierCurveTo(x3, y2 + ry * bci, x3 + rx * bci, y2, x3 + rx, y2);
         }
         return path;
       }
       function parsePolygonNode(node) {
         function iterator(match, a6, b5) {
-          const x2 = parseFloatWithUnits(a6);
+          const x3 = parseFloatWithUnits(a6);
           const y2 = parseFloatWithUnits(b5);
           if (index2 === 0) {
-            path.moveTo(x2, y2);
+            path.moveTo(x3, y2);
           } else {
-            path.lineTo(x2, y2);
+            path.lineTo(x3, y2);
           }
           index2++;
         }
@@ -62414,12 +62423,12 @@ var SVGLoader = /* @__PURE__ */ (() => {
       }
       function parsePolylineNode(node) {
         function iterator(match, a6, b5) {
-          const x2 = parseFloatWithUnits(a6);
+          const x3 = parseFloatWithUnits(a6);
           const y2 = parseFloatWithUnits(b5);
           if (index2 === 0) {
-            path.moveTo(x2, y2);
+            path.moveTo(x3, y2);
           } else {
-            path.lineTo(x2, y2);
+            path.lineTo(x3, y2);
           }
           index2++;
         }
@@ -62431,22 +62440,22 @@ var SVGLoader = /* @__PURE__ */ (() => {
         return path;
       }
       function parseCircleNode(node) {
-        const x2 = parseFloatWithUnits(node.getAttribute("cx") || 0);
+        const x3 = parseFloatWithUnits(node.getAttribute("cx") || 0);
         const y2 = parseFloatWithUnits(node.getAttribute("cy") || 0);
         const r3 = parseFloatWithUnits(node.getAttribute("r") || 0);
         const subpath = new Path();
-        subpath.absarc(x2, y2, r3, 0, Math.PI * 2);
+        subpath.absarc(x3, y2, r3, 0, Math.PI * 2);
         const path = new ShapePath2();
         path.subPaths.push(subpath);
         return path;
       }
       function parseEllipseNode(node) {
-        const x2 = parseFloatWithUnits(node.getAttribute("cx") || 0);
+        const x3 = parseFloatWithUnits(node.getAttribute("cx") || 0);
         const y2 = parseFloatWithUnits(node.getAttribute("cy") || 0);
         const rx = parseFloatWithUnits(node.getAttribute("rx") || 0);
         const ry = parseFloatWithUnits(node.getAttribute("ry") || 0);
         const subpath = new Path();
-        subpath.absellipse(x2, y2, rx, ry, 0, Math.PI * 2);
+        subpath.absellipse(x3, y2, rx, ry, 0, Math.PI * 2);
         const path = new ShapePath2();
         path.subPaths.push(subpath);
         return path;
@@ -62454,11 +62463,11 @@ var SVGLoader = /* @__PURE__ */ (() => {
       function parseLineNode(node) {
         const x1 = parseFloatWithUnits(node.getAttribute("x1") || 0);
         const y1 = parseFloatWithUnits(node.getAttribute("y1") || 0);
-        const x2 = parseFloatWithUnits(node.getAttribute("x2") || 0);
+        const x22 = parseFloatWithUnits(node.getAttribute("x2") || 0);
         const y2 = parseFloatWithUnits(node.getAttribute("y2") || 0);
         const path = new ShapePath2();
         path.moveTo(x1, y1);
-        path.lineTo(x2, y2);
+        path.lineTo(x22, y2);
         path.currentPath.autoClose = false;
         return path;
       }
@@ -62466,9 +62475,9 @@ var SVGLoader = /* @__PURE__ */ (() => {
         style = Object.assign({}, style);
         let stylesheetStyles = {};
         if (node.hasAttribute("class")) {
-          const classSelectors = node.getAttribute("class").split(/\s/).filter(Boolean).map((i4) => i4.trim());
-          for (let i4 = 0; i4 < classSelectors.length; i4++) {
-            stylesheetStyles = Object.assign(stylesheetStyles, stylesheets["." + classSelectors[i4]]);
+          const classSelectors = node.getAttribute("class").split(/\s/).filter(Boolean).map((i5) => i5.trim());
+          for (let i5 = 0; i5 < classSelectors.length; i5++) {
+            stylesheetStyles = Object.assign(stylesheetStyles, stylesheets["." + classSelectors[i5]]);
           }
         }
         if (node.hasAttribute("id")) {
@@ -62532,8 +62541,8 @@ var SVGLoader = /* @__PURE__ */ (() => {
         let seenComma = true;
         let number = "", exponent = "";
         const result = [];
-        function throwSyntaxError(current2, i4, partial) {
-          const error = new SyntaxError('Unexpected character "' + current2 + '" at index ' + i4 + ".");
+        function throwSyntaxError(current2, i5, partial) {
+          const error = new SyntaxError('Unexpected character "' + current2 + '" at index ' + i5 + ".");
           error.partial = partial;
           throw error;
         }
@@ -62549,8 +62558,8 @@ var SVGLoader = /* @__PURE__ */ (() => {
         }
         let current;
         const length = input.length;
-        for (let i4 = 0; i4 < length; i4++) {
-          current = input[i4];
+        for (let i5 = 0; i5 < length; i5++) {
+          current = input[i5];
           if (Array.isArray(flags) && flags.includes(result.length % stride) && RE.FLAGS.test(current)) {
             state = INT;
             number = current;
@@ -62573,7 +62582,7 @@ var SVGLoader = /* @__PURE__ */ (() => {
             }
             if (RE.COMMA.test(current)) {
               if (seenComma) {
-                throwSyntaxError(current, i4, result);
+                throwSyntaxError(current, i5, result);
               }
               seenComma = true;
             }
@@ -62593,7 +62602,7 @@ var SVGLoader = /* @__PURE__ */ (() => {
               continue;
             }
             if (RE.SIGN.test(current) && number.length === 1 && RE.SIGN.test(number[0])) {
-              throwSyntaxError(current, i4, result);
+              throwSyntaxError(current, i5, result);
             }
           }
           if (state === FLOAT) {
@@ -62606,7 +62615,7 @@ var SVGLoader = /* @__PURE__ */ (() => {
               continue;
             }
             if (RE.POINT.test(current) && number[number.length - 1] === ".") {
-              throwSyntaxError(current, i4, result);
+              throwSyntaxError(current, i5, result);
             }
           }
           if (state === EXP) {
@@ -62620,7 +62629,7 @@ var SVGLoader = /* @__PURE__ */ (() => {
                 continue;
               }
               if (exponent.length === 1 && RE.SIGN.test(exponent)) {
-                throwSyntaxError(current, i4, result);
+                throwSyntaxError(current, i5, result);
               }
             }
           }
@@ -62641,7 +62650,7 @@ var SVGLoader = /* @__PURE__ */ (() => {
             state = FLOAT;
             number = current;
           } else {
-            throwSyntaxError(current, i4, result);
+            throwSyntaxError(current, i5, result);
           }
         }
         newNumber();
@@ -62696,8 +62705,8 @@ var SVGLoader = /* @__PURE__ */ (() => {
       function parseFloatWithUnits(string) {
         let theUnit = "px";
         if (typeof string === "string" || string instanceof String) {
-          for (let i4 = 0, n3 = units.length; i4 < n3; i4++) {
-            const u2 = units[i4];
+          for (let i5 = 0, n3 = units.length; i5 < n3; i5++) {
+            const u2 = units[i5];
             if (string.endsWith(u2)) {
               theUnit = u2;
               string = string.substring(0, string.length - u2.length);
@@ -62863,8 +62872,8 @@ var SVGLoader = /* @__PURE__ */ (() => {
           }
         }
         const subPaths = path.subPaths;
-        for (let i4 = 0, n3 = subPaths.length; i4 < n3; i4++) {
-          const subPath = subPaths[i4];
+        for (let i5 = 0, n3 = subPaths.length; i5 < n3; i5++) {
+          const subPath = subPaths[i5];
           const curves = subPath.curves;
           for (let j2 = 0; j2 < curves.length; j2++) {
             const curve = curves[j2];
@@ -62994,7 +63003,7 @@ var SVGLoader = /* @__PURE__ */ (() => {
       };
       function findEdgeIntersection(a0, a1, b0, b1) {
         const x1 = a0.x;
-        const x2 = a1.x;
+        const x22 = a1.x;
         const x3 = b0.x;
         const x4 = b1.x;
         const y1 = a0.y;
@@ -63002,34 +63011,34 @@ var SVGLoader = /* @__PURE__ */ (() => {
         const y3 = b0.y;
         const y4 = b1.y;
         const nom1 = (x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3);
-        const nom2 = (x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3);
-        const denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
+        const nom2 = (x22 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3);
+        const denom = (y4 - y3) * (x22 - x1) - (x4 - x3) * (y2 - y1);
         const t1 = nom1 / denom;
         const t22 = nom2 / denom;
         if (denom === 0 && nom1 !== 0 || t1 <= 0 || t1 >= 1 || t22 < 0 || t22 > 1) {
           return null;
         } else if (nom1 === 0 && denom === 0) {
-          for (let i4 = 0; i4 < 2; i4++) {
-            classifyPoint(i4 === 0 ? b0 : b1, a0, a1);
+          for (let i5 = 0; i5 < 2; i5++) {
+            classifyPoint(i5 === 0 ? b0 : b1, a0, a1);
             if (classifyResult.loc == IntersectionLocationType.ORIGIN) {
-              const point = i4 === 0 ? b0 : b1;
+              const point = i5 === 0 ? b0 : b1;
               return { x: point.x, y: point.y, t: classifyResult.t };
             } else if (classifyResult.loc == IntersectionLocationType.BETWEEN) {
-              const x5 = +(x1 + classifyResult.t * (x2 - x1)).toPrecision(10);
+              const x5 = +(x1 + classifyResult.t * (x22 - x1)).toPrecision(10);
               const y5 = +(y1 + classifyResult.t * (y2 - y1)).toPrecision(10);
               return { x: x5, y: y5, t: classifyResult.t };
             }
           }
           return null;
         } else {
-          for (let i4 = 0; i4 < 2; i4++) {
-            classifyPoint(i4 === 0 ? b0 : b1, a0, a1);
+          for (let i5 = 0; i5 < 2; i5++) {
+            classifyPoint(i5 === 0 ? b0 : b1, a0, a1);
             if (classifyResult.loc == IntersectionLocationType.ORIGIN) {
-              const point = i4 === 0 ? b0 : b1;
+              const point = i5 === 0 ? b0 : b1;
               return { x: point.x, y: point.y, t: classifyResult.t };
             }
           }
-          const x5 = +(x1 + t1 * (x2 - x1)).toPrecision(10);
+          const x5 = +(x1 + t1 * (x22 - x1)).toPrecision(10);
           const y5 = +(y1 + t1 * (y2 - y1)).toPrecision(10);
           return { x: x5, y: y5, t: t1 };
         }
@@ -63086,7 +63095,7 @@ var SVGLoader = /* @__PURE__ */ (() => {
             const path2EdgeEnd = path2[index22];
             const intersection4 = findEdgeIntersection(path1EdgeStart, path1EdgeEnd, path2EdgeStart, path2EdgeEnd);
             if (intersection4 !== null && intersectionsRaw.find(
-              (i4) => i4.t <= intersection4.t + Number.EPSILON && i4.t >= intersection4.t - Number.EPSILON
+              (i5) => i5.t <= intersection4.t + Number.EPSILON && i5.t >= intersection4.t - Number.EPSILON
             ) === void 0) {
               intersectionsRaw.push(intersection4);
               intersections.push(new Vector212(intersection4.x, intersection4.y));
@@ -63137,14 +63146,14 @@ var SVGLoader = /* @__PURE__ */ (() => {
         });
         const firstXOfPath = baseIntersections[0].point.x;
         const stack = [];
-        let i4 = 0;
-        while (i4 < otherIntersections.length && otherIntersections[i4].point.x < firstXOfPath) {
-          if (stack.length > 0 && stack[stack.length - 1] === otherIntersections[i4].identifier) {
+        let i5 = 0;
+        while (i5 < otherIntersections.length && otherIntersections[i5].point.x < firstXOfPath) {
+          if (stack.length > 0 && stack[stack.length - 1] === otherIntersections[i5].identifier) {
             stack.pop();
           } else {
-            stack.push(otherIntersections[i4].identifier);
+            stack.push(otherIntersections[i5].identifier);
           }
-          i4++;
+          i5++;
         }
         stack.push(simplePath.identifier);
         if (_fillRule === "evenodd") {
@@ -63179,8 +63188,8 @@ var SVGLoader = /* @__PURE__ */ (() => {
         let minY = BIGNUMBER;
         let maxX = -BIGNUMBER;
         let minX = BIGNUMBER;
-        for (let i4 = 0; i4 < points.length; i4++) {
-          const p22 = points[i4];
+        for (let i5 = 0; i5 < points.length; i5++) {
+          const p22 = points[i5];
           if (p22.y > maxY) {
             maxY = p22.y;
           }
@@ -63536,7 +63545,7 @@ var SVGLoader = /* @__PURE__ */ (() => {
           angle = Math.abs(Math.acos(dot));
         angle /= arcDivisions;
         tempV2_3.copy(p1);
-        for (let i4 = 0, il = arcDivisions - 1; i4 < il; i4++) {
+        for (let i5 = 0, il = arcDivisions - 1; i5 < il; i5++) {
           tempV2_4.copy(tempV2_3).rotateAround(center3, angle);
           addVertex(tempV2_3, u2, v6);
           addVertex(tempV2_4, u2, v6);
@@ -63666,8 +63675,8 @@ var SVGLoader = /* @__PURE__ */ (() => {
       }
       function removeDuplicatedPoints(points2) {
         let dupPoints = false;
-        for (let i4 = 1, n3 = points2.length - 1; i4 < n3; i4++) {
-          if (points2[i4].distanceTo(points2[i4 + 1]) < minDistance) {
+        for (let i5 = 1, n3 = points2.length - 1; i5 < n3; i5++) {
+          if (points2[i5].distanceTo(points2[i5 + 1]) < minDistance) {
             dupPoints = true;
             break;
           }
@@ -63676,9 +63685,9 @@ var SVGLoader = /* @__PURE__ */ (() => {
           return points2;
         const newPoints = [];
         newPoints.push(points2[0]);
-        for (let i4 = 1, n3 = points2.length - 1; i4 < n3; i4++) {
-          if (points2[i4].distanceTo(points2[i4 + 1]) >= minDistance) {
-            newPoints.push(points2[i4]);
+        for (let i5 = 1, n3 = points2.length - 1; i5 < n3; i5++) {
+          if (points2[i5].distanceTo(points2[i5 + 1]) >= minDistance) {
+            newPoints.push(points2[i5]);
           }
         }
         newPoints.push(points2[points2.length - 1]);
@@ -63801,8 +63810,8 @@ var DRACOLoader = class extends Loader7 {
     if (geometryData.index) {
       geometry3.setIndex(new BufferAttribute5(geometryData.index.array, 1));
     }
-    for (let i4 = 0; i4 < geometryData.attributes.length; i4++) {
-      const attribute = geometryData.attributes[i4];
+    for (let i5 = 0; i5 < geometryData.attributes.length; i5++) {
+      const attribute = geometryData.attributes[i5];
       const name = attribute.name;
       const array = attribute.array;
       const itemSize = attribute.itemSize;
@@ -63896,8 +63905,8 @@ var DRACOLoader = class extends Loader7 {
     );
   }
   dispose() {
-    for (let i4 = 0; i4 < this.workerPool.length; ++i4) {
-      this.workerPool[i4].terminate();
+    for (let i5 = 0; i5 < this.workerPool.length; ++i5) {
+      this.workerPool[i5].terminate();
     }
     this.workerPool.length = 0;
     return this;
@@ -64129,10 +64138,10 @@ var LineSegmentsGeometry = class extends InstancedBufferGeometry {
       const center3 = this.boundingSphere.center;
       this.boundingBox.getCenter(center3);
       let maxRadiusSq = 0;
-      for (let i4 = 0, il = start.count; i4 < il; i4++) {
-        _vector2.fromBufferAttribute(start, i4);
+      for (let i5 = 0, il = start.count; i5 < il; i5++) {
+        _vector2.fromBufferAttribute(start, i5);
         maxRadiusSq = Math.max(maxRadiusSq, center3.distanceToSquared(_vector2));
-        _vector2.fromBufferAttribute(end, i4);
+        _vector2.fromBufferAttribute(end, i5);
         maxRadiusSq = Math.max(maxRadiusSq, center3.distanceToSquared(_vector2));
       }
       this.boundingSphere.radius = Math.sqrt(maxRadiusSq);
@@ -64162,13 +64171,13 @@ var LineGeometry = class extends LineSegmentsGeometry {
   setPositions(array) {
     const length = array.length - 3;
     const points = new Float32Array(2 * length);
-    for (let i4 = 0; i4 < length; i4 += 3) {
-      points[2 * i4] = array[i4];
-      points[2 * i4 + 1] = array[i4 + 1];
-      points[2 * i4 + 2] = array[i4 + 2];
-      points[2 * i4 + 3] = array[i4 + 3];
-      points[2 * i4 + 4] = array[i4 + 4];
-      points[2 * i4 + 5] = array[i4 + 5];
+    for (let i5 = 0; i5 < length; i5 += 3) {
+      points[2 * i5] = array[i5];
+      points[2 * i5 + 1] = array[i5 + 1];
+      points[2 * i5 + 2] = array[i5 + 2];
+      points[2 * i5 + 3] = array[i5 + 3];
+      points[2 * i5 + 4] = array[i5 + 4];
+      points[2 * i5 + 5] = array[i5 + 5];
     }
     super.setPositions(points);
     return this;
@@ -64177,24 +64186,24 @@ var LineGeometry = class extends LineSegmentsGeometry {
     const length = array.length - itemSize;
     const colors2 = new Float32Array(2 * length);
     if (itemSize === 3) {
-      for (let i4 = 0; i4 < length; i4 += itemSize) {
-        colors2[2 * i4] = array[i4];
-        colors2[2 * i4 + 1] = array[i4 + 1];
-        colors2[2 * i4 + 2] = array[i4 + 2];
-        colors2[2 * i4 + 3] = array[i4 + 3];
-        colors2[2 * i4 + 4] = array[i4 + 4];
-        colors2[2 * i4 + 5] = array[i4 + 5];
+      for (let i5 = 0; i5 < length; i5 += itemSize) {
+        colors2[2 * i5] = array[i5];
+        colors2[2 * i5 + 1] = array[i5 + 1];
+        colors2[2 * i5 + 2] = array[i5 + 2];
+        colors2[2 * i5 + 3] = array[i5 + 3];
+        colors2[2 * i5 + 4] = array[i5 + 4];
+        colors2[2 * i5 + 5] = array[i5 + 5];
       }
     } else {
-      for (let i4 = 0; i4 < length; i4 += itemSize) {
-        colors2[2 * i4] = array[i4];
-        colors2[2 * i4 + 1] = array[i4 + 1];
-        colors2[2 * i4 + 2] = array[i4 + 2];
-        colors2[2 * i4 + 3] = array[i4 + 3];
-        colors2[2 * i4 + 4] = array[i4 + 4];
-        colors2[2 * i4 + 5] = array[i4 + 5];
-        colors2[2 * i4 + 6] = array[i4 + 6];
-        colors2[2 * i4 + 7] = array[i4 + 7];
+      for (let i5 = 0; i5 < length; i5 += itemSize) {
+        colors2[2 * i5] = array[i5];
+        colors2[2 * i5 + 1] = array[i5 + 1];
+        colors2[2 * i5 + 2] = array[i5 + 2];
+        colors2[2 * i5 + 3] = array[i5 + 3];
+        colors2[2 * i5 + 4] = array[i5 + 4];
+        colors2[2 * i5 + 5] = array[i5 + 5];
+        colors2[2 * i5 + 6] = array[i5 + 6];
+        colors2[2 * i5 + 7] = array[i5 + 7];
       }
     }
     super.setColors(colors2, itemSize);
@@ -64813,9 +64822,9 @@ function raycastWorldUnits(lineSegments, intersects) {
   const instanceStart = geometry3.attributes.instanceStart;
   const instanceEnd = geometry3.attributes.instanceEnd;
   const segmentCount = Math.min(geometry3.instanceCount, instanceStart.count);
-  for (let i4 = 0, l3 = segmentCount; i4 < l3; i4++) {
-    _line.start.fromBufferAttribute(instanceStart, i4);
-    _line.end.fromBufferAttribute(instanceEnd, i4);
+  for (let i5 = 0, l3 = segmentCount; i5 < l3; i5++) {
+    _line.start.fromBufferAttribute(instanceStart, i5);
+    _line.end.fromBufferAttribute(instanceEnd, i5);
     _line.applyMatrix4(matrixWorld);
     const pointOnLine = new Vector329();
     const point = new Vector329();
@@ -64828,7 +64837,7 @@ function raycastWorldUnits(lineSegments, intersects) {
         distance: _ray2.origin.distanceTo(point),
         object: lineSegments,
         face: null,
-        faceIndex: i4,
+        faceIndex: i5,
         uv: null,
         [UV1]: null
       });
@@ -64855,9 +64864,9 @@ function raycastScreenSpace(lineSegments, camera, intersects) {
   _ssOrigin.z = 0;
   _ssOrigin3.copy(_ssOrigin);
   _mvMatrix.multiplyMatrices(camera.matrixWorldInverse, matrixWorld);
-  for (let i4 = 0, l3 = segmentCount; i4 < l3; i4++) {
-    _start4.fromBufferAttribute(instanceStart, i4);
-    _end4.fromBufferAttribute(instanceEnd, i4);
+  for (let i5 = 0, l3 = segmentCount; i5 < l3; i5++) {
+    _start4.fromBufferAttribute(instanceStart, i5);
+    _end4.fromBufferAttribute(instanceEnd, i5);
     _start4.w = 1;
     _end4.w = 1;
     _start4.applyMatrix4(_mvMatrix);
@@ -64893,8 +64902,8 @@ function raycastScreenSpace(lineSegments, camera, intersects) {
     const isInClipSpace = zPos >= -1 && zPos <= 1;
     const isInside = _ssOrigin3.distanceTo(_closestPoint) < _lineWidth * 0.5;
     if (isInClipSpace && isInside) {
-      _line.start.fromBufferAttribute(instanceStart, i4);
-      _line.end.fromBufferAttribute(instanceEnd, i4);
+      _line.start.fromBufferAttribute(instanceStart, i5);
+      _line.end.fromBufferAttribute(instanceEnd, i5);
       _line.start.applyMatrix4(matrixWorld);
       _line.end.applyMatrix4(matrixWorld);
       const pointOnLine = new Vector329();
@@ -64906,7 +64915,7 @@ function raycastScreenSpace(lineSegments, camera, intersects) {
         distance: _ray2.origin.distanceTo(point),
         object: lineSegments,
         face: null,
-        faceIndex: i4,
+        faceIndex: i5,
         uv: null,
         [UV1]: null
       });
@@ -64925,9 +64934,9 @@ var LineSegments2 = class extends Mesh10 {
     const instanceStart = geometry3.attributes.instanceStart;
     const instanceEnd = geometry3.attributes.instanceEnd;
     const lineDistances = new Float32Array(2 * instanceStart.count);
-    for (let i4 = 0, j2 = 0, l3 = instanceStart.count; i4 < l3; i4++, j2 += 2) {
-      _start.fromBufferAttribute(instanceStart, i4);
-      _end.fromBufferAttribute(instanceEnd, i4);
+    for (let i5 = 0, j2 = 0, l3 = instanceStart.count; i5 < l3; i5++, j2 += 2) {
+      _start.fromBufferAttribute(instanceStart, i5);
+      _end.fromBufferAttribute(instanceEnd, i5);
       lineDistances[j2] = j2 === 0 ? 0 : lineDistances[j2 - 1];
       lineDistances[j2 + 1] = lineDistances[j2] + _start.distanceTo(_end);
     }
@@ -65142,13 +65151,13 @@ var MeshoptDecoder = () => {
   });
   function unpack(data) {
     const result = new Uint8Array(data.length);
-    for (let i4 = 0; i4 < data.length; ++i4) {
-      const ch2 = data.charCodeAt(i4);
-      result[i4] = ch2 > 96 ? ch2 - 71 : ch2 > 64 ? ch2 - 65 : ch2 > 47 ? ch2 + 4 : ch2 > 46 ? 63 : 62;
+    for (let i5 = 0; i5 < data.length; ++i5) {
+      const ch2 = data.charCodeAt(i5);
+      result[i5] = ch2 > 96 ? ch2 - 71 : ch2 > 64 ? ch2 - 65 : ch2 > 47 ? ch2 + 4 : ch2 > 46 ? 63 : 62;
     }
     let write = 0;
-    for (let i4 = 0; i4 < data.length; ++i4) {
-      result[write++] = result[i4] < 60 ? wasmpack[result[i4]] : (result[i4] - 60) * 64 + result[++i4];
+    for (let i5 = 0; i5 < data.length; ++i5) {
+      result[write++] = result[i5] < 60 ? wasmpack[result[i5]] : (result[i5] - 60) * 64 + result[++i5];
     }
     return result.buffer.slice(0, write);
   }
@@ -65534,8 +65543,8 @@ var getPoint3 = (point2, camera, size, zValue = 1) => {
 var calculateScaleFactor = (point3, radiusPx, camera, size) => {
   const point2 = getPoint2(tV2.copy(point3), camera, size);
   let scale3 = 0;
-  for (let i4 = 0; i4 < 2; ++i4) {
-    const point2off = tV1.copy(point2).setComponent(i4, point2.getComponent(i4) + radiusPx);
+  for (let i5 = 0; i5 < 2; ++i5) {
+    const point2off = tV1.copy(point2).setComponent(i5, point2.getComponent(i5) + radiusPx);
     const point3off = getPoint3(point2off, camera, size, point2off.z);
     scale3 = Math.max(scale3, point3.distanceTo(point3off));
   }
@@ -65721,9 +65730,9 @@ var CatmullRomLine = /* @__PURE__ */ React19.forwardRef(function CatmullRomLine2
     if (closed) mappedColors.push(mappedColors[0].clone());
     const iColors = [mappedColors[0]];
     const divisions = segments / (mappedColors.length - 1);
-    for (let i4 = 1; i4 < segments; i4++) {
-      const alpha = i4 % divisions / divisions;
-      const colorIndex = Math.floor(i4 / divisions);
+    for (let i5 = 1; i5 < segments; i5++) {
+      const alpha = i5 % divisions / divisions;
+      const colorIndex = Math.floor(i5 / divisions);
       iColors.push(mappedColors[colorIndex].clone().lerp(mappedColors[colorIndex + 1], alpha));
     }
     iColors.push(mappedColors[mappedColors.length - 1]);
@@ -66128,15 +66137,15 @@ function callWorker(workerId, action, data) {
 
 // node_modules/webgl-sdf-generator/dist/webgl-sdf-generator.mjs
 function SDFGenerator() {
-  var exports = function(exports2) {
-    function pointOnQuadraticBezier(x0, y0, x1, y1, x2, y2, t3, pointOut) {
+  var exports = (function(exports2) {
+    function pointOnQuadraticBezier(x0, y0, x1, y1, x22, y2, t3, pointOut) {
       var t22 = 1 - t3;
-      pointOut.x = t22 * t22 * x0 + 2 * t22 * t3 * x1 + t3 * t3 * x2;
+      pointOut.x = t22 * t22 * x0 + 2 * t22 * t3 * x1 + t3 * t3 * x22;
       pointOut.y = t22 * t22 * y0 + 2 * t22 * t3 * y1 + t3 * t3 * y2;
     }
-    function pointOnCubicBezier(x0, y0, x1, y1, x2, y2, x3, y3, t3, pointOut) {
+    function pointOnCubicBezier(x0, y0, x1, y1, x22, y2, x3, y3, t3, pointOut) {
       var t22 = 1 - t3;
-      pointOut.x = t22 * t22 * t22 * x0 + 3 * t22 * t22 * t3 * x1 + 3 * t22 * t3 * t3 * x2 + t3 * t3 * t3 * x3;
+      pointOut.x = t22 * t22 * t22 * x0 + 3 * t22 * t22 * t3 * x1 + 3 * t22 * t3 * t3 * x22 + t3 * t3 * t3 * x3;
       pointOut.y = t22 * t22 * t22 * y0 + 3 * t22 * t22 * t3 * y1 + 3 * t22 * t3 * t3 * y2 + t3 * t3 * t3 * y3;
     }
     function forEachPathCommand(pathString, commandCallback) {
@@ -66183,7 +66192,7 @@ function SDFGenerator() {
           case "Q": {
             var prevCurveX = startX;
             var prevCurveY = startY;
-            for (var i4 = 1; i4 < curvePoints; i4++) {
+            for (var i5 = 1; i5 < curvePoints; i5++) {
               pointOnQuadraticBezier(
                 startX,
                 startY,
@@ -66191,7 +66200,7 @@ function SDFGenerator() {
                 ctrl1Y,
                 endX,
                 endY,
-                i4 / (curvePoints - 1),
+                i5 / (curvePoints - 1),
                 tempPoint
               );
               segmentCallback(prevCurveX, prevCurveY, tempPoint.x, tempPoint.y);
@@ -66357,7 +66366,7 @@ function SDFGenerator() {
       }
       callback(wrapper);
     }
-    function renderImageData(glOrCanvas, imageData, x2, y2, width, height, channels, framebuffer) {
+    function renderImageData(glOrCanvas, imageData, x3, y2, width, height, channels, framebuffer) {
       if (channels === void 0) channels = 15;
       if (framebuffer === void 0) framebuffer = null;
       withWebGLContext(glOrCanvas, function(ref) {
@@ -66374,8 +66383,8 @@ function SDFGenerator() {
             gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer || null);
             gl.disable(gl.BLEND);
             gl.colorMask(channels & 8, channels & 4, channels & 2, channels & 1);
-            gl.viewport(x2, y2, width, height);
-            gl.scissor(x2, y2, width, height);
+            gl.viewport(x3, y2, width, height);
+            gl.scissor(x3, y2, width, height);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
           });
         });
@@ -66405,15 +66414,15 @@ function SDFGenerator() {
       var viewBoxWidth = viewBox[2] - viewBox[0];
       var viewBoxHeight = viewBox[3] - viewBox[1];
       var segments = [];
-      pathToLineSegments(path, function(x1, y1, x2, y2) {
+      pathToLineSegments(path, function(x1, y1, x22, y2) {
         segments.push({
           x1,
           y1,
-          x2,
+          x2: x22,
           y2,
-          minX: Math.min(x1, x2),
+          minX: Math.min(x1, x22),
           minY: Math.min(y1, y2),
-          maxX: Math.max(x1, x2),
+          maxX: Math.max(x1, x22),
           maxY: Math.max(y1, y2)
         });
       });
@@ -66435,35 +66444,35 @@ function SDFGenerator() {
         }
       }
       return textureData;
-      function findNearestSignedDistance(x2, y2) {
+      function findNearestSignedDistance(x3, y2) {
         var closestDistSq = Infinity;
         var closestDist = Infinity;
-        for (var i4 = segments.length; i4--; ) {
-          var seg = segments[i4];
-          if (seg.maxX + closestDist <= x2) {
+        for (var i5 = segments.length; i5--; ) {
+          var seg = segments[i5];
+          if (seg.maxX + closestDist <= x3) {
             break;
           }
-          if (x2 + closestDist > seg.minX && y2 - closestDist < seg.maxY && y2 + closestDist > seg.minY) {
-            var distSq = absSquareDistanceToLineSegment(x2, y2, seg.x1, seg.y1, seg.x2, seg.y2);
+          if (x3 + closestDist > seg.minX && y2 - closestDist < seg.maxY && y2 + closestDist > seg.minY) {
+            var distSq = absSquareDistanceToLineSegment(x3, y2, seg.x1, seg.y1, seg.x2, seg.y2);
             if (distSq < closestDistSq) {
               closestDistSq = distSq;
               closestDist = Math.sqrt(closestDistSq);
             }
           }
         }
-        if (isPointInPoly(x2, y2)) {
+        if (isPointInPoly(x3, y2)) {
           closestDist = -closestDist;
         }
         return closestDist;
       }
-      function isPointInPoly(x2, y2) {
+      function isPointInPoly(x3, y2) {
         var winding = 0;
-        for (var i4 = segments.length; i4--; ) {
-          var seg = segments[i4];
-          if (seg.maxX <= x2) {
+        for (var i5 = segments.length; i5--; ) {
+          var seg = segments[i5];
+          if (seg.maxX <= x3) {
             break;
           }
-          var intersects = seg.y1 > y2 !== seg.y2 > y2 && x2 < (seg.x2 - seg.x1) * (y2 - seg.y1) / (seg.y2 - seg.y1) + seg.x1;
+          var intersects = seg.y1 > y2 !== seg.y2 > y2 && x3 < (seg.x2 - seg.x1) * (y2 - seg.y1) / (seg.y2 - seg.y1) + seg.x1;
           if (intersects) {
             winding += seg.y1 < seg.y2 ? 1 : -1;
           }
@@ -66471,31 +66480,31 @@ function SDFGenerator() {
         return winding !== 0;
       }
     }
-    function generateIntoCanvas$2(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, canvas, x2, y2, channel) {
+    function generateIntoCanvas$2(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, canvas, x3, y2, channel) {
       if (sdfExponent === void 0) sdfExponent = 1;
-      if (x2 === void 0) x2 = 0;
+      if (x3 === void 0) x3 = 0;
       if (y2 === void 0) y2 = 0;
       if (channel === void 0) channel = 0;
-      generateIntoFramebuffer$1(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, canvas, null, x2, y2, channel);
+      generateIntoFramebuffer$1(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, canvas, null, x3, y2, channel);
     }
-    function generateIntoFramebuffer$1(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, glOrCanvas, framebuffer, x2, y2, channel) {
+    function generateIntoFramebuffer$1(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, glOrCanvas, framebuffer, x3, y2, channel) {
       if (sdfExponent === void 0) sdfExponent = 1;
-      if (x2 === void 0) x2 = 0;
+      if (x3 === void 0) x3 = 0;
       if (y2 === void 0) y2 = 0;
       if (channel === void 0) channel = 0;
       var data = generate$2(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent);
       var rgbaData = new Uint8Array(data.length * 4);
-      for (var i4 = 0; i4 < data.length; i4++) {
-        rgbaData[i4 * 4 + channel] = data[i4];
+      for (var i5 = 0; i5 < data.length; i5++) {
+        rgbaData[i5 * 4 + channel] = data[i5];
       }
-      renderImageData(glOrCanvas, rgbaData, x2, y2, sdfWidth, sdfHeight, 1 << 3 - channel, framebuffer);
+      renderImageData(glOrCanvas, rgbaData, x3, y2, sdfWidth, sdfHeight, 1 << 3 - channel, framebuffer);
     }
-    function absSquareDistanceToLineSegment(x2, y2, lineX0, lineY0, lineX1, lineY1) {
+    function absSquareDistanceToLineSegment(x3, y2, lineX0, lineY0, lineX1, lineY1) {
       var ldx = lineX1 - lineX0;
       var ldy = lineY1 - lineY0;
       var lengthSq = ldx * ldx + ldy * ldy;
-      var t3 = lengthSq ? Math.max(0, Math.min(1, ((x2 - lineX0) * ldx + (y2 - lineY0) * ldy) / lengthSq)) : 0;
-      var dx = x2 - (lineX0 + t3 * ldx);
+      var t3 = lengthSq ? Math.max(0, Math.min(1, ((x3 - lineX0) * ldx + (y2 - lineY0) * ldy) / lengthSq)) : 0;
+      var dx = x3 - (lineX0 + t3 * ldx);
       var dy = y2 - (lineY0 + t3 * ldy);
       return dx * dx + dy * dy;
     }
@@ -66559,21 +66568,21 @@ function SDFGenerator() {
         });
       });
       var data = new Uint8Array(sdfWidth * sdfHeight);
-      for (var i4 = 0, j2 = 0; i4 < rgbaData.length; i4 += 4) {
-        data[j2++] = rgbaData[i4];
+      for (var i5 = 0, j2 = 0; i5 < rgbaData.length; i5 += 4) {
+        data[j2++] = rgbaData[i5];
       }
       return data;
     }
-    function generateIntoCanvas$1(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, canvas, x2, y2, channel) {
+    function generateIntoCanvas$1(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, canvas, x3, y2, channel) {
       if (sdfExponent === void 0) sdfExponent = 1;
-      if (x2 === void 0) x2 = 0;
+      if (x3 === void 0) x3 = 0;
       if (y2 === void 0) y2 = 0;
       if (channel === void 0) channel = 0;
-      generateIntoFramebuffer(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, canvas, null, x2, y2, channel);
+      generateIntoFramebuffer(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, canvas, null, x3, y2, channel);
     }
-    function generateIntoFramebuffer(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, glOrCanvas, framebuffer, x2, y2, channel) {
+    function generateIntoFramebuffer(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, glOrCanvas, framebuffer, x3, y2, channel) {
       if (sdfExponent === void 0) sdfExponent = 1;
-      if (x2 === void 0) x2 = 0;
+      if (x3 === void 0) x3 = 0;
       if (y2 === void 0) y2 = 0;
       if (channel === void 0) channel = 0;
       validateSupport(glOrCanvas);
@@ -66635,8 +66644,8 @@ function SDFGenerator() {
             gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
             gl.disable(gl.BLEND);
             gl.colorMask(channel === 0, channel === 1, channel === 2, channel === 3);
-            gl.viewport(x2, y2, sdfWidth, sdfHeight);
-            gl.scissor(x2, y2, sdfWidth, sdfHeight);
+            gl.viewport(x3, y2, sdfWidth, sdfHeight);
+            gl.scissor(x3, y2, sdfWidth, sdfHeight);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
           });
         });
@@ -66680,8 +66689,8 @@ function SDFGenerator() {
             1,
             glOrCanvas
           );
-          supported = testResult && expectedResult.length === testResult.length && testResult.every(function(val, i4) {
-            return val === expectedResult[i4];
+          supported = testResult && expectedResult.length === testResult.length && testResult.every(function(val, i5) {
+            return val === expectedResult[i5];
           });
           if (!supported) {
             failReason = "bad trial run results";
@@ -66716,10 +66725,10 @@ function SDFGenerator() {
         return generate$2.apply(javascript, arguments);
       }
     }
-    function generateIntoCanvas(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, canvas, x2, y2, channel) {
+    function generateIntoCanvas(sdfWidth, sdfHeight, path, viewBox, maxDistance, sdfExponent, canvas, x3, y2, channel) {
       if (maxDistance === void 0) maxDistance = Math.max(viewBox[2] - viewBox[0], viewBox[3] - viewBox[1]) / 2;
       if (sdfExponent === void 0) sdfExponent = 1;
-      if (x2 === void 0) x2 = 0;
+      if (x3 === void 0) x3 = 0;
       if (y2 === void 0) y2 = 0;
       if (channel === void 0) channel = 0;
       try {
@@ -66738,13 +66747,13 @@ function SDFGenerator() {
     exports2.webglUtils = webglUtils;
     Object.defineProperty(exports2, "__esModule", { value: true });
     return exports2;
-  }({});
+  })({});
   return exports;
 }
 
 // node_modules/bidi-js/dist/bidi.mjs
 function bidiFactory() {
-  var bidi = function(exports) {
+  var bidi = (function(exports) {
     var DATA = {
       "R": "13k,1a,2,3,3,2+1j,ch+16,a+1,5+2,2+n,5,a,4,6+16,4+3,h+1b,4mo,179q,2+9,2+11,2i9+7y,2+68,4,3+4,5+13,4+3,2+4k,3+29,8+cf,1t+7z,w+17,3+3m,1t+3z,16o1+5r,8+30,8+mc,29+1r,29+4v,75+73",
       "EN": "1c+9,3d+1,6,187+9,513,4+5,7+9,sf+j,175h+9,qw+q,161f+1d,4xt+a,25i+9",
@@ -66773,8 +66782,8 @@ function bidiFactory() {
     var TYPES_TO_NAMES = {};
     TYPES.L = 1;
     TYPES_TO_NAMES[1] = "L";
-    Object.keys(DATA).forEach(function(type, i4) {
-      TYPES[type] = 1 << i4 + 1;
+    Object.keys(DATA).forEach(function(type, i5) {
+      TYPES[type] = 1 << i5 + 1;
       TYPES_TO_NAMES[TYPES[type]] = type;
     });
     Object.freeze(TYPES);
@@ -66797,7 +66806,7 @@ function bidiFactory() {
               skip = parseInt(skip, 36);
               step = step ? parseInt(step, 36) : 0;
               map.set(lastCode += skip, TYPES[type2]);
-              for (var i4 = 0; i4 < step; i4++) {
+              for (var i5 = 0; i5 < step; i5++) {
                 map.set(++lastCode, TYPES[type2]);
               }
             });
@@ -66825,7 +66834,7 @@ function bidiFactory() {
       var prevPair;
       encodedString.split(",").forEach(function visit(entry) {
         if (entry.indexOf("+") !== -1) {
-          for (var i4 = +entry; i4--; ) {
+          for (var i5 = +entry; i5--; ) {
             visit(prevPair);
           }
         } else {
@@ -66889,13 +66898,13 @@ function bidiFactory() {
     function getEmbeddingLevels(string, baseDirection) {
       var MAX_DEPTH = 125;
       var charTypes = new Uint32Array(string.length);
-      for (var i4 = 0; i4 < string.length; i4++) {
-        charTypes[i4] = getBidiCharType(string[i4]);
+      for (var i5 = 0; i5 < string.length; i5++) {
+        charTypes[i5] = getBidiCharType(string[i5]);
       }
       var charTypeCounts = /* @__PURE__ */ new Map();
-      function changeCharType(i5, type2) {
-        var oldType = charTypes[i5];
-        charTypes[i5] = type2;
+      function changeCharType(i6, type2) {
+        var oldType = charTypes[i6];
+        charTypes[i6] = type2;
         charTypeCounts.set(oldType, charTypeCounts.get(oldType) - 1);
         if (oldType & NEUTRAL_ISOLATE_TYPES) {
           charTypeCounts.set(NEUTRAL_ISOLATE_TYPES, charTypeCounts.get(NEUTRAL_ISOLATE_TYPES) - 1);
@@ -67361,8 +67370,8 @@ function bidiFactory() {
         paragraphs
       };
       function determineAutoEmbedLevel(start, isFSI) {
-        for (var i5 = start; i5 < string.length; i5++) {
-          var charType2 = charTypes[i5];
+        for (var i6 = start; i6 < string.length; i6++) {
+          var charType2 = charTypes[i6];
           if (charType2 & (TYPE_R | TYPE_AL)) {
             return 1;
           }
@@ -67370,22 +67379,22 @@ function bidiFactory() {
             return 0;
           }
           if (charType2 & ISOLATE_INIT_TYPES) {
-            var pdi = indexOfMatchingPDI(i5);
-            i5 = pdi === -1 ? string.length : pdi;
+            var pdi = indexOfMatchingPDI(i6);
+            i6 = pdi === -1 ? string.length : pdi;
           }
         }
         return 0;
       }
       function indexOfMatchingPDI(isolateStart) {
         var isolationLevel = 1;
-        for (var i5 = isolateStart + 1; i5 < string.length; i5++) {
-          var charType2 = charTypes[i5];
+        for (var i6 = isolateStart + 1; i6 < string.length; i6++) {
+          var charType2 = charTypes[i6];
           if (charType2 & TYPE_B) {
             break;
           }
           if (charType2 & TYPE_PDI) {
             if (--isolationLevel === 0) {
-              return i5;
+              return i6;
             }
           } else if (charType2 & ISOLATE_INIT_TYPES) {
             isolationLevel++;
@@ -67416,11 +67425,11 @@ function bidiFactory() {
       start = Math.max(0, start == null ? 0 : +start);
       end = Math.min(strLen - 1, end == null ? strLen - 1 : +end);
       var map2 = /* @__PURE__ */ new Map();
-      for (var i4 = start; i4 <= end; i4++) {
-        if (embeddingLevels[i4] & 1) {
-          var mirror = getMirroredCharacter(string[i4]);
+      for (var i5 = start; i5 <= end; i5++) {
+        if (embeddingLevels[i5] & 1) {
+          var mirror = getMirroredCharacter(string[i5]);
           if (mirror !== null) {
-            map2.set(i4, mirror);
+            map2.set(i5, mirror);
           }
         }
       }
@@ -67436,8 +67445,8 @@ function bidiFactory() {
         var lineEnd = Math.min(end, paragraph.end);
         if (lineStart < lineEnd) {
           var lineLevels = embeddingLevelsResult.levels.slice(lineStart, lineEnd + 1);
-          for (var i4 = lineEnd; i4 >= lineStart && getBidiCharType(string[i4]) & TRAILING_TYPES; i4--) {
-            lineLevels[i4] = paragraph.level;
+          for (var i5 = lineEnd; i5 >= lineStart && getBidiCharType(string[i5]) & TRAILING_TYPES; i5--) {
+            lineLevels[i5] = paragraph.level;
           }
           var maxLevel = paragraph.level;
           var minOddLevel = Infinity;
@@ -67470,23 +67479,23 @@ function bidiFactory() {
     function getReorderedString(string, embedLevelsResult, start, end) {
       var indices = getReorderedIndices(string, embedLevelsResult, start, end);
       var chars = [].concat(string);
-      indices.forEach(function(charIndex, i4) {
-        chars[i4] = (embedLevelsResult.levels[charIndex] & 1 ? getMirroredCharacter(string[charIndex]) : null) || string[charIndex];
+      indices.forEach(function(charIndex, i5) {
+        chars[i5] = (embedLevelsResult.levels[charIndex] & 1 ? getMirroredCharacter(string[charIndex]) : null) || string[charIndex];
       });
       return chars.join("");
     }
     function getReorderedIndices(string, embedLevelsResult, start, end) {
       var segments = getReorderSegments(string, embedLevelsResult, start, end);
       var indices = [];
-      for (var i4 = 0; i4 < string.length; i4++) {
-        indices[i4] = i4;
+      for (var i5 = 0; i5 < string.length; i5++) {
+        indices[i5] = i5;
       }
       segments.forEach(function(ref) {
         var start2 = ref[0];
         var end2 = ref[1];
         var slice2 = indices.slice(start2, end2 + 1);
-        for (var i5 = slice2.length; i5--; ) {
-          indices[end2 - i5] = slice2[i5];
+        for (var i6 = slice2.length; i6--; ) {
+          indices[end2 - i6] = slice2[i6];
         }
       });
       return indices;
@@ -67504,7 +67513,7 @@ function bidiFactory() {
     exports.openingToClosingBracket = openingToClosingBracket;
     Object.defineProperty(exports, "__esModule", { value: true });
     return exports;
-  }({});
+  })({});
   return bidi;
 }
 var bidi_default = bidiFactory;
@@ -67521,8 +67530,8 @@ function expandShaderIncludes(source) {
   return source.replace(pattern, replace);
 }
 var _lut = [];
-for (let i4 = 0; i4 < 256; i4++) {
-  _lut[i4] = (i4 < 16 ? "0" : "") + i4.toString(16);
+for (let i5 = 0; i5 < 256; i5++) {
+  _lut[i5] = (i5 < 16 ? "0" : "") + i5.toString(16);
 }
 function generateUUID() {
   const d0 = Math.random() * 4294967295 | 0;
@@ -67534,8 +67543,8 @@ function generateUUID() {
 }
 var assign = Object.assign || function() {
   let target2 = arguments[0];
-  for (let i4 = 1, len = arguments.length; i4 < len; i4++) {
-    let source = arguments[i4];
+  for (let i5 = 1, len = arguments.length; i5 < len; i5++) {
+    let source = arguments[i5];
     if (source) {
       for (let prop in source) {
         if (Object.prototype.hasOwnProperty.call(source, prop)) {
@@ -67824,7 +67833,7 @@ function getKeyForOptions(options) {
 
 // node_modules/troika-three-text/dist/troika-three-text.esm.js
 function typrFactory() {
-  return "undefined" == typeof window && (self.window = self), function(r3) {
+  return "undefined" == typeof window && (self.window = self), (function(r3) {
     var e3 = { parse: function(r4) {
       var t4 = e3._bin, a7 = new Uint8Array(r4);
       if ("ttcf" == t4.readASCII(a7, 0, 4)) {
@@ -67832,7 +67841,7 @@ function typrFactory() {
         t4.readUshort(a7, n3), n3 += 2, t4.readUshort(a7, n3), n3 += 2;
         var o3 = t4.readUint(a7, n3);
         n3 += 4;
-        for (var s3 = [], i4 = 0; i4 < o3; i4++) {
+        for (var s3 = [], i5 = 0; i5 < o3; i5++) {
           var h2 = t4.readUint(a7, n3);
           n3 += 4, s3.push(e3._readFont(a7, h2));
         }
@@ -67844,7 +67853,7 @@ function typrFactory() {
       a7.readFixed(r4, t4), t4 += 4;
       var o3 = a7.readUshort(r4, t4);
       t4 += 2, a7.readUshort(r4, t4), t4 += 2, a7.readUshort(r4, t4), t4 += 2, a7.readUshort(r4, t4), t4 += 2;
-      for (var s3 = ["cmap", "head", "hhea", "maxp", "hmtx", "name", "OS/2", "post", "loca", "glyf", "kern", "CFF ", "GDEF", "GPOS", "GSUB", "SVG "], i4 = { _data: r4, _offset: n3 }, h2 = {}, d3 = 0; d3 < o3; d3++) {
+      for (var s3 = ["cmap", "head", "hhea", "maxp", "hmtx", "name", "OS/2", "post", "loca", "glyf", "kern", "CFF ", "GDEF", "GPOS", "GSUB", "SVG "], i5 = { _data: r4, _offset: n3 }, h2 = {}, d3 = 0; d3 < o3; d3++) {
         var f3 = a7.readASCII(r4, t4, 4);
         t4 += 4, a7.readUint(r4, t4), t4 += 4;
         var u2 = a7.readUint(r4, t4);
@@ -67854,11 +67863,11 @@ function typrFactory() {
       }
       for (d3 = 0; d3 < s3.length; d3++) {
         var v6 = s3[d3];
-        h2[v6] && (i4[v6.trim()] = e3[v6.trim()].parse(r4, h2[v6].offset, h2[v6].length, i4));
+        h2[v6] && (i5[v6.trim()] = e3[v6.trim()].parse(r4, h2[v6].offset, h2[v6].length, i5));
       }
-      return i4;
+      return i5;
     }, _tabOffset: function(r4, t4, a7) {
-      for (var n3 = e3._bin, o3 = n3.readUshort(r4, a7 + 4), s3 = a7 + 12, i4 = 0; i4 < o3; i4++) {
+      for (var n3 = e3._bin, o3 = n3.readUshort(r4, a7 + 4), s3 = a7 + 12, i5 = 0; i5 < o3; i5++) {
         var h2 = n3.readASCII(r4, s3, 4);
         s3 += 4, n3.readUint(r4, s3), s3 += 4;
         var d3 = n3.readUint(r4, s3);
@@ -67906,18 +67915,18 @@ function typrFactory() {
     }, _view: function(r4) {
       return r4._dataView || (r4._dataView = r4.buffer ? new DataView(r4.buffer, r4.byteOffset, r4.byteLength) : new DataView(new Uint8Array(r4).buffer));
     } }, e3._lctf = {}, e3._lctf.parse = function(r4, t4, a7, n3, o3) {
-      var s3 = e3._bin, i4 = {}, h2 = t4;
+      var s3 = e3._bin, i5 = {}, h2 = t4;
       s3.readFixed(r4, t4), t4 += 4;
       var d3 = s3.readUshort(r4, t4);
       t4 += 2;
       var f3 = s3.readUshort(r4, t4);
       t4 += 2;
       var u2 = s3.readUshort(r4, t4);
-      return t4 += 2, i4.scriptList = e3._lctf.readScriptList(r4, h2 + d3), i4.featureList = e3._lctf.readFeatureList(r4, h2 + f3), i4.lookupList = e3._lctf.readLookupList(r4, h2 + u2, o3), i4;
+      return t4 += 2, i5.scriptList = e3._lctf.readScriptList(r4, h2 + d3), i5.featureList = e3._lctf.readFeatureList(r4, h2 + f3), i5.lookupList = e3._lctf.readLookupList(r4, h2 + u2, o3), i5;
     }, e3._lctf.readLookupList = function(r4, t4, a7) {
-      var n3 = e3._bin, o3 = t4, s3 = [], i4 = n3.readUshort(r4, t4);
+      var n3 = e3._bin, o3 = t4, s3 = [], i5 = n3.readUshort(r4, t4);
       t4 += 2;
-      for (var h2 = 0; h2 < i4; h2++) {
+      for (var h2 = 0; h2 < i5; h2++) {
         var d3 = n3.readUshort(r4, t4);
         t4 += 2;
         var f3 = e3._lctf.readLookupTable(r4, o3 + d3, a7);
@@ -67927,9 +67936,9 @@ function typrFactory() {
     }, e3._lctf.readLookupTable = function(r4, t4, a7) {
       var n3 = e3._bin, o3 = t4, s3 = { tabs: [] };
       s3.ltype = n3.readUshort(r4, t4), t4 += 2, s3.flag = n3.readUshort(r4, t4), t4 += 2;
-      var i4 = n3.readUshort(r4, t4);
+      var i5 = n3.readUshort(r4, t4);
       t4 += 2;
-      for (var h2 = s3.ltype, d3 = 0; d3 < i4; d3++) {
+      for (var h2 = s3.ltype, d3 = 0; d3 < i5; d3++) {
         var f3 = n3.readUshort(r4, t4);
         t4 += 2;
         var u2 = a7(r4, h2, o3 + f3, s3);
@@ -67944,9 +67953,9 @@ function typrFactory() {
       if (t4 += 2, 1 == o3) {
         var s3 = a7.readUshort(r4, t4);
         t4 += 2;
-        var i4 = a7.readUshort(r4, t4);
+        var i5 = a7.readUshort(r4, t4);
         t4 += 2;
-        for (var h2 = 0; h2 < i4; h2++) n3.push(s3 + h2), n3.push(s3 + h2), n3.push(a7.readUshort(r4, t4)), t4 += 2;
+        for (var h2 = 0; h2 < i5; h2++) n3.push(s3 + h2), n3.push(s3 + h2), n3.push(a7.readUshort(r4, t4)), t4 += 2;
       }
       if (2 == o3) {
         var d3 = a7.readUshort(r4, t4);
@@ -67976,7 +67985,7 @@ function typrFactory() {
     }, e3._lctf.readFeatureList = function(r4, t4) {
       var a7 = e3._bin, n3 = t4, o3 = [], s3 = a7.readUshort(r4, t4);
       t4 += 2;
-      for (var i4 = 0; i4 < s3; i4++) {
+      for (var i5 = 0; i5 < s3; i5++) {
         var h2 = a7.readASCII(r4, t4, 4);
         t4 += 4;
         var d3 = a7.readUshort(r4, t4);
@@ -67988,14 +67997,14 @@ function typrFactory() {
     }, e3._lctf.readFeatureTable = function(r4, t4) {
       var a7 = e3._bin, n3 = t4, o3 = {}, s3 = a7.readUshort(r4, t4);
       t4 += 2, s3 > 0 && (o3.featureParams = n3 + s3);
-      var i4 = a7.readUshort(r4, t4);
+      var i5 = a7.readUshort(r4, t4);
       t4 += 2, o3.tab = [];
-      for (var h2 = 0; h2 < i4; h2++) o3.tab.push(a7.readUshort(r4, t4 + 2 * h2));
+      for (var h2 = 0; h2 < i5; h2++) o3.tab.push(a7.readUshort(r4, t4 + 2 * h2));
       return o3;
     }, e3._lctf.readScriptList = function(r4, t4) {
       var a7 = e3._bin, n3 = t4, o3 = {}, s3 = a7.readUshort(r4, t4);
       t4 += 2;
-      for (var i4 = 0; i4 < s3; i4++) {
+      for (var i5 = 0; i5 < s3; i5++) {
         var h2 = a7.readASCII(r4, t4, 4);
         t4 += 4;
         var d3 = a7.readUshort(r4, t4);
@@ -68005,9 +68014,9 @@ function typrFactory() {
     }, e3._lctf.readScriptTable = function(r4, t4) {
       var a7 = e3._bin, n3 = t4, o3 = {}, s3 = a7.readUshort(r4, t4);
       t4 += 2, s3 > 0 && (o3.default = e3._lctf.readLangSysTable(r4, n3 + s3));
-      var i4 = a7.readUshort(r4, t4);
+      var i5 = a7.readUshort(r4, t4);
       t4 += 2;
-      for (var h2 = 0; h2 < i4; h2++) {
+      for (var h2 = 0; h2 < i5; h2++) {
         var d3 = a7.readASCII(r4, t4, 4);
         t4 += 4;
         var f3 = a7.readUshort(r4, t4);
@@ -68024,31 +68033,31 @@ function typrFactory() {
       (r4 = new Uint8Array(r4.buffer, t4, a7))[t4 = 0], r4[++t4], r4[++t4], r4[++t4], t4++;
       var o3 = [];
       t4 = e3.CFF.readIndex(r4, t4, o3);
-      for (var s3 = [], i4 = 0; i4 < o3.length - 1; i4++) s3.push(n3.readASCII(r4, t4 + o3[i4], o3[i4 + 1] - o3[i4]));
+      for (var s3 = [], i5 = 0; i5 < o3.length - 1; i5++) s3.push(n3.readASCII(r4, t4 + o3[i5], o3[i5 + 1] - o3[i5]));
       t4 += o3[o3.length - 1];
       var h2 = [];
       t4 = e3.CFF.readIndex(r4, t4, h2);
       var d3 = [];
-      for (i4 = 0; i4 < h2.length - 1; i4++) d3.push(e3.CFF.readDict(r4, t4 + h2[i4], t4 + h2[i4 + 1]));
+      for (i5 = 0; i5 < h2.length - 1; i5++) d3.push(e3.CFF.readDict(r4, t4 + h2[i5], t4 + h2[i5 + 1]));
       t4 += h2[h2.length - 1];
       var f3 = d3[0], u2 = [];
       t4 = e3.CFF.readIndex(r4, t4, u2);
       var l3 = [];
-      for (i4 = 0; i4 < u2.length - 1; i4++) l3.push(n3.readASCII(r4, t4 + u2[i4], u2[i4 + 1] - u2[i4]));
+      for (i5 = 0; i5 < u2.length - 1; i5++) l3.push(n3.readASCII(r4, t4 + u2[i5], u2[i5 + 1] - u2[i5]));
       if (t4 += u2[u2.length - 1], e3.CFF.readSubrs(r4, t4, f3), f3.CharStrings) {
         t4 = f3.CharStrings;
         u2 = [];
         t4 = e3.CFF.readIndex(r4, t4, u2);
         var v6 = [];
-        for (i4 = 0; i4 < u2.length - 1; i4++) v6.push(n3.readBytes(r4, t4 + u2[i4], u2[i4 + 1] - u2[i4]));
+        for (i5 = 0; i5 < u2.length - 1; i5++) v6.push(n3.readBytes(r4, t4 + u2[i5], u2[i5 + 1] - u2[i5]));
         f3.CharStrings = v6;
       }
       if (f3.ROS) {
         t4 = f3.FDArray;
         var c5 = [];
         t4 = e3.CFF.readIndex(r4, t4, c5), f3.FDArray = [];
-        for (i4 = 0; i4 < c5.length - 1; i4++) {
-          var p3 = e3.CFF.readDict(r4, t4 + c5[i4], t4 + c5[i4 + 1]);
+        for (i5 = 0; i5 < c5.length - 1; i5++) {
+          var p3 = e3.CFF.readDict(r4, t4 + c5[i5], t4 + c5[i5 + 1]);
           e3.CFF._readFDict(r4, p3, l3), f3.FDArray.push(p3);
         }
         t4 += c5[c5.length - 1], t4 = f3.FDSelect, f3.FDSelect = [];
@@ -68056,7 +68065,7 @@ function typrFactory() {
         if (t4++, 3 != U2) throw U2;
         var g2 = n3.readUshort(r4, t4);
         t4 += 2;
-        for (i4 = 0; i4 < g2 + 1; i4++) f3.FDSelect.push(n3.readUshort(r4, t4), r4[t4 + 2]), t4 += 3;
+        for (i5 = 0; i5 < g2 + 1; i5++) f3.FDSelect.push(n3.readUshort(r4, t4), r4[t4 + 2]), t4 += 3;
       }
       return f3.Encoding && (f3.Encoding = e3.CFF.readEncoding(r4, f3.Encoding, f3.CharStrings.length)), f3.charset && (f3.charset = e3.CFF.readCharset(r4, f3.charset, f3.CharStrings.length)), e3.CFF._readFDict(r4, f3, l3), f3;
     }, e3.CFF._readFDict = function(r4, t4, a7) {
@@ -68065,8 +68074,8 @@ function typrFactory() {
     }, e3.CFF.readSubrs = function(r4, t4, a7) {
       var n3 = e3._bin, o3 = [];
       t4 = e3.CFF.readIndex(r4, t4, o3);
-      var s3, i4 = o3.length;
-      s3 = i4 < 1240 ? 107 : i4 < 33900 ? 1131 : 32768, a7.Bias = s3, a7.Subrs = [];
+      var s3, i5 = o3.length;
+      s3 = i5 < 1240 ? 107 : i5 < 33900 ? 1131 : 32768, a7.Bias = s3, a7.Subrs = [];
       for (var h2 = 0; h2 < o3.length - 1; h2++) a7.Subrs.push(n3.readBytes(r4, t4 + o3[h2], o3[h2 + 1] - o3[h2]));
     }, e3.CFF.tableSE = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 0, 111, 112, 113, 114, 0, 115, 116, 117, 118, 119, 120, 121, 122, 0, 123, 0, 124, 125, 126, 127, 128, 129, 130, 131, 0, 132, 133, 0, 134, 135, 136, 137, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 138, 0, 139, 0, 0, 0, 0, 140, 141, 142, 143, 0, 0, 0, 0, 0, 144, 0, 0, 0, 145, 0, 0, 146, 147, 148, 149, 0, 0, 0, 0], e3.CFF.glyphByUnicode = function(r4, e4) {
       for (var t4 = 0; t4 < r4.charset.length; t4++) if (r4.charset[t4] == e4) return t4;
@@ -68079,11 +68088,11 @@ function typrFactory() {
       if (t4++, 0 != o3) throw "error: unknown encoding format: " + o3;
       var s3 = r4[t4];
       t4++;
-      for (var i4 = 0; i4 < s3; i4++) n3.push(r4[t4 + i4]);
+      for (var i5 = 0; i5 < s3; i5++) n3.push(r4[t4 + i5]);
       return n3;
     }, e3.CFF.readCharset = function(r4, t4, a7) {
       var n3 = e3._bin, o3 = [".notdef"], s3 = r4[t4];
-      if (t4++, 0 == s3) for (var i4 = 0; i4 < a7; i4++) {
+      if (t4++, 0 == s3) for (var i5 = 0; i5 < a7; i5++) {
         var h2 = n3.readUshort(r4, t4);
         t4 += 2, o3.push(h2);
       }
@@ -68094,37 +68103,37 @@ function typrFactory() {
           t4 += 2;
           var d3 = 0;
           1 == s3 ? (d3 = r4[t4], t4++) : (d3 = n3.readUshort(r4, t4), t4 += 2);
-          for (i4 = 0; i4 <= d3; i4++) o3.push(h2), h2++;
+          for (i5 = 0; i5 <= d3; i5++) o3.push(h2), h2++;
         }
       }
       return o3;
     }, e3.CFF.readIndex = function(r4, t4, a7) {
       var n3 = e3._bin, o3 = n3.readUshort(r4, t4) + 1, s3 = r4[t4 += 2];
-      if (t4++, 1 == s3) for (var i4 = 0; i4 < o3; i4++) a7.push(r4[t4 + i4]);
-      else if (2 == s3) for (i4 = 0; i4 < o3; i4++) a7.push(n3.readUshort(r4, t4 + 2 * i4));
-      else if (3 == s3) for (i4 = 0; i4 < o3; i4++) a7.push(16777215 & n3.readUint(r4, t4 + 3 * i4 - 1));
+      if (t4++, 1 == s3) for (var i5 = 0; i5 < o3; i5++) a7.push(r4[t4 + i5]);
+      else if (2 == s3) for (i5 = 0; i5 < o3; i5++) a7.push(n3.readUshort(r4, t4 + 2 * i5));
+      else if (3 == s3) for (i5 = 0; i5 < o3; i5++) a7.push(16777215 & n3.readUint(r4, t4 + 3 * i5 - 1));
       else if (1 != o3) throw "unsupported offset size: " + s3 + ", count: " + o3;
       return (t4 += o3 * s3) - 1;
     }, e3.CFF.getCharString = function(r4, t4, a7) {
       var n3 = e3._bin, o3 = r4[t4], s3 = r4[t4 + 1];
       r4[t4 + 2], r4[t4 + 3], r4[t4 + 4];
-      var i4 = 1, h2 = null, d3 = null;
-      o3 <= 20 && (h2 = o3, i4 = 1), 12 == o3 && (h2 = 100 * o3 + s3, i4 = 2), 21 <= o3 && o3 <= 27 && (h2 = o3, i4 = 1), 28 == o3 && (d3 = n3.readShort(r4, t4 + 1), i4 = 3), 29 <= o3 && o3 <= 31 && (h2 = o3, i4 = 1), 32 <= o3 && o3 <= 246 && (d3 = o3 - 139, i4 = 1), 247 <= o3 && o3 <= 250 && (d3 = 256 * (o3 - 247) + s3 + 108, i4 = 2), 251 <= o3 && o3 <= 254 && (d3 = 256 * -(o3 - 251) - s3 - 108, i4 = 2), 255 == o3 && (d3 = n3.readInt(r4, t4 + 1) / 65535, i4 = 5), a7.val = null != d3 ? d3 : "o" + h2, a7.size = i4;
+      var i5 = 1, h2 = null, d3 = null;
+      o3 <= 20 && (h2 = o3, i5 = 1), 12 == o3 && (h2 = 100 * o3 + s3, i5 = 2), 21 <= o3 && o3 <= 27 && (h2 = o3, i5 = 1), 28 == o3 && (d3 = n3.readShort(r4, t4 + 1), i5 = 3), 29 <= o3 && o3 <= 31 && (h2 = o3, i5 = 1), 32 <= o3 && o3 <= 246 && (d3 = o3 - 139, i5 = 1), 247 <= o3 && o3 <= 250 && (d3 = 256 * (o3 - 247) + s3 + 108, i5 = 2), 251 <= o3 && o3 <= 254 && (d3 = 256 * -(o3 - 251) - s3 - 108, i5 = 2), 255 == o3 && (d3 = n3.readInt(r4, t4 + 1) / 65535, i5 = 5), a7.val = null != d3 ? d3 : "o" + h2, a7.size = i5;
     }, e3.CFF.readCharString = function(r4, t4, a7) {
       for (var n3 = t4 + a7, o3 = e3._bin, s3 = []; t4 < n3; ) {
-        var i4 = r4[t4], h2 = r4[t4 + 1];
+        var i5 = r4[t4], h2 = r4[t4 + 1];
         r4[t4 + 2], r4[t4 + 3], r4[t4 + 4];
         var d3 = 1, f3 = null, u2 = null;
-        i4 <= 20 && (f3 = i4, d3 = 1), 12 == i4 && (f3 = 100 * i4 + h2, d3 = 2), 19 != i4 && 20 != i4 || (f3 = i4, d3 = 2), 21 <= i4 && i4 <= 27 && (f3 = i4, d3 = 1), 28 == i4 && (u2 = o3.readShort(r4, t4 + 1), d3 = 3), 29 <= i4 && i4 <= 31 && (f3 = i4, d3 = 1), 32 <= i4 && i4 <= 246 && (u2 = i4 - 139, d3 = 1), 247 <= i4 && i4 <= 250 && (u2 = 256 * (i4 - 247) + h2 + 108, d3 = 2), 251 <= i4 && i4 <= 254 && (u2 = 256 * -(i4 - 251) - h2 - 108, d3 = 2), 255 == i4 && (u2 = o3.readInt(r4, t4 + 1) / 65535, d3 = 5), s3.push(null != u2 ? u2 : "o" + f3), t4 += d3;
+        i5 <= 20 && (f3 = i5, d3 = 1), 12 == i5 && (f3 = 100 * i5 + h2, d3 = 2), 19 != i5 && 20 != i5 || (f3 = i5, d3 = 2), 21 <= i5 && i5 <= 27 && (f3 = i5, d3 = 1), 28 == i5 && (u2 = o3.readShort(r4, t4 + 1), d3 = 3), 29 <= i5 && i5 <= 31 && (f3 = i5, d3 = 1), 32 <= i5 && i5 <= 246 && (u2 = i5 - 139, d3 = 1), 247 <= i5 && i5 <= 250 && (u2 = 256 * (i5 - 247) + h2 + 108, d3 = 2), 251 <= i5 && i5 <= 254 && (u2 = 256 * -(i5 - 251) - h2 - 108, d3 = 2), 255 == i5 && (u2 = o3.readInt(r4, t4 + 1) / 65535, d3 = 5), s3.push(null != u2 ? u2 : "o" + f3), t4 += d3;
       }
       return s3;
     }, e3.CFF.readDict = function(r4, t4, a7) {
       for (var n3 = e3._bin, o3 = {}, s3 = []; t4 < a7; ) {
-        var i4 = r4[t4], h2 = r4[t4 + 1];
+        var i5 = r4[t4], h2 = r4[t4 + 1];
         r4[t4 + 2], r4[t4 + 3], r4[t4 + 4];
         var d3 = 1, f3 = null, u2 = null;
-        if (28 == i4 && (u2 = n3.readShort(r4, t4 + 1), d3 = 3), 29 == i4 && (u2 = n3.readInt(r4, t4 + 1), d3 = 5), 32 <= i4 && i4 <= 246 && (u2 = i4 - 139, d3 = 1), 247 <= i4 && i4 <= 250 && (u2 = 256 * (i4 - 247) + h2 + 108, d3 = 2), 251 <= i4 && i4 <= 254 && (u2 = 256 * -(i4 - 251) - h2 - 108, d3 = 2), 255 == i4) throw u2 = n3.readInt(r4, t4 + 1) / 65535, d3 = 5, "unknown number";
-        if (30 == i4) {
+        if (28 == i5 && (u2 = n3.readShort(r4, t4 + 1), d3 = 3), 29 == i5 && (u2 = n3.readInt(r4, t4 + 1), d3 = 5), 32 <= i5 && i5 <= 246 && (u2 = i5 - 139, d3 = 1), 247 <= i5 && i5 <= 250 && (u2 = 256 * (i5 - 247) + h2 + 108, d3 = 2), 251 <= i5 && i5 <= 254 && (u2 = 256 * -(i5 - 251) - h2 - 108, d3 = 2), 255 == i5) throw u2 = n3.readInt(r4, t4 + 1) / 65535, d3 = 5, "unknown number";
+        if (30 == i5) {
           var l3 = [];
           for (d3 = 1; ; ) {
             var v6 = r4[t4 + d3];
@@ -68135,8 +68144,8 @@ function typrFactory() {
           for (var U2 = "", g2 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, ".", "e", "e-", "reserved", "-", "endOfNumber"], S2 = 0; S2 < l3.length; S2++) U2 += g2[l3[S2]];
           u2 = parseFloat(U2);
         }
-        if (i4 <= 21) {
-          if (f3 = ["version", "Notice", "FullName", "FamilyName", "Weight", "FontBBox", "BlueValues", "OtherBlues", "FamilyBlues", "FamilyOtherBlues", "StdHW", "StdVW", "escape", "UniqueID", "XUID", "charset", "Encoding", "CharStrings", "Private", "Subrs", "defaultWidthX", "nominalWidthX"][i4], d3 = 1, 12 == i4) f3 = ["Copyright", "isFixedPitch", "ItalicAngle", "UnderlinePosition", "UnderlineThickness", "PaintType", "CharstringType", "FontMatrix", "StrokeWidth", "BlueScale", "BlueShift", "BlueFuzz", "StemSnapH", "StemSnapV", "ForceBold", 0, 0, "LanguageGroup", "ExpansionFactor", "initialRandomSeed", "SyntheticBase", "PostScript", "BaseFontName", "BaseFontBlend", 0, 0, 0, 0, 0, 0, "ROS", "CIDFontVersion", "CIDFontRevision", "CIDFontType", "CIDCount", "UIDBase", "FDArray", "FDSelect", "FontName"][h2], d3 = 2;
+        if (i5 <= 21) {
+          if (f3 = ["version", "Notice", "FullName", "FamilyName", "Weight", "FontBBox", "BlueValues", "OtherBlues", "FamilyBlues", "FamilyOtherBlues", "StdHW", "StdVW", "escape", "UniqueID", "XUID", "charset", "Encoding", "CharStrings", "Private", "Subrs", "defaultWidthX", "nominalWidthX"][i5], d3 = 1, 12 == i5) f3 = ["Copyright", "isFixedPitch", "ItalicAngle", "UnderlinePosition", "UnderlineThickness", "PaintType", "CharstringType", "FontMatrix", "StrokeWidth", "BlueScale", "BlueShift", "BlueFuzz", "StemSnapH", "StemSnapV", "ForceBold", 0, 0, "LanguageGroup", "ExpansionFactor", "initialRandomSeed", "SyntheticBase", "PostScript", "BaseFontName", "BaseFontBlend", 0, 0, 0, 0, 0, 0, "ROS", "CIDFontVersion", "CIDFontRevision", "CIDFontType", "CIDCount", "UIDBase", "FDArray", "FDSelect", "FontName"][h2], d3 = 2;
         }
         null != f3 ? (o3[f3] = 1 == s3.length ? s3[0] : s3, s3 = []) : s3.push(u2), t4 += d3;
       }
@@ -68147,7 +68156,7 @@ function typrFactory() {
       n3.readUshort(r4, t4), t4 += 2;
       var s3 = n3.readUshort(r4, t4);
       t4 += 2;
-      var i4 = [];
+      var i5 = [];
       o3.tables = [];
       for (var h2 = 0; h2 < s3; h2++) {
         var d3 = n3.readUshort(r4, t4);
@@ -68156,10 +68165,10 @@ function typrFactory() {
         t4 += 2;
         var u2 = n3.readUint(r4, t4);
         t4 += 4;
-        var l3 = "p" + d3 + "e" + f3, v6 = i4.indexOf(u2);
+        var l3 = "p" + d3 + "e" + f3, v6 = i5.indexOf(u2);
         if (-1 == v6) {
           var c5;
-          v6 = o3.tables.length, i4.push(u2);
+          v6 = o3.tables.length, i5.push(u2);
           var p3 = n3.readUshort(r4, u2);
           0 == p3 ? c5 = e3.cmap.parse0(r4, u2) : 4 == p3 ? c5 = e3.cmap.parse4(r4, u2) : 6 == p3 ? c5 = e3.cmap.parse6(r4, u2) : 12 == p3 ? c5 = e3.cmap.parse12(r4, u2) : console.debug("unknown format: " + p3, d3, f3, u2), o3.tables.push(c5);
         }
@@ -68179,9 +68188,9 @@ function typrFactory() {
       o3.format = a7.readUshort(r4, t4), t4 += 2;
       var s3 = a7.readUshort(r4, t4);
       t4 += 2, a7.readUshort(r4, t4), t4 += 2;
-      var i4 = a7.readUshort(r4, t4);
+      var i5 = a7.readUshort(r4, t4);
       t4 += 2;
-      var h2 = i4 / 2;
+      var h2 = i5 / 2;
       o3.searchRange = a7.readUshort(r4, t4), t4 += 2, o3.entrySelector = a7.readUshort(r4, t4), t4 += 2, o3.rangeShift = a7.readUshort(r4, t4), t4 += 2, o3.endCount = a7.readUshorts(r4, t4, h2), t4 += 2 * h2, t4 += 2, o3.startCount = a7.readUshorts(r4, t4, h2), t4 += 2 * h2, o3.idDelta = [];
       for (var d3 = 0; d3 < h2; d3++) o3.idDelta.push(a7.readShort(r4, t4)), t4 += 2;
       for (o3.idRangeOffset = a7.readUshorts(r4, t4, h2), t4 += 2 * h2, o3.glyphIdArray = []; t4 < n3 + s3; ) o3.glyphIdArray.push(a7.readUshort(r4, t4)), t4 += 2;
@@ -68199,7 +68208,7 @@ function typrFactory() {
       var o3 = a7.readUint(r4, t4);
       t4 += 4, n3.groups = [];
       for (var s3 = 0; s3 < o3; s3++) {
-        var i4 = t4 + 12 * s3, h2 = a7.readUint(r4, i4 + 0), d3 = a7.readUint(r4, i4 + 4), f3 = a7.readUint(r4, i4 + 8);
+        var i5 = t4 + 12 * s3, h2 = a7.readUint(r4, i5 + 0), d3 = a7.readUint(r4, i5 + 4), f3 = a7.readUint(r4, i5 + 8);
         n3.groups.push([h2, d3, f3]);
       }
       return n3;
@@ -68213,32 +68222,32 @@ function typrFactory() {
       if (s3.noc = a7.readShort(n3, o3), o3 += 2, s3.xMin = a7.readShort(n3, o3), o3 += 2, s3.yMin = a7.readShort(n3, o3), o3 += 2, s3.xMax = a7.readShort(n3, o3), o3 += 2, s3.yMax = a7.readShort(n3, o3), o3 += 2, s3.xMin >= s3.xMax || s3.yMin >= s3.yMax) return null;
       if (s3.noc > 0) {
         s3.endPts = [];
-        for (var i4 = 0; i4 < s3.noc; i4++) s3.endPts.push(a7.readUshort(n3, o3)), o3 += 2;
+        for (var i5 = 0; i5 < s3.noc; i5++) s3.endPts.push(a7.readUshort(n3, o3)), o3 += 2;
         var h2 = a7.readUshort(n3, o3);
         if (o3 += 2, n3.length - o3 < h2) return null;
         s3.instructions = a7.readBytes(n3, o3, h2), o3 += h2;
         var d3 = s3.endPts[s3.noc - 1] + 1;
         s3.flags = [];
-        for (i4 = 0; i4 < d3; i4++) {
+        for (i5 = 0; i5 < d3; i5++) {
           var f3 = n3[o3];
           if (o3++, s3.flags.push(f3), 0 != (8 & f3)) {
             var u2 = n3[o3];
             o3++;
-            for (var l3 = 0; l3 < u2; l3++) s3.flags.push(f3), i4++;
+            for (var l3 = 0; l3 < u2; l3++) s3.flags.push(f3), i5++;
           }
         }
         s3.xs = [];
-        for (i4 = 0; i4 < d3; i4++) {
-          var v6 = 0 != (2 & s3.flags[i4]), c5 = 0 != (16 & s3.flags[i4]);
+        for (i5 = 0; i5 < d3; i5++) {
+          var v6 = 0 != (2 & s3.flags[i5]), c5 = 0 != (16 & s3.flags[i5]);
           v6 ? (s3.xs.push(c5 ? n3[o3] : -n3[o3]), o3++) : c5 ? s3.xs.push(0) : (s3.xs.push(a7.readShort(n3, o3)), o3 += 2);
         }
         s3.ys = [];
-        for (i4 = 0; i4 < d3; i4++) {
-          v6 = 0 != (4 & s3.flags[i4]), c5 = 0 != (32 & s3.flags[i4]);
+        for (i5 = 0; i5 < d3; i5++) {
+          v6 = 0 != (4 & s3.flags[i5]), c5 = 0 != (32 & s3.flags[i5]);
           v6 ? (s3.ys.push(c5 ? n3[o3] : -n3[o3]), o3++) : c5 ? s3.ys.push(0) : (s3.ys.push(a7.readShort(n3, o3)), o3 += 2);
         }
         var p3 = 0, U2 = 0;
-        for (i4 = 0; i4 < d3; i4++) p3 += s3.xs[i4], U2 += s3.ys[i4], s3.xs[i4] = p3, s3.ys[i4] = U2;
+        for (i5 = 0; i5 < d3; i5++) p3 += s3.xs[i5], U2 += s3.ys[i5], s3.xs[i5] = p3, s3.ys[i5] = U2;
       } else {
         var g2;
         s3.parts = [];
@@ -68261,7 +68270,7 @@ function typrFactory() {
         if (256 & g2) {
           var y2 = a7.readUshort(n3, o3);
           o3 += 2, s3.instr = [];
-          for (i4 = 0; i4 < y2; i4++) s3.instr.push(n3[o3]), o3++;
+          for (i5 = 0; i5 < y2; i5++) s3.instr.push(n3[o3]), o3++;
         }
       }
       return s3;
@@ -68273,22 +68282,22 @@ function typrFactory() {
     }, e3.GPOS = {}, e3.GPOS.parse = function(r4, t4, a7, n3) {
       return e3._lctf.parse(r4, t4, a7, n3, e3.GPOS.subt);
     }, e3.GPOS.subt = function(r4, t4, a7, n3) {
-      var o3 = e3._bin, s3 = a7, i4 = {};
-      if (i4.fmt = o3.readUshort(r4, a7), a7 += 2, 1 == t4 || 2 == t4 || 3 == t4 || 7 == t4 || 8 == t4 && i4.fmt <= 2) {
+      var o3 = e3._bin, s3 = a7, i5 = {};
+      if (i5.fmt = o3.readUshort(r4, a7), a7 += 2, 1 == t4 || 2 == t4 || 3 == t4 || 7 == t4 || 8 == t4 && i5.fmt <= 2) {
         var h2 = o3.readUshort(r4, a7);
-        a7 += 2, i4.coverage = e3._lctf.readCoverage(r4, h2 + s3);
+        a7 += 2, i5.coverage = e3._lctf.readCoverage(r4, h2 + s3);
       }
-      if (1 == t4 && 1 == i4.fmt) {
+      if (1 == t4 && 1 == i5.fmt) {
         var d3 = o3.readUshort(r4, a7);
-        a7 += 2, 0 != d3 && (i4.pos = e3.GPOS.readValueRecord(r4, a7, d3));
-      } else if (2 == t4 && i4.fmt >= 1 && i4.fmt <= 2) {
+        a7 += 2, 0 != d3 && (i5.pos = e3.GPOS.readValueRecord(r4, a7, d3));
+      } else if (2 == t4 && i5.fmt >= 1 && i5.fmt <= 2) {
         d3 = o3.readUshort(r4, a7);
         a7 += 2;
         var f3 = o3.readUshort(r4, a7);
         a7 += 2;
         var u2 = e3._lctf.numOfOnes(d3), l3 = e3._lctf.numOfOnes(f3);
-        if (1 == i4.fmt) {
-          i4.pairsets = [];
+        if (1 == i5.fmt) {
+          i5.pairsets = [];
           var v6 = o3.readUshort(r4, a7);
           a7 += 2;
           for (var c5 = 0; c5 < v6; c5++) {
@@ -68298,12 +68307,12 @@ function typrFactory() {
             p3 += 2;
             for (var g2 = [], S2 = 0; S2 < U2; S2++) {
               var m2 = o3.readUshort(r4, p3);
-              p3 += 2, 0 != d3 && (P2 = e3.GPOS.readValueRecord(r4, p3, d3), p3 += 2 * u2), 0 != f3 && (x2 = e3.GPOS.readValueRecord(r4, p3, f3), p3 += 2 * l3), g2.push({ gid2: m2, val1: P2, val2: x2 });
+              p3 += 2, 0 != d3 && (P2 = e3.GPOS.readValueRecord(r4, p3, d3), p3 += 2 * u2), 0 != f3 && (x3 = e3.GPOS.readValueRecord(r4, p3, f3), p3 += 2 * l3), g2.push({ gid2: m2, val1: P2, val2: x3 });
             }
-            i4.pairsets.push(g2);
+            i5.pairsets.push(g2);
           }
         }
-        if (2 == i4.fmt) {
+        if (2 == i5.fmt) {
           var b5 = o3.readUshort(r4, a7);
           a7 += 2;
           var y2 = o3.readUshort(r4, a7);
@@ -68311,20 +68320,20 @@ function typrFactory() {
           var F4 = o3.readUshort(r4, a7);
           a7 += 2;
           var C2 = o3.readUshort(r4, a7);
-          a7 += 2, i4.classDef1 = e3._lctf.readClassDef(r4, s3 + b5), i4.classDef2 = e3._lctf.readClassDef(r4, s3 + y2), i4.matrix = [];
+          a7 += 2, i5.classDef1 = e3._lctf.readClassDef(r4, s3 + b5), i5.classDef2 = e3._lctf.readClassDef(r4, s3 + y2), i5.matrix = [];
           for (c5 = 0; c5 < F4; c5++) {
             var _2 = [];
             for (S2 = 0; S2 < C2; S2++) {
-              var P2 = null, x2 = null;
-              0 != d3 && (P2 = e3.GPOS.readValueRecord(r4, a7, d3), a7 += 2 * u2), 0 != f3 && (x2 = e3.GPOS.readValueRecord(r4, a7, f3), a7 += 2 * l3), _2.push({ val1: P2, val2: x2 });
+              var P2 = null, x3 = null;
+              0 != d3 && (P2 = e3.GPOS.readValueRecord(r4, a7, d3), a7 += 2 * u2), 0 != f3 && (x3 = e3.GPOS.readValueRecord(r4, a7, f3), a7 += 2 * l3), _2.push({ val1: P2, val2: x3 });
             }
-            i4.matrix.push(_2);
+            i5.matrix.push(_2);
           }
         }
-      } else if (4 == t4 && 1 == i4.fmt) i4.markCoverage = e3._lctf.readCoverage(r4, o3.readUshort(r4, a7) + s3), i4.baseCoverage = e3._lctf.readCoverage(r4, o3.readUshort(r4, a7 + 2) + s3), i4.markClassCount = o3.readUshort(r4, a7 + 4), i4.markArray = e3.GPOS.readMarkArray(r4, o3.readUshort(r4, a7 + 6) + s3), i4.baseArray = e3.GPOS.readBaseArray(r4, o3.readUshort(r4, a7 + 8) + s3, i4.markClassCount);
-      else if (6 == t4 && 1 == i4.fmt) i4.mark1Coverage = e3._lctf.readCoverage(r4, o3.readUshort(r4, a7) + s3), i4.mark2Coverage = e3._lctf.readCoverage(r4, o3.readUshort(r4, a7 + 2) + s3), i4.markClassCount = o3.readUshort(r4, a7 + 4), i4.mark1Array = e3.GPOS.readMarkArray(r4, o3.readUshort(r4, a7 + 6) + s3), i4.mark2Array = e3.GPOS.readBaseArray(r4, o3.readUshort(r4, a7 + 8) + s3, i4.markClassCount);
+      } else if (4 == t4 && 1 == i5.fmt) i5.markCoverage = e3._lctf.readCoverage(r4, o3.readUshort(r4, a7) + s3), i5.baseCoverage = e3._lctf.readCoverage(r4, o3.readUshort(r4, a7 + 2) + s3), i5.markClassCount = o3.readUshort(r4, a7 + 4), i5.markArray = e3.GPOS.readMarkArray(r4, o3.readUshort(r4, a7 + 6) + s3), i5.baseArray = e3.GPOS.readBaseArray(r4, o3.readUshort(r4, a7 + 8) + s3, i5.markClassCount);
+      else if (6 == t4 && 1 == i5.fmt) i5.mark1Coverage = e3._lctf.readCoverage(r4, o3.readUshort(r4, a7) + s3), i5.mark2Coverage = e3._lctf.readCoverage(r4, o3.readUshort(r4, a7 + 2) + s3), i5.markClassCount = o3.readUshort(r4, a7 + 4), i5.mark1Array = e3.GPOS.readMarkArray(r4, o3.readUshort(r4, a7 + 6) + s3), i5.mark2Array = e3.GPOS.readBaseArray(r4, o3.readUshort(r4, a7 + 8) + s3, i5.markClassCount);
       else {
-        if (9 == t4 && 1 == i4.fmt) {
+        if (9 == t4 && 1 == i5.fmt) {
           var I2 = o3.readUshort(r4, a7);
           a7 += 2;
           var w2 = o3.readUint(r4, a7);
@@ -68332,16 +68341,16 @@ function typrFactory() {
           else if (n3.ltype != I2) throw "invalid extension substitution";
           return e3.GPOS.subt(r4, n3.ltype, s3 + w2);
         }
-        console.debug("unsupported GPOS table LookupType", t4, "format", i4.fmt);
+        console.debug("unsupported GPOS table LookupType", t4, "format", i5.fmt);
       }
-      return i4;
+      return i5;
     }, e3.GPOS.readValueRecord = function(r4, t4, a7) {
       var n3 = e3._bin, o3 = [];
       return o3.push(1 & a7 ? n3.readShort(r4, t4) : 0), t4 += 1 & a7 ? 2 : 0, o3.push(2 & a7 ? n3.readShort(r4, t4) : 0), t4 += 2 & a7 ? 2 : 0, o3.push(4 & a7 ? n3.readShort(r4, t4) : 0), t4 += 4 & a7 ? 2 : 0, o3.push(8 & a7 ? n3.readShort(r4, t4) : 0), t4 += 8 & a7 ? 2 : 0, o3;
     }, e3.GPOS.readBaseArray = function(r4, t4, a7) {
-      var n3 = e3._bin, o3 = [], s3 = t4, i4 = n3.readUshort(r4, t4);
+      var n3 = e3._bin, o3 = [], s3 = t4, i5 = n3.readUshort(r4, t4);
       t4 += 2;
-      for (var h2 = 0; h2 < i4; h2++) {
+      for (var h2 = 0; h2 < i5; h2++) {
         for (var d3 = [], f3 = 0; f3 < a7; f3++) d3.push(e3.GPOS.readAnchorRecord(r4, s3 + n3.readUshort(r4, t4))), t4 += 2;
         o3.push(d3);
       }
@@ -68349,7 +68358,7 @@ function typrFactory() {
     }, e3.GPOS.readMarkArray = function(r4, t4) {
       var a7 = e3._bin, n3 = [], o3 = t4, s3 = a7.readUshort(r4, t4);
       t4 += 2;
-      for (var i4 = 0; i4 < s3; i4++) {
+      for (var i5 = 0; i5 < s3; i5++) {
         var h2 = e3.GPOS.readAnchorRecord(r4, a7.readUshort(r4, t4 + 2) + o3);
         h2.markClass = a7.readUshort(r4, t4), n3.push(h2), t4 += 4;
       }
@@ -68360,59 +68369,59 @@ function typrFactory() {
     }, e3.GSUB = {}, e3.GSUB.parse = function(r4, t4, a7, n3) {
       return e3._lctf.parse(r4, t4, a7, n3, e3.GSUB.subt);
     }, e3.GSUB.subt = function(r4, t4, a7, n3) {
-      var o3 = e3._bin, s3 = a7, i4 = {};
-      if (i4.fmt = o3.readUshort(r4, a7), a7 += 2, 1 != t4 && 2 != t4 && 4 != t4 && 5 != t4 && 6 != t4) return null;
-      if (1 == t4 || 2 == t4 || 4 == t4 || 5 == t4 && i4.fmt <= 2 || 6 == t4 && i4.fmt <= 2) {
+      var o3 = e3._bin, s3 = a7, i5 = {};
+      if (i5.fmt = o3.readUshort(r4, a7), a7 += 2, 1 != t4 && 2 != t4 && 4 != t4 && 5 != t4 && 6 != t4) return null;
+      if (1 == t4 || 2 == t4 || 4 == t4 || 5 == t4 && i5.fmt <= 2 || 6 == t4 && i5.fmt <= 2) {
         var h2 = o3.readUshort(r4, a7);
-        a7 += 2, i4.coverage = e3._lctf.readCoverage(r4, s3 + h2);
+        a7 += 2, i5.coverage = e3._lctf.readCoverage(r4, s3 + h2);
       }
-      if (1 == t4 && i4.fmt >= 1 && i4.fmt <= 2) {
-        if (1 == i4.fmt) i4.delta = o3.readShort(r4, a7), a7 += 2;
-        else if (2 == i4.fmt) {
+      if (1 == t4 && i5.fmt >= 1 && i5.fmt <= 2) {
+        if (1 == i5.fmt) i5.delta = o3.readShort(r4, a7), a7 += 2;
+        else if (2 == i5.fmt) {
           var d3 = o3.readUshort(r4, a7);
-          a7 += 2, i4.newg = o3.readUshorts(r4, a7, d3), a7 += 2 * i4.newg.length;
+          a7 += 2, i5.newg = o3.readUshorts(r4, a7, d3), a7 += 2 * i5.newg.length;
         }
-      } else if (2 == t4 && 1 == i4.fmt) {
+      } else if (2 == t4 && 1 == i5.fmt) {
         d3 = o3.readUshort(r4, a7);
-        a7 += 2, i4.seqs = [];
+        a7 += 2, i5.seqs = [];
         for (var f3 = 0; f3 < d3; f3++) {
           var u2 = o3.readUshort(r4, a7) + s3;
           a7 += 2;
           var l3 = o3.readUshort(r4, u2);
-          i4.seqs.push(o3.readUshorts(r4, u2 + 2, l3));
+          i5.seqs.push(o3.readUshorts(r4, u2 + 2, l3));
         }
       } else if (4 == t4) {
-        i4.vals = [];
+        i5.vals = [];
         d3 = o3.readUshort(r4, a7);
         a7 += 2;
         for (f3 = 0; f3 < d3; f3++) {
           var v6 = o3.readUshort(r4, a7);
-          a7 += 2, i4.vals.push(e3.GSUB.readLigatureSet(r4, s3 + v6));
+          a7 += 2, i5.vals.push(e3.GSUB.readLigatureSet(r4, s3 + v6));
         }
-      } else if (5 == t4 && 2 == i4.fmt) {
-        if (2 == i4.fmt) {
+      } else if (5 == t4 && 2 == i5.fmt) {
+        if (2 == i5.fmt) {
           var c5 = o3.readUshort(r4, a7);
-          a7 += 2, i4.cDef = e3._lctf.readClassDef(r4, s3 + c5), i4.scset = [];
+          a7 += 2, i5.cDef = e3._lctf.readClassDef(r4, s3 + c5), i5.scset = [];
           var p3 = o3.readUshort(r4, a7);
           a7 += 2;
           for (f3 = 0; f3 < p3; f3++) {
             var U2 = o3.readUshort(r4, a7);
-            a7 += 2, i4.scset.push(0 == U2 ? null : e3.GSUB.readSubClassSet(r4, s3 + U2));
+            a7 += 2, i5.scset.push(0 == U2 ? null : e3.GSUB.readSubClassSet(r4, s3 + U2));
           }
         }
-      } else if (6 == t4 && 3 == i4.fmt) {
-        if (3 == i4.fmt) {
+      } else if (6 == t4 && 3 == i5.fmt) {
+        if (3 == i5.fmt) {
           for (f3 = 0; f3 < 3; f3++) {
             d3 = o3.readUshort(r4, a7);
             a7 += 2;
             for (var g2 = [], S2 = 0; S2 < d3; S2++) g2.push(e3._lctf.readCoverage(r4, s3 + o3.readUshort(r4, a7 + 2 * S2)));
-            a7 += 2 * d3, 0 == f3 && (i4.backCvg = g2), 1 == f3 && (i4.inptCvg = g2), 2 == f3 && (i4.ahedCvg = g2);
+            a7 += 2 * d3, 0 == f3 && (i5.backCvg = g2), 1 == f3 && (i5.inptCvg = g2), 2 == f3 && (i5.ahedCvg = g2);
           }
           d3 = o3.readUshort(r4, a7);
-          a7 += 2, i4.lookupRec = e3.GSUB.readSubstLookupRecords(r4, a7, d3);
+          a7 += 2, i5.lookupRec = e3.GSUB.readSubstLookupRecords(r4, a7, d3);
         }
       } else {
-        if (7 == t4 && 1 == i4.fmt) {
+        if (7 == t4 && 1 == i5.fmt) {
           var m2 = o3.readUshort(r4, a7);
           a7 += 2;
           var b5 = o3.readUint(r4, a7);
@@ -68420,13 +68429,13 @@ function typrFactory() {
           else if (n3.ltype != m2) throw "invalid extension substitution";
           return e3.GSUB.subt(r4, n3.ltype, s3 + b5);
         }
-        console.debug("unsupported GSUB table LookupType", t4, "format", i4.fmt);
+        console.debug("unsupported GSUB table LookupType", t4, "format", i5.fmt);
       }
-      return i4;
+      return i5;
     }, e3.GSUB.readSubClassSet = function(r4, t4) {
       var a7 = e3._bin.readUshort, n3 = t4, o3 = [], s3 = a7(r4, t4);
       t4 += 2;
-      for (var i4 = 0; i4 < s3; i4++) {
+      for (var i5 = 0; i5 < s3; i5++) {
         var h2 = a7(r4, t4);
         t4 += 2, o3.push(e3.GSUB.readSubClassRule(r4, n3 + h2));
       }
@@ -68434,7 +68443,7 @@ function typrFactory() {
     }, e3.GSUB.readSubClassRule = function(r4, t4) {
       var a7 = e3._bin.readUshort, n3 = {}, o3 = a7(r4, t4), s3 = a7(r4, t4 += 2);
       t4 += 2, n3.input = [];
-      for (var i4 = 0; i4 < o3 - 1; i4++) n3.input.push(a7(r4, t4)), t4 += 2;
+      for (var i5 = 0; i5 < o3 - 1; i5++) n3.input.push(a7(r4, t4)), t4 += 2;
       return n3.substLookupRecords = e3.GSUB.readSubstLookupRecords(r4, t4, s3), n3;
     }, e3.GSUB.readSubstLookupRecords = function(r4, t4, a7) {
       for (var n3 = e3._bin.readUshort, o3 = [], s3 = 0; s3 < a7; s3++) o3.push(n3(r4, t4), n3(r4, t4 + 2)), t4 += 4;
@@ -68442,22 +68451,22 @@ function typrFactory() {
     }, e3.GSUB.readChainSubClassSet = function(r4, t4) {
       var a7 = e3._bin, n3 = t4, o3 = [], s3 = a7.readUshort(r4, t4);
       t4 += 2;
-      for (var i4 = 0; i4 < s3; i4++) {
+      for (var i5 = 0; i5 < s3; i5++) {
         var h2 = a7.readUshort(r4, t4);
         t4 += 2, o3.push(e3.GSUB.readChainSubClassRule(r4, n3 + h2));
       }
       return o3;
     }, e3.GSUB.readChainSubClassRule = function(r4, t4) {
       for (var a7 = e3._bin, n3 = {}, o3 = ["backtrack", "input", "lookahead"], s3 = 0; s3 < o3.length; s3++) {
-        var i4 = a7.readUshort(r4, t4);
-        t4 += 2, 1 == s3 && i4--, n3[o3[s3]] = a7.readUshorts(r4, t4, i4), t4 += 2 * n3[o3[s3]].length;
+        var i5 = a7.readUshort(r4, t4);
+        t4 += 2, 1 == s3 && i5--, n3[o3[s3]] = a7.readUshorts(r4, t4, i5), t4 += 2 * n3[o3[s3]].length;
       }
-      i4 = a7.readUshort(r4, t4);
-      return t4 += 2, n3.subst = a7.readUshorts(r4, t4, 2 * i4), t4 += 2 * n3.subst.length, n3;
+      i5 = a7.readUshort(r4, t4);
+      return t4 += 2, n3.subst = a7.readUshorts(r4, t4, 2 * i5), t4 += 2 * n3.subst.length, n3;
     }, e3.GSUB.readLigatureSet = function(r4, t4) {
       var a7 = e3._bin, n3 = t4, o3 = [], s3 = a7.readUshort(r4, t4);
       t4 += 2;
-      for (var i4 = 0; i4 < s3; i4++) {
+      for (var i5 = 0; i5 < s3; i5++) {
         var h2 = a7.readUshort(r4, t4);
         t4 += 2, o3.push(e3.GSUB.readLigature(r4, n3 + h2));
       }
@@ -68476,14 +68485,14 @@ function typrFactory() {
       var n3 = e3._bin, o3 = {};
       return n3.readFixed(r4, t4), t4 += 4, o3.ascender = n3.readShort(r4, t4), t4 += 2, o3.descender = n3.readShort(r4, t4), t4 += 2, o3.lineGap = n3.readShort(r4, t4), t4 += 2, o3.advanceWidthMax = n3.readUshort(r4, t4), t4 += 2, o3.minLeftSideBearing = n3.readShort(r4, t4), t4 += 2, o3.minRightSideBearing = n3.readShort(r4, t4), t4 += 2, o3.xMaxExtent = n3.readShort(r4, t4), t4 += 2, o3.caretSlopeRise = n3.readShort(r4, t4), t4 += 2, o3.caretSlopeRun = n3.readShort(r4, t4), t4 += 2, o3.caretOffset = n3.readShort(r4, t4), t4 += 2, t4 += 8, o3.metricDataFormat = n3.readShort(r4, t4), t4 += 2, o3.numberOfHMetrics = n3.readUshort(r4, t4), t4 += 2, o3;
     }, e3.hmtx = {}, e3.hmtx.parse = function(r4, t4, a7, n3) {
-      for (var o3 = e3._bin, s3 = { aWidth: [], lsBearing: [] }, i4 = 0, h2 = 0, d3 = 0; d3 < n3.maxp.numGlyphs; d3++) d3 < n3.hhea.numberOfHMetrics && (i4 = o3.readUshort(r4, t4), t4 += 2, h2 = o3.readShort(r4, t4), t4 += 2), s3.aWidth.push(i4), s3.lsBearing.push(h2);
+      for (var o3 = e3._bin, s3 = { aWidth: [], lsBearing: [] }, i5 = 0, h2 = 0, d3 = 0; d3 < n3.maxp.numGlyphs; d3++) d3 < n3.hhea.numberOfHMetrics && (i5 = o3.readUshort(r4, t4), t4 += 2, h2 = o3.readShort(r4, t4), t4 += 2), s3.aWidth.push(i5), s3.lsBearing.push(h2);
       return s3;
     }, e3.kern = {}, e3.kern.parse = function(r4, t4, a7, n3) {
       var o3 = e3._bin, s3 = o3.readUshort(r4, t4);
       if (t4 += 2, 1 == s3) return e3.kern.parseV1(r4, t4 - 2, a7, n3);
-      var i4 = o3.readUshort(r4, t4);
+      var i5 = o3.readUshort(r4, t4);
       t4 += 2;
-      for (var h2 = { glyph1: [], rval: [] }, d3 = 0; d3 < i4; d3++) {
+      for (var h2 = { glyph1: [], rval: [] }, d3 = 0; d3 < i5; d3++) {
         t4 += 2;
         a7 = o3.readUshort(r4, t4);
         t4 += 2;
@@ -68499,19 +68508,19 @@ function typrFactory() {
       o3.readFixed(r4, t4), t4 += 4;
       var s3 = o3.readUint(r4, t4);
       t4 += 4;
-      for (var i4 = { glyph1: [], rval: [] }, h2 = 0; h2 < s3; h2++) {
+      for (var i5 = { glyph1: [], rval: [] }, h2 = 0; h2 < s3; h2++) {
         o3.readUint(r4, t4), t4 += 4;
         var d3 = o3.readUshort(r4, t4);
         t4 += 2, o3.readUshort(r4, t4), t4 += 2;
         var f3 = d3 >>> 8;
         if (0 != (f3 &= 15)) throw "unknown kern table format: " + f3;
-        t4 = e3.kern.readFormat0(r4, t4, i4);
+        t4 = e3.kern.readFormat0(r4, t4, i5);
       }
-      return i4;
+      return i5;
     }, e3.kern.readFormat0 = function(r4, t4, a7) {
       var n3 = e3._bin, o3 = -1, s3 = n3.readUshort(r4, t4);
       t4 += 2, n3.readUshort(r4, t4), t4 += 2, n3.readUshort(r4, t4), t4 += 2, n3.readUshort(r4, t4), t4 += 2;
-      for (var i4 = 0; i4 < s3; i4++) {
+      for (var i5 = 0; i5 < s3; i5++) {
         var h2 = n3.readUshort(r4, t4);
         t4 += 2;
         var d3 = n3.readUshort(r4, t4);
@@ -68523,9 +68532,9 @@ function typrFactory() {
       }
       return t4;
     }, e3.loca = {}, e3.loca.parse = function(r4, t4, a7, n3) {
-      var o3 = e3._bin, s3 = [], i4 = n3.head.indexToLocFormat, h2 = n3.maxp.numGlyphs + 1;
-      if (0 == i4) for (var d3 = 0; d3 < h2; d3++) s3.push(o3.readUshort(r4, t4 + (d3 << 1)) << 1);
-      if (1 == i4) for (d3 = 0; d3 < h2; d3++) s3.push(o3.readUint(r4, t4 + (d3 << 2)));
+      var o3 = e3._bin, s3 = [], i5 = n3.head.indexToLocFormat, h2 = n3.maxp.numGlyphs + 1;
+      if (0 == i5) for (var d3 = 0; d3 < h2; d3++) s3.push(o3.readUshort(r4, t4 + (d3 << 1)) << 1);
+      if (1 == i5) for (d3 = 0; d3 < h2; d3++) s3.push(o3.readUint(r4, t4 + (d3 << 2)));
       return s3;
     }, e3.maxp = {}, e3.maxp.parse = function(r4, t4, a7) {
       var n3 = e3._bin, o3 = {}, s3 = n3.readUint(r4, t4);
@@ -68535,7 +68544,7 @@ function typrFactory() {
       n3.readUshort(r4, t4), t4 += 2;
       var s3 = n3.readUshort(r4, t4);
       t4 += 2, n3.readUshort(r4, t4);
-      for (var i4, h2 = ["copyright", "fontFamily", "fontSubfamily", "ID", "fullName", "version", "postScriptName", "trademark", "manufacturer", "designer", "description", "urlVendor", "urlDesigner", "licence", "licenceURL", "---", "typoFamilyName", "typoSubfamilyName", "compatibleFull", "sampleText", "postScriptCID", "wwsFamilyName", "wwsSubfamilyName", "lightPalette", "darkPalette"], d3 = t4 += 2, f3 = 0; f3 < s3; f3++) {
+      for (var i5, h2 = ["copyright", "fontFamily", "fontSubfamily", "ID", "fullName", "version", "postScriptName", "trademark", "manufacturer", "designer", "description", "urlVendor", "urlDesigner", "licence", "licenceURL", "---", "typoFamilyName", "typoSubfamilyName", "compatibleFull", "sampleText", "postScriptCID", "wwsFamilyName", "wwsSubfamilyName", "lightPalette", "darkPalette"], d3 = t4 += 2, f3 = 0; f3 < s3; f3++) {
         var u2 = n3.readUshort(r4, t4);
         t4 += 2;
         var l3 = n3.readUshort(r4, t4);
@@ -68566,10 +68575,10 @@ function typrFactory() {
       for (var y2 in o3) if (null != o3[y2].postScriptName && 3084 == o3[y2]._lang) return o3[y2];
       for (var y2 in o3) if (null != o3[y2].postScriptName) return o3[y2];
       for (var y2 in o3) {
-        i4 = y2;
+        i5 = y2;
         break;
       }
-      return console.debug("returning name table with languageID " + o3[i4]._lang), o3[i4];
+      return console.debug("returning name table with languageID " + o3[i5]._lang), o3[i5];
     }, e3["OS/2"] = {}, e3["OS/2"].parse = function(r4, t4, a7) {
       var n3 = e3._bin.readUshort(r4, t4);
       t4 += 2;
@@ -68614,8 +68623,8 @@ function typrFactory() {
       if (12 == n3.format) {
         if (e4 > n3.groups[n3.groups.length - 1][1]) return 0;
         for (s3 = 0; s3 < n3.groups.length; s3++) {
-          var i4 = n3.groups[s3];
-          if (i4[0] <= e4 && e4 <= i4[1]) return i4[2] + (e4 - i4[0]);
+          var i5 = n3.groups[s3];
+          if (i5[0] <= e4 && e4 <= i5[1]) return i5[2] + (e4 - i5[0]);
         }
         return 0;
       }
@@ -68627,12 +68636,12 @@ function typrFactory() {
         return null == n3 ? a7 : ("string" == typeof n3 && (n3 = e3.SVG.toPath(n3), r4.SVG.entries[t4] = n3), n3);
       }
       if (r4.CFF) {
-        var o3 = { x: 0, y: 0, stack: [], nStems: 0, haveWidth: false, width: r4.CFF.Private ? r4.CFF.Private.defaultWidthX : 0, open: false }, s3 = r4.CFF, i4 = r4.CFF.Private;
+        var o3 = { x: 0, y: 0, stack: [], nStems: 0, haveWidth: false, width: r4.CFF.Private ? r4.CFF.Private.defaultWidthX : 0, open: false }, s3 = r4.CFF, i5 = r4.CFF.Private;
         if (s3.ROS) {
           for (var h2 = 0; s3.FDSelect[h2 + 2] <= t4; ) h2 += 2;
-          i4 = s3.FDArray[s3.FDSelect[h2 + 1]].Private;
+          i5 = s3.FDArray[s3.FDSelect[h2 + 1]].Private;
         }
-        e3.U._drawCFF(r4.CFF.CharStrings[t4], o3, s3, i4, a7);
+        e3.U._drawCFF(r4.CFF.CharStrings[t4], o3, s3, i5, a7);
       } else r4.glyf && e3.U._drawGlyf(t4, r4, a7);
       return a7;
     }, e3.U._drawGlyf = function(r4, t4, a7) {
@@ -68641,14 +68650,14 @@ function typrFactory() {
     }, e3.U._simpleGlyph = function(r4, t4) {
       for (var a7 = 0; a7 < r4.noc; a7++) {
         for (var n3 = 0 == a7 ? 0 : r4.endPts[a7 - 1] + 1, o3 = r4.endPts[a7], s3 = n3; s3 <= o3; s3++) {
-          var i4 = s3 == n3 ? o3 : s3 - 1, h2 = s3 == o3 ? n3 : s3 + 1, d3 = 1 & r4.flags[s3], f3 = 1 & r4.flags[i4], u2 = 1 & r4.flags[h2], l3 = r4.xs[s3], v6 = r4.ys[s3];
+          var i5 = s3 == n3 ? o3 : s3 - 1, h2 = s3 == o3 ? n3 : s3 + 1, d3 = 1 & r4.flags[s3], f3 = 1 & r4.flags[i5], u2 = 1 & r4.flags[h2], l3 = r4.xs[s3], v6 = r4.ys[s3];
           if (s3 == n3) if (d3) {
             if (!f3) {
               e3.U.P.moveTo(t4, l3, v6);
               continue;
             }
-            e3.U.P.moveTo(t4, r4.xs[i4], r4.ys[i4]);
-          } else f3 ? e3.U.P.moveTo(t4, r4.xs[i4], r4.ys[i4]) : e3.U.P.moveTo(t4, (r4.xs[i4] + l3) / 2, (r4.ys[i4] + v6) / 2);
+            e3.U.P.moveTo(t4, r4.xs[i5], r4.ys[i5]);
+          } else f3 ? e3.U.P.moveTo(t4, r4.xs[i5], r4.ys[i5]) : e3.U.P.moveTo(t4, (r4.xs[i5] + l3) / 2, (r4.ys[i5] + v6) / 2);
           d3 ? f3 && e3.U.P.lineTo(t4, l3, v6) : u2 ? e3.U.P.qcurveTo(t4, l3, v6, r4.xs[h2], r4.ys[h2]) : e3.U.P.qcurveTo(t4, l3, v6, (l3 + r4.xs[h2]) / 2, (v6 + r4.ys[h2]) / 2);
         }
         e3.U.P.closePath(t4);
@@ -68657,9 +68666,9 @@ function typrFactory() {
       for (var n3 = 0; n3 < r4.parts.length; n3++) {
         var o3 = { cmds: [], crds: [] }, s3 = r4.parts[n3];
         e3.U._drawGlyf(s3.glyphIndex, t4, o3);
-        for (var i4 = s3.m, h2 = 0; h2 < o3.crds.length; h2 += 2) {
+        for (var i5 = s3.m, h2 = 0; h2 < o3.crds.length; h2 += 2) {
           var d3 = o3.crds[h2], f3 = o3.crds[h2 + 1];
-          a7.crds.push(d3 * i4.a + f3 * i4.b + i4.tx), a7.crds.push(d3 * i4.c + f3 * i4.d + i4.ty);
+          a7.crds.push(d3 * i5.a + f3 * i5.b + i5.tx), a7.crds.push(d3 * i5.c + f3 * i5.d + i5.ty);
         }
         for (h2 = 0; h2 < o3.cmds.length; h2++) a7.cmds.push(o3.cmds[h2]);
       }
@@ -68668,10 +68677,10 @@ function typrFactory() {
       return -1 == a7 ? 0 : t4[a7 + 2];
     }, e3.U._applySubs = function(r4, t4, a7, n3) {
       for (var o3 = r4.length - t4 - 1, s3 = 0; s3 < a7.tabs.length; s3++) if (null != a7.tabs[s3]) {
-        var i4, h2 = a7.tabs[s3];
-        if (!h2.coverage || -1 != (i4 = e3._lctf.coverageIndex(h2.coverage, r4[t4]))) {
-          if (1 == a7.ltype) r4[t4], 1 == h2.fmt ? r4[t4] = r4[t4] + h2.delta : r4[t4] = h2.newg[i4];
-          else if (4 == a7.ltype) for (var d3 = h2.vals[i4], f3 = 0; f3 < d3.length; f3++) {
+        var i5, h2 = a7.tabs[s3];
+        if (!h2.coverage || -1 != (i5 = e3._lctf.coverageIndex(h2.coverage, r4[t4]))) {
+          if (1 == a7.ltype) r4[t4], 1 == h2.fmt ? r4[t4] = r4[t4] + h2.delta : r4[t4] = h2.newg[i5];
+          else if (4 == a7.ltype) for (var d3 = h2.vals[i5], f3 = 0; f3 < d3.length; f3++) {
             var u2 = d3[f3], l3 = u2.chain.length;
             if (!(l3 > o3)) {
               for (var v6 = true, c5 = 0, p3 = 0; p3 < l3; p3++) {
@@ -68721,12 +68730,12 @@ function typrFactory() {
       return true;
     }, e3.U.glyphsToPath = function(r4, t4, a7) {
       for (var n3 = { cmds: [], crds: [] }, o3 = 0, s3 = 0; s3 < t4.length; s3++) {
-        var i4 = t4[s3];
-        if (-1 != i4) {
-          for (var h2 = s3 < t4.length - 1 && -1 != t4[s3 + 1] ? t4[s3 + 1] : 0, d3 = e3.U.glyphToPath(r4, i4), f3 = 0; f3 < d3.crds.length; f3 += 2) n3.crds.push(d3.crds[f3] + o3), n3.crds.push(d3.crds[f3 + 1]);
+        var i5 = t4[s3];
+        if (-1 != i5) {
+          for (var h2 = s3 < t4.length - 1 && -1 != t4[s3 + 1] ? t4[s3 + 1] : 0, d3 = e3.U.glyphToPath(r4, i5), f3 = 0; f3 < d3.crds.length; f3 += 2) n3.crds.push(d3.crds[f3] + o3), n3.crds.push(d3.crds[f3 + 1]);
           a7 && n3.cmds.push(a7);
           for (f3 = 0; f3 < d3.cmds.length; f3++) n3.cmds.push(d3.cmds[f3]);
-          a7 && n3.cmds.push("X"), o3 += r4.hmtx.aWidth[i4], s3 < t4.length - 1 && (o3 += e3.U.getPairAdjustment(r4, i4, h2));
+          a7 && n3.cmds.push("X"), o3 += r4.hmtx.aWidth[i5], s3 < t4.length - 1 && (o3 += e3.U.getPairAdjustment(r4, i5, h2));
         }
       }
       return n3;
@@ -68741,21 +68750,21 @@ function typrFactory() {
     }, e3.U.P.closePath = function(r4) {
       r4.cmds.push("Z");
     }, e3.U._drawCFF = function(r4, t4, a7, n3, o3) {
-      for (var s3 = t4.stack, i4 = t4.nStems, h2 = t4.haveWidth, d3 = t4.width, f3 = t4.open, u2 = 0, l3 = t4.x, v6 = t4.y, c5 = 0, p3 = 0, U2 = 0, g2 = 0, S2 = 0, m2 = 0, b5 = 0, y2 = 0, F4 = 0, C2 = 0, _2 = { val: 0, size: 0 }; u2 < r4.length; ) {
+      for (var s3 = t4.stack, i5 = t4.nStems, h2 = t4.haveWidth, d3 = t4.width, f3 = t4.open, u2 = 0, l3 = t4.x, v6 = t4.y, c5 = 0, p3 = 0, U2 = 0, g2 = 0, S2 = 0, m2 = 0, b5 = 0, y2 = 0, F4 = 0, C2 = 0, _2 = { val: 0, size: 0 }; u2 < r4.length; ) {
         e3.CFF.getCharString(r4, u2, _2);
         var P2 = _2.val;
-        if (u2 += _2.size, "o1" == P2 || "o18" == P2) s3.length % 2 != 0 && !h2 && (d3 = s3.shift() + n3.nominalWidthX), i4 += s3.length >> 1, s3.length = 0, h2 = true;
+        if (u2 += _2.size, "o1" == P2 || "o18" == P2) s3.length % 2 != 0 && !h2 && (d3 = s3.shift() + n3.nominalWidthX), i5 += s3.length >> 1, s3.length = 0, h2 = true;
         else if ("o3" == P2 || "o23" == P2) {
-          s3.length % 2 != 0 && !h2 && (d3 = s3.shift() + n3.nominalWidthX), i4 += s3.length >> 1, s3.length = 0, h2 = true;
+          s3.length % 2 != 0 && !h2 && (d3 = s3.shift() + n3.nominalWidthX), i5 += s3.length >> 1, s3.length = 0, h2 = true;
         } else if ("o4" == P2) s3.length > 1 && !h2 && (d3 = s3.shift() + n3.nominalWidthX, h2 = true), f3 && e3.U.P.closePath(o3), v6 += s3.pop(), e3.U.P.moveTo(o3, l3, v6), f3 = true;
         else if ("o5" == P2) for (; s3.length > 0; ) l3 += s3.shift(), v6 += s3.shift(), e3.U.P.lineTo(o3, l3, v6);
-        else if ("o6" == P2 || "o7" == P2) for (var x2 = s3.length, I2 = "o6" == P2, w2 = 0; w2 < x2; w2++) {
+        else if ("o6" == P2 || "o7" == P2) for (var x3 = s3.length, I2 = "o6" == P2, w2 = 0; w2 < x3; w2++) {
           var k2 = s3.shift();
           I2 ? l3 += k2 : v6 += k2, I2 = !I2, e3.U.P.lineTo(o3, l3, v6);
         }
         else if ("o8" == P2 || "o24" == P2) {
-          x2 = s3.length;
-          for (var G4 = 0; G4 + 6 <= x2; ) c5 = l3 + s3.shift(), p3 = v6 + s3.shift(), U2 = c5 + s3.shift(), g2 = p3 + s3.shift(), l3 = U2 + s3.shift(), v6 = g2 + s3.shift(), e3.U.P.curveTo(o3, c5, p3, U2, g2, l3, v6), G4 += 6;
+          x3 = s3.length;
+          for (var G4 = 0; G4 + 6 <= x3; ) c5 = l3 + s3.shift(), p3 = v6 + s3.shift(), U2 = c5 + s3.shift(), g2 = p3 + s3.shift(), l3 = U2 + s3.shift(), v6 = g2 + s3.shift(), e3.U.P.curveTo(o3, c5, p3, U2, g2, l3, v6), G4 += 6;
           "o24" == P2 && (l3 += s3.shift(), v6 += s3.shift(), e3.U.P.lineTo(o3, l3, v6));
         } else {
           if ("o11" == P2) break;
@@ -68767,7 +68776,7 @@ function typrFactory() {
             }
             f3 && (e3.U.P.closePath(o3), f3 = false);
           } else if ("o19" == P2 || "o20" == P2) {
-            s3.length % 2 != 0 && !h2 && (d3 = s3.shift() + n3.nominalWidthX), i4 += s3.length >> 1, s3.length = 0, h2 = true, u2 += i4 + 7 >> 3;
+            s3.length % 2 != 0 && !h2 && (d3 = s3.shift() + n3.nominalWidthX), i5 += s3.length >> 1, s3.length = 0, h2 = true, u2 += i5 + 7 >> 3;
           } else if ("o21" == P2) s3.length > 2 && !h2 && (d3 = s3.shift() + n3.nominalWidthX, h2 = true), v6 += s3.pop(), l3 += s3.pop(), f3 && e3.U.P.closePath(o3), e3.U.P.moveTo(o3, l3, v6), f3 = true;
           else if ("o22" == P2) s3.length > 1 && !h2 && (d3 = s3.shift() + n3.nominalWidthX, h2 = true), l3 += s3.pop(), f3 && e3.U.P.closePath(o3), e3.U.P.moveTo(o3, l3, v6), f3 = true;
           else if ("o25" == P2) {
@@ -68780,45 +68789,45 @@ function typrFactory() {
             if (0 == s3.length) console.debug("error: empty stack");
             else {
               var W2 = s3.pop(), M2 = L2.Subrs[W2 + L2.Bias];
-              t4.x = l3, t4.y = v6, t4.nStems = i4, t4.haveWidth = h2, t4.width = d3, t4.open = f3, e3.U._drawCFF(M2, t4, a7, n3, o3), l3 = t4.x, v6 = t4.y, i4 = t4.nStems, h2 = t4.haveWidth, d3 = t4.width, f3 = t4.open;
+              t4.x = l3, t4.y = v6, t4.nStems = i5, t4.haveWidth = h2, t4.width = d3, t4.open = f3, e3.U._drawCFF(M2, t4, a7, n3, o3), l3 = t4.x, v6 = t4.y, i5 = t4.nStems, h2 = t4.haveWidth, d3 = t4.width, f3 = t4.open;
             }
           } else if ("o30" == P2 || "o31" == P2) {
             var V2 = s3.length, E2 = (G4 = 0, "o31" == P2);
-            for (G4 += V2 - (x2 = -3 & V2); G4 < x2; ) E2 ? (p3 = v6, U2 = (c5 = l3 + s3.shift()) + s3.shift(), v6 = (g2 = p3 + s3.shift()) + s3.shift(), x2 - G4 == 5 ? (l3 = U2 + s3.shift(), G4++) : l3 = U2, E2 = false) : (c5 = l3, p3 = v6 + s3.shift(), U2 = c5 + s3.shift(), g2 = p3 + s3.shift(), l3 = U2 + s3.shift(), x2 - G4 == 5 ? (v6 = g2 + s3.shift(), G4++) : v6 = g2, E2 = true), e3.U.P.curveTo(o3, c5, p3, U2, g2, l3, v6), G4 += 4;
+            for (G4 += V2 - (x3 = -3 & V2); G4 < x3; ) E2 ? (p3 = v6, U2 = (c5 = l3 + s3.shift()) + s3.shift(), v6 = (g2 = p3 + s3.shift()) + s3.shift(), x3 - G4 == 5 ? (l3 = U2 + s3.shift(), G4++) : l3 = U2, E2 = false) : (c5 = l3, p3 = v6 + s3.shift(), U2 = c5 + s3.shift(), g2 = p3 + s3.shift(), l3 = U2 + s3.shift(), x3 - G4 == 5 ? (v6 = g2 + s3.shift(), G4++) : v6 = g2, E2 = true), e3.U.P.curveTo(o3, c5, p3, U2, g2, l3, v6), G4 += 4;
           } else {
             if ("o" == (P2 + "").charAt(0)) throw console.debug("Unknown operation: " + P2, r4), P2;
             s3.push(P2);
           }
         }
       }
-      t4.x = l3, t4.y = v6, t4.nStems = i4, t4.haveWidth = h2, t4.width = d3, t4.open = f3;
+      t4.x = l3, t4.y = v6, t4.nStems = i5, t4.haveWidth = h2, t4.width = d3, t4.open = f3;
     };
     var t3 = e3, a6 = { Typr: t3 };
     return r3.Typr = t3, r3.default = a6, Object.defineProperty(r3, "__esModule", { value: true }), r3;
-  }({}).Typr;
+  })({}).Typr;
 }
 function woff2otfFactory() {
-  return function(r3) {
-    var e3 = Uint8Array, n3 = Uint16Array, t3 = Uint32Array, a6 = new e3([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0, 0, 0, 0]), i4 = new e3([0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 0, 0]), o3 = new e3([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]), f3 = function(r4, e4) {
-      for (var a7 = new n3(31), i5 = 0; i5 < 31; ++i5) a7[i5] = e4 += 1 << r4[i5 - 1];
+  return (function(r3) {
+    var e3 = Uint8Array, n3 = Uint16Array, t3 = Uint32Array, a6 = new e3([0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 0, 0, 0, 0]), i5 = new e3([0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 0, 0]), o3 = new e3([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]), f3 = function(r4, e4) {
+      for (var a7 = new n3(31), i6 = 0; i6 < 31; ++i6) a7[i6] = e4 += 1 << r4[i6 - 1];
       var o4 = new t3(a7[30]);
-      for (i5 = 1; i5 < 30; ++i5) for (var f4 = a7[i5]; f4 < a7[i5 + 1]; ++f4) o4[f4] = f4 - a7[i5] << 5 | i5;
+      for (i6 = 1; i6 < 30; ++i6) for (var f4 = a7[i6]; f4 < a7[i6 + 1]; ++f4) o4[f4] = f4 - a7[i6] << 5 | i6;
       return [a7, o4];
     }, u2 = f3(a6, 2), v6 = u2[0], s3 = u2[1];
     v6[28] = 258, s3[258] = 28;
-    for (var l3 = f3(i4, 0)[0], c5 = new n3(32768), g2 = 0; g2 < 32768; ++g2) {
+    for (var l3 = f3(i5, 0)[0], c5 = new n3(32768), g2 = 0; g2 < 32768; ++g2) {
       var h2 = (43690 & g2) >>> 1 | (21845 & g2) << 1;
       h2 = (61680 & (h2 = (52428 & h2) >>> 2 | (13107 & h2) << 2)) >>> 4 | (3855 & h2) << 4, c5[g2] = ((65280 & h2) >>> 8 | (255 & h2) << 8) >>> 1;
     }
     var w2 = function(r4, e4, t4) {
-      for (var a7 = r4.length, i5 = 0, o4 = new n3(e4); i5 < a7; ++i5) ++o4[r4[i5] - 1];
+      for (var a7 = r4.length, i6 = 0, o4 = new n3(e4); i6 < a7; ++i6) ++o4[r4[i6] - 1];
       var f4, u3 = new n3(e4);
-      for (i5 = 0; i5 < e4; ++i5) u3[i5] = u3[i5 - 1] + o4[i5 - 1] << 1;
+      for (i6 = 0; i6 < e4; ++i6) u3[i6] = u3[i6 - 1] + o4[i6 - 1] << 1;
       if (t4) {
         f4 = new n3(1 << e4);
         var v7 = 15 - e4;
-        for (i5 = 0; i5 < a7; ++i5) if (r4[i5]) for (var s4 = i5 << 4 | r4[i5], l4 = e4 - r4[i5], g3 = u3[r4[i5] - 1]++ << l4, h3 = g3 | (1 << l4) - 1; g3 <= h3; ++g3) f4[c5[g3] >>> v7] = s4;
-      } else for (f4 = new n3(a7), i5 = 0; i5 < a7; ++i5) r4[i5] && (f4[i5] = c5[u3[r4[i5] - 1]++] >>> 15 - r4[i5]);
+        for (i6 = 0; i6 < a7; ++i6) if (r4[i6]) for (var s4 = i6 << 4 | r4[i6], l4 = e4 - r4[i6], g3 = u3[r4[i6] - 1]++ << l4, h3 = g3 | (1 << l4) - 1; g3 <= h3; ++g3) f4[c5[g3] >>> v7] = s4;
+      } else for (f4 = new n3(a7), i6 = 0; i6 < a7; ++i6) r4[i6] && (f4[i6] = c5[u3[r4[i6] - 1]++] >>> 15 - r4[i6]);
       return f4;
     }, d3 = new e3(288);
     for (g2 = 0; g2 < 144; ++g2) d3[g2] = 8;
@@ -68851,7 +68860,7 @@ function woff2otfFactory() {
           var t4 = new e3(Math.max(2 * n4, r5));
           t4.set(f4), f4 = t4;
         }
-      }, m3 = u3.f || 0, k3 = u3.p || 0, O3 = u3.b || 0, A3 = u3.l, x3 = u3.d, E2 = u3.m, D2 = u3.n, M2 = 8 * s4;
+      }, m3 = u3.f || 0, k3 = u3.p || 0, O3 = u3.b || 0, A3 = u3.l, x4 = u3.d, E2 = u3.m, D2 = u3.n, M2 = 8 * s4;
       do {
         if (!A3) {
           u3.f = m3 = L2(r4, k3, 1);
@@ -68865,7 +68874,7 @@ function woff2otfFactory() {
             c6 && d5(O3 + V2), f4.set(r4.subarray(I2, _2), O3), u3.b = O3 += V2, u3.p = k3 = 8 * _2;
             continue;
           }
-          if (1 == S2) A3 = b5, x3 = p3, E2 = 9, D2 = 5;
+          if (1 == S2) A3 = b5, x4 = p3, E2 = 9, D2 = 5;
           else if (2 == S2) {
             var j2 = L2(r4, k3, 31) + 257, z2 = L2(r4, k3 + 10, 15) + 4, C2 = j2 + L2(r4, k3 + 5, 31) + 1;
             k3 += 14;
@@ -68881,7 +68890,7 @@ function woff2otfFactory() {
               }
             }
             var Q2 = F4.subarray(0, j2), R2 = F4.subarray(j2);
-            E2 = y2(Q2), D2 = y2(R2), A3 = w2(Q2, E2, 1), x3 = w2(R2, D2, 1);
+            E2 = y2(Q2), D2 = y2(R2), A3 = w2(Q2, E2, 1), x4 = w2(R2, D2, 1);
           } else T2(1);
           if (k3 > M2) {
             g3 && T2(0);
@@ -68906,11 +68915,11 @@ function woff2otfFactory() {
               var rr2 = a6[q3 = Z2 - 257];
               $2 = L2(r4, k3, (1 << rr2) - 1) + v6[q3], k3 += rr2;
             }
-            var er2 = x3[U2(r4, k3) & X2], nr2 = er2 >>> 4;
+            var er2 = x4[U2(r4, k3) & X2], nr2 = er2 >>> 4;
             er2 || T2(3), k3 += 15 & er2;
             R2 = l3[nr2];
             if (nr2 > 3) {
-              rr2 = i4[nr2];
+              rr2 = i5[nr2];
               R2 += U2(r4, k3) & (1 << rr2) - 1, k3 += rr2;
             }
             if (k3 > M2) {
@@ -68922,17 +68931,17 @@ function woff2otfFactory() {
             O3 = tr2;
           }
         }
-        u3.l = A3, u3.p = Y2, u3.b = O3, A3 && (m3 = 1, u3.m = E2, u3.d = x3, u3.n = D2);
+        u3.l = A3, u3.p = Y2, u3.b = O3, A3 && (m3 = 1, u3.m = E2, u3.d = x4, u3.n = D2);
       } while (!m3);
-      return O3 == f4.length ? f4 : function(r5, a7, i5) {
-        (null == a7 || a7 < 0) && (a7 = 0), (null == i5 || i5 > r5.length) && (i5 = r5.length);
-        var o4 = new (r5 instanceof n3 ? n3 : r5 instanceof t3 ? t3 : e3)(i5 - a7);
-        return o4.set(r5.subarray(a7, i5)), o4;
-      }(f4, 0, O3);
+      return O3 == f4.length ? f4 : (function(r5, a7, i6) {
+        (null == a7 || a7 < 0) && (a7 = 0), (null == i6 || i6 > r5.length) && (i6 = r5.length);
+        var o4 = new (r5 instanceof n3 ? n3 : r5 instanceof t3 ? t3 : e3)(i6 - a7);
+        return o4.set(r5.subarray(a7, i6)), o4;
+      })(f4, 0, O3);
     }, A2 = new e3(0);
-    var x2 = "undefined" != typeof TextDecoder && new TextDecoder();
+    var x3 = "undefined" != typeof TextDecoder && new TextDecoder();
     try {
-      x2.decode(A2, { stream: true }), 1;
+      x3.decode(A2, { stream: true }), 1;
     } catch (r4) {
     }
     return r3.convert_streams = function(r4) {
@@ -68945,7 +68954,7 @@ function woff2otfFactory() {
         var r5 = e4.getUint32(n4);
         return n4 += 4, r5;
       }
-      function i5(r5) {
+      function i6(r5) {
         m3.setUint16(b6, r5), b6 += 2;
       }
       function o4(r5) {
@@ -68954,23 +68963,23 @@ function woff2otfFactory() {
       for (var f4 = { signature: a7(), flavor: a7(), length: a7(), numTables: t4(), reserved: t4(), totalSfntSize: a7(), majorVersion: t4(), minorVersion: t4(), metaOffset: a7(), metaLength: a7(), metaOrigLength: a7(), privOffset: a7(), privLength: a7() }, u3 = 0; Math.pow(2, u3) <= f4.numTables; ) u3++;
       u3--;
       for (var v7 = 16 * Math.pow(2, u3), s4 = 16 * f4.numTables - v7, l4 = 12, c6 = [], g3 = 0; g3 < f4.numTables; g3++) c6.push({ tag: a7(), offset: a7(), compLength: a7(), origLength: a7(), origChecksum: a7() }), l4 += 16;
-      var h3, w3 = new Uint8Array(12 + 16 * c6.length + c6.reduce(function(r5, e5) {
+      var h3, w3 = new Uint8Array(12 + 16 * c6.length + c6.reduce((function(r5, e5) {
         return r5 + e5.origLength + 4;
-      }, 0)), d5 = w3.buffer, m3 = new DataView(d5), b6 = 0;
-      return o4(f4.flavor), i5(f4.numTables), i5(v7), i5(u3), i5(s4), c6.forEach(function(r5) {
+      }), 0)), d5 = w3.buffer, m3 = new DataView(d5), b6 = 0;
+      return o4(f4.flavor), i6(f4.numTables), i6(v7), i6(u3), i6(s4), c6.forEach((function(r5) {
         o4(r5.tag), o4(r5.origChecksum), o4(l4), o4(r5.origLength), r5.outOffset = l4, (l4 += r5.origLength) % 4 != 0 && (l4 += 4 - l4 % 4);
-      }), c6.forEach(function(e5) {
+      })), c6.forEach((function(e5) {
         var n5, t5 = r4.slice(e5.offset, e5.offset + e5.compLength);
         if (e5.compLength != e5.origLength) {
           var a8 = new Uint8Array(e5.origLength);
           n5 = new Uint8Array(t5, 2), O2(n5, a8);
         } else a8 = new Uint8Array(t5);
         w3.set(a8, e5.outOffset);
-        var i6 = 0;
-        (l4 = e5.outOffset + e5.origLength) % 4 != 0 && (i6 = 4 - l4 % 4), w3.set(new Uint8Array(i6).buffer, e5.outOffset + e5.origLength), h3 = l4 + i6;
-      }), d5.slice(0, h3);
+        var i7 = 0;
+        (l4 = e5.outOffset + e5.origLength) % 4 != 0 && (i7 = 4 - l4 % 4), w3.set(new Uint8Array(i7).buffer, e5.outOffset + e5.origLength), h3 = l4 + i7;
+      })), d5.slice(0, h3);
     }, Object.defineProperty(r3, "__esModule", { value: true }), r3;
-  }({}).convert_streams;
+  })({}).convert_streams;
 }
 function parserFactory(Typr, woff2otf) {
   const cmdArgLengths = {
@@ -69001,7 +69010,7 @@ function parserFactory(Typr, woff2otf) {
           skip = parseInt(skip, 36);
           step = step ? parseInt(step, 36) : 0;
           joiningTypeMap.set(lastCode += skip, m2[type]);
-          for (let i4 = step; i4--; ) {
+          for (let i5 = step; i5--; ) {
             joiningTypeMap.set(++lastCode, m2[type]);
           }
         });
@@ -69016,8 +69025,8 @@ function parserFactory(Typr, woff2otf) {
     let prevJoiningType = JT_NON_JOINING;
     let prevForm = ISOL;
     let prevIndex = -1;
-    for (let i4 = 0; i4 < str.length; i4++) {
-      const code = str.codePointAt(i4);
+    for (let i5 = 0; i5 < str.length; i5++) {
+      const code = str.codePointAt(i5);
       let joiningType = getCharJoiningType(code) | 0;
       let form = ISOL;
       if (joiningType & JT_TRANSPARENT) {
@@ -69039,18 +69048,18 @@ function parserFactory(Typr, woff2otf) {
           joiningForms[prevIndex]--;
         }
       }
-      prevForm = joiningForms[i4] = form;
+      prevForm = joiningForms[i5] = form;
       prevJoiningType = joiningType;
-      prevIndex = i4;
-      if (code > 65535) i4++;
+      prevIndex = i5;
+      if (code > 65535) i5++;
     }
     return joiningForms;
   }
   function stringToGlyphs(font, str) {
     const glyphIds = [];
-    for (let i4 = 0; i4 < str.length; i4++) {
-      const cc = str.codePointAt(i4);
-      if (cc > 65535) i4++;
+    for (let i5 = 0; i5 < str.length; i5++) {
+      const cc = str.codePointAt(i5);
+      if (cc > 65535) i5++;
       glyphIds.push(Typr.U.codeToGlyph(font, cc));
     }
     const gsub = font["GSUB"];
@@ -69090,8 +69099,8 @@ function parserFactory(Typr, woff2otf) {
       const gpos = font.GPOS;
       if (gpos) {
         const llist = gpos.lookupList;
-        for (let i4 = 0; i4 < llist.length; i4++) {
-          const lookup = llist[i4];
+        for (let i5 = 0; i5 < llist.length; i5++) {
+          const lookup = llist[i5];
           for (let j2 = 0; j2 < lookup.tabs.length; j2++) {
             const tab = lookup.tabs[j2];
             if (lookup.ltype === 1) {
@@ -69172,9 +69181,9 @@ function parserFactory(Typr, woff2otf) {
     }
     return positions;
     function getPrevGlyphIndex(filter) {
-      for (let i4 = glyphIndex - 1; i4 >= 0; i4--) {
-        if (glyphIds[i4] !== -1 && (!filter || filter(glyphIds[i4]))) {
-          return i4;
+      for (let i5 = glyphIndex - 1; i5 >= 0; i5--) {
+        if (glyphIds[i5] !== -1 && (!filter || filter(glyphIds[i5]))) {
+          return i5;
         }
       }
       return -1;
@@ -69183,8 +69192,8 @@ function parserFactory(Typr, woff2otf) {
       return getGlyphClass(font, glyphId) === 1;
     }
     function applyValueRecord(source, gi2) {
-      for (let i4 = 0; i4 < 3; i4++) {
-        positions[gi2 * 3 + i4] += source[i4] || 0;
+      for (let i5 = 0; i5 < 3; i5++) {
+        positions[gi2 * 3 + i5] += source[i5] || 0;
       }
     }
   }
@@ -69193,9 +69202,9 @@ function parserFactory(Typr, woff2otf) {
     return classDef ? Typr.U._getGlyphClass(glyphId, classDef) : 0;
   }
   function firstNum(...args) {
-    for (let i4 = 0; i4 < args.length; i4++) {
-      if (typeof args[i4] === "number") {
-        return args[i4];
+    for (let i5 = 0; i5 < args.length; i5++) {
+      if (typeof args[i5] === "number") {
+        return args[i5];
       }
     }
   }
@@ -69221,16 +69230,16 @@ function parserFactory(Typr, woff2otf) {
         const glyphIds = stringToGlyphs(typrFont, text);
         let charIndex = 0;
         const positions = calcGlyphPositions(typrFont, glyphIds);
-        glyphIds.forEach((glyphId, i4) => {
+        glyphIds.forEach((glyphId, i5) => {
           if (glyphId !== -1) {
             let glyphObj = glyphMap[glyphId];
             if (!glyphObj) {
               const { cmds, crds } = Typr.U.glyphToPath(typrFont, glyphId);
               let path = "";
               let crdsIdx = 0;
-              for (let i5 = 0, len = cmds.length; i5 < len; i5++) {
-                const numArgs = cmdArgLengths[cmds[i5]];
-                path += cmds[i5];
+              for (let i6 = 0, len = cmds.length; i6 < len; i6++) {
+                const numArgs = cmdArgLengths[cmds[i6]];
+                path += cmds[i6];
                 for (let j2 = 1; j2 <= numArgs; j2++) {
                   path += (j2 > 1 ? "," : "") + crds[crdsIdx++];
                 }
@@ -69239,12 +69248,12 @@ function parserFactory(Typr, woff2otf) {
               if (crds.length) {
                 xMin = yMin = Infinity;
                 xMax = yMax = -Infinity;
-                for (let i5 = 0, len = crds.length; i5 < len; i5 += 2) {
-                  let x2 = crds[i5];
-                  let y2 = crds[i5 + 1];
-                  if (x2 < xMin) xMin = x2;
+                for (let i6 = 0, len = crds.length; i6 < len; i6 += 2) {
+                  let x3 = crds[i6];
+                  let y2 = crds[i6 + 1];
+                  if (x3 < xMin) xMin = x3;
                   if (y2 < yMin) yMin = y2;
-                  if (x2 > xMax) xMax = x2;
+                  if (x3 > xMax) xMax = x3;
                   if (y2 > yMax) yMax = y2;
                 }
               } else {
@@ -69263,11 +69272,11 @@ function parserFactory(Typr, woff2otf) {
             callback.call(
               null,
               glyphObj,
-              penX + positions[i4 * 3] * fontScale,
-              positions[i4 * 3 + 1] * fontScale,
+              penX + positions[i5 * 3] * fontScale,
+              positions[i5 * 3 + 1] * fontScale,
               charIndex
             );
-            penX += positions[i4 * 3 + 2] * fontScale;
+            penX += positions[i5 * 3 + 2] * fontScale;
             if (letterSpacing) {
               penX += letterSpacing * fontSize;
             }
@@ -69300,7 +69309,7 @@ var workerModule = /* @__PURE__ */ defineWorkerModule({
   }
 });
 function unicodeFontResolverClientFactory() {
-  return function(t3) {
+  return (function(t3) {
     var n3 = function() {
       this.buckets = /* @__PURE__ */ new Map();
     };
@@ -69312,57 +69321,57 @@ function unicodeFontResolverClientFactory() {
       return void 0 !== n4 && 0 != (n4 & 1 << (31 & t4));
     }, n3.prototype.serialize = function() {
       var t4 = [];
-      return this.buckets.forEach(function(n4, r4) {
+      return this.buckets.forEach((function(n4, r4) {
         t4.push((+r4).toString(36) + ":" + n4.toString(36));
-      }), t4.join(",");
+      })), t4.join(",");
     }, n3.prototype.deserialize = function(t4) {
       var n4 = this;
-      this.buckets.clear(), t4.split(",").forEach(function(t5) {
+      this.buckets.clear(), t4.split(",").forEach((function(t5) {
         var r4 = t5.split(":");
         n4.buckets.set(parseInt(r4[0], 36), parseInt(r4[1], 36));
-      });
+      }));
     };
     var r3 = Math.pow(2, 8), e3 = r3 - 1, o3 = ~e3;
     function a6(t4) {
-      var n4 = function(t5) {
+      var n4 = (function(t5) {
         return t5 & o3;
-      }(t4).toString(16), e4 = function(t5) {
+      })(t4).toString(16), e4 = (function(t5) {
         return (t5 & o3) + r3 - 1;
-      }(t4).toString(16);
+      })(t4).toString(16);
       return "codepoint-index/plane" + (t4 >> 16) + "/" + n4 + "-" + e4 + ".json";
     }
-    function i4(t4, n4) {
+    function i5(t4, n4) {
       var r4 = t4 & e3, o4 = n4.codePointAt(r4 / 6 | 0);
       return 0 != ((o4 = (o4 || 48) - 48) & 1 << r4 % 6);
     }
     function u2(t4, n4) {
       var r4;
-      (r4 = t4, r4.replace(/U\+/gi, "").replace(/^,+|,+$/g, "").split(/,+/).map(function(t5) {
-        return t5.split("-").map(function(t6) {
+      (r4 = t4, r4.replace(/U\+/gi, "").replace(/^,+|,+$/g, "").split(/,+/).map((function(t5) {
+        return t5.split("-").map((function(t6) {
           return parseInt(t6.trim(), 16);
-        });
-      })).forEach(function(t5) {
+        }));
+      }))).forEach((function(t5) {
         var r5 = t5[0], e4 = t5[1];
         void 0 === e4 && (e4 = r5), n4(r5, e4);
-      });
+      }));
     }
     function c5(t4, n4) {
-      u2(t4, function(t5, r4) {
+      u2(t4, (function(t5, r4) {
         for (var e4 = t5; e4 <= r4; e4++) n4(e4);
-      });
+      }));
     }
     var s3 = {}, f3 = {}, l3 = /* @__PURE__ */ new WeakMap(), v6 = "https://cdn.jsdelivr.net/gh/lojjic/unicode-font-resolver@v1.0.1/packages/data";
     function d3(t4) {
       var r4 = l3.get(t4);
-      return r4 || (r4 = new n3(), c5(t4.ranges, function(t5) {
+      return r4 || (r4 = new n3(), c5(t4.ranges, (function(t5) {
         return r4.add(t5);
-      }), l3.set(t4, r4)), r4;
+      })), l3.set(t4, r4)), r4;
     }
     var h2, p3 = /* @__PURE__ */ new Map();
     function g2(t4, n4, r4) {
-      return t4[n4] ? n4 : t4[r4] ? r4 : function(t5) {
+      return t4[n4] ? n4 : t4[r4] ? r4 : (function(t5) {
         for (var n5 in t5) return n5;
-      }(t4);
+      })(t4);
     }
     function w2(t4, n4) {
       var r4 = n4;
@@ -69373,9 +69382,9 @@ function unicodeFontResolverClientFactory() {
       return r4;
     }
     function k2(t4) {
-      return h2 || (h2 = /* @__PURE__ */ new Set(), c5("9-D,20,85,A0,1680,2000-200A,2028-202F,205F,3000", function(t5) {
+      return h2 || (h2 = /* @__PURE__ */ new Set(), c5("9-D,20,85,A0,1680,2000-200A,2028-202F,205F,3000", (function(t5) {
         h2.add(t5);
-      })), h2.has(t4);
+      }))), h2.has(t4);
     }
     return t3.CodePointSet = n3, t3.clearCache = function() {
       s3 = {}, f3 = {};
@@ -69392,31 +69401,31 @@ function unicodeFontResolverClientFactory() {
       var l4 = (n4.dataUrl || v6).replace(/\/$/g, ""), h3 = /* @__PURE__ */ new Map(), y2 = new Uint8Array(t4.length), b5 = {}, m2 = {}, A2 = new Array(t4.length), S2 = /* @__PURE__ */ new Map(), j2 = false;
       function M2(t5) {
         var n5 = p3.get(t5);
-        return n5 || (n5 = fetch(l4 + "/" + t5).then(function(t6) {
+        return n5 || (n5 = fetch(l4 + "/" + t5).then((function(t6) {
           if (!t6.ok) throw new Error(t6.statusText);
-          return t6.json().then(function(t7) {
+          return t6.json().then((function(t7) {
             if (!Array.isArray(t7) || 1 !== t7[0]) throw new Error("Incorrect schema version; need 1, got " + t7[0]);
             return t7[1];
-          });
-        }).catch(function(n6) {
+          }));
+        })).catch((function(n6) {
           if (l4 !== v6) return j2 || (console.error('unicode-font-resolver: Failed loading from dataUrl "' + l4 + '", trying default CDN. ' + n6.message), j2 = true), l4 = v6, p3.delete(t5), M2(t5);
           throw n6;
-        }), p3.set(t5, n5)), n5;
+        })), p3.set(t5, n5)), n5;
       }
       for (var P2 = function(n5) {
         var r5 = t4.codePointAt(n5), e5 = a6(r5);
-        A2[n5] = e5, s3[e5] || S2.has(e5) || S2.set(e5, M2(e5).then(function(t5) {
+        A2[n5] = e5, s3[e5] || S2.has(e5) || S2.set(e5, M2(e5).then((function(t5) {
           s3[e5] = t5;
-        })), r5 > 65535 && (n5++, E2 = n5);
+        }))), r5 > 65535 && (n5++, E2 = n5);
       }, E2 = 0; E2 < t4.length; E2++) P2(E2);
-      return Promise.all(S2.values()).then(function() {
+      return Promise.all(S2.values()).then((function() {
         S2.clear();
         for (var n5 = function(n6) {
           var o5 = t4.codePointAt(n6), a7 = null, u4 = s3[A2[n6]], c7 = void 0;
           for (var l5 in u4) {
             var v7 = m2[l5];
             if (void 0 === v7 && (v7 = m2[l5] = new RegExp(l5).test(e4 || "en")), v7) {
-              for (var d5 in c7 = l5, u4[l5]) if (i4(o5, u4[l5][d5])) {
+              for (var d5 in c7 = l5, u4[l5]) if (i5(o5, u4[l5][d5])) {
                 a7 = d5;
                 break;
               }
@@ -69425,37 +69434,37 @@ function unicodeFontResolverClientFactory() {
           }
           if (!a7) {
             t: for (var h4 in u4) if (h4 !== c7) {
-              for (var p4 in u4[h4]) if (i4(o5, u4[h4][p4])) {
+              for (var p4 in u4[h4]) if (i5(o5, u4[h4][p4])) {
                 a7 = p4;
                 break t;
               }
             }
           }
-          a7 || (console.debug("No font coverage for U+" + o5.toString(16)), a7 = "latin"), A2[n6] = a7, f3[a7] || S2.has(a7) || S2.set(a7, M2("font-meta/" + a7 + ".json").then(function(t5) {
+          a7 || (console.debug("No font coverage for U+" + o5.toString(16)), a7 = "latin"), A2[n6] = a7, f3[a7] || S2.has(a7) || S2.set(a7, M2("font-meta/" + a7 + ".json").then((function(t5) {
             f3[a7] = t5;
-          })), o5 > 65535 && (n6++, r5 = n6);
+          }))), o5 > 65535 && (n6++, r5 = n6);
         }, r5 = 0; r5 < t4.length; r5++) n5(r5);
         return Promise.all(S2.values());
-      }).then(function() {
+      })).then((function() {
         for (var n5, r5 = null, e5 = 0; e5 < t4.length; e5++) {
           var a7 = t4.codePointAt(e5);
           if (r5 && (k2(a7) || d3(r5).has(a7))) y2[e5] = y2[e5 - 1];
           else {
             r5 = f3[A2[e5]];
-            var i5 = b5[r5.id];
-            if (!i5) {
+            var i6 = b5[r5.id];
+            if (!i6) {
               var s4 = r5.typeforms, v7 = g2(s4, o4, "sans-serif"), p4 = g2(s4[v7], u3, "normal"), m3 = w2(null === (n5 = s4[v7]) || void 0 === n5 ? void 0 : n5[p4], c6);
-              i5 = b5[r5.id] = l4 + "/font-files/" + r5.id + "/" + v7 + "." + p4 + "." + m3 + ".woff";
+              i6 = b5[r5.id] = l4 + "/font-files/" + r5.id + "/" + v7 + "." + p4 + "." + m3 + ".woff";
             }
-            var S3 = h3.get(i5);
-            null == S3 && (S3 = h3.size, h3.set(i5, S3)), y2[e5] = S3;
+            var S3 = h3.get(i6);
+            null == S3 && (S3 = h3.size, h3.set(i6, S3)), y2[e5] = S3;
           }
           a7 > 65535 && (e5++, y2[e5] = y2[e5 - 1]);
         }
         return { fontUrls: Array.from(h3.keys()), chars: y2 };
-      });
+      }));
     }, Object.defineProperty(t3, "__esModule", { value: true }), t3;
-  }({});
+  })({});
 }
 function createFontResolver(fontParser, unicodeFontResolverClient) {
   const parsedFonts = /* @__PURE__ */ Object.create(null);
@@ -69531,27 +69540,27 @@ function createFontResolver(fontParser, unicodeFontResolverClient) {
       const NEEDS_FALLBACK = 2;
       let prevCharResult = UNKNOWN;
       (function resolveUserFonts(startIndex = 0) {
-        for (let i4 = startIndex, iLen = text.length; i4 < iLen; i4++) {
-          const codePoint = text.codePointAt(i4);
-          if (prevCharResult === RESOLVED && fontResolutions[charResolutions[i4 - 1]].supportsCodePoint(codePoint) || i4 > 0 && /\s/.test(text[i4])) {
-            charResolutions[i4] = charResolutions[i4 - 1];
+        for (let i5 = startIndex, iLen = text.length; i5 < iLen; i5++) {
+          const codePoint = text.codePointAt(i5);
+          if (prevCharResult === RESOLVED && fontResolutions[charResolutions[i5 - 1]].supportsCodePoint(codePoint) || i5 > 0 && /\s/.test(text[i5])) {
+            charResolutions[i5] = charResolutions[i5 - 1];
             if (prevCharResult === NEEDS_FALLBACK) {
-              fallbackRanges[fallbackRanges.length - 1][1] = i4;
+              fallbackRanges[fallbackRanges.length - 1][1] = i5;
             }
           } else {
-            for (let j2 = charResolutions[i4], jLen = userFonts.length; j2 <= jLen; j2++) {
+            for (let j2 = charResolutions[i5], jLen = userFonts.length; j2 <= jLen; j2++) {
               if (j2 === jLen) {
-                const range = prevCharResult === NEEDS_FALLBACK ? fallbackRanges[fallbackRanges.length - 1] : fallbackRanges[fallbackRanges.length] = [i4, i4];
-                range[1] = i4;
+                const range = prevCharResult === NEEDS_FALLBACK ? fallbackRanges[fallbackRanges.length - 1] : fallbackRanges[fallbackRanges.length] = [i5, i5];
+                range[1] = i5;
                 prevCharResult = NEEDS_FALLBACK;
               } else {
-                charResolutions[i4] = j2;
+                charResolutions[i5] = j2;
                 const { src, unicodeRange } = userFonts[j2];
                 if (!unicodeRange || isCodeInRanges(codePoint, unicodeRange)) {
                   const fontObj = parsedFonts[src];
                   if (!fontObj) {
                     loadFont(src, () => {
-                      resolveUserFonts(i4);
+                      resolveUserFonts(i5);
                     });
                     return;
                   }
@@ -69562,7 +69571,7 @@ function createFontResolver(fontParser, unicodeFontResolverClient) {
                       fontResolutions.push(fontObj);
                       fontIndices.set(fontObj, fontIndex);
                     }
-                    charResolutions[i4] = fontIndex;
+                    charResolutions[i5] = fontIndex;
                     prevCharResult = RESOLVED;
                     break;
                   }
@@ -69570,11 +69579,11 @@ function createFontResolver(fontParser, unicodeFontResolverClient) {
               }
             }
           }
-          if (codePoint > 65535 && i4 + 1 < iLen) {
-            charResolutions[i4 + 1] = charResolutions[i4];
-            i4++;
+          if (codePoint > 65535 && i5 + 1 < iLen) {
+            charResolutions[i5 + 1] = charResolutions[i5];
+            i5++;
             if (prevCharResult === NEEDS_FALLBACK) {
-              fallbackRanges[fallbackRanges.length - 1][1] = i4;
+              fallbackRanges[fallbackRanges.length - 1][1] = i5;
             }
           }
         }
@@ -69596,15 +69605,15 @@ function createFontResolver(fontParser, unicodeFontResolverClient) {
           const fontIndexOffset = fontResolutions.length;
           let charIdx = 0;
           fallbackRanges.forEach((range) => {
-            for (let i4 = 0, endIdx = range[1] - range[0]; i4 <= endIdx; i4++) {
-              charResolutions[range[0] + i4] = chars[charIdx++] + fontIndexOffset;
+            for (let i5 = 0, endIdx = range[1] - range[0]; i5 <= endIdx; i5++) {
+              charResolutions[range[0] + i5] = chars[charIdx++] + fontIndexOffset;
             }
             charIdx++;
           });
           let loadedCount = 0;
-          fontUrls.forEach((url, i4) => {
+          fontUrls.forEach((url, i5) => {
             loadFont(url, (fontObj) => {
-              fontResolutions[i4 + fontIndexOffset] = fontObj;
+              fontResolutions[i5 + fontIndexOffset] = fontObj;
               if (++loadedCount === fontUrls.length) {
                 allDone();
               }
@@ -69652,12 +69661,12 @@ function createTypesetter(resolveFonts, bidi) {
     const onResolved = ({ chars, fonts: parsedFonts }) => {
       let curRun, prevVal;
       const runs = [];
-      for (let i4 = 0; i4 < chars.length; i4++) {
-        if (chars[i4] !== prevVal) {
-          prevVal = chars[i4];
-          runs.push(curRun = { start: i4, end: i4, fontObj: parsedFonts[chars[i4]] });
+      for (let i5 = 0; i5 < chars.length; i5++) {
+        if (chars[i5] !== prevVal) {
+          prevVal = chars[i5];
+          runs.push(curRun = { start: i5, end: i5, fontObj: parsedFonts[chars[i5]] });
         } else {
-          curRun.end = i4;
+          curRun.end = i5;
         }
       }
       onDone(runs);
@@ -69791,13 +69800,13 @@ function createTypesetter(resolveFonts, bidi) {
               nextLine = new TextLine();
               lineXOffset = -glyphX;
             } else {
-              for (let i4 = curLineCount; i4--; ) {
-                if (i4 === 0 && overflowWrap === "break-word") {
+              for (let i5 = curLineCount; i5--; ) {
+                if (i5 === 0 && overflowWrap === "break-word") {
                   nextLine = new TextLine();
                   lineXOffset = -glyphX;
                   break;
-                } else if (currentLine.glyphAt(i4).glyphObj.canBreakAfter) {
-                  nextLine = currentLine.splitAt(i4 + 1);
+                } else if (currentLine.glyphAt(i5).glyphObj.canBreakAfter) {
+                  nextLine = currentLine.splitAt(i5 + 1);
                   const adjustX = nextLine.glyphAt(0).x;
                   lineXOffset -= adjustX;
                   for (let j2 = nextLine.count; j2--; ) {
@@ -69832,8 +69841,8 @@ function createTypesetter(resolveFonts, bidi) {
       let totalHeight = 0;
       lines.forEach((line) => {
         let isTrailingWhitespace = true;
-        for (let i4 = line.count; i4--; ) {
-          const glyphInfo = line.glyphAt(i4);
+        for (let i5 = line.count; i5--; ) {
+          const glyphInfo = line.glyphAt(i5);
           if (isTrailingWhitespace && !glyphInfo.glyphObj.isWhitespace) {
             line.width = glyphInfo.x + glyphInfo.width;
             if (line.width > maxLineWidth) {
@@ -69896,7 +69905,7 @@ function createTypesetter(resolveFonts, bidi) {
           let { count: lineGlyphCount, width: lineWidth } = line;
           if (lineGlyphCount > 0) {
             let trailingWhitespaceCount = 0;
-            for (let i4 = lineGlyphCount; i4-- && line.glyphAt(i4).glyphObj.isWhitespace; ) {
+            for (let i5 = lineGlyphCount; i5-- && line.glyphAt(i5).glyphObj.isWhitespace; ) {
               trailingWhitespaceCount++;
             }
             let lineXOffset2 = 0;
@@ -69907,8 +69916,8 @@ function createTypesetter(resolveFonts, bidi) {
               lineXOffset2 = maxLineWidth - lineWidth;
             } else if (textAlign === "justify" && line.isSoftWrapped) {
               let whitespaceCount = 0;
-              for (let i4 = lineGlyphCount - trailingWhitespaceCount; i4--; ) {
-                if (line.glyphAt(i4).glyphObj.isWhitespace) {
+              for (let i5 = lineGlyphCount - trailingWhitespaceCount; i5--; ) {
+                if (line.glyphAt(i5).glyphObj.isWhitespace) {
                   whitespaceCount++;
                 }
               }
@@ -69916,11 +69925,11 @@ function createTypesetter(resolveFonts, bidi) {
             }
             if (justifyAdjust || lineXOffset2) {
               let justifyOffset = 0;
-              for (let i4 = 0; i4 < lineGlyphCount; i4++) {
-                let glyphInfo = line.glyphAt(i4);
+              for (let i5 = 0; i5 < lineGlyphCount; i5++) {
+                let glyphInfo = line.glyphAt(i5);
                 const glyphObj2 = glyphInfo.glyphObj;
                 glyphInfo.x += lineXOffset2 + justifyOffset;
-                if (justifyAdjust !== 0 && glyphObj2.isWhitespace && i4 < lineGlyphCount - trailingWhitespaceCount) {
+                if (justifyAdjust !== 0 && glyphObj2.isWhitespace && i5 < lineGlyphCount - trailingWhitespaceCount) {
                   justifyOffset += justifyAdjust;
                   glyphInfo.width += justifyAdjust;
                 }
@@ -69935,9 +69944,9 @@ function createTypesetter(resolveFonts, bidi) {
             for (let fi2 = 0; fi2 < flips.length; fi2++) {
               const [start, end] = flips[fi2];
               let left = Infinity, right = -Infinity;
-              for (let i4 = 0; i4 < lineGlyphCount; i4++) {
-                if (line.glyphAt(i4).charIndex >= start) {
-                  let startInLine = i4, endInLine = i4;
+              for (let i5 = 0; i5 < lineGlyphCount; i5++) {
+                if (line.glyphAt(i5).charIndex >= start) {
+                  let startInLine = i5, endInLine = i5;
                   for (; endInLine < lineGlyphCount; endInLine++) {
                     let info = line.glyphAt(endInLine);
                     if (info.charIndex > end) {
@@ -69958,8 +69967,8 @@ function createTypesetter(resolveFonts, bidi) {
             }
             let glyphObj;
             const setGlyphObj = (g2) => glyphObj = g2;
-            for (let i4 = 0; i4 < lineGlyphCount; i4++) {
-              const glyphInfo = line.glyphAt(i4);
+            for (let i5 = 0; i5 < lineGlyphCount; i5++) {
+              const glyphInfo = line.glyphAt(i5);
               glyphObj = glyphInfo.glyphObj;
               const glyphId = glyphObj.index;
               const rtl = bidiLevelsResult.levels[glyphInfo.charIndex] & 1;
@@ -70103,10 +70112,10 @@ function createTypesetter(resolveFonts, bidi) {
     const ligBottom = caretPositions[ligStartIndex * 4 + 2];
     const ligTop = caretPositions[ligStartIndex * 4 + 3];
     const guessedAdvanceX = (ligEndX - ligStartX) / ligCount;
-    for (let i4 = 0; i4 < ligCount; i4++) {
-      const startIndex = (ligStartIndex + i4) * 4;
-      caretPositions[startIndex] = ligStartX + guessedAdvanceX * i4;
-      caretPositions[startIndex + 1] = ligStartX + guessedAdvanceX * (i4 + 1);
+    for (let i5 = 0; i5 < ligCount; i5++) {
+      const startIndex = (ligStartIndex + i5) * 4;
+      caretPositions[startIndex] = ligStartX + guessedAdvanceX * i5;
+      caretPositions[startIndex + 1] = ligStartX + guessedAdvanceX * (i5 + 1);
       caretPositions[startIndex + 2] = ligBottom;
       caretPositions[startIndex + 3] = ligTop;
     }
@@ -70128,25 +70137,25 @@ function createTypesetter(resolveFonts, bidi) {
     get count() {
       return Math.ceil(this.data.length / textLineProps.length);
     },
-    glyphAt(i4) {
+    glyphAt(i5) {
       let fly = TextLine.flyweight;
       fly.data = this.data;
-      fly.index = i4;
+      fly.index = i5;
       return fly;
     },
-    splitAt(i4) {
+    splitAt(i5) {
       let newLine = new TextLine();
-      newLine.data = this.data.splice(i4 * textLineProps.length);
+      newLine.data = this.data.splice(i5 * textLineProps.length);
       return newLine;
     }
   };
-  TextLine.flyweight = textLineProps.reduce((obj, prop, i4, all) => {
+  TextLine.flyweight = textLineProps.reduce((obj, prop, i5, all) => {
     Object.defineProperty(obj, prop, {
       get() {
-        return this.data[this.index * textLineProps.length + i4];
+        return this.data[this.index * textLineProps.length + i5];
       },
       set(val) {
-        this.data[this.index * textLineProps.length + i4] = val;
+        this.data[this.index * textLineProps.length + i5] = val;
       }
     });
     return obj;
@@ -70159,18 +70168,18 @@ function createTypesetter(resolveFonts, bidi) {
 var now = () => (self.performance || Date).now();
 var mainThreadGenerator = /* @__PURE__ */ SDFGenerator();
 var warned;
-function generateSDF(width, height, path, viewBox, distance, exponent, canvas, x2, y2, channel, useWebGL = true) {
+function generateSDF(width, height, path, viewBox, distance, exponent, canvas, x3, y2, channel, useWebGL = true) {
   if (!useWebGL) {
-    return generateSDF_JS_Worker(width, height, path, viewBox, distance, exponent, canvas, x2, y2, channel);
+    return generateSDF_JS_Worker(width, height, path, viewBox, distance, exponent, canvas, x3, y2, channel);
   }
-  return generateSDF_GL(width, height, path, viewBox, distance, exponent, canvas, x2, y2, channel).then(
+  return generateSDF_GL(width, height, path, viewBox, distance, exponent, canvas, x3, y2, channel).then(
     null,
     (err) => {
       if (!warned) {
         console.warn(`WebGL SDF generation failed, falling back to JS`, err);
         warned = true;
       }
-      return generateSDF_JS_Worker(width, height, path, viewBox, distance, exponent, canvas, x2, y2, channel);
+      return generateSDF_JS_Worker(width, height, path, viewBox, distance, exponent, canvas, x3, y2, channel);
     }
   );
 }
@@ -70204,7 +70213,7 @@ var threadCount = 4;
 var idleTimeout = 2e3;
 var threads = {};
 var callNum = 0;
-function generateSDF_JS_Worker(width, height, path, viewBox, distance, exponent, canvas, x2, y2, channel) {
+function generateSDF_JS_Worker(width, height, path, viewBox, distance, exponent, canvas, x3, y2, channel) {
   const workerId = "TroikaTextSDFGenerator_JS_" + callNum++ % threadCount;
   let thread = threads[workerId];
   if (!thread) {
@@ -70240,10 +70249,10 @@ function generateSDF_JS_Worker(width, height, path, viewBox, distance, exponent,
   return thread.workerModule(width, height, path, viewBox, distance, exponent).then(({ textureData, timing }) => {
     const start = now();
     const imageData = new Uint8Array(textureData.length * 4);
-    for (let i4 = 0; i4 < textureData.length; i4++) {
-      imageData[i4 * 4 + channel] = textureData[i4];
+    for (let i5 = 0; i5 < textureData.length; i5++) {
+      imageData[i5 * 4 + channel] = textureData[i5];
     }
-    mainThreadGenerator.webglUtils.renderImageData(canvas, imageData, x2, y2, width, height, 1 << 3 - channel);
+    mainThreadGenerator.webglUtils.renderImageData(canvas, imageData, x3, y2, width, height, 1 << 3 - channel);
     timing += now() - start;
     if (--thread.requests === 0) {
       thread.idleTimer = setTimeout(() => {
@@ -70347,8 +70356,8 @@ function getTextRenderInfo(args, callback) {
       }
       return map;
     });
-    glyphIds.forEach((glyphId, i4) => {
-      const fontIndex = glyphFontIndices[i4];
+    glyphIds.forEach((glyphId, i5) => {
+      const fontIndex = glyphFontIndices[i5];
       const { src: fontSrc, unitsPerEm } = fontData[fontIndex];
       let glyphInfo = fontGlyphMaps[fontIndex].get(glyphId);
       if (!glyphInfo) {
@@ -70372,7 +70381,7 @@ function getTextRenderInfo(args, callback) {
       glyphBounds[boundsIdx++] = posY + sdfViewBox[1] * fontSizeMult;
       glyphBounds[boundsIdx++] = posX + sdfViewBox[2] * fontSizeMult;
       glyphBounds[boundsIdx++] = posY + sdfViewBox[3] * fontSizeMult;
-      glyphIds[i4] = glyphInfo.atlasIndex;
+      glyphIds[i5] = glyphInfo.atlasIndex;
     });
     timings.quads = (timings.quads || 0) + (now$1() - quadsStart);
     const sdfStart = now$1();
@@ -70431,10 +70440,10 @@ function generateGlyphSDF({ path, atlasIndex, sdfViewBox }, { sdfGlyphSize, sdfC
   const { textureWidth, sdfExponent } = CONFIG;
   const maxDist = Math.max(sdfViewBox[2] - sdfViewBox[0], sdfViewBox[3] - sdfViewBox[1]);
   const squareIndex = Math.floor(atlasIndex / 4);
-  const x2 = squareIndex % (textureWidth / sdfGlyphSize) * sdfGlyphSize;
+  const x3 = squareIndex % (textureWidth / sdfGlyphSize) * sdfGlyphSize;
   const y2 = Math.floor(squareIndex / (textureWidth / sdfGlyphSize)) * sdfGlyphSize;
   const channel = atlasIndex % 4;
-  return generateSDF(sdfGlyphSize, sdfGlyphSize, path, sdfViewBox, maxDist, sdfExponent, sdfCanvas, x2, y2, channel, useGPU);
+  return generateSDF(sdfGlyphSize, sdfGlyphSize, path, sdfViewBox, maxDist, sdfExponent, sdfCanvas, x3, y2, channel, useGPU);
 }
 function initContextLossHandling(atlas) {
   const canvas = atlas.sdfCanvas;
@@ -70641,9 +70650,9 @@ var GlyphsGeometry = class extends InstancedBufferGeometry2 {
     let count = this.getAttribute(glyphIndexAttrName).count;
     let chunks = this._chunkedBounds;
     if (chunks) {
-      for (let i4 = chunks.length; i4--; ) {
-        count = chunks[i4].end;
-        let rect = chunks[i4].rect;
+      for (let i5 = chunks.length; i5--; ) {
+        count = chunks[i5].end;
+        let rect = chunks[i5].rect;
         if (rect[1] < clipRect.w && rect[3] > clipRect.y && rect[0] < clipRect.z && rect[2] > clipRect.x) {
           break;
         }
@@ -71289,15 +71298,15 @@ var Text = class extends Mesh12 {
       const raycastMesh = curveRadius ? getCurvedRaycastMesh() : getFlatRaycastMesh();
       const geom = raycastMesh.geometry;
       const { position: position2, uv } = geom.attributes;
-      for (let i4 = 0; i4 < uv.count; i4++) {
-        let x2 = bounds[0] + uv.getX(i4) * (bounds[2] - bounds[0]);
-        const y2 = bounds[1] + uv.getY(i4) * (bounds[3] - bounds[1]);
+      for (let i5 = 0; i5 < uv.count; i5++) {
+        let x3 = bounds[0] + uv.getX(i5) * (bounds[2] - bounds[0]);
+        const y2 = bounds[1] + uv.getY(i5) * (bounds[3] - bounds[1]);
         let z2 = 0;
         if (curveRadius) {
-          z2 = curveRadius - Math.cos(x2 / curveRadius) * curveRadius;
-          x2 = Math.sin(x2 / curveRadius) * curveRadius;
+          z2 = curveRadius - Math.cos(x3 / curveRadius) * curveRadius;
+          x3 = Math.sin(x3 / curveRadius) * curveRadius;
         }
-        position2.setXYZ(i4, x2, y2, z2);
+        position2.setXYZ(i5, x3, y2, z2);
       }
       geom.boundingSphere = this.geometry.boundingSphere;
       geom.boundingBox = this.geometry.boundingBox;
@@ -71305,9 +71314,9 @@ var Text = class extends Mesh12 {
       raycastMesh.material.side = this.material.side;
       tempArray.length = 0;
       raycastMesh.raycast(raycaster, tempArray);
-      for (let i4 = 0; i4 < tempArray.length; i4++) {
-        tempArray[i4].object = this;
-        intersects.push(tempArray[i4]);
+      for (let i5 = 0; i5 < tempArray.length; i5++) {
+        tempArray[i5].object = this;
+        intersects.push(tempArray[i5]);
       }
     }
   }
@@ -71352,7 +71361,7 @@ function shallowEqualArrays(arrA, arrB, equal = (a6, b5) => a6 === b5) {
   if (!arrA || !arrB) return false;
   const len = arrA.length;
   if (arrB.length !== len) return false;
-  for (let i4 = 0; i4 < len; i4++) if (!equal(arrA[i4], arrB[i4])) return false;
+  for (let i5 = 0; i5 < len; i5++) if (!equal(arrA[i5], arrB[i5])) return false;
   return true;
 }
 function query(fn2, keys = null, preload2 = false, config = {}) {
@@ -71632,11 +71641,11 @@ var Effects = /* @__PURE__ */ React23.forwardRef(({
 import * as React24 from "/virtual/react.js";
 import { useThree as useThree11 } from "/vendor/react-three-fiber.js";
 import * as THREE5 from "/vendor/three.js";
-var GradientType = /* @__PURE__ */ function(GradientType2) {
+var GradientType = /* @__PURE__ */ (function(GradientType2) {
   GradientType2["Linear"] = "linear";
   GradientType2["Radial"] = "radial";
   return GradientType2;
-}({});
+})({});
 function GradientTexture({
   stops,
   colors: colors2,
@@ -71663,9 +71672,9 @@ function GradientTexture({
       gradient = context12.createRadialGradient(canvasCenterX, canvasCenterY, Math.abs(innerCircleRadius), canvasCenterX, canvasCenterY, radius);
     }
     const tempColor2 = new THREE5.Color();
-    let i4 = stops.length;
-    while (i4--) {
-      gradient.addColorStop(stops[i4], tempColor2.set(colors2[i4]).getStyle());
+    let i5 = stops.length;
+    while (i5--) {
+      gradient.addColorStop(stops[i5], tempColor2.set(colors2[i5]).getStyle());
     }
     context12.save();
     context12.fillStyle = gradient;
@@ -71745,8 +71754,8 @@ function useTexture(input, onLoad) {
   const mappedTextures = useMemo14(() => {
     if (IsObject(input)) {
       const keyed = {};
-      let i4 = 0;
-      for (const key in input) keyed[key] = textures[i4++];
+      let i5 = 0;
+      for (const key in input) keyed[key] = textures[i5++];
       return keyed;
     } else {
       return textures;
@@ -72133,15 +72142,15 @@ var __publicField20 = (obj, key, value) => {
   return value;
 };
 function memcpy(src, srcOffset, dst, dstOffset, length) {
-  let i4;
+  let i5;
   src = src.subarray || src.slice ? src : src.buffer;
   dst = dst.subarray || dst.slice ? dst : dst.buffer;
   src = srcOffset ? src.subarray ? src.subarray(srcOffset, length && srcOffset + length) : src.slice(srcOffset, length && srcOffset + length) : src;
   if (dst.set) {
     dst.set(src, dstOffset);
   } else {
-    for (i4 = 0; i4 < src.length; i4++)
-      dst[i4 + dstOffset] = src[i4];
+    for (i5 = 0; i5 < src.length; i5++)
+      dst[i5 + dstOffset] = src[i5];
   }
   return dst;
 }
@@ -72317,24 +72326,24 @@ var MeshLineGeometry = class extends THREE10.BufferGeometry {
     this.computeBoundingSphere();
     this.computeBoundingBox();
   }
-  advance({ x: x2, y: y2, z: z2 }) {
+  advance({ x: x3, y: y2, z: z2 }) {
     const positions = this._attributes.position.array;
     const previous = this._attributes.previous.array;
     const next = this._attributes.next.array;
     const l3 = positions.length;
     memcpy(positions, 0, previous, 0, l3);
     memcpy(positions, 6, positions, 0, l3 - 6);
-    positions[l3 - 6] = x2;
+    positions[l3 - 6] = x3;
     positions[l3 - 5] = y2;
     positions[l3 - 4] = z2;
-    positions[l3 - 3] = x2;
+    positions[l3 - 3] = x3;
     positions[l3 - 2] = y2;
     positions[l3 - 1] = z2;
     memcpy(positions, 6, next, 0, l3 - 6);
-    next[l3 - 6] = x2;
+    next[l3 - 6] = x3;
     next[l3 - 5] = y2;
     next[l3 - 4] = z2;
-    next[l3 - 3] = x2;
+    next[l3 - 3] = x3;
     next[l3 - 2] = y2;
     next[l3 - 1] = z2;
     this._attributes.position.needsUpdate = true;
@@ -72725,7 +72734,7 @@ function useTrail(target2, settings) {
     if (target2) {
       points.current = Float32Array.from({
         length: length * 10 * 3
-      }, (_2, i4) => target2.position.getComponent(i4 % 3));
+      }, (_2, i5) => target2.position.getComponent(i5 % 3));
     }
   }, [length, target2]);
   const prevPosition = React29.useRef(new Vector339());
@@ -72742,7 +72751,7 @@ function useTrail(target2, settings) {
         newPosition = worldPosition;
       }
       const steps = 1 * decay;
-      for (let i4 = 0; i4 < steps; i4++) {
+      for (let i5 = 0; i5 < steps; i5++) {
         if (newPosition.distanceTo(prevPosition.current) < stride) continue;
         shiftLeft(points.current, 3);
         points.current.set(newPosition.toArray(), points.current.length - 3);
@@ -72859,7 +72868,7 @@ function useSurfaceSampler(mesh, count = 16, transform, weight, instanceMesh) {
     const color = new Color14();
     const dummy2 = new Object3D5();
     mesh.current.updateMatrixWorld(true);
-    for (let i4 = 0; i4 < count; i4++) {
+    for (let i5 = 0; i5 < count; i5++) {
       sampler.sample(position2, normal2, color);
       if (typeof transform === "function") {
         transform({
@@ -72868,15 +72877,15 @@ function useSurfaceSampler(mesh, count = 16, transform, weight, instanceMesh) {
           position: position2,
           normal: normal2,
           color
-        }, i4);
+        }, i5);
       } else {
         dummy2.position.copy(position2);
       }
       dummy2.updateMatrix();
       if (instanceMesh != null && instanceMesh.current) {
-        instanceMesh.current.setMatrixAt(i4, dummy2.matrix);
+        instanceMesh.current.setMatrixAt(i5, dummy2.matrix);
       }
-      dummy2.matrix.toArray(buffer2.array, i4 * 16);
+      dummy2.matrix.toArray(buffer2.array, i5 * 16);
     }
     if (instanceMesh != null && instanceMesh.current) {
       instanceMesh.current.instanceMatrix.needsUpdate = true;
@@ -73165,17 +73174,17 @@ var Decal = /* @__PURE__ */ React34.forwardRef(function Decal2({
         const oz = o3.position.z;
         const vLength = vertices.length;
         let chosenIdx = -1;
-        for (let i4 = 0; i4 < vLength; i4 += 3) {
-          const x2 = vertices[i4];
-          const y2 = vertices[i4 + 1];
-          const z2 = vertices[i4 + 2];
-          const xDiff = x2 - ox;
+        for (let i5 = 0; i5 < vLength; i5 += 3) {
+          const x3 = vertices[i5];
+          const y2 = vertices[i5 + 1];
+          const z2 = vertices[i5 + 2];
+          const xDiff = x3 - ox;
           const yDiff = y2 - oy;
           const zDiff = z2 - oz;
           const distSquared = xDiff * xDiff + yDiff * yDiff + zDiff * zDiff;
           if (distSquared < distance) {
             distance = distSquared;
-            chosenIdx = i4;
+            chosenIdx = i5;
           }
         }
         closestNormal.fromArray(normal2, chosenIdx);
@@ -73500,11 +73509,11 @@ function createWorker(self2) {
     const sizeList = new Int32Array(depthList.buffer);
     const validIndexList = new Int32Array(vertexCount);
     let validCount = 0;
-    for (let i4 = 0; i4 < vertexCount; i4++) {
-      const depth = view2[0] * matrices[i4 * 16 + 12] + view2[1] * matrices[i4 * 16 + 13] + view2[2] * matrices[i4 * 16 + 14] + view2[3];
-      if (hashed || depth < 0 && matrices[i4 * 16 + 15] > threshold * depth) {
+    for (let i5 = 0; i5 < vertexCount; i5++) {
+      const depth = view2[0] * matrices[i5 * 16 + 12] + view2[1] * matrices[i5 * 16 + 13] + view2[2] * matrices[i5 * 16 + 14] + view2[3];
+      if (hashed || depth < 0 && matrices[i5 * 16 + 15] > threshold * depth) {
         depthList[validCount] = depth;
-        validIndexList[validCount] = i4;
+        validIndexList[validCount] = i5;
         validCount++;
         if (depth > maxDepth) maxDepth = depth;
         if (depth < minDepth) minDepth = depth;
@@ -73512,14 +73521,14 @@ function createWorker(self2) {
     }
     const depthInv = (256 * 256 - 1) / (maxDepth - minDepth);
     const counts0 = new Uint32Array(256 * 256);
-    for (let i4 = 0; i4 < validCount; i4++) {
-      sizeList[i4] = (depthList[i4] - minDepth) * depthInv | 0;
-      counts0[sizeList[i4]]++;
+    for (let i5 = 0; i5 < validCount; i5++) {
+      sizeList[i5] = (depthList[i5] - minDepth) * depthInv | 0;
+      counts0[sizeList[i5]]++;
     }
     const starts0 = new Uint32Array(256 * 256);
-    for (let i4 = 1; i4 < 256 * 256; i4++) starts0[i4] = starts0[i4 - 1] + counts0[i4 - 1];
+    for (let i5 = 1; i5 < 256 * 256; i5++) starts0[i5] = starts0[i5 - 1] + counts0[i5 - 1];
     const depthIndex = new Uint32Array(validCount);
-    for (let i4 = 0; i4 < validCount; i4++) depthIndex[starts0[sizeList[i4]]++] = validIndexList[i4];
+    for (let i5 = 0; i5 < validCount; i5++) depthIndex[starts0[sizeList[i5]]++] = validIndexList[i5];
     return depthIndex;
   }
   self2.onmessage = (e3) => {
@@ -73763,11 +73772,11 @@ function pushDataBuffer(shared, buffer2, vertexCount) {
   const matrices = new Float32Array(vertexCount * 16);
   const covAndColorData_uint8 = new Uint8Array(shared.covAndColorData.buffer);
   const covAndColorData_int16 = new Int16Array(shared.covAndColorData.buffer);
-  for (let i4 = 0; i4 < vertexCount; i4++) {
-    const quat = new THREE14.Quaternion(-(u_buffer[32 * i4 + 28 + 1] - 128) / 128, (u_buffer[32 * i4 + 28 + 2] - 128) / 128, (u_buffer[32 * i4 + 28 + 3] - 128) / 128, -(u_buffer[32 * i4 + 28 + 0] - 128) / 128);
+  for (let i5 = 0; i5 < vertexCount; i5++) {
+    const quat = new THREE14.Quaternion(-(u_buffer[32 * i5 + 28 + 1] - 128) / 128, (u_buffer[32 * i5 + 28 + 2] - 128) / 128, (u_buffer[32 * i5 + 28 + 3] - 128) / 128, -(u_buffer[32 * i5 + 28 + 0] - 128) / 128);
     quat.invert();
-    const center3 = new THREE14.Vector3(f_buffer[8 * i4 + 0], f_buffer[8 * i4 + 1], -f_buffer[8 * i4 + 2]);
-    const scale3 = new THREE14.Vector3(f_buffer[8 * i4 + 3 + 0], f_buffer[8 * i4 + 3 + 1], f_buffer[8 * i4 + 3 + 2]);
+    const center3 = new THREE14.Vector3(f_buffer[8 * i5 + 0], f_buffer[8 * i5 + 1], -f_buffer[8 * i5 + 2]);
+    const scale3 = new THREE14.Vector3(f_buffer[8 * i5 + 3 + 0], f_buffer[8 * i5 + 3 + 1], f_buffer[8 * i5 + 3 + 2]);
     const mtx = new THREE14.Matrix4();
     mtx.makeRotationFromQuaternion(quat);
     mtx.transpose();
@@ -73779,22 +73788,22 @@ function pushDataBuffer(shared, buffer2, vertexCount) {
     const cov_indexes = [0, 1, 2, 5, 6, 10];
     let max_value = 0;
     for (let j2 = 0; j2 < cov_indexes.length; j2++) if (Math.abs(mtx.elements[cov_indexes[j2]]) > max_value) max_value = Math.abs(mtx.elements[cov_indexes[j2]]);
-    let destOffset = shared.loadedVertexCount * 4 + i4 * 4;
+    let destOffset = shared.loadedVertexCount * 4 + i5 * 4;
     shared.centerAndScaleData[destOffset + 0] = center3.x;
     shared.centerAndScaleData[destOffset + 1] = -center3.y;
     shared.centerAndScaleData[destOffset + 2] = center3.z;
     shared.centerAndScaleData[destOffset + 3] = max_value / 32767;
-    destOffset = shared.loadedVertexCount * 8 + i4 * 4 * 2;
+    destOffset = shared.loadedVertexCount * 8 + i5 * 4 * 2;
     for (let j2 = 0; j2 < cov_indexes.length; j2++) covAndColorData_int16[destOffset + j2] = mtx.elements[cov_indexes[j2]] * 32767 / max_value;
-    destOffset = shared.loadedVertexCount * 16 + (i4 * 4 + 3) * 4;
-    const col3 = new THREE14.Color(u_buffer[32 * i4 + 24 + 0] / 255, u_buffer[32 * i4 + 24 + 1] / 255, u_buffer[32 * i4 + 24 + 2] / 255);
+    destOffset = shared.loadedVertexCount * 16 + (i5 * 4 + 3) * 4;
+    const col3 = new THREE14.Color(u_buffer[32 * i5 + 24 + 0] / 255, u_buffer[32 * i5 + 24 + 1] / 255, u_buffer[32 * i5 + 24 + 2] / 255);
     col3.convertSRGBToLinear();
     covAndColorData_uint8[destOffset + 0] = col3.r * 255;
     covAndColorData_uint8[destOffset + 1] = col3.g * 255;
     covAndColorData_uint8[destOffset + 2] = col3.b * 255;
-    covAndColorData_uint8[destOffset + 3] = u_buffer[32 * i4 + 24 + 3];
-    mtx.elements[15] = Math.max(scale3.x, scale3.y, scale3.z) * u_buffer[32 * i4 + 24 + 3] / 255;
-    for (let j2 = 0; j2 < 16; j2++) matrices[i4 * 16 + j2] = mtx.elements[j2];
+    covAndColorData_uint8[destOffset + 3] = u_buffer[32 * i5 + 24 + 3];
+    mtx.elements[15] = Math.max(scale3.x, scale3.y, scale3.z) * u_buffer[32 * i5 + 24 + 3] / 255;
+    for (let j2 = 0; j2 < 16; j2++) matrices[i5 * 16 + j2] = mtx.elements[j2];
   }
   while (vertexCount > 0) {
     let width = 0;
@@ -74816,8 +74825,8 @@ function maxNumberToInfinity(value) {
 function smoothDamp(current, target2, currentVelocityRef, smoothTime, maxSpeed = Infinity, deltaTime) {
   smoothTime = Math.max(1e-4, smoothTime);
   const omega = 2 / smoothTime;
-  const x2 = omega * deltaTime;
-  const exp3 = 1 / (1 + x2 + 0.48 * x2 * x2 + 0.235 * x2 * x2 * x2);
+  const x3 = omega * deltaTime;
+  const exp3 = 1 / (1 + x3 + 0.48 * x3 * x3 + 0.235 * x3 * x3 * x3);
   let change = current - target2;
   const originalTo = target2;
   const maxChange = maxSpeed * smoothTime;
@@ -74835,8 +74844,8 @@ function smoothDamp(current, target2, currentVelocityRef, smoothTime, maxSpeed =
 function smoothDampVec3(current, target2, currentVelocityRef, smoothTime, maxSpeed = Infinity, deltaTime, out7) {
   smoothTime = Math.max(1e-4, smoothTime);
   const omega = 2 / smoothTime;
-  const x2 = omega * deltaTime;
-  const exp3 = 1 / (1 + x2 + 0.48 * x2 * x2 + 0.235 * x2 * x2 * x2);
+  const x3 = omega * deltaTime;
+  const exp3 = 1 / (1 + x3 + 0.48 * x3 * x3 + 0.235 * x3 * x3 * x3);
   let targetX = target2.x;
   let targetY = target2.y;
   let targetZ = target2.z;
@@ -74963,8 +74972,8 @@ var EventDispatcher2 = class {
     if (listenerArray !== void 0) {
       event.target = this;
       const array = listenerArray.slice(0);
-      for (let i4 = 0, l3 = array.length; i4 < l3; i4++) {
-        array[i4].call(this, event);
+      for (let i5 = 0, l3 = array.length; i5 < l3; i5++) {
+        array[i5].call(this, event);
       }
     }
   }
@@ -75513,7 +75522,7 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
       }
       const deltaYFactor = isMac ? -1 : -3;
       const delta = event.deltaMode === 1 && !event.ctrlKey ? event.deltaY / deltaYFactor : event.deltaY / (deltaYFactor * 10);
-      const x2 = this.dollyToCursor ? (event.clientX - this._elementRect.x) / this._elementRect.width * 2 - 1 : 0;
+      const x3 = this.dollyToCursor ? (event.clientX - this._elementRect.x) / this._elementRect.width * 2 - 1 : 0;
       const y2 = this.dollyToCursor ? (event.clientY - this._elementRect.y) / this._elementRect.height * -2 + 1 : 0;
       const controlMode = event.ctrlKey ? ACTION.ZOOM : this.mouseButtons.wheel;
       switch (controlMode) {
@@ -75538,12 +75547,12 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
           break;
         }
         case ACTION.DOLLY: {
-          this._dollyInternal(-delta, x2, y2);
+          this._dollyInternal(-delta, x3, y2);
           this._isUserControllingDolly = true;
           break;
         }
         case ACTION.ZOOM: {
-          this._zoomInternal(-delta, x2, y2);
+          this._zoomInternal(-delta, x3, y2);
           this._isUserControllingZoom = true;
           break;
         }
@@ -75576,9 +75585,9 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
         const dy = _v2.y - this._activePointers[1].clientY;
         const distance = Math.sqrt(dx * dx + dy * dy);
         dollyStart.set(0, distance);
-        const x2 = (this._activePointers[0].clientX + this._activePointers[1].clientX) * 0.5;
+        const x3 = (this._activePointers[0].clientX + this._activePointers[1].clientX) * 0.5;
         const y2 = (this._activePointers[0].clientY + this._activePointers[1].clientY) * 0.5;
-        lastDragPosition.set(x2, y2);
+        lastDragPosition.set(x3, y2);
       }
       this._state = 0;
       if (!event) {
@@ -76118,9 +76127,9 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
    * @deprecated `pan()` has been renamed to `truck()`
    * @category Methods
    */
-  pan(x2, y2, enableTransition = false) {
+  pan(x3, y2, enableTransition = false) {
     console.warn("`pan` has been renamed to `truck`");
-    return this.truck(x2, y2, enableTransition);
+    return this.truck(x3, y2, enableTransition);
   }
   /**
    * Truck and pedestal camera using current azimuthal angle
@@ -76129,11 +76138,11 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
    * @param enableTransition Whether to move smoothly or immediately
    * @category Methods
    */
-  truck(x2, y2, enableTransition = false) {
+  truck(x3, y2, enableTransition = false) {
     this._camera.updateMatrix();
     _xColumn.setFromMatrixColumn(this._camera.matrix, 0);
     _yColumn.setFromMatrixColumn(this._camera.matrix, 1);
-    _xColumn.multiplyScalar(x2);
+    _xColumn.multiplyScalar(x3);
     _yColumn.multiplyScalar(-y2);
     const offset = _v3A.copy(_xColumn).add(_yColumn);
     const to2 = _v3B.copy(this._targetEnd).add(offset);
@@ -76170,9 +76179,9 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
    * @param enableTransition Whether to move smoothly or immediately
    * @category Methods
    */
-  moveTo(x2, y2, z2, enableTransition = false) {
+  moveTo(x3, y2, z2, enableTransition = false) {
     this._isUserControllingTruck = false;
-    const offset = _v3A.set(x2, y2, z2).sub(this._targetEnd);
+    const offset = _v3A.set(x3, y2, z2).sub(this._targetEnd);
     this._encloseToBoundary(this._targetEnd, offset, this.boundaryFriction);
     this._needsUpdate = true;
     if (!enableTransition) {
@@ -76190,8 +76199,8 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
    * @returns Transition end promise
    * @category Methods
    */
-  lookInDirectionOf(x2, y2, z2, enableTransition = false) {
-    const point = _v3A.set(x2, y2, z2);
+  lookInDirectionOf(x3, y2, z2, enableTransition = false) {
+    const point = _v3A.set(x3, y2, z2);
     const direction2 = point.sub(this._targetEnd).normalize();
     const position2 = direction2.multiplyScalar(-this._sphericalEnd.radius).add(this._targetEnd);
     return this.setPosition(position2.x, position2.y, position2.z, enableTransition);
@@ -76426,9 +76435,9 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
    * @param enableTransition
    * @category Methods
    */
-  setFocalOffset(x2, y2, z2, enableTransition = false) {
+  setFocalOffset(x3, y2, z2, enableTransition = false) {
     this._isUserControllingOffset = false;
-    this._focalOffsetEnd.set(x2, y2, z2);
+    this._focalOffsetEnd.set(x3, y2, z2);
     this._needsUpdate = true;
     if (!enableTransition)
       this._focalOffset.copy(this._focalOffsetEnd);
@@ -76988,7 +76997,7 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
     const phi = PI_2 * this.polarRotateSpeed * deltaY / this._elementRect.height;
     this.rotate(theta, phi, true);
   };
-  _dollyInternal = (delta, x2, y2) => {
+  _dollyInternal = (delta, x3, y2) => {
     const dollyScale = Math.pow(0.95, -delta * this.dollySpeed);
     const lastDistance = this._sphericalEnd.radius;
     const distance = this._sphericalEnd.radius * dollyScale;
@@ -77004,18 +77013,18 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
     }
     if (this.dollyToCursor) {
       this._changedDolly += (this.infinityDolly ? distance : clampedDistance) - lastDistance;
-      this._dollyControlCoord.set(x2, y2);
+      this._dollyControlCoord.set(x3, y2);
     }
     this._lastDollyDirection = Math.sign(-delta);
   };
-  _zoomInternal = (delta, x2, y2) => {
+  _zoomInternal = (delta, x3, y2) => {
     const zoomScale = Math.pow(0.95, delta * this.dollySpeed);
     const lastZoom = this._zoom;
     const zoom = this._zoom * zoomScale;
     this.zoomTo(zoom, true);
     if (this.dollyToCursor) {
       this._changedZoom += zoom - lastZoom;
-      this._dollyControlCoord.set(x2, y2);
+      this._dollyControlCoord.set(x3, y2);
     }
   };
   // lateUpdate
@@ -77028,8 +77037,8 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
       return distance;
     const rayDirection = this._getTargetDirection(_cameraDirection);
     _rotationMatrix.lookAt(_ORIGIN, rayDirection, this._camera.up);
-    for (let i4 = 0; i4 < 4; i4++) {
-      const nearPlaneCorner = _v3B.copy(this._nearPlaneCorners[i4]);
+    for (let i5 = 0; i5 < 4; i5++) {
+      const nearPlaneCorner = _v3B.copy(this._nearPlaneCorners[i5]);
       nearPlaneCorner.applyMatrix4(_rotationMatrix);
       const origin2 = _v3C.addVectors(this._target, nearPlaneCorner);
       _raycaster.set(origin2, rayDirection);
@@ -77134,8 +77143,8 @@ var CameraControls = class _CameraControls extends EventDispatcher2 {
       geometry3.applyMatrix4(mesh.matrixWorld);
       const bufferGeometry = geometry3;
       const position2 = bufferGeometry.attributes.position;
-      for (let i4 = 0, l3 = position2.count; i4 < l3; i4++) {
-        _v3A.fromBufferAttribute(position2, i4);
+      for (let i5 = 0, l3 = position2.count; i5 < l3; i5++) {
+        _v3A.fromBufferAttribute(position2, i5);
         maxRadiusSq = Math.max(maxRadiusSq, center3.distanceToSquared(_v3A));
       }
     });
@@ -77358,7 +77367,7 @@ var MotionPathControls = /* @__PURE__ */ React53.forwardRef(({
     const instance2 = instanceRef.current;
     path.curves = [];
     const _curves = curves.length > 0 ? curves : instance2.children.map((instance3) => instance3.object);
-    for (let i4 = 0; i4 < _curves.length; i4++) path.add(_curves[i4]);
+    for (let i5 = 0; i5 < _curves.length; i5++) path.add(_curves[i5]);
     if (smooth) {
       const points = path.getPoints(typeof smooth === "number" ? smooth : 1);
       const catmull = new THREE19.CatmullRomCurve3(points);
@@ -77532,7 +77541,7 @@ var GizmoHelper = ({
     tweenCamera
   }), [tweenCamera]);
   const [marginX, marginY] = margin;
-  const x2 = alignment.endsWith("-center") ? 0 : alignment.endsWith("-left") ? -size.width / 2 + marginX : size.width / 2 - marginX;
+  const x3 = alignment.endsWith("-center") ? 0 : alignment.endsWith("-left") ? -size.width / 2 + marginX : size.width / 2 - marginX;
   const y2 = alignment.startsWith("center-") ? 0 : alignment.startsWith("top-") ? size.height / 2 - marginY : -size.height / 2 + marginY;
   return /* @__PURE__ */ React55.createElement(Hud, {
     renderPriority
@@ -77544,7 +77553,7 @@ var GizmoHelper = ({
     position: [0, 0, 200]
   }), /* @__PURE__ */ React55.createElement("group", {
     ref: gizmoRef,
-    position: [x2, y2, 0]
+    position: [x3, y2, 0]
   }, children)));
 };
 
@@ -78153,8 +78162,8 @@ var getFirstFrame = (frames, frameName) => {
   }
 };
 var checkIfFrameIsEmpty = (frameData) => {
-  for (let i4 = 3; i4 < frameData.length; i4 += 4) {
-    if (frameData[i4] !== 0) {
+  for (let i5 = 3; i5 < frameData.length; i5 += 4) {
+    if (frameData[i5] !== 0) {
       return false;
     }
   }
@@ -78287,14 +78296,14 @@ function useSpriteLoader(input, json, animationNames, numberOfFrames, onLoad, ca
     const delimiters = animationFramesRef.current;
     if (data) {
       if (delimiters && Array.isArray(data["frames"])) {
-        for (let i4 = 0; i4 < delimiters.length; i4++) {
-          sprites[delimiters[i4]] = [];
+        for (let i5 = 0; i5 < delimiters.length; i5++) {
+          sprites[delimiters[i5]] = [];
           for (const value of data["frames"]) {
             const frameData = value["frame"];
             const sourceWidth = value["sourceSize"]["w"];
             const sourceHeight = value["sourceSize"]["h"];
-            if (typeof value["filename"] === "string" && value["filename"].toLowerCase().indexOf(delimiters[i4].toLowerCase()) !== -1) {
-              sprites[delimiters[i4]].push({
+            if (typeof value["filename"] === "string" && value["filename"].toLowerCase().indexOf(delimiters[i5].toLowerCase()) !== -1) {
+              sprites[delimiters[i5]].push({
                 ...value,
                 frame: frameData,
                 sourceSize: {
@@ -78313,15 +78322,15 @@ function useSpriteLoader(input, json, animationNames, numberOfFrames, onLoad, ca
         }
         return sprites;
       } else if (delimiters && typeof data["frames"] === "object") {
-        for (let i4 = 0; i4 < delimiters.length; i4++) {
-          sprites[delimiters[i4]] = [];
+        for (let i5 = 0; i5 < delimiters.length; i5++) {
+          sprites[delimiters[i5]] = [];
           for (const innerKey in data["frames"]) {
             const value = data["frames"][innerKey];
             const frameData = value["frame"];
             const sourceWidth = value["sourceSize"]["w"];
             const sourceHeight = value["sourceSize"]["h"];
-            if (typeof innerKey === "string" && innerKey.toLowerCase().indexOf(delimiters[i4].toLowerCase()) !== -1) {
-              sprites[delimiters[i4]].push({
+            if (typeof innerKey === "string" && innerKey.toLowerCase().indexOf(delimiters[i5].toLowerCase()) !== -1) {
+              sprites[delimiters[i5]].push({
                 ...value,
                 frame: frameData,
                 sourceSize: {
@@ -78933,9 +78942,9 @@ var _Stats = class _Stats2 {
     return panel;
   }
   showPanel(id) {
-    for (let i4 = 0; i4 < this.dom.children.length; i4++) {
-      const child = this.dom.children[i4];
-      child.style.display = i4 === id ? "block" : "none";
+    for (let i5 = 0; i5 < this.dom.children.length; i5++) {
+      const child = this.dom.children[i5];
+      child.style.display = i5 === id ? "block" : "none";
     }
     this.mode = id;
   }
@@ -79004,18 +79013,18 @@ var _Stats = class _Stats2 {
     if (averageArray.logs.length > 0) {
       let sumLog = 0;
       let max2 = 0.01;
-      for (let i4 = 0; i4 < averageArray.logs.length; i4++) {
-        sumLog += averageArray.logs[i4];
-        if (averageArray.logs[i4] > max2) {
-          max2 = averageArray.logs[i4];
+      for (let i5 = 0; i5 < averageArray.logs.length; i5++) {
+        sumLog += averageArray.logs[i5];
+        if (averageArray.logs[i5] > max2) {
+          max2 = averageArray.logs[i5];
         }
       }
       let sumGraph = 0;
       let maxGraph = 0.01;
-      for (let i4 = 0; i4 < averageArray.graph.length; i4++) {
-        sumGraph += averageArray.graph[i4];
-        if (averageArray.graph[i4] > maxGraph) {
-          maxGraph = averageArray.graph[i4];
+      for (let i5 = 0; i5 < averageArray.graph.length; i5++) {
+        sumGraph += averageArray.graph[i5];
+        if (averageArray.graph[i5] > maxGraph) {
+          maxGraph = averageArray.graph[i5];
         }
       }
       if (panel) {
@@ -79148,8 +79157,8 @@ import * as React70 from "/virtual/react.js";
 
 // node_modules/detect-gpu/dist/detect-gpu.esm.js
 function e(e3, t3, r3, n3) {
-  return new (r3 || (r3 = Promise))(function(o3, a6) {
-    function i4(e4) {
+  return new (r3 || (r3 = Promise))((function(o3, a6) {
+    function i5(e4) {
       try {
         d3(n3.next(e4));
       } catch (e5) {
@@ -79165,12 +79174,12 @@ function e(e3, t3, r3, n3) {
     }
     function d3(e4) {
       var t4;
-      e4.done ? o3(e4.value) : (t4 = e4.value, t4 instanceof r3 ? t4 : new r3(function(e5) {
+      e4.done ? o3(e4.value) : (t4 = e4.value, t4 instanceof r3 ? t4 : new r3((function(e5) {
         e5(t4);
-      })).then(i4, c5);
+      }))).then(i5, c5);
     }
     d3((n3 = n3.apply(e3, t3 || [])).next());
-  });
+  }));
 }
 var t = ["geforce 320m", "geforce 8600", "geforce 8600m gt", "geforce 8800 gs", "geforce 8800 gt", "geforce 9400", "geforce 9400m g", "geforce 9400m", "geforce 9600m gt", "geforce 9600m", "geforce fx go5200", "geforce gt 120", "geforce gt 130", "geforce gt 330m", "geforce gtx 285", "google swiftshader", "intel g41", "intel g45", "intel gma 4500mhd", "intel gma x3100", "intel hd 3000", "intel q45", "legacy", "mali-2", "mali-3", "mali-4", "quadro fx 1500", "quadro fx 4", "quadro fx 5", "radeon hd 2400", "radeon hd 2600", "radeon hd 4670", "radeon hd 4850", "radeon hd 4870", "radeon hd 5670", "radeon hd 5750", "radeon hd 6290", "radeon hd 6300", "radeon hd 6310", "radeon hd 6320", "radeon hd 6490m", "radeon hd 6630m", "radeon hd 6750m", "radeon hd 6770m", "radeon hd 6970m", "sgx 543", "sgx543"];
 function r(e3) {
@@ -79184,22 +79193,22 @@ var o = (() => {
 })();
 function a(e3, t3, r3) {
   if (!r3) return [t3];
-  const n3 = function(e4) {
+  const n3 = (function(e4) {
     const t4 = "\n    precision highp float;\n    attribute vec3 aPosition;\n    varying float vvv;\n    void main() {\n      vvv = 0.31622776601683794;\n      gl_Position = vec4(aPosition, 1.0);\n    }\n  ", r4 = "\n    precision highp float;\n    varying float vvv;\n    void main() {\n      vec4 enc = vec4(1.0, 255.0, 65025.0, 16581375.0) * vvv;\n      enc = fract(enc);\n      enc -= enc.yzww * vec4(1.0 / 255.0, 1.0 / 255.0, 1.0 / 255.0, 0.0);\n      gl_FragColor = enc;\n    }\n  ", n4 = e4.createShader(35633), o3 = e4.createShader(35632), a7 = e4.createProgram();
     if (!(o3 && n4 && a7)) return;
     e4.shaderSource(n4, t4), e4.shaderSource(o3, r4), e4.compileShader(n4), e4.compileShader(o3), e4.attachShader(a7, n4), e4.attachShader(a7, o3), e4.linkProgram(a7), e4.detachShader(a7, n4), e4.detachShader(a7, o3), e4.deleteShader(n4), e4.deleteShader(o3), e4.useProgram(a7);
-    const i5 = e4.createBuffer();
-    e4.bindBuffer(34962, i5), e4.bufferData(34962, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 35044);
+    const i6 = e4.createBuffer();
+    e4.bindBuffer(34962, i6), e4.bufferData(34962, new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 35044);
     const c6 = e4.getAttribLocation(a7, "aPosition");
     e4.vertexAttribPointer(c6, 3, 5126, false, 0, 0), e4.enableVertexAttribArray(c6), e4.clearColor(1, 1, 1, 1), e4.clear(16384), e4.viewport(0, 0, 1, 1), e4.drawArrays(4, 0, 3);
     const d5 = new Uint8Array(4);
-    return e4.readPixels(0, 0, 1, 1, 6408, 5121, d5), e4.deleteProgram(a7), e4.deleteBuffer(i5), d5.join("");
-  }(e3), a6 = "801621810", i4 = "8016218135", c5 = "80162181161", d3 = (null == o ? void 0 : o.isIpad) ? [["a7", c5, 12], ["a8", i4, 15], ["a8x", i4, 15], ["a9", i4, 15], ["a9x", i4, 15], ["a10", i4, 15], ["a10x", i4, 15], ["a12", a6, 15], ["a12x", a6, 15], ["a12z", a6, 15], ["a14", a6, 15], ["a15", a6, 15], ["m1", a6, 15], ["m2", a6, 15]] : [["a7", c5, 12], ["a8", i4, 12], ["a9", i4, 15], ["a10", i4, 15], ["a11", a6, 15], ["a12", a6, 15], ["a13", a6, 15], ["a14", a6, 15], ["a15", a6, 15], ["a16", a6, 15], ["a17", a6, 15]];
+    return e4.readPixels(0, 0, 1, 1, 6408, 5121, d5), e4.deleteProgram(a7), e4.deleteBuffer(i6), d5.join("");
+  })(e3), a6 = "801621810", i5 = "8016218135", c5 = "80162181161", d3 = (null == o ? void 0 : o.isIpad) ? [["a7", c5, 12], ["a8", i5, 15], ["a8x", i5, 15], ["a9", i5, 15], ["a9x", i5, 15], ["a10", i5, 15], ["a10x", i5, 15], ["a12", a6, 15], ["a12x", a6, 15], ["a12z", a6, 15], ["a14", a6, 15], ["a15", a6, 15], ["m1", a6, 15], ["m2", a6, 15]] : [["a7", c5, 12], ["a8", i5, 12], ["a9", i5, 15], ["a10", i5, 15], ["a11", a6, 15], ["a12", a6, 15], ["a13", a6, 15], ["a14", a6, 15], ["a15", a6, 15], ["a16", a6, 15], ["a17", a6, 15]];
   let l3;
-  "80162181255" === n3 ? l3 = d3.filter(([, , e4]) => e4 >= 14) : (l3 = d3.filter(([, e4]) => e4 === n3), l3.length || (l3 = d3));
-  return l3.map(([e4]) => `apple ${e4} gpu`);
+  "80162181255" === n3 ? l3 = d3.filter((([, , e4]) => e4 >= 14)) : (l3 = d3.filter((([, e4]) => e4 === n3)), l3.length || (l3 = d3));
+  return l3.map((([e4]) => `apple ${e4} gpu`));
 }
-var i = class extends Error {
+var i2 = class extends Error {
   constructor(e3) {
     super(e3), Object.setPrototypeOf(this, new.target.prototype);
   }
@@ -79212,70 +79221,70 @@ function l(e3, t3) {
   e3.length > t3.length && (e3 = t3, t3 = r3);
   let n3 = e3.length, o3 = t3.length;
   for (; n3 > 0 && e3.charCodeAt(~-n3) === t3.charCodeAt(~-o3); ) n3--, o3--;
-  let a6, i4 = 0;
-  for (; i4 < n3 && e3.charCodeAt(i4) === t3.charCodeAt(i4); ) i4++;
-  if (n3 -= i4, o3 -= i4, 0 === n3) return o3;
+  let a6, i5 = 0;
+  for (; i5 < n3 && e3.charCodeAt(i5) === t3.charCodeAt(i5); ) i5++;
+  if (n3 -= i5, o3 -= i5, 0 === n3) return o3;
   let l3, s3, f3 = 0, u2 = 0, g2 = 0;
-  for (; u2 < n3; ) d[u2] = e3.charCodeAt(i4 + u2), c[u2] = ++u2;
-  for (; g2 < o3; ) for (a6 = t3.charCodeAt(i4 + g2), l3 = g2++, f3 = g2, u2 = 0; u2 < n3; u2++) s3 = a6 === d[u2] ? l3 : l3 + 1, l3 = c[u2], f3 = c[u2] = l3 > f3 ? s3 > f3 ? f3 + 1 : s3 : s3 > l3 ? l3 + 1 : s3;
+  for (; u2 < n3; ) d[u2] = e3.charCodeAt(i5 + u2), c[u2] = ++u2;
+  for (; g2 < o3; ) for (a6 = t3.charCodeAt(i5 + g2), l3 = g2++, f3 = g2, u2 = 0; u2 < n3; u2++) s3 = a6 === d[u2] ? l3 : l3 + 1, l3 = c[u2], f3 = c[u2] = l3 > f3 ? s3 > f3 ? f3 + 1 : s3 : s3 > l3 ? l3 + 1 : s3;
   return f3;
 }
 function s(e3) {
   return null != e3;
 }
-var f = ({ mobileTiers: c5 = [0, 15, 30, 60], desktopTiers: d3 = [0, 15, 30, 60], override: f3 = {}, glContext: u2, failIfMajorPerformanceCaveat: g2 = false, benchmarksURL: h2 = "https://unpkg.com/detect-gpu@5.0.70/dist/benchmarks" } = {}) => e(void 0, void 0, void 0, function* () {
+var f = ({ mobileTiers: c5 = [0, 15, 30, 60], desktopTiers: d3 = [0, 15, 30, 60], override: f3 = {}, glContext: u2, failIfMajorPerformanceCaveat: g2 = false, benchmarksURL: h2 = "https://unpkg.com/detect-gpu@5.0.70/dist/benchmarks" } = {}) => e(void 0, void 0, void 0, (function* () {
   const p3 = {};
   if (n) return { tier: 0, type: "SSR" };
-  const { isIpad: m2 = !!(null == o ? void 0 : o.isIpad), isMobile: v6 = !!(null == o ? void 0 : o.isMobile), screenSize: w2 = window.screen, loadBenchmarks: x2 = (t3) => e(void 0, void 0, void 0, function* () {
-    const e3 = yield fetch(`${h2}/${t3}`).then((e4) => e4.json());
-    if (parseInt(e3.shift().split(".")[0], 10) < 4) throw new i("Detect GPU benchmark data is out of date. Please update to version 4x");
+  const { isIpad: m2 = !!(null == o ? void 0 : o.isIpad), isMobile: v6 = !!(null == o ? void 0 : o.isMobile), screenSize: w2 = window.screen, loadBenchmarks: x3 = ((t3) => e(void 0, void 0, void 0, (function* () {
+    const e3 = yield fetch(`${h2}/${t3}`).then(((e4) => e4.json()));
+    if (parseInt(e3.shift().split(".")[0], 10) < 4) throw new i2("Detect GPU benchmark data is out of date. Please update to version 4x");
     return e3;
-  }) } = f3;
+  }))) } = f3;
   let { renderer: A2 } = f3;
   const P2 = (e3, t3, r3, n3, o3) => ({ device: o3, fps: n3, gpu: r3, isMobile: v6, tier: e3, type: t3 });
   let S2, b5 = "";
   if (A2) A2 = r(A2), S2 = [A2];
   else {
-    const e3 = u2 || function(e4, t4 = false) {
+    const e3 = u2 || (function(e4, t4 = false) {
       const r3 = { alpha: false, antialias: false, depth: false, failIfMajorPerformanceCaveat: t4, powerPreference: "high-performance", stencil: false };
       e4 && delete r3.powerPreference;
       const n3 = window.document.createElement("canvas"), o3 = n3.getContext("webgl", r3) || n3.getContext("experimental-webgl", r3);
       return null != o3 ? o3 : void 0;
-    }(null == o ? void 0 : o.isSafari12, g2);
+    })(null == o ? void 0 : o.isSafari12, g2);
     if (!e3) return P2(0, "WEBGL_UNSUPPORTED");
     const t3 = (null == o ? void 0 : o.isFirefox) ? null : e3.getExtension("WEBGL_debug_renderer_info");
     if (A2 = t3 ? e3.getParameter(t3.UNMASKED_RENDERER_WEBGL) : e3.getParameter(e3.RENDERER), !A2) return P2(1, "FALLBACK");
-    b5 = A2, A2 = r(A2), S2 = function(e4, t4, r3) {
+    b5 = A2, A2 = r(A2), S2 = (function(e4, t4, r3) {
       return "apple gpu" === t4 ? a(e4, t4, r3) : [t4];
-    }(e3, A2, v6);
+    })(e3, A2, v6);
   }
-  const E2 = (yield Promise.all(S2.map(function(t3) {
+  const E2 = (yield Promise.all(S2.map((function(t3) {
     var r3;
-    return e(this, void 0, void 0, function* () {
+    return e(this, void 0, void 0, (function* () {
       const e3 = ((e4) => {
         const t4 = v6 ? ["adreno", "apple", "mali-t", "mali", "nvidia", "powervr", "samsung"] : ["intel", "apple", "amd", "radeon", "nvidia", "geforce", "adreno"];
         for (const r4 of t4) if (e4.includes(r4)) return r4;
       })(t3);
       if (!e3) return;
-      const n3 = `${v6 ? "m" : "d"}-${e3}${m2 ? "-ipad" : ""}.json`, o3 = p3[n3] = null !== (r3 = p3[n3]) && void 0 !== r3 ? r3 : x2(n3);
+      const n3 = `${v6 ? "m" : "d"}-${e3}${m2 ? "-ipad" : ""}.json`, o3 = p3[n3] = null !== (r3 = p3[n3]) && void 0 !== r3 ? r3 : x3(n3);
       let a6;
       try {
         a6 = yield o3;
       } catch (e4) {
-        if (e4 instanceof i) throw e4;
+        if (e4 instanceof i2) throw e4;
         return;
       }
-      const c6 = function(e4) {
+      const c6 = (function(e4) {
         var t4;
         const r4 = (e4 = e4.replace(/\([^)]+\)/, "")).match(/\d+/) || e4.match(/(\W|^)([A-Za-z]{1,3})(\W|$)/g);
         return null !== (t4 = null == r4 ? void 0 : r4.join("").replace(/\W|amd/g, "")) && void 0 !== t4 ? t4 : "";
-      }(t3);
-      let d5 = a6.filter(([, e4]) => e4 === c6);
-      d5.length || (d5 = a6.filter(([e4]) => e4.includes(t3)));
+      })(t3);
+      let d5 = a6.filter((([, e4]) => e4 === c6));
+      d5.length || (d5 = a6.filter((([e4]) => e4.includes(t3))));
       const s3 = d5.length;
       if (0 === s3) return;
-      const f4 = t3.split(/[.,()\[\]/\s]/g).sort().filter((e4, t4, r4) => 0 === t4 || e4 !== r4[t4 - 1]).join(" ");
-      let u3, [g3, , , , h3] = s3 > 1 ? d5.map((e4) => [e4, l(f4, e4[2])]).sort(([, e4], [, t4]) => e4 - t4)[0][0] : d5[0], A3 = Number.MAX_VALUE;
+      const f4 = t3.split(/[.,()\[\]/\s]/g).sort().filter(((e4, t4, r4) => 0 === t4 || e4 !== r4[t4 - 1])).join(" ");
+      let u3, [g3, , , , h3] = s3 > 1 ? d5.map(((e4) => [e4, l(f4, e4[2])])).sort((([, e4], [, t4]) => e4 - t4))[0][0] : d5[0], A3 = Number.MAX_VALUE;
       const { devicePixelRatio: P3 } = window, S3 = w2.width * P3 * w2.height * P3;
       for (const e4 of h3) {
         const [t4, r4] = e4, n4 = t4 * r4, o4 = Math.abs(S3 - n4);
@@ -79284,10 +79293,10 @@ var f = ({ mobileTiers: c5 = [0, 15, 30, 60], desktopTiers: d3 = [0, 15, 30, 60]
       if (!u3) return;
       const [, , b6, E3] = u3;
       return [A3, b6, g3, E3];
-    });
-  }))).filter(s).sort(([e3 = Number.MAX_VALUE, t3], [r3 = Number.MAX_VALUE, n3]) => e3 === r3 ? t3 - n3 : e3 - r3);
+    }));
+  })))).filter(s).sort((([e3 = Number.MAX_VALUE, t3], [r3 = Number.MAX_VALUE, n3]) => e3 === r3 ? t3 - n3 : e3 - r3));
   if (!E2.length) {
-    const e3 = t.find((e4) => A2.includes(e4));
+    const e3 = t.find(((e4) => A2.includes(e4)));
     return e3 ? P2(0, "BLOCKLISTED", e3) : P2(1, "FALLBACK", `${A2} (${b5})`);
   }
   const [, y2, C2, L2] = E2[0];
@@ -79296,7 +79305,7 @@ var f = ({ mobileTiers: c5 = [0, 15, 30, 60], desktopTiers: d3 = [0, 15, 30, 60]
   let $2 = 0;
   for (let e3 = 0; e3 < M2.length; e3++) y2 >= M2[e3] && ($2 = e3);
   return P2($2, "BENCHMARK", C2, y2, L2);
-});
+}));
 
 // node_modules/@react-three/drei/core/DetectGPU.js
 var useDetectGPU = (props) => suspend(() => f(props), ["useDetectGPU"]);
@@ -79326,7 +79335,7 @@ var TRAVERSAL_COST = 1;
 var BYTES_PER_NODE = 6 * 4 + 4 + 4;
 var IS_LEAFNODE_FLAG = 65535;
 var FLOAT32_EPSILON = Math.pow(2, -24);
-var SKIP_GENERATION = Symbol("SKIP_GENERATION");
+var SKIP_GENERATION = /* @__PURE__ */ Symbol("SKIP_GENERATION");
 
 // node_modules/three-mesh-bvh/src/core/build/geometryUtils.js
 import { BufferAttribute as BufferAttribute9 } from "/vendor/three.js";
@@ -79349,8 +79358,8 @@ function ensureIndex(geo, options) {
     const BufferConstructor = options.useSharedArrayBuffer ? SharedArrayBuffer : ArrayBuffer;
     const index2 = getIndexArray(vertexCount, BufferConstructor);
     geo.setIndex(new BufferAttribute9(index2, 1));
-    for (let i4 = 0; i4 < vertexCount; i4++) {
-      index2[i4] = i4;
+    for (let i5 = 0; i5 < vertexCount; i5++) {
+      index2[i5] = i5;
     }
   }
 }
@@ -79382,9 +79391,9 @@ function getRootIndexRanges(geo, range) {
     rangeBoundaries.add(Math.min(drawRangeEnd, groupEnd));
   }
   const sortedBoundaries = Array.from(rangeBoundaries.values()).sort((a6, b5) => a6 - b5);
-  for (let i4 = 0; i4 < sortedBoundaries.length - 1; i4++) {
-    const start = sortedBoundaries[i4];
-    const end = sortedBoundaries[i4 + 1];
+  for (let i5 = 0; i5 < sortedBoundaries.length - 1; i5++) {
+    const start = sortedBoundaries[i5];
+    const end = sortedBoundaries[i5 + 1];
     ranges.push({
       offset: Math.floor(start),
       count: Math.floor(end - start)
@@ -79416,25 +79425,25 @@ function getBounds(triangleBounds, offset, count, target2, centroidTarget) {
   let cmaxx = -Infinity;
   let cmaxy = -Infinity;
   let cmaxz = -Infinity;
-  for (let i4 = offset * 6, end = (offset + count) * 6; i4 < end; i4 += 6) {
-    const cx = triangleBounds[i4 + 0];
-    const hx = triangleBounds[i4 + 1];
+  for (let i5 = offset * 6, end = (offset + count) * 6; i5 < end; i5 += 6) {
+    const cx = triangleBounds[i5 + 0];
+    const hx = triangleBounds[i5 + 1];
     const lx = cx - hx;
     const rx = cx + hx;
     if (lx < minx) minx = lx;
     if (rx > maxx) maxx = rx;
     if (cx < cminx) cminx = cx;
     if (cx > cmaxx) cmaxx = cx;
-    const cy = triangleBounds[i4 + 2];
-    const hy = triangleBounds[i4 + 3];
+    const cy = triangleBounds[i5 + 2];
+    const hy = triangleBounds[i5 + 3];
     const ly = cy - hy;
     const ry = cy + hy;
     if (ly < miny) miny = ly;
     if (ry > maxy) maxy = ry;
     if (cy < cminy) cminy = cy;
     if (cy > cmaxy) cmaxy = cy;
-    const cz = triangleBounds[i4 + 4];
-    const hz = triangleBounds[i4 + 5];
+    const cz = triangleBounds[i5 + 4];
+    const hz = triangleBounds[i5 + 5];
     const lz = cz - hz;
     const rz = cz + hz;
     if (lz < minz) minz = lz;
@@ -79532,11 +79541,11 @@ function arrayToBox(nodeIndex32, array, target2) {
 function getLongestEdgeIndex(bounds) {
   let splitDimIdx = -1;
   let splitDist = -Infinity;
-  for (let i4 = 0; i4 < 3; i4++) {
-    const dist = bounds[i4 + 3] - bounds[i4];
+  for (let i5 = 0; i5 < 3; i5++) {
+    const dist = bounds[i5 + 3] - bounds[i5];
     if (dist > splitDist) {
       splitDist = dist;
-      splitDimIdx = i4;
+      splitDimIdx = i5;
     }
   }
   return splitDimIdx;
@@ -79679,10 +79688,10 @@ function getOptimalSplit(nodeBoundingData, centroidBoundingData, triangleBounds,
           }
         }
       } else {
-        for (let i4 = 0; i4 < BIN_COUNT; i4++) {
-          const bin = sahBins[i4];
+        for (let i5 = 0; i5 < BIN_COUNT; i5++) {
+          const bin = sahBins[i5];
           bin.count = 0;
-          bin.candidate = axisLeft + binWidth + i4 * binWidth;
+          bin.candidate = axisLeft + binWidth + i5 * binWidth;
           const bounds = bin.bounds;
           for (let d3 = 0; d3 < 3; d3++) {
             bounds[d3] = Infinity;
@@ -79700,17 +79709,17 @@ function getOptimalSplit(nodeBoundingData, centroidBoundingData, triangleBounds,
         }
         const lastBin = sahBins[BIN_COUNT - 1];
         copyBounds(lastBin.bounds, lastBin.rightCacheBounds);
-        for (let i4 = BIN_COUNT - 2; i4 >= 0; i4--) {
-          const bin = sahBins[i4];
-          const nextBin = sahBins[i4 + 1];
+        for (let i5 = BIN_COUNT - 2; i5 >= 0; i5--) {
+          const bin = sahBins[i5];
+          const nextBin = sahBins[i5 + 1];
           unionBounds(bin.bounds, nextBin.rightCacheBounds, bin.rightCacheBounds);
         }
         let leftCount = 0;
-        for (let i4 = 0; i4 < BIN_COUNT - 1; i4++) {
-          const bin = sahBins[i4];
+        for (let i5 = 0; i5 < BIN_COUNT - 1; i5++) {
+          const bin = sahBins[i5];
           const binCount = bin.count;
           const bounds = bin.bounds;
-          const nextBin = sahBins[i4 + 1];
+          const nextBin = sahBins[i5 + 1];
           const rightBounds = nextBin.rightCacheBounds;
           if (binCount !== 0) {
             if (leftCount === 0) {
@@ -79745,8 +79754,8 @@ function getOptimalSplit(nodeBoundingData, centroidBoundingData, triangleBounds,
 }
 function getAverage(triangleBounds, offset, count, axis) {
   let avg = 0;
-  for (let i4 = offset, end = offset + count; i4 < end; i4++) {
-    avg += triangleBounds[i4 * 6 + axis * 2];
+  for (let i5 = offset, end = offset + count; i5 < end; i5++) {
+    avg += triangleBounds[i5 * 6 + axis * 2];
   }
   return avg / count;
 }
@@ -79772,15 +79781,15 @@ function partition(indirectBuffer, index2, triangleBounds, offset, count, split)
       right--;
     }
     if (left < right) {
-      for (let i4 = 0; i4 < 3; i4++) {
-        let t0 = index2[left * 3 + i4];
-        index2[left * 3 + i4] = index2[right * 3 + i4];
-        index2[right * 3 + i4] = t0;
+      for (let i5 = 0; i5 < 3; i5++) {
+        let t0 = index2[left * 3 + i5];
+        index2[left * 3 + i5] = index2[right * 3 + i5];
+        index2[right * 3 + i5] = t0;
       }
-      for (let i4 = 0; i4 < 6; i4++) {
-        let tb = triangleBounds[left * 6 + i4];
-        triangleBounds[left * 6 + i4] = triangleBounds[right * 6 + i4];
-        triangleBounds[right * 6 + i4] = tb;
+      for (let i5 = 0; i5 < 6; i5++) {
+        let tb = triangleBounds[left * 6 + i5];
+        triangleBounds[left * 6 + i5] = triangleBounds[right * 6 + i5];
+        triangleBounds[right * 6 + i5] = tb;
       }
       left++;
       right--;
@@ -79807,10 +79816,10 @@ function partition_indirect(indirectBuffer, index2, triangleBounds, offset, coun
       let t3 = indirectBuffer[left];
       indirectBuffer[left] = indirectBuffer[right];
       indirectBuffer[right] = t3;
-      for (let i4 = 0; i4 < 6; i4++) {
-        let tb = triangleBounds[left * 6 + i4];
-        triangleBounds[left * 6 + i4] = triangleBounds[right * 6 + i4];
-        triangleBounds[right * 6 + i4] = tb;
+      for (let i5 = 0; i5 < 6; i5++) {
+        let tb = triangleBounds[left * 6 + i5];
+        triangleBounds[left * 6 + i5] = triangleBounds[right * 6 + i5];
+        triangleBounds[right * 6 + i5] = tb;
       }
       left++;
       right--;
@@ -79868,8 +79877,8 @@ function _populateBuffer(byteOffset, node) {
   const stride2Offset = byteOffset / 2;
   const isLeaf = "count" in node;
   const boundingData = node.boundingData;
-  for (let i4 = 0; i4 < 6; i4++) {
-    float32Array[stride4Offset + i4] = boundingData[i4];
+  for (let i5 = 0; i5 < 6; i5++) {
+    float32Array[stride4Offset + i5] = boundingData[i5];
   }
   if (isLeaf) {
     if (node.buffer) {
@@ -79913,8 +79922,8 @@ function generateIndirectBuffer(geometry3, useSharedArrayBuffer) {
   const byteCount = useUint32 ? 4 : 2;
   const buffer2 = useSharedArrayBuffer ? new SharedArrayBuffer(triCount * byteCount) : new ArrayBuffer(triCount * byteCount);
   const indirectBuffer = useUint32 ? new Uint32Array(buffer2) : new Uint16Array(buffer2);
-  for (let i4 = 0, l3 = indirectBuffer.length; i4 < l3; i4++) {
-    indirectBuffer[i4] = i4;
+  for (let i5 = 0, l3 = indirectBuffer.length; i5 < l3; i5++) {
+    indirectBuffer[i5] = i5;
   }
   return indirectBuffer;
 }
@@ -80025,8 +80034,8 @@ var SeparatingAxisBounds = class {
   setFromPointsField(points, field) {
     let min = Infinity;
     let max2 = -Infinity;
-    for (let i4 = 0, l3 = points.length; i4 < l3; i4++) {
-      const p3 = points[i4];
+    for (let i5 = 0, l3 = points.length; i5 < l3; i5++) {
+      const p3 = points[i5];
       const val = p3[field];
       min = val < min ? val : min;
       max2 = val > max2 ? val : max2;
@@ -80037,8 +80046,8 @@ var SeparatingAxisBounds = class {
   setFromPoints(axis, points) {
     let min = Infinity;
     let max2 = -Infinity;
-    for (let i4 = 0, l3 = points.length; i4 < l3; i4++) {
-      const p3 = points[i4];
+    for (let i5 = 0, l3 = points.length; i5 < l3; i5++) {
+      const p3 = points[i5];
       const val = axis.dot(p3);
       min = val < min ? val : min;
       max2 = val > max2 ? val : max2;
@@ -80050,17 +80059,17 @@ var SeparatingAxisBounds = class {
     return this.min > other.max || other.min > this.max;
   }
 };
-SeparatingAxisBounds.prototype.setFromBox = function() {
+SeparatingAxisBounds.prototype.setFromBox = (function() {
   const p3 = new Vector350();
   return function setFromBox(axis, box) {
     const boxMin = box.min;
     const boxMax = box.max;
     let min = Infinity;
     let max2 = -Infinity;
-    for (let x2 = 0; x2 <= 1; x2++) {
+    for (let x3 = 0; x3 <= 1; x3++) {
       for (let y2 = 0; y2 <= 1; y2++) {
         for (let z2 = 0; z2 <= 1; z2++) {
-          p3.x = boxMin.x * x2 + boxMax.x * (1 - x2);
+          p3.x = boxMin.x * x3 + boxMax.x * (1 - x3);
           p3.y = boxMin.y * y2 + boxMax.y * (1 - y2);
           p3.z = boxMin.z * z2 + boxMax.z * (1 - z2);
           const val = axis.dot(p3);
@@ -80072,8 +80081,8 @@ SeparatingAxisBounds.prototype.setFromBox = function() {
     this.min = min;
     this.max = max2;
   };
-}();
-var areIntersecting = function() {
+})();
+var areIntersecting = (function() {
   const cacheSatBounds = new SeparatingAxisBounds();
   return function areIntersecting2(shape1, shape2) {
     const points1 = shape1.points;
@@ -80082,27 +80091,27 @@ var areIntersecting = function() {
     const points2 = shape2.points;
     const satAxes2 = shape2.satAxes;
     const satBounds2 = shape2.satBounds;
-    for (let i4 = 0; i4 < 3; i4++) {
-      const sb = satBounds1[i4];
-      const sa2 = satAxes1[i4];
+    for (let i5 = 0; i5 < 3; i5++) {
+      const sb = satBounds1[i5];
+      const sa2 = satAxes1[i5];
       cacheSatBounds.setFromPoints(sa2, points2);
       if (sb.isSeparated(cacheSatBounds)) return false;
     }
-    for (let i4 = 0; i4 < 3; i4++) {
-      const sb = satBounds2[i4];
-      const sa2 = satAxes2[i4];
+    for (let i5 = 0; i5 < 3; i5++) {
+      const sb = satBounds2[i5];
+      const sa2 = satAxes2[i5];
       cacheSatBounds.setFromPoints(sa2, points1);
       if (sb.isSeparated(cacheSatBounds)) return false;
     }
   };
-}();
+})();
 
 // node_modules/three-mesh-bvh/src/math/ExtendedTriangle.js
 import { Triangle as Triangle3, Vector3 as Vector352, Line3 as Line34, Sphere as Sphere9, Plane as Plane5 } from "/vendor/three.js";
 
 // node_modules/three-mesh-bvh/src/math/MathUtilities.js
 import { Vector3 as Vector351, Vector2 as Vector224, Plane as Plane4, Line3 as Line33 } from "/vendor/three.js";
-var closestPointLineToLine = function() {
+var closestPointLineToLine = (function() {
   const dir1 = new Vector351();
   const dir2 = new Vector351();
   const v02 = new Vector351();
@@ -80130,8 +80139,8 @@ var closestPointLineToLine = function() {
     result.x = d3;
     result.y = d22;
   };
-}();
-var closestPointsSegmentToSegment = function() {
+})();
+var closestPointsSegmentToSegment = (function() {
   const paramResult = new Vector224();
   const temp14 = new Vector351();
   const temp23 = new Vector351();
@@ -80187,8 +80196,8 @@ var closestPointsSegmentToSegment = function() {
       }
     }
   };
-}();
-var sphereIntersectTriangle = function() {
+})();
+var sphereIntersectTriangle = (function() {
   const closestPointTemp = new Vector351();
   const projectedPointTemp = new Vector351();
   const planeTemp = new Plane4();
@@ -80217,7 +80226,7 @@ var sphereIntersectTriangle = function() {
     }
     return false;
   };
-}();
+})();
 
 // node_modules/three-mesh-bvh/src/math/ExtendedTriangle.js
 var ZERO_EPSILON = 1e-15;
@@ -80266,7 +80275,7 @@ var ExtendedTriangle = class extends Triangle3 {
     this.needsUpdate = false;
   }
 };
-ExtendedTriangle.prototype.closestPointToSegment = function() {
+ExtendedTriangle.prototype.closestPointToSegment = (function() {
   const point1 = new Vector352();
   const point2 = new Vector352();
   const edge = new Line34();
@@ -80275,9 +80284,9 @@ ExtendedTriangle.prototype.closestPointToSegment = function() {
     const points = this.points;
     let distSq;
     let closestDistanceSq = Infinity;
-    for (let i4 = 0; i4 < 3; i4++) {
-      const nexti = (i4 + 1) % 3;
-      edge.start.copy(points[i4]);
+    for (let i5 = 0; i5 < 3; i5++) {
+      const nexti = (i5 + 1) % 3;
+      edge.start.copy(points[i5]);
       edge.end.copy(points[nexti]);
       closestPointsSegmentToSegment(edge, segment, point1, point2);
       distSq = point1.distanceToSquared(point2);
@@ -80303,8 +80312,8 @@ ExtendedTriangle.prototype.closestPointToSegment = function() {
     }
     return Math.sqrt(closestDistanceSq);
   };
-}();
-ExtendedTriangle.prototype.intersectsTriangle = function() {
+})();
+ExtendedTriangle.prototype.intersectsTriangle = (function() {
   const saTri2 = new ExtendedTriangle();
   const arr1 = new Array(3);
   const arr2 = new Array(3);
@@ -80323,10 +80332,10 @@ ExtendedTriangle.prototype.intersectsTriangle = function() {
     const points = tri.points;
     let count = 0;
     let startPointIntersection = -1;
-    for (let i4 = 0; i4 < 3; i4++) {
+    for (let i5 = 0; i5 < 3; i5++) {
       const { start, end } = edge;
-      start.copy(points[i4]);
-      end.copy(points[(i4 + 1) % 3]);
+      start.copy(points[i5]);
+      end.copy(points[(i5 + 1) % 3]);
       edge.delta(dir);
       const startIntersects = isNearZero(plane.distanceToPoint(start));
       if (isNearZero(plane.normal.dot(dir)) && startIntersects) {
@@ -80378,9 +80387,9 @@ ExtendedTriangle.prototype.intersectsTriangle = function() {
       arr2[0] = other.a;
       arr2[1] = other.b;
       arr2[2] = other.c;
-      for (let i4 = 0; i4 < 4; i4++) {
-        const sb = satBounds1[i4];
-        const sa2 = satAxes1[i4];
+      for (let i5 = 0; i5 < 4; i5++) {
+        const sb = satBounds1[i5];
+        const sa2 = satAxes1[i5];
         cachedSatBounds.setFromPoints(sa2, arr2);
         if (sb.isSeparated(cachedSatBounds)) return false;
       }
@@ -80389,14 +80398,14 @@ ExtendedTriangle.prototype.intersectsTriangle = function() {
       arr1[0] = this.a;
       arr1[1] = this.b;
       arr1[2] = this.c;
-      for (let i4 = 0; i4 < 4; i4++) {
-        const sb = satBounds2[i4];
-        const sa2 = satAxes2[i4];
+      for (let i5 = 0; i5 < 4; i5++) {
+        const sb = satBounds2[i5];
+        const sa2 = satAxes2[i5];
         cachedSatBounds.setFromPoints(sa2, arr1);
         if (sb.isSeparated(cachedSatBounds)) return false;
       }
-      for (let i4 = 0; i4 < 4; i4++) {
-        const sa1 = satAxes1[i4];
+      for (let i5 = 0; i5 < 4; i5++) {
+        const sa1 = satAxes1[i5];
         for (let i22 = 0; i22 < 4; i22++) {
           const sa2 = satAxes2[i22];
           cachedAxis.crossVectors(sa1, sa2);
@@ -80467,15 +80476,15 @@ ExtendedTriangle.prototype.intersectsTriangle = function() {
       return true;
     }
   };
-}();
-ExtendedTriangle.prototype.distanceToPoint = function() {
+})();
+ExtendedTriangle.prototype.distanceToPoint = (function() {
   const target2 = new Vector352();
   return function distanceToPoint(point) {
     this.closestPointToPoint(point, target2);
     return point.distanceTo(target2);
   };
-}();
-ExtendedTriangle.prototype.distanceToTriangle = function() {
+})();
+ExtendedTriangle.prototype.distanceToTriangle = (function() {
   const point = new Vector352();
   const point2 = new Vector352();
   const cornerFields = ["a", "b", "c"];
@@ -80491,9 +80500,9 @@ ExtendedTriangle.prototype.distanceToTriangle = function() {
       return 0;
     }
     let closestDistanceSq = Infinity;
-    for (let i4 = 0; i4 < 3; i4++) {
+    for (let i5 = 0; i5 < 3; i5++) {
       let dist;
-      const field = cornerFields[i4];
+      const field = cornerFields[i5];
       const otherVec = other[field];
       this.closestPointToPoint(otherVec, point);
       dist = otherVec.distanceToSquared(point);
@@ -80511,9 +80520,9 @@ ExtendedTriangle.prototype.distanceToTriangle = function() {
         if (target2) target2.copy(point);
       }
     }
-    for (let i4 = 0; i4 < 3; i4++) {
-      const f11 = cornerFields[i4];
-      const f12 = cornerFields[(i4 + 1) % 3];
+    for (let i5 = 0; i5 < 3; i5++) {
+      const f11 = cornerFields[i5];
+      const f12 = cornerFields[(i5 + 1) % 3];
       line1.set(this[f11], this[f12]);
       for (let i22 = 0; i22 < 3; i22++) {
         const f21 = cornerFields[i22];
@@ -80530,7 +80539,7 @@ ExtendedTriangle.prototype.distanceToTriangle = function() {
     }
     return Math.sqrt(closestDistanceSq);
   };
-}();
+})();
 
 // node_modules/three-mesh-bvh/src/math/OrientedBox.js
 var OrientedBox = class {
@@ -80562,18 +80571,18 @@ var OrientedBox = class {
     this.needsUpdate = true;
   }
 };
-OrientedBox.prototype.update = /* @__PURE__ */ function() {
+OrientedBox.prototype.update = /* @__PURE__ */ (function() {
   return function update2() {
     const matrix3 = this.matrix;
     const min = this.min;
     const max2 = this.max;
     const points = this.points;
-    for (let x2 = 0; x2 <= 1; x2++) {
+    for (let x3 = 0; x3 <= 1; x3++) {
       for (let y2 = 0; y2 <= 1; y2++) {
         for (let z2 = 0; z2 <= 1; z2++) {
-          const i4 = (1 << 0) * x2 | (1 << 1) * y2 | (1 << 2) * z2;
-          const v6 = points[i4];
-          v6.x = x2 ? max2.x : min.x;
+          const i5 = (1 << 0) * x3 | (1 << 1) * y2 | (1 << 2) * z2;
+          const v6 = points[i5];
+          v6.x = x3 ? max2.x : min.x;
           v6.y = y2 ? max2.y : min.y;
           v6.z = z2 ? max2.z : min.z;
           v6.applyMatrix4(matrix3);
@@ -80583,10 +80592,10 @@ OrientedBox.prototype.update = /* @__PURE__ */ function() {
     const satBounds = this.satBounds;
     const satAxes = this.satAxes;
     const minVec = points[0];
-    for (let i4 = 0; i4 < 3; i4++) {
-      const axis = satAxes[i4];
-      const sb = satBounds[i4];
-      const index2 = 1 << i4;
+    for (let i5 = 0; i5 < 3; i5++) {
+      const axis = satAxes[i5];
+      const sb = satBounds[i5];
+      const index2 = 1 << i5;
       const pi2 = points[index2];
       axis.subVectors(minVec, pi2);
       sb.setFromPoints(axis, points);
@@ -80598,8 +80607,8 @@ OrientedBox.prototype.update = /* @__PURE__ */ function() {
     this.invMatrix.copy(this.matrix).invert();
     this.needsUpdate = false;
   };
-}();
-OrientedBox.prototype.intersectsBox = function() {
+})();
+OrientedBox.prototype.intersectsBox = (function() {
   const aabbBounds = new SeparatingAxisBounds();
   return function intersectsBox(box) {
     if (this.needsUpdate) {
@@ -80619,16 +80628,16 @@ OrientedBox.prototype.intersectsBox = function() {
     aabbBounds.min = min.z;
     aabbBounds.max = max2.z;
     if (alignedSatBounds[2].isSeparated(aabbBounds)) return false;
-    for (let i4 = 0; i4 < 3; i4++) {
-      const axis = satAxes[i4];
-      const sb = satBounds[i4];
+    for (let i5 = 0; i5 < 3; i5++) {
+      const axis = satAxes[i5];
+      const sb = satBounds[i5];
       aabbBounds.setFromBox(axis, box);
       if (sb.isSeparated(aabbBounds)) return false;
     }
     return true;
   };
-}();
-OrientedBox.prototype.intersectsTriangle = function() {
+})();
+OrientedBox.prototype.intersectsTriangle = (function() {
   const saTri = new ExtendedTriangle();
   const pointsArr = new Array(3);
   const cachedSatBounds = new SeparatingAxisBounds();
@@ -80650,23 +80659,23 @@ OrientedBox.prototype.intersectsTriangle = function() {
     pointsArr[0] = triangle4.a;
     pointsArr[1] = triangle4.b;
     pointsArr[2] = triangle4.c;
-    for (let i4 = 0; i4 < 3; i4++) {
-      const sb = satBounds[i4];
-      const sa2 = satAxes[i4];
+    for (let i5 = 0; i5 < 3; i5++) {
+      const sb = satBounds[i5];
+      const sa2 = satAxes[i5];
       cachedSatBounds.setFromPoints(sa2, pointsArr);
       if (sb.isSeparated(cachedSatBounds)) return false;
     }
     const triSatBounds = triangle4.satBounds;
     const triSatAxes = triangle4.satAxes;
     const points = this.points;
-    for (let i4 = 0; i4 < 3; i4++) {
-      const sb = triSatBounds[i4];
-      const sa2 = triSatAxes[i4];
+    for (let i5 = 0; i5 < 3; i5++) {
+      const sb = triSatBounds[i5];
+      const sa2 = triSatAxes[i5];
       cachedSatBounds.setFromPoints(sa2, points);
       if (sb.isSeparated(cachedSatBounds)) return false;
     }
-    for (let i4 = 0; i4 < 3; i4++) {
-      const sa1 = satAxes[i4];
+    for (let i5 = 0; i5 < 3; i5++) {
+      const sa1 = satAxes[i5];
       for (let i22 = 0; i22 < 4; i22++) {
         const sa2 = triSatAxes[i22];
         cachedAxis.crossVectors(sa1, sa2);
@@ -80677,8 +80686,8 @@ OrientedBox.prototype.intersectsTriangle = function() {
     }
     return true;
   };
-}();
-OrientedBox.prototype.closestPointToPoint = /* @__PURE__ */ function() {
+})();
+OrientedBox.prototype.closestPointToPoint = /* @__PURE__ */ (function() {
   return function closestPointToPoint2(point, target1) {
     if (this.needsUpdate) {
       this.update();
@@ -80686,15 +80695,15 @@ OrientedBox.prototype.closestPointToPoint = /* @__PURE__ */ function() {
     target1.copy(point).applyMatrix4(this.invMatrix).clamp(this.min, this.max).applyMatrix4(this.matrix);
     return target1;
   };
-}();
-OrientedBox.prototype.distanceToPoint = function() {
+})();
+OrientedBox.prototype.distanceToPoint = (function() {
   const target2 = new Vector353();
   return function distanceToPoint(point) {
     this.closestPointToPoint(point, target2);
     return point.distanceTo(target2);
   };
-}();
-OrientedBox.prototype.distanceToBox = function() {
+})();
+OrientedBox.prototype.distanceToBox = (function() {
   const xyzFields = ["x", "y", "z"];
   const segments1 = new Array(12).fill().map(() => new Line35());
   const segments2 = new Array(12).fill().map(() => new Line35());
@@ -80719,8 +80728,8 @@ OrientedBox.prototype.distanceToBox = function() {
     const max2 = box.max;
     const points = this.points;
     let closestDistanceSq = Infinity;
-    for (let i4 = 0; i4 < 8; i4++) {
-      const p3 = points[i4];
+    for (let i5 = 0; i5 < 8; i5++) {
+      const p3 = points[i5];
       point2.copy(p3).clamp(min, max2);
       const dist = p3.distanceToSquared(point2);
       if (dist < closestDistanceSq) {
@@ -80731,18 +80740,18 @@ OrientedBox.prototype.distanceToBox = function() {
       }
     }
     let count = 0;
-    for (let i4 = 0; i4 < 3; i4++) {
+    for (let i5 = 0; i5 < 3; i5++) {
       for (let i1 = 0; i1 <= 1; i1++) {
         for (let i22 = 0; i22 <= 1; i22++) {
-          const nextIndex = (i4 + 1) % 3;
-          const nextIndex2 = (i4 + 2) % 3;
+          const nextIndex = (i5 + 1) % 3;
+          const nextIndex2 = (i5 + 2) % 3;
           const index2 = i1 << nextIndex | i22 << nextIndex2;
-          const index22 = 1 << i4 | i1 << nextIndex | i22 << nextIndex2;
+          const index22 = 1 << i5 | i1 << nextIndex | i22 << nextIndex2;
           const p1 = points[index2];
           const p22 = points[index22];
           const line1 = segments1[count];
           line1.set(p1, p22);
-          const f1 = xyzFields[i4];
+          const f1 = xyzFields[i5];
           const f22 = xyzFields[nextIndex];
           const f3 = xyzFields[nextIndex2];
           const line2 = segments2[count];
@@ -80758,10 +80767,10 @@ OrientedBox.prototype.distanceToBox = function() {
         }
       }
     }
-    for (let x2 = 0; x2 <= 1; x2++) {
+    for (let x3 = 0; x3 <= 1; x3++) {
       for (let y2 = 0; y2 <= 1; y2++) {
         for (let z2 = 0; z2 <= 1; z2++) {
-          point2.x = x2 ? max2.x : min.x;
+          point2.x = x3 ? max2.x : min.x;
           point2.y = y2 ? max2.y : min.y;
           point2.z = z2 ? max2.z : min.z;
           this.closestPointToPoint(point2, point1);
@@ -80775,8 +80784,8 @@ OrientedBox.prototype.distanceToBox = function() {
         }
       }
     }
-    for (let i4 = 0; i4 < 12; i4++) {
-      const l1 = segments1[i4];
+    for (let i5 = 0; i5 < 12; i5++) {
+      const l1 = segments1[i5];
       for (let i22 = 0; i22 < 12; i22++) {
         const l22 = segments2[i22];
         closestPointsSegmentToSegment(l1, l22, point1, point2);
@@ -80791,7 +80800,7 @@ OrientedBox.prototype.distanceToBox = function() {
     }
     return Math.sqrt(closestDistanceSq);
   };
-}();
+})();
 
 // node_modules/three-mesh-bvh/src/utils/PrimitivePool.js
 var PrimitivePool = class {
@@ -81113,13 +81122,13 @@ function intersectTri(geo, side, ray4, tri, intersections, near, far) {
 
 // node_modules/three-mesh-bvh/src/utils/TriangleUtilities.js
 import { Vector2 as Vector226, Vector3 as Vector356, Triangle as Triangle5 } from "/vendor/three.js";
-function setTriangle(tri, i4, index2, pos) {
+function setTriangle(tri, i5, index2, pos) {
   const ta2 = tri.a;
   const tb = tri.b;
   const tc = tri.c;
-  let i0 = i4;
-  let i1 = i4 + 1;
-  let i22 = i4 + 2;
+  let i0 = i5;
+  let i1 = i5 + 1;
+  let i22 = i5 + 2;
   if (index2) {
     i0 = index2.getX(i0);
     i1 = index2.getX(i1);
@@ -81139,17 +81148,17 @@ function setTriangle(tri, i4, index2, pos) {
 // node_modules/three-mesh-bvh/src/core/utils/iterationUtils.generated.js
 function intersectTris(bvh, side, ray4, offset, count, intersections, near, far) {
   const { geometry: geometry3, _indirectBuffer } = bvh;
-  for (let i4 = offset, end = offset + count; i4 < end; i4++) {
-    intersectTri(geometry3, side, ray4, i4, intersections, near, far);
+  for (let i5 = offset, end = offset + count; i5 < end; i5++) {
+    intersectTri(geometry3, side, ray4, i5, intersections, near, far);
   }
 }
 function intersectClosestTri(bvh, side, ray4, offset, count, near, far) {
   const { geometry: geometry3, _indirectBuffer } = bvh;
   let dist = Infinity;
   let res = null;
-  for (let i4 = offset, end = offset + count; i4 < end; i4++) {
+  for (let i5 = offset, end = offset + count; i5 < end; i5++) {
     let intersection4;
-    intersection4 = intersectTri(geometry3, side, ray4, i4, null, near, far);
+    intersection4 = intersectTri(geometry3, side, ray4, i5, null, near, far);
     if (intersection4 && intersection4.distance < dist) {
       res = intersection4;
       dist = intersection4.distance;
@@ -81161,9 +81170,9 @@ function iterateOverTriangles(offset, count, bvh, intersectsTriangleFunc, contai
   const { geometry: geometry3 } = bvh;
   const { index: index2 } = geometry3;
   const pos = geometry3.attributes.position;
-  for (let i4 = offset, l3 = count + offset; i4 < l3; i4++) {
+  for (let i5 = offset, l3 = count + offset; i5 < l3; i5++) {
     let tri;
-    tri = i4;
+    tri = i5;
     setTriangle(triangle4, tri * 3, index2, pos);
     triangle4.needsUpdate = true;
     if (intersectsTriangleFunc(triangle4, tri, contained, depth)) {
@@ -81184,8 +81193,8 @@ function refit(bvh, nodeIndices = null) {
   let buffer2, uint32Array2, uint16Array2, float32Array2;
   let byteOffset = 0;
   const roots = bvh._roots;
-  for (let i4 = 0, l3 = roots.length; i4 < l3; i4++) {
-    buffer2 = roots[i4];
+  for (let i5 = 0, l3 = roots.length; i5 < l3; i5++) {
+    buffer2 = roots[i5];
     uint32Array2 = new Uint32Array(buffer2);
     uint16Array2 = new Uint16Array(buffer2);
     float32Array2 = new Float32Array(buffer2);
@@ -81204,13 +81213,13 @@ function refit(bvh, nodeIndices = null) {
       let maxx = -Infinity;
       let maxy = -Infinity;
       let maxz = -Infinity;
-      for (let i4 = 3 * offset, l3 = 3 * (offset + count); i4 < l3; i4++) {
-        let index2 = indexArr[i4];
-        const x2 = posAttr.getX(index2);
+      for (let i5 = 3 * offset, l3 = 3 * (offset + count); i5 < l3; i5++) {
+        let index2 = indexArr[i5];
+        const x3 = posAttr.getX(index2);
         const y2 = posAttr.getY(index2);
         const z2 = posAttr.getZ(index2);
-        if (x2 < minx) minx = x2;
-        if (x2 > maxx) maxx = x2;
+        if (x3 < minx) minx = x3;
+        if (x3 > maxx) maxx = x3;
         if (y2 < miny) miny = y2;
         if (y2 > maxy) maxy = y2;
         if (z2 < minz) minz = z2;
@@ -81257,15 +81266,15 @@ function refit(bvh, nodeIndices = null) {
       }
       const didChange = leftChange || rightChange;
       if (didChange) {
-        for (let i4 = 0; i4 < 3; i4++) {
-          const lefti = left + i4;
-          const righti = right + i4;
+        for (let i5 = 0; i5 < 3; i5++) {
+          const lefti = left + i5;
+          const righti = right + i5;
           const minLeftValue = float32Array2[lefti];
           const maxLeftValue = float32Array2[lefti + 3];
           const minRightValue = float32Array2[righti];
           const maxRightValue = float32Array2[righti + 3];
-          float32Array2[node32Index + i4] = minLeftValue < minRightValue ? minLeftValue : minRightValue;
-          float32Array2[node32Index + i4 + 3] = maxLeftValue > maxRightValue ? maxLeftValue : maxRightValue;
+          float32Array2[node32Index + i5] = minLeftValue < minRightValue ? minLeftValue : minRightValue;
+          float32Array2[node32Index + i5 + 3] = maxLeftValue > maxRightValue ? maxLeftValue : maxRightValue;
         }
       }
       return didChange;
@@ -81319,8 +81328,8 @@ function intersectRay(nodeIndex32, array, ray4, near, far) {
 // node_modules/three-mesh-bvh/src/core/utils/iterationUtils_indirect.generated.js
 function intersectTris_indirect(bvh, side, ray4, offset, count, intersections, near, far) {
   const { geometry: geometry3, _indirectBuffer } = bvh;
-  for (let i4 = offset, end = offset + count; i4 < end; i4++) {
-    let vi2 = _indirectBuffer ? _indirectBuffer[i4] : i4;
+  for (let i5 = offset, end = offset + count; i5 < end; i5++) {
+    let vi2 = _indirectBuffer ? _indirectBuffer[i5] : i5;
     intersectTri(geometry3, side, ray4, vi2, intersections, near, far);
   }
 }
@@ -81328,9 +81337,9 @@ function intersectClosestTri_indirect(bvh, side, ray4, offset, count, near, far)
   const { geometry: geometry3, _indirectBuffer } = bvh;
   let dist = Infinity;
   let res = null;
-  for (let i4 = offset, end = offset + count; i4 < end; i4++) {
+  for (let i5 = offset, end = offset + count; i5 < end; i5++) {
     let intersection4;
-    intersection4 = intersectTri(geometry3, side, ray4, _indirectBuffer ? _indirectBuffer[i4] : i4, null, near, far);
+    intersection4 = intersectTri(geometry3, side, ray4, _indirectBuffer ? _indirectBuffer[i5] : i5, null, near, far);
     if (intersection4 && intersection4.distance < dist) {
       res = intersection4;
       dist = intersection4.distance;
@@ -81342,9 +81351,9 @@ function iterateOverTriangles_indirect(offset, count, bvh, intersectsTriangleFun
   const { geometry: geometry3 } = bvh;
   const { index: index2 } = geometry3;
   const pos = geometry3.attributes.position;
-  for (let i4 = offset, l3 = count + offset; i4 < l3; i4++) {
+  for (let i5 = offset, l3 = count + offset; i5 < l3; i5++) {
     let tri;
-    tri = bvh.resolveTriangleIndex(i4);
+    tri = bvh.resolveTriangleIndex(i5);
     setTriangle(triangle4, tri * 3, index2, pos);
     triangle4.needsUpdate = true;
     if (intersectsTriangleFunc(triangle4, tri, contained, depth)) {
@@ -81476,8 +81485,8 @@ function _intersectsGeometry(nodeIndex32, bvh, otherGeometry, geometryToBvh, cac
           tri.b.applyMatrix4(geometryToBvh);
           tri.c.applyMatrix4(geometryToBvh);
           tri.needsUpdate = true;
-          for (let i4 = offset * 3, l3 = (count + offset) * 3; i4 < l3; i4 += 3) {
-            setTriangle(triangle22, i4, thisIndex, thisPos);
+          for (let i5 = offset * 3, l3 = (count + offset) * 3; i5 < l3; i5 += 3) {
+            setTriangle(triangle22, i5, thisIndex, thisPos);
             triangle22.needsUpdate = true;
             if (tri.intersectsTriangle(triangle22)) {
               return true;
@@ -81488,8 +81497,8 @@ function _intersectsGeometry(nodeIndex32, bvh, otherGeometry, geometryToBvh, cac
       });
       return res;
     } else {
-      for (let i4 = offset * 3, l3 = (count + offset) * 3; i4 < l3; i4 += 3) {
-        setTriangle(triangle2, i4, thisIndex, thisPos);
+      for (let i5 = offset * 3, l3 = (count + offset) * 3; i5 < l3; i5 += 3) {
+        setTriangle(triangle2, i5, thisIndex, thisPos);
         triangle2.a.applyMatrix4(invertedMat);
         triangle2.b.applyMatrix4(invertedMat);
         triangle2.c.applyMatrix4(invertedMat);
@@ -81584,8 +81593,8 @@ function closestPointToGeometry(bvh, otherGeometry, geometryToBvh, target1 = {},
                 triangle24.b.applyMatrix4(geometryToBvh);
                 triangle24.c.applyMatrix4(geometryToBvh);
                 triangle24.needsUpdate = true;
-                for (let i4 = offset, l3 = offset + count; i4 < l3; i4++) {
-                  setTriangle(triangle4, 3 * i4, index2, pos);
+                for (let i5 = offset, l3 = offset + count; i5 < l3; i5++) {
+                  setTriangle(triangle4, 3 * i5, index2, pos);
                   triangle4.needsUpdate = true;
                   const dist = triangle4.distanceToTriangle(triangle24, tempTarget1, tempTarget2);
                   if (dist < closestDistance) {
@@ -81594,7 +81603,7 @@ function closestPointToGeometry(bvh, otherGeometry, geometryToBvh, target1 = {},
                       tempTargetDest2.copy(tempTarget2);
                     }
                     closestDistance = dist;
-                    closestDistanceTriIndex = i4;
+                    closestDistanceTriIndex = i5;
                     closestDistanceOtherTriIndex = i22;
                   }
                   if (dist < minThreshold) {
@@ -81612,8 +81621,8 @@ function closestPointToGeometry(bvh, otherGeometry, geometryToBvh, target1 = {},
             triangle24.b.applyMatrix4(geometryToBvh);
             triangle24.c.applyMatrix4(geometryToBvh);
             triangle24.needsUpdate = true;
-            for (let i4 = offset, l3 = offset + count; i4 < l3; i4++) {
-              setTriangle(triangle4, 3 * i4, index2, pos);
+            for (let i5 = offset, l3 = offset + count; i5 < l3; i5++) {
+              setTriangle(triangle4, 3 * i5, index2, pos);
               triangle4.needsUpdate = true;
               const dist = triangle4.distanceToTriangle(triangle24, tempTarget1, tempTarget2);
               if (dist < closestDistance) {
@@ -81622,7 +81631,7 @@ function closestPointToGeometry(bvh, otherGeometry, geometryToBvh, target1 = {},
                   tempTargetDest2.copy(tempTarget2);
                 }
                 closestDistance = dist;
-                closestDistanceTriIndex = i4;
+                closestDistanceTriIndex = i5;
                 closestDistanceOtherTriIndex = i22;
               }
               if (dist < minThreshold) {
@@ -81667,8 +81676,8 @@ function refit_indirect(bvh, nodeIndices = null) {
   let buffer2, uint32Array2, uint16Array2, float32Array2;
   let byteOffset = 0;
   const roots = bvh._roots;
-  for (let i4 = 0, l3 = roots.length; i4 < l3; i4++) {
-    buffer2 = roots[i4];
+  for (let i5 = 0, l3 = roots.length; i5 < l3; i5++) {
+    buffer2 = roots[i5];
     uint32Array2 = new Uint32Array(buffer2);
     uint16Array2 = new Uint16Array(buffer2);
     float32Array2 = new Float32Array(buffer2);
@@ -81687,16 +81696,16 @@ function refit_indirect(bvh, nodeIndices = null) {
       let maxx = -Infinity;
       let maxy = -Infinity;
       let maxz = -Infinity;
-      for (let i4 = offset, l3 = offset + count; i4 < l3; i4++) {
-        const t3 = 3 * bvh.resolveTriangleIndex(i4);
+      for (let i5 = offset, l3 = offset + count; i5 < l3; i5++) {
+        const t3 = 3 * bvh.resolveTriangleIndex(i5);
         for (let j2 = 0; j2 < 3; j2++) {
           let index2 = t3 + j2;
           index2 = indexArr ? indexArr[index2] : index2;
-          const x2 = posAttr.getX(index2);
+          const x3 = posAttr.getX(index2);
           const y2 = posAttr.getY(index2);
           const z2 = posAttr.getZ(index2);
-          if (x2 < minx) minx = x2;
-          if (x2 > maxx) maxx = x2;
+          if (x3 < minx) minx = x3;
+          if (x3 > maxx) maxx = x3;
           if (y2 < miny) miny = y2;
           if (y2 > maxy) maxy = y2;
           if (z2 < minz) minz = z2;
@@ -81744,15 +81753,15 @@ function refit_indirect(bvh, nodeIndices = null) {
       }
       const didChange = leftChange || rightChange;
       if (didChange) {
-        for (let i4 = 0; i4 < 3; i4++) {
-          const lefti = left + i4;
-          const righti = right + i4;
+        for (let i5 = 0; i5 < 3; i5++) {
+          const lefti = left + i5;
+          const righti = right + i5;
           const minLeftValue = float32Array2[lefti];
           const maxLeftValue = float32Array2[lefti + 3];
           const minRightValue = float32Array2[righti];
           const maxRightValue = float32Array2[righti + 3];
-          float32Array2[node32Index + i4] = minLeftValue < minRightValue ? minLeftValue : minRightValue;
-          float32Array2[node32Index + i4 + 3] = maxLeftValue > maxRightValue ? maxLeftValue : maxRightValue;
+          float32Array2[node32Index + i5] = minLeftValue < minRightValue ? minLeftValue : minRightValue;
+          float32Array2[node32Index + i5 + 3] = maxLeftValue > maxRightValue ? maxLeftValue : maxRightValue;
         }
       }
       return didChange;
@@ -81882,8 +81891,8 @@ function _intersectsGeometry2(nodeIndex32, bvh, otherGeometry, geometryToBvh, ca
           tri.b.applyMatrix4(geometryToBvh);
           tri.c.applyMatrix4(geometryToBvh);
           tri.needsUpdate = true;
-          for (let i4 = offset, l3 = count + offset; i4 < l3; i4++) {
-            setTriangle(triangle23, 3 * bvh.resolveTriangleIndex(i4), thisIndex, thisPos);
+          for (let i5 = offset, l3 = count + offset; i5 < l3; i5++) {
+            setTriangle(triangle23, 3 * bvh.resolveTriangleIndex(i5), thisIndex, thisPos);
             triangle23.needsUpdate = true;
             if (tri.intersectsTriangle(triangle23)) {
               return true;
@@ -81894,8 +81903,8 @@ function _intersectsGeometry2(nodeIndex32, bvh, otherGeometry, geometryToBvh, ca
       });
       return res;
     } else {
-      for (let i4 = offset, l3 = count + offset; i4 < l3; i4++) {
-        const ti2 = bvh.resolveTriangleIndex(i4);
+      for (let i5 = offset, l3 = count + offset; i5 < l3; i5++) {
+        const ti2 = bvh.resolveTriangleIndex(i5);
         setTriangle(triangle3, 3 * ti2, thisIndex, thisPos);
         triangle3.a.applyMatrix4(invertedMat2);
         triangle3.b.applyMatrix4(invertedMat2);
@@ -81992,8 +82001,8 @@ function closestPointToGeometry_indirect(bvh, otherGeometry, geometryToBvh, targ
                 triangle24.b.applyMatrix4(geometryToBvh);
                 triangle24.c.applyMatrix4(geometryToBvh);
                 triangle24.needsUpdate = true;
-                for (let i4 = offset, l3 = offset + count; i4 < l3; i4++) {
-                  const ti3 = bvh.resolveTriangleIndex(i4);
+                for (let i5 = offset, l3 = offset + count; i5 < l3; i5++) {
+                  const ti3 = bvh.resolveTriangleIndex(i5);
                   setTriangle(triangle4, 3 * ti3, index2, pos);
                   triangle4.needsUpdate = true;
                   const dist = triangle4.distanceToTriangle(triangle24, tempTarget1, tempTarget2);
@@ -82003,7 +82012,7 @@ function closestPointToGeometry_indirect(bvh, otherGeometry, geometryToBvh, targ
                       tempTargetDest2.copy(tempTarget2);
                     }
                     closestDistance = dist;
-                    closestDistanceTriIndex = i4;
+                    closestDistanceTriIndex = i5;
                     closestDistanceOtherTriIndex = i22;
                   }
                   if (dist < minThreshold) {
@@ -82021,8 +82030,8 @@ function closestPointToGeometry_indirect(bvh, otherGeometry, geometryToBvh, targ
             triangle24.b.applyMatrix4(geometryToBvh);
             triangle24.c.applyMatrix4(geometryToBvh);
             triangle24.needsUpdate = true;
-            for (let i4 = offset, l3 = offset + count; i4 < l3; i4++) {
-              const ti2 = bvh.resolveTriangleIndex(i4);
+            for (let i5 = offset, l3 = offset + count; i5 < l3; i5++) {
+              const ti2 = bvh.resolveTriangleIndex(i5);
               setTriangle(triangle4, 3 * ti2, index2, pos);
               triangle4.needsUpdate = true;
               const dist = triangle4.distanceToTriangle(triangle24, tempTarget1, tempTarget2);
@@ -82032,7 +82041,7 @@ function closestPointToGeometry_indirect(bvh, otherGeometry, geometryToBvh, targ
                   tempTargetDest2.copy(tempTarget2);
                 }
                 closestDistance = dist;
-                closestDistanceTriIndex = i4;
+                closestDistanceTriIndex = i5;
                 closestDistanceOtherTriIndex = i22;
               }
               if (dist < minThreshold) {
@@ -82092,8 +82101,8 @@ function bvhcast(bvh, otherBvh, matrixToLocal, intersectsRanges) {
   let offset1 = 0;
   let offset2 = 0;
   const invMat = new Matrix423().copy(matrixToLocal).invert();
-  for (let i4 = 0, il = roots.length; i4 < il; i4++) {
-    _bufferStack1.setBuffer(roots[i4]);
+  for (let i5 = 0, il = roots.length; i5 < il; i5++) {
+    _bufferStack1.setBuffer(roots[i5]);
     offset2 = 0;
     const localBox = _boxPool.getPrimitive();
     arrayToBox(BOUNDING_DATA_INDEX(0), _bufferStack1.float32Array, localBox);
@@ -82120,7 +82129,7 @@ function bvhcast(bvh, otherBvh, matrixToLocal, intersectsRanges) {
     }
     _boxPool.releasePrimitive(localBox);
     _bufferStack1.clearBuffer();
-    offset1 += roots[i4].length;
+    offset1 += roots[i5].length;
     if (result) {
       break;
     }
@@ -82432,7 +82441,7 @@ var MeshBVH = class _MeshBVH {
         geometry3.boundingBox = this.getBoundingBox(new Box312());
       }
     }
-    this.resolveTriangleIndex = options.indirect ? (i4) => this._indirectBuffer[i4] : (i4) => i4;
+    this.resolveTriangleIndex = options.indirect ? (i5) => this._indirectBuffer[i5] : (i5) => i5;
   }
   refit(nodeIndices = null) {
     const refitFunc = this.indirect ? refit_indirect : refit;
@@ -82472,12 +82481,12 @@ var MeshBVH = class _MeshBVH {
     const groups = geometry3.groups;
     const side = isMaterial ? materialOrSide.side : materialOrSide;
     const raycastFunc = this.indirect ? raycast_indirect : raycast;
-    for (let i4 = 0, l3 = roots.length; i4 < l3; i4++) {
-      const materialSide = isArrayMaterial ? materialOrSide[groups[i4].materialIndex].side : side;
+    for (let i5 = 0, l3 = roots.length; i5 < l3; i5++) {
+      const materialSide = isArrayMaterial ? materialOrSide[groups[i5].materialIndex].side : side;
       const startCount = intersects.length;
-      raycastFunc(this, i4, materialSide, ray4, intersects, near, far);
+      raycastFunc(this, i5, materialSide, ray4, intersects, near, far);
       if (isArrayMaterial) {
-        const materialIndex = groups[i4].materialIndex;
+        const materialIndex = groups[i5].materialIndex;
         for (let j2 = startCount, jl = intersects.length; j2 < jl; j2++) {
           intersects[j2].face.materialIndex = materialIndex;
         }
@@ -82494,13 +82503,13 @@ var MeshBVH = class _MeshBVH {
     const groups = geometry3.groups;
     const side = isMaterial ? materialOrSide.side : materialOrSide;
     const raycastFirstFunc = this.indirect ? raycastFirst_indirect : raycastFirst;
-    for (let i4 = 0, l3 = roots.length; i4 < l3; i4++) {
-      const materialSide = isArrayMaterial ? materialOrSide[groups[i4].materialIndex].side : side;
-      const result = raycastFirstFunc(this, i4, materialSide, ray4, near, far);
+    for (let i5 = 0, l3 = roots.length; i5 < l3; i5++) {
+      const materialSide = isArrayMaterial ? materialOrSide[groups[i5].materialIndex].side : side;
+      const result = raycastFirstFunc(this, i5, materialSide, ray4, near, far);
       if (result != null && (closestResult == null || result.distance < closestResult.distance)) {
         closestResult = result;
         if (isArrayMaterial) {
-          result.face.materialIndex = groups[i4].materialIndex;
+          result.face.materialIndex = groups[i5].materialIndex;
         }
       }
     }
@@ -82510,8 +82519,8 @@ var MeshBVH = class _MeshBVH {
     let result = false;
     const roots = this._roots;
     const intersectsGeometryFunc = this.indirect ? intersectsGeometry_indirect : intersectsGeometry;
-    for (let i4 = 0, l3 = roots.length; i4 < l3; i4++) {
-      result = intersectsGeometryFunc(this, i4, otherGeometry, geomToMesh);
+    for (let i5 = 0, l3 = roots.length; i5 < l3; i5++) {
+      result = intersectsGeometryFunc(this, i5, otherGeometry, geomToMesh);
       if (result) {
         break;
       }
@@ -82549,9 +82558,9 @@ var MeshBVH = class _MeshBVH {
     let result = false;
     let byteOffset = 0;
     const roots = this._roots;
-    for (let i4 = 0, l3 = roots.length; i4 < l3; i4++) {
-      const root = roots[i4];
-      result = shapecast(this, i4, intersectsBounds, intersectsRange, boundsTraverseOrder, byteOffset);
+    for (let i5 = 0, l3 = roots.length; i5 < l3; i5++) {
+      const root = roots[i5];
+      result = shapecast(this, i5, intersectsBounds, intersectsRange, boundsTraverseOrder, byteOffset);
       if (result) {
         break;
       }
@@ -82710,13 +82719,13 @@ function acceleratedBatchedMeshRaycast(raycaster, intersects) {
     if (_mesh.geometry.boundingSphere === null) {
       _mesh.geometry.boundingSphere = new Sphere10();
     }
-    for (let i4 = 0, l3 = drawInfo.length; i4 < l3; i4++) {
-      if (!this.getVisibleAt(i4)) {
+    for (let i5 = 0, l3 = drawInfo.length; i5 < l3; i5++) {
+      if (!this.getVisibleAt(i5)) {
         continue;
       }
-      const geometryId = drawInfo[i4].geometryIndex;
+      const geometryId = drawInfo[i5].geometryIndex;
       _mesh.geometry.boundsTree = boundsTrees[geometryId];
-      this.getMatrixAt(i4, _mesh.matrixWorld).premultiply(matrixWorld);
+      this.getMatrixAt(i5, _mesh.matrixWorld).premultiply(matrixWorld);
       if (!_mesh.geometry.boundsTree) {
         this.getBoundingBoxAt(geometryId, _mesh.geometry.boundingBox);
         this.getBoundingSphereAt(geometryId, _mesh.geometry.boundingSphere);
@@ -82727,7 +82736,7 @@ function acceleratedBatchedMeshRaycast(raycaster, intersects) {
       for (let j2 = 0, l4 = _batchIntersects.length; j2 < l4; j2++) {
         const intersect = _batchIntersects[j2];
         intersect.object = this;
-        intersect.batchId = i4;
+        intersect.batchId = i5;
         intersects.push(intersect);
       }
       _batchIntersects.length = 0;
@@ -82758,8 +82767,8 @@ function acceleratedMeshRaycast(raycaster, intersects) {
       }
     } else {
       const hits = bvh.raycast(ray, this.material, near, far);
-      for (let i4 = 0, l3 = hits.length; i4 < l3; i4++) {
-        const hit = convertRaycastIntersect(hits[i4], this, raycaster);
+      for (let i5 = 0, l3 = hits.length; i5 < l3; i5++) {
+        const hit = convertRaycastIntersect(hits[i5], this, raycaster);
         if (hit) {
           intersects.push(hit);
         }
@@ -82947,20 +82956,20 @@ var VertexAttributeTexture = class extends DataTexture5 {
     const dataArray2 = new targetBufferCons(length);
     const originalNormalized = attr.normalized;
     attr.normalized = false;
-    for (let i4 = 0; i4 < count; i4++) {
-      const ii2 = finalStride * i4;
-      dataArray2[ii2] = attr.getX(i4) / normalizeValue;
+    for (let i5 = 0; i5 < count; i5++) {
+      const ii2 = finalStride * i5;
+      dataArray2[ii2] = attr.getX(i5) / normalizeValue;
       if (itemSize >= 2) {
-        dataArray2[ii2 + 1] = attr.getY(i4) / normalizeValue;
+        dataArray2[ii2 + 1] = attr.getY(i5) / normalizeValue;
       }
       if (itemSize >= 3) {
-        dataArray2[ii2 + 2] = attr.getZ(i4) / normalizeValue;
+        dataArray2[ii2 + 2] = attr.getZ(i5) / normalizeValue;
         if (finalStride === 4) {
           dataArray2[ii2 + 3] = 1;
         }
       }
       if (itemSize >= 4) {
-        dataArray2[ii2 + 3] = attr.getW(i4) / normalizeValue;
+        dataArray2[ii2 + 3] = attr.getW(i5) / normalizeValue;
       }
     }
     attr.normalized = originalNormalized;
@@ -83030,9 +83039,9 @@ var MeshBVHUniformStruct = class {
 function dereferenceIndex(geometry3, indirectBuffer, target2) {
   const unpacked = target2.array;
   const indexArray = geometry3.index ? geometry3.index.array : null;
-  for (let i4 = 0, l3 = indirectBuffer.length; i4 < l3; i4++) {
-    const i32 = 3 * i4;
-    const v32 = 3 * indirectBuffer[i4];
+  for (let i5 = 0, l3 = indirectBuffer.length; i5 < l3; i5++) {
+    const i32 = 3 * i5;
+    const v32 = 3 * indirectBuffer[i5];
     for (let c5 = 0; c5 < 3; c5++) {
       unpacked[i32 + c5] = indexArray ? indexArray[v32 + c5] : v32 + c5;
     }
@@ -83052,25 +83061,25 @@ function bvhToTextures(bvh, boundsTexture, contentsTexture) {
   const boundsArray = new Float32Array(4 * boundsDimension * boundsDimension);
   const contentsDimension = Math.ceil(Math.sqrt(nodeCount));
   const contentsArray = new Uint32Array(2 * contentsDimension * contentsDimension);
-  for (let i4 = 0; i4 < nodeCount; i4++) {
-    const nodeIndex32 = i4 * BYTES_PER_NODE / 4;
+  for (let i5 = 0; i5 < nodeCount; i5++) {
+    const nodeIndex32 = i5 * BYTES_PER_NODE / 4;
     const nodeIndex16 = nodeIndex32 * 2;
     const boundsIndex = BOUNDING_DATA_INDEX(nodeIndex32);
     for (let b5 = 0; b5 < 3; b5++) {
-      boundsArray[8 * i4 + 0 + b5] = float32Array2[boundsIndex + 0 + b5];
-      boundsArray[8 * i4 + 4 + b5] = float32Array2[boundsIndex + 3 + b5];
+      boundsArray[8 * i5 + 0 + b5] = float32Array2[boundsIndex + 0 + b5];
+      boundsArray[8 * i5 + 4 + b5] = float32Array2[boundsIndex + 3 + b5];
     }
     if (IS_LEAF(nodeIndex16, uint16Array2)) {
       const count = COUNT(nodeIndex16, uint16Array2);
       const offset = OFFSET(nodeIndex32, uint32Array2);
       const mergedLeafCount = 4294901760 | count;
-      contentsArray[i4 * 2 + 0] = mergedLeafCount;
-      contentsArray[i4 * 2 + 1] = offset;
+      contentsArray[i5 * 2 + 0] = mergedLeafCount;
+      contentsArray[i5 * 2 + 1] = offset;
     } else {
       const rightIndex = 4 * RIGHT_NODE(nodeIndex32, uint32Array2) / BYTES_PER_NODE;
       const splitAxis = SPLIT_AXIS(nodeIndex32, uint32Array2);
-      contentsArray[i4 * 2 + 0] = splitAxis;
-      contentsArray[i4 * 2 + 1] = rightIndex;
+      contentsArray[i5 * 2 + 0] = splitAxis;
+      contentsArray[i5 * 2 + 1] = rightIndex;
     }
   }
   boundsTexture.image.data = boundsArray;
@@ -83504,8 +83513,8 @@ function useContextBridge(...contexts) {
   return React72.useMemo(() => ({
     children
   }) => contexts.reduceRight(
-    (acc, Context2, i4) => /* @__PURE__ */ React72.createElement(Context2.Provider, {
-      value: cRef.current[i4],
+    (acc, Context2, i5) => /* @__PURE__ */ React72.createElement(Context2.Provider, {
+      value: cRef.current[i5],
       children: acc
     }),
     children
@@ -83730,7 +83739,7 @@ import { Texture as Texture7 } from "/vendor/three.js";
 function smoothAverage(current, measurement, smoothing = 0.9) {
   return measurement * smoothing + current * (1 - smoothing);
 }
-var easeCircleOut = (x2) => Math.sqrt(1 - Math.pow(x2 - 1, 2));
+var easeCircleOut = (x3) => Math.sqrt(1 - Math.pow(x3 - 1, 2));
 var TrailTextureImpl = class {
   constructor({
     size = 256,
@@ -83773,10 +83782,10 @@ var TrailTextureImpl = class {
   }
   update(delta) {
     this.clear();
-    this.trail.forEach((point, i4) => {
+    this.trail.forEach((point, i5) => {
       point.age += delta * 1e3;
       if (point.age > this.maxAge) {
-        this.trail.splice(i4, 1);
+        this.trail.splice(i5, 1);
       }
     });
     if (!this.trail.length) this.force = 0;
@@ -83801,10 +83810,10 @@ var TrailTextureImpl = class {
       if (!!this.interpolate) {
         const lines = Math.ceil(dd / Math.pow(this.radius * 0.5 / this.interpolate, 2));
         if (lines > 1) {
-          for (let i4 = 1; i4 < lines; i4++) {
+          for (let i5 = 1; i5 < lines; i5++) {
             this.trail.push({
-              x: last.x - dx / lines * i4,
-              y: last.y - dy / lines * i4,
+              x: last.x - dx / lines * i5,
+              y: last.y - dy / lines * i5,
               age: 0,
               force
             });
@@ -83943,8 +83952,8 @@ var Example = /* @__PURE__ */ React79.forwardRef(({
   ...props
 }, fref) => {
   const [counter, setCounter] = React79.useState(0);
-  const incr = React79.useCallback((x2 = 1) => setCounter(counter + x2), [counter]);
-  const decr = React79.useCallback((x2 = 1) => setCounter(counter - x2), [counter]);
+  const incr = React79.useCallback((x3 = 1) => setCounter(counter + x3), [counter]);
+  const decr = React79.useCallback((x3 = 1) => setCounter(counter - x3), [counter]);
   const api = React79.useMemo(() => ({
     incr,
     decr
@@ -84023,8 +84032,8 @@ var PositionMesh = class extends THREE26.Group {
     if (parent.material instanceof THREE26.Material) _mesh2.material.side = parent.material.side;
     else _mesh2.material.side = parent.material[0].side;
     _mesh2.raycast(raycaster, _instanceIntersects);
-    for (let i4 = 0, l3 = _instanceIntersects.length; i4 < l3; i4++) {
-      const intersect = _instanceIntersects[i4];
+    for (let i5 = 0, l3 = _instanceIntersects.length; i5 < l3; i5++) {
+      const intersect = _instanceIntersects[i5];
       intersect.instanceId = instanceId;
       intersect.object = this;
       intersects.push(intersect);
@@ -84088,7 +84097,7 @@ var Instances = /* @__PURE__ */ React80.forwardRef(({
   const [instances, setInstances] = React80.useState([]);
   const [[matrices, colors2]] = React80.useState(() => {
     const mArray = new Float32Array(limit * 16);
-    for (let i4 = 0; i4 < limit; i4++) tempMatrix3.identity().toArray(mArray, i4 * 16);
+    for (let i5 = 0; i5 < limit; i5++) tempMatrix3.identity().toArray(mArray, i5 * 16);
     return [mArray, new Float32Array([...new Array(limit * 3)].map(() => 1))];
   });
   React80.useEffect(() => {
@@ -84115,13 +84124,13 @@ var Instances = /* @__PURE__ */ React80.forwardRef(({
         start: 0,
         count: count * 3
       });
-      for (let i4 = 0; i4 < instances.length; i4++) {
-        const instance3 = instances[i4].current;
+      for (let i5 = 0; i5 < instances.length; i5++) {
+        const instance3 = instances[i5].current;
         instance3.matrixWorld.decompose(translation, rotation, scale);
         instanceMatrix.compose(translation, rotation, scale).premultiply(parentMatrix);
-        instanceMatrix.toArray(matrices, i4 * 16);
+        instanceMatrix.toArray(matrices, i5 * 16);
         parentRef.current.instanceMatrix.needsUpdate = true;
-        instance3.color.toArray(colors2, i4 * 3);
+        instance3.color.toArray(colors2, i5 * 3);
         parentRef.current.instanceColor.needsUpdate = true;
       }
       iterations++;
@@ -84174,9 +84183,9 @@ var Merged = /* @__PURE__ */ React80.forwardRef(function Merged2({
     children(...args)
   ) : children(
     // @ts-expect-error
-    Object.keys(meshes).filter((key) => meshes[key].isMesh).reduce((acc, key, i4) => ({
+    Object.keys(meshes).filter((key) => meshes[key].isMesh).reduce((acc, key, i5) => ({
       ...acc,
-      [key]: args[i4]
+      [key]: args[i5]
     }), {})
   );
   const components = (isArray3 ? meshes : Object.values(meshes)).map(({
@@ -84247,11 +84256,11 @@ var InstancedAttribute = /* @__PURE__ */ React80.forwardRef(({
   useFrame32(() => {
     const parent = ref.current.__r3f.parent.object;
     if (parent.userData.frames === Infinity || iterations < parent.userData.frames) {
-      for (let i4 = 0; i4 < parent.userData.instances.length; i4++) {
-        const instance2 = parent.userData.instances[i4].current;
+      for (let i5 = 0; i5 < parent.userData.instances.length; i5++) {
+        const instance2 = parent.userData.instances[i5].current;
         const value = instance2[name];
         if (value !== void 0) {
-          ref.current.set(Array.isArray(value) ? value : typeof value.toArray === "function" ? value.toArray() : [value], i4 * ref.current.itemSize);
+          ref.current.set(Array.isArray(value) ? value : typeof value.toArray === "function" ? value.toArray() : [value], i5 * ref.current.itemSize);
           ref.current.needsUpdate = true;
         }
       }
@@ -84884,9 +84893,9 @@ var ConvolutionMaterial = class extends THREE29.ShaderMaterial {
     this.setTexelSize(texelSize.x, texelSize.y);
     this.kernel = new Float32Array([0, 1, 2, 2, 3]);
   }
-  setTexelSize(x2, y2) {
-    this.uniforms.texelSize.value.set(x2, y2);
-    this.uniforms.halfTexelSize.value.set(x2, y2).multiplyScalar(0.5);
+  setTexelSize(x3, y2) {
+    this.uniforms.texelSize.value.set(x3, y2);
+    this.uniforms.halfTexelSize.value.set(x3, y2).multiplyScalar(0.5);
   }
   setResolution(resolution) {
     this.uniforms.resolution.value.copy(resolution);
@@ -84944,16 +84953,16 @@ var BlurPass = class {
     const kernel = material.kernel;
     let lastRT = inputBuffer;
     let destRT;
-    let i4, l3;
-    for (i4 = 0, l3 = kernel.length - 1; i4 < l3; ++i4) {
-      destRT = (i4 & 1) === 0 ? renderTargetA : renderTargetB;
-      uniforms.kernel.value = kernel[i4];
+    let i5, l3;
+    for (i5 = 0, l3 = kernel.length - 1; i5 < l3; ++i5) {
+      destRT = (i5 & 1) === 0 ? renderTargetA : renderTargetB;
+      uniforms.kernel.value = kernel[i5];
       uniforms.inputBuffer.value = lastRT.texture;
       renderer.setRenderTarget(destRT);
       renderer.render(scene, camera);
       lastRT = destRT;
     }
-    uniforms.kernel.value = kernel[i4];
+    uniforms.kernel.value = kernel[i5];
     uniforms.inputBuffer.value = lastRT.texture;
     renderer.setRenderTarget(this.renderToScreen ? null : outputBuffer);
     renderer.render(scene, camera);
@@ -86254,11 +86263,11 @@ var Shape2 = /* @__PURE__ */ create2("shape", ({
   const b3size = new THREE34.Vector3();
   b32.getSize(b3size);
   const uv = [];
-  let x2 = 0, y2 = 0, u2 = 0, v6 = 0;
-  for (let i4 = 0; i4 < pos.count; i4++) {
-    x2 = pos.getX(i4);
-    y2 = pos.getY(i4);
-    u2 = (x2 - b32.min.x) / b3size.x;
+  let x3 = 0, y2 = 0, u2 = 0, v6 = 0;
+  for (let i5 = 0; i5 < pos.count; i5++) {
+    x3 = pos.getX(i5);
+    y2 = pos.getY(i5);
+    u2 = (x3 - b32.min.x) / b3size.x;
     v6 = (y2 - b32.min.y) / b3size.y;
     uv.push(u2, v6);
   }
@@ -86396,12 +86405,12 @@ var Resize = /* @__PURE__ */ React95.forwardRef(({
 import * as React96 from "/virtual/react.js";
 import * as THREE37 from "/vendor/three.js";
 import { useThree as useThree49, useFrame as useFrame39 } from "/vendor/react-three-fiber.js";
-var AnimationState = /* @__PURE__ */ function(AnimationState2) {
+var AnimationState = /* @__PURE__ */ (function(AnimationState2) {
   AnimationState2[AnimationState2["NONE"] = 0] = "NONE";
   AnimationState2[AnimationState2["START"] = 1] = "START";
   AnimationState2[AnimationState2["ACTIVE"] = 2] = "ACTIVE";
   return AnimationState2;
-}(AnimationState || {});
+})(AnimationState || {});
 var isOrthographic = (def) => def && def.isOrthographicCamera;
 var isBox3 = (def) => def && def.isBox3;
 var interpolateFuncDefault = (t3) => {
@@ -87187,23 +87196,23 @@ var MPFExtractor = class {
             const count = dataView.getUint16(dirStart, !bigEnd);
             const entriesStart = dirStart + 2;
             let numberOfImages = 0;
-            for (let i4 = entriesStart; i4 < entriesStart + 12 * count; i4 += 12) {
-              if (dataView.getUint16(i4, !bigEnd) === 45057) {
-                numberOfImages = dataView.getUint32(i4 + 8, !bigEnd);
+            for (let i5 = entriesStart; i5 < entriesStart + 12 * count; i5 += 12) {
+              if (dataView.getUint16(i5, !bigEnd) === 45057) {
+                numberOfImages = dataView.getUint32(i5 + 8, !bigEnd);
               }
             }
             const nextIFDOffsetLen = 4;
             const MPImageListValPt = dirStart + 2 + count * 12 + nextIFDOffsetLen;
             const images = [];
-            for (let i4 = MPImageListValPt; i4 < MPImageListValPt + numberOfImages * 16; i4 += 16) {
+            for (let i5 = MPImageListValPt; i5 < MPImageListValPt + numberOfImages * 16; i5 += 16) {
               const image = {
-                MPType: dataView.getUint32(i4, !bigEnd),
-                size: dataView.getUint32(i4 + 4, !bigEnd),
+                MPType: dataView.getUint32(i5, !bigEnd),
+                size: dataView.getUint32(i5 + 4, !bigEnd),
                 // This offset is specified relative to the address of the MP Endian
                 // field in the MP Header, unless the image is a First Individual Image,
                 // in which case the value of the offset shall be NULL (0x00000000).
-                dataOffset: dataView.getUint32(i4 + 8, !bigEnd),
-                dependantImages: dataView.getUint32(i4 + 12, !bigEnd),
+                dataOffset: dataView.getUint32(i5 + 8, !bigEnd),
+                dependantImages: dataView.getUint32(i5 + 12, !bigEnd),
                 start: -1,
                 end: -1,
                 isFII: false
@@ -88288,7 +88297,7 @@ var AccumulativeShadows = /* @__PURE__ */ React101.forwardRef(({
       }
       gLights.current.visible = true;
       plm.prepare();
-      for (let i4 = 0; i4 < frames2; i4++) {
+      for (let i5 = 0; i5 < frames2; i5++) {
         api.lights.forEach((light) => light.update());
         plm.update(camera, api.blend);
       }
@@ -88608,7 +88617,7 @@ function Stage({
 
 // node_modules/@react-three/drei/core/Backdrop.js
 import * as React103 from "/virtual/react.js";
-var easeInExpo = (x2) => x2 === 0 ? 0 : Math.pow(2, 10 * x2 - 10);
+var easeInExpo = (x3) => x3 === 0 ? 0 : Math.pow(2, 10 * x3 - 10);
 function Backdrop({
   children,
   floor = 0.25,
@@ -88618,12 +88627,12 @@ function Backdrop({
 }) {
   const ref = React103.useRef(null);
   React103.useLayoutEffect(() => {
-    let i4 = 0;
+    let i5 = 0;
     const offset = segments / segments / 2;
     const position2 = ref.current.attributes.position;
-    for (let x2 = 0; x2 < segments + 1; x2++) {
+    for (let x3 = 0; x3 < segments + 1; x3++) {
       for (let y2 = 0; y2 < segments + 1; y2++) {
-        position2.setXYZ(i4++, x2 / segments - offset + (x2 === 0 ? -floor : 0), y2 / segments - offset, easeInExpo(x2 / segments));
+        position2.setXYZ(i5++, x3 / segments - offset + (x3 === 0 ? -floor : 0), y2 / segments - offset, easeInExpo(x3 / segments));
       }
     }
     position2.needsUpdate = true;
@@ -88921,7 +88930,7 @@ var Caustics = /* @__PURE__ */ React105.forwardRef(({
   const projectedVerts = [];
   const lightDirs = [];
   const cameraPos = new THREE41.Vector3();
-  for (let i4 = 0; i4 < 8; i4++) {
+  for (let i5 = 0; i5 < 8; i5++) {
     boundsVertices.push(new THREE41.Vector3());
     worldVerts.push(new THREE41.Vector3());
     projectedVerts.push(new THREE41.Vector3());
@@ -88943,16 +88952,16 @@ var Caustics = /* @__PURE__ */ React105.forwardRef(({
       boundsVertices[5].set(bounds.max.x, bounds.min.y, bounds.max.z);
       boundsVertices[6].set(bounds.max.x, bounds.max.y, bounds.min.z);
       boundsVertices[7].set(bounds.max.x, bounds.max.y, bounds.max.z);
-      for (let i4 = 0; i4 < 8; i4++) {
-        worldVerts[i4].copy(boundsVertices[i4]);
+      for (let i5 = 0; i5 < 8; i5++) {
+        worldVerts[i5].copy(boundsVertices[i5]);
       }
       bounds.getCenter(focusPos);
       boundsVertices.map((v7) => v7.sub(focusPos));
       const lightPlane = lpP.set(lightDirInv, 0);
-      boundsVertices.map((v7, i4) => lightPlane.projectPoint(v7, projectedVerts[i4]));
+      boundsVertices.map((v7, i5) => lightPlane.projectPoint(v7, projectedVerts[i5]));
       const centralVert = projectedVerts.reduce((a6, b5) => a6.add(b5), v6.set(0, 0, 0)).divideScalar(projectedVerts.length);
       const radius = projectedVerts.map((v7) => v7.distanceTo(centralVert)).reduce((a6, b5) => Math.max(a6, b5));
-      const dirLength = boundsVertices.map((x2) => x2.dot(lightDir)).reduce((a6, b5) => Math.max(a6, b5));
+      const dirLength = boundsVertices.map((x3) => x3.dot(lightDir)).reduce((a6, b5) => Math.max(a6, b5));
       camera.current.position.copy(cameraPos.copy(lightDir).multiplyScalar(dirLength).add(focusPos));
       camera.current.lookAt(scene.current.localToWorld(focusPos));
       const dirMatrix = lpM.lookAt(camera.current.position, focusPos, v6.set(0, 1, 0));
@@ -88966,7 +88975,7 @@ var Caustics = /* @__PURE__ */ React105.forwardRef(({
       camera.current.far = yTime;
       camera.current.updateProjectionMatrix();
       camera.current.updateMatrixWorld();
-      const groundProjectedCoords = worldVerts.map((v7, i4) => v7.add(lightDirs[i4].copy(lightDir).multiplyScalar(-v7.y / lightDir.y)));
+      const groundProjectedCoords = worldVerts.map((v7, i5) => v7.add(lightDirs[i5].copy(lightDir).multiplyScalar(-v7.y / lightDir.y)));
       const centerPos = groundProjectedCoords.reduce((a6, b5) => a6.add(b5), v6.set(0, 0, 0)).divideScalar(groundProjectedCoords.length);
       const maxSize = 2 * groundProjectedCoords.map((v7) => Math.hypot(v7.x - centerPos.x, v7.z - centerPos.z)).reduce((a6, b5) => Math.max(a6, b5));
       plane.current.scale.setScalar(maxSize);
@@ -89550,10 +89559,10 @@ var Stars = /* @__PURE__ */ React109.forwardRef(({
     const color2 = new Color25();
     let r3 = radius + depth;
     const increment = depth / count;
-    for (let i4 = 0; i4 < count; i4++) {
+    for (let i5 = 0; i5 < count; i5++) {
       r3 -= increment * Math.random();
       positions.push(...genStar(r3).toArray());
-      color2.setHSL(i4 / count, saturation, 0.9);
+      color2.setHSL(i5 / count, saturation, 0.9);
       colors2.push(color2.r, color2.g, color2.b);
     }
     return [new Float32Array(positions), new Float32Array(colors2), new Float32Array(sizes)];
@@ -89729,8 +89738,8 @@ var CloudInstance = /* @__PURE__ */ React110.forwardRef(({
   ...props
 }, fref) => {
   function random() {
-    const x2 = Math.sin(seed3++) * 1e4;
-    return x2 - Math.floor(x2);
+    const x3 = Math.sin(seed3++) * 1e4;
+    return x3 - Math.floor(x3);
   }
   const parent = React110.useContext(context6);
   const ref = React110.useRef(null);
@@ -90311,8 +90320,8 @@ function getBarycentricCoordinates(geometry3, removeEdge) {
   const position2 = geometry3.getAttribute("position");
   const count = position2.count;
   const barycentric = [];
-  for (let i4 = 0; i4 < count; i4++) {
-    const even = i4 % 2 === 0;
+  for (let i5 = 0; i5 < count; i5++) {
+    const even = i5 % 2 === 0;
     const Q2 = removeEdge ? 1 : 0;
     if (even) {
       barycentric.push(0, 0, 1, 0, 1, 0, 1, 0, Q2);
@@ -90454,11 +90463,11 @@ function ShadowAlpha({
       const mainLineStart = shader.fragmentShader.indexOf("void main");
       let mainLine = "";
       let ch2;
-      let i4 = mainLineStart;
-      while (ch2 !== "\n" && i4 < mainLineStart + 100) {
-        ch2 = shader.fragmentShader.charAt(i4);
+      let i5 = mainLineStart;
+      while (ch2 !== "\n" && i5 < mainLineStart + 100) {
+        ch2 = shader.fragmentShader.charAt(i5);
         mainLine += ch2;
-        i4++;
+        i5++;
       }
       mainLine = mainLine.trim();
       shader.vertexShader = shader.vertexShader.replace("void main() {", `
@@ -90582,7 +90591,7 @@ var PositionPoint = class extends THREE48.Group {
     }
   }
 };
-var i2;
+var i3;
 var positionRef;
 var context7 = /* @__PURE__ */ React117.createContext(null);
 var parentMatrix3 = /* @__PURE__ */ new THREE48.Matrix4();
@@ -90609,15 +90618,15 @@ var PointsInstances = /* @__PURE__ */ React117.forwardRef(({
     parentRef.current.updateMatrixWorld();
     parentMatrix3.copy(parentRef.current.matrixWorld).invert();
     parentRef.current.geometry.drawRange.count = Math.min(limit, range !== void 0 ? range : limit, refs.length);
-    for (i2 = 0; i2 < refs.length; i2++) {
-      positionRef = refs[i2].current;
+    for (i3 = 0; i3 < refs.length; i3++) {
+      positionRef = refs[i3].current;
       positionRef.getWorldPosition(position).applyMatrix4(parentMatrix3);
-      position.toArray(positions, i2 * 3);
+      position.toArray(positions, i3 * 3);
       parentRef.current.geometry.attributes.position.needsUpdate = true;
       positionRef.matrixWorldNeedsUpdate = true;
-      positionRef.color.toArray(colors2, i2 * 3);
+      positionRef.color.toArray(colors2, i3 * 3);
       parentRef.current.geometry.attributes.color.needsUpdate = true;
-      sizes.set([positionRef.size], i2);
+      sizes.set([positionRef.size], i3);
       parentRef.current.geometry.attributes.size.needsUpdate = true;
     }
   });
@@ -90744,22 +90753,22 @@ var Segments = /* @__PURE__ */ React118.forwardRef((props, forwardedRef) => {
     }
   }), []);
   useFrame52(() => {
-    for (let i4 = 0; i4 < limit; i4++) {
+    for (let i5 = 0; i5 < limit; i5++) {
       var _segments$i;
-      const segment = (_segments$i = segments[i4]) == null ? void 0 : _segments$i.current;
+      const segment = (_segments$i = segments[i5]) == null ? void 0 : _segments$i.current;
       if (segment) {
-        positions[i4 * 6 + 0] = segment.start.x;
-        positions[i4 * 6 + 1] = segment.start.y;
-        positions[i4 * 6 + 2] = segment.start.z;
-        positions[i4 * 6 + 3] = segment.end.x;
-        positions[i4 * 6 + 4] = segment.end.y;
-        positions[i4 * 6 + 5] = segment.end.z;
-        colors2[i4 * 6 + 0] = segment.color.r;
-        colors2[i4 * 6 + 1] = segment.color.g;
-        colors2[i4 * 6 + 2] = segment.color.b;
-        colors2[i4 * 6 + 3] = segment.color.r;
-        colors2[i4 * 6 + 4] = segment.color.g;
-        colors2[i4 * 6 + 5] = segment.color.b;
+        positions[i5 * 6 + 0] = segment.start.x;
+        positions[i5 * 6 + 1] = segment.start.y;
+        positions[i5 * 6 + 2] = segment.start.z;
+        positions[i5 * 6 + 3] = segment.end.x;
+        positions[i5 * 6 + 4] = segment.end.y;
+        positions[i5 * 6 + 5] = segment.end.z;
+        colors2[i5 * 6 + 0] = segment.color.r;
+        colors2[i5 * 6 + 1] = segment.color.g;
+        colors2[i5 * 6 + 2] = segment.color.b;
+        colors2[i5 * 6 + 3] = segment.color.r;
+        colors2[i5 * 6 + 4] = segment.color.g;
+        colors2[i5 * 6 + 5] = segment.color.b;
       }
     }
     geometry3.setColors(colors2);
@@ -90992,7 +91001,7 @@ function PerformanceMonitor({
     averages: [],
     subscriptions: /* @__PURE__ */ new Map(),
     subscribe: (ref) => {
-      const key = Symbol();
+      const key = /* @__PURE__ */ Symbol();
       api.subscriptions.set(key, ref.current);
       return () => void api.subscriptions.delete(key);
     }
@@ -91455,8 +91464,8 @@ var MeshPortalMaterial = /* @__PURE__ */ React128.forwardRef(({
       const readSdf = new Float32Array(resolution * resolution);
       gl.readRenderTargetPixels(sdf, 0, 0, resolution, resolution, readSdf);
       let min = Infinity;
-      for (let i4 = 0; i4 < readSdf.length; i4++) {
-        if (readSdf[i4] < min) min = readSdf[i4];
+      for (let i5 = 0; i5 < readSdf.length; i5++) {
+        if (readSdf[i5] < min) min = readSdf[i5];
       }
       min = -min;
       ref.current.size = min;
@@ -91806,10 +91815,10 @@ var makeSDFGenerator = (clientWidth, clientHeight, renderer) => {
     const passes = Math.ceil(Math.log(Math.max(clientWidth, clientHeight)) / Math.log(2));
     let lastTarget = outsideRenderTarget;
     let target2 = null;
-    for (let i4 = 0; i4 < passes; i4++) {
-      const offset = Math.pow(2, passes - i4 - 1);
+    for (let i5 = 0; i5 < passes; i5++) {
+      const offset = Math.pow(2, passes - i5 - 1);
       target2 = lastTarget === outsideRenderTarget ? outsideRenderTarget2 : outsideRenderTarget;
-      jumpFloodRender.material.uniforms.level.value = i4;
+      jumpFloodRender.material.uniforms.level.value = i5;
       jumpFloodRender.material.uniforms.maxSteps.value = passes;
       jumpFloodRender.material.uniforms.offset.value = offset;
       jumpFloodRender.material.uniforms.tex.value = lastTarget.texture;
@@ -91824,10 +91833,10 @@ var makeSDFGenerator = (clientWidth, clientHeight, renderer) => {
     renderer.setRenderTarget(insideRenderTarget);
     uvRenderInside.render(renderer);
     lastTarget = insideRenderTarget;
-    for (let i4 = 0; i4 < passes; i4++) {
-      const offset = Math.pow(2, passes - i4 - 1);
+    for (let i5 = 0; i5 < passes; i5++) {
+      const offset = Math.pow(2, passes - i5 - 1);
       target2 = lastTarget === insideRenderTarget ? insideRenderTarget2 : insideRenderTarget;
-      jumpFloodRender.material.uniforms.level.value = i4;
+      jumpFloodRender.material.uniforms.level.value = i5;
       jumpFloodRender.material.uniforms.maxSteps.value = passes;
       jumpFloodRender.material.uniforms.offset.value = offset;
       jumpFloodRender.material.uniforms.tex.value = lastTarget.texture;
@@ -92131,9 +92140,9 @@ var CanvasView = /* @__PURE__ */ React130.forwardRef(({
         left,
         top
       } = rect.current;
-      const x2 = event.clientX - left;
+      const x3 = event.clientX - left;
       const y2 = event.clientY - top;
-      state.pointer.set(x2 / width * 2 - 1, -(y2 / height) * 2 + 1);
+      state.pointer.set(x3 / width * 2 - 1, -(y2 / height) * 2 + 1);
       state.raycaster.setFromCamera(state.pointer, state.camera);
     }
   }, [rect, track]);
@@ -92634,8 +92643,8 @@ var decomposeIntoBasis = (e1, e22, offset) => {
   const c1 = offset.getComponent(i1);
   const c22 = offset.getComponent(i22);
   const y2 = (c22 - c1 * (a22 / a1)) / (b22 - b1 * (a22 / a1));
-  const x2 = (c1 - y2 * b1) / a1;
-  return [x2, y2];
+  const x3 = (c1 - y2 * b1) / a1;
+  return [x3, y2];
 };
 var ray3 = /* @__PURE__ */ new THREE58.Ray();
 var intersection3 = /* @__PURE__ */ new THREE58.Vector3();
@@ -93255,7 +93264,7 @@ import * as React139 from "/virtual/react.js";
 import * as THREE61 from "/vendor/three.js";
 import { useThree as useThree72 } from "/vendor/react-three-fiber.js";
 var defaultLookAt = /* @__PURE__ */ new THREE61.Vector3(0, 0, -1);
-var normal = /* @__PURE__ */ function() {
+var normal = /* @__PURE__ */ (function() {
   const a6 = new THREE61.Vector3();
   const b5 = new THREE61.Vector3();
   const c5 = new THREE61.Vector3();
@@ -93269,7 +93278,7 @@ var normal = /* @__PURE__ */ function() {
     ac.copy(c5).sub(a6);
     return v6.crossVectors(ac, ab).normalize();
   };
-}();
+})();
 function mean(v12, v22) {
   return v12.clone().add(v22).multiplyScalar(0.5);
 }
@@ -93461,7 +93470,7 @@ var FacemeshEye = /* @__PURE__ */ React139.forwardRef(({
   const _computeSphere = React139.useCallback((faceGeometry) => {
     const position2 = faceGeometry.getAttribute("position");
     const eyeContourLandmarks = FacemeshEyeDefaults.contourLandmarks[side];
-    const eyeContourPoints = eyeContourLandmarks.map((i4) => new THREE61.Vector3(position2.getX(i4), position2.getY(i4), position2.getZ(i4)));
+    const eyeContourPoints = eyeContourLandmarks.map((i5) => new THREE61.Vector3(position2.getX(i5), position2.getY(i5), position2.getZ(i5)));
     sphere.center.set(0, 0, 0);
     eyeContourPoints.forEach((v6) => sphere.center.add(v6));
     sphere.center.divideScalar(eyeContourPoints.length);
