@@ -222,3 +222,50 @@ test('Settings > Background shows its loading and error states, and Try again re
     rmSync(profile, { recursive: true, force: true });
   }
 });
+
+const mainWindowCount = (app: ElectronApplication) =>
+  app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().filter((w) => !w.isDestroyed() && w.webContents.getURL().includes('renderer/index.html')).length);
+
+test('T141: after the page closes its own window, a second launch and the tray Open make a new one', async () => {
+  test.setTimeout(300_000);
+  const profile = mkdtempSync(join(tmpdir(), 'vidtsx-tray-gone-'));
+  const tsx = join(profile, 'tray-test.tsx');
+  // A long render: while it runs, losing the last window does not quit the app.
+  writeFileSync(tsx, TSX.replace('durationInFrames: 240', 'durationInFrames: 3600').replace('[0, 239]', '[0, 3599]'), 'utf8');
+  // Losing the last window asks to quit while a render runs; the user keeps it.
+  const app = await launch(profile, { VIDTSX_E2E_TRAY: '1', VIDTSX_E2E_QUIT_ANSWER: 'keep' });
+  try {
+    const page = await shown(app);
+    expect((await callApi<{ success: boolean }>(page, 'backgroundSettingsSet', { closeToTray: true })).success).toBe(true);
+    await expect.poll(() => trayModel(app)).not.toBeNull();
+    // A render keeps main busy, as in worker 63's packaged run.
+    const id = await submit(page, tsx, join(profile, 'out.mp4'));
+    await expect.poll(async () => (await listJobs(page)).find((j) => j.id === id)?.status, { timeout: 60_000 }).toBe('rendering');
+
+    // The page closes its own window: the window is gone, the app keeps running.
+    await page.evaluate(() => window.close()).catch(() => undefined);
+    await expect.poll(() => mainWindowCount(app), { timeout: 30_000 }).toBe(0);
+    expect(app.process().exitCode).toBeNull();
+
+    // A second launch on the same profile makes a new, visible main window.
+    const code = await secondLaunch(profile);
+    expect(code).not.toBeNull();
+    await expect.poll(() => windowVisible(app), { timeout: 30_000 }).toBe(true);
+    expect(await mainWindowCount(app)).toBe(1);
+
+    // Gone again (destroyed from main this time): the tray's Open makes one too.
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('renderer/index.html'))?.destroy());
+    await expect.poll(() => mainWindowCount(app), { timeout: 30_000 }).toBe(0);
+    await trayAct(app, 'open');
+    await expect.poll(() => windowVisible(app), { timeout: 30_000 }).toBe(true);
+    expect(await mainWindowCount(app)).toBe(1);
+
+    // Clean up: cancel the long render so the app can quit.
+    const again = await mainWindow(app);
+    await callApi(again, 'renderQueueCancel', { id });
+    await expect.poll(async () => (await listJobs(again)).find((j) => j.id === id)?.status, { timeout: 60_000 }).toBe('cancelled');
+  } finally {
+    await closeApp(app).catch(() => undefined);
+    rmSync(profile, { recursive: true, force: true });
+  }
+});

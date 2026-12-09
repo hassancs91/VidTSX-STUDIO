@@ -46,12 +46,19 @@ function snapshot(queue: RenderQueueModule): QueueSnapshot {
   return { jobs: q.list(), paused: q.paused };
 }
 
-/** Bring the main window back (tray Open, a second launch, the notice). */
+/** Bring the main window back (tray Open, a second launch, the notice). A
+ *  window that is gone (closed by its own page, T141) is made again. */
 export function showMainWindow(): void {
   if (!windows) return;
   const existing = windows.getWindow();
   hiddenStart = false;
-  const win = existing && !existing.isDestroyed() ? existing : windows.createWindow();
+  let win: BrowserWindow;
+  try {
+    win = existing && !existing.isDestroyed() ? existing : windows.createWindow();
+  } catch (err) {
+    log.error('Could not make the main window again', err);
+    return;
+  }
   if (win.isMinimized()) win.restore();
   if (!win.isVisible()) win.show();
   win.focus();
@@ -238,6 +245,13 @@ export function showWindowWhenReady(): void {
   userAskedForWindow = true;
   if (hiddenStart) log.info('Started by the user during a start by Windows: the window will show');
   hiddenStart = false;
+}
+
+/** A second launch by the user (T119, T141): before startApp has made the
+ *  window it shows once ready; after that it is shown, or made again if gone. */
+export function showWindowForUserStart(windowMade: boolean): void {
+  if (windowMade) showMainWindow();
+  else showWindowWhenReady();
 }
 
 /** Whether the main window shows when it is ready: always, unless this start stays in the tray and the tray icon exists. */
