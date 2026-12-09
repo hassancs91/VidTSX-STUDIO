@@ -140,7 +140,12 @@ test('renders run from the main-process queue and every window sees them', async
     // Retry the failed job from the Queue screen: it runs again (and fails again).
     await row(page, bad).getByRole('button', { name: 'Retry' }).click();
     await expect(row(other, bad)).toHaveAttribute('data-render-status', /queued|rendering/, { timeout: 15_000 });
-    await expect(row(page, bad)).toHaveAttribute('data-render-status', 'error', { timeout: 120_000 });
+    // Wait on main's own record, not on this window's row: the row still shows
+    // the OLD "error" until this window reads the queue again, so it can pass
+    // before the retry has run (T145). Main already took the retry (the other
+    // window shows it waiting or running), so "error" here is the new failure.
+    await expect.poll(async () => (await listJobs(page)).find((j) => j.id === bad)?.status, { timeout: 120_000 }).toBe('error');
+    await expect(row(page, bad)).toHaveAttribute('data-render-status', 'error', { timeout: 15_000 });
 
     // Restart on the same profile: the rows and their GPU/encoder settings are still there.
     const before = (await listJobs(page)).find((j) => j.id === first);
@@ -159,7 +164,9 @@ test('renders run from the main-process queue and every window sees them', async
     await row(page, first).getByRole('button', { name: 'Show details' }).click();
     await expect(row(page, first)).toContainText('GPU backend');
 
-    // Clear finished from the Queue screen empties it.
+    // Clear finished from the Queue screen empties it (nothing is waiting or
+    // running here: Clear completed rightly keeps such a row).
+    expect((await listJobs(page)).filter((j) => j.status === 'queued' || j.status === 'rendering')).toEqual([]);
     await page.getByRole('button', { name: 'Clear completed' }).filter({ visible: true }).click();
     await expect(row(page, first)).toHaveCount(0, { timeout: 15_000 });
     await expect(page.locator('[data-queue-state="empty"]').filter({ visible: true })).toBeVisible();

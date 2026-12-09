@@ -162,3 +162,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T142 | Start-with-Windows read-back logs an error on a working entry | M4 | fix | none | in-progress | review T41/T116, low; worker 63; worker 64: fix + unit tests done, packaged record (box 2) open |
 | T143 | A re-made main window is not fully wired (monitor, updater, page close) | M6 | fix | T141 | done | worker 64 leftover, filed by orchestrator; worker 65: fix + unit + app tests; worker 66: check passes after T144 |
 | T144 | Atomic JSON write gives up too soon on a locked file (agent sessions) | M6 | fix | none | done | found by worker 65, filed by orchestrator; done by worker 66 |
+| T145 | Queue screen misses its empty state after "Clear completed" under load | M6 | fix | none | done | orchestrator's final check, filed by orchestrator; worker 67: test waited on a stale row; fixed the spec |
