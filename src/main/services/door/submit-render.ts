@@ -33,7 +33,7 @@ export async function submitOutsideRender(body: unknown, callerName: string, dep
   const submit = checked.value;
 
   const folders = await deps.folders();
-  const output = checkOutputPath(submit.outputPath, submit.codec, folders);
+  const output = await checkOutputPath(submit.outputPath, submit.codec, folders);
   if (!output.ok) return fail('outputPath', output.error);
   // A named path is held from here until its job is queued (T124).
   const release = output.path ? await claimOutputPath(output.path, deps.queue) : () => {};

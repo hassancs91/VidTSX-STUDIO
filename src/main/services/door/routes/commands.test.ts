@@ -66,7 +66,7 @@ const post = (body: unknown) =>
 describe('POST /v1/commands', () => {
   it('403 while commands are off (the default), even for a listed, approved command', async () => {
     settings.folders = [proj];
-    settings.approvals = [{ id: 'a', approvedAt: 1, ...commandIdentity(realpathSync(proj), process.execPath, ['r.mjs']) }];
+    settings.approvals = [{ id: 'a', approvedAt: 1, ...commandIdentity(realpathSync.native(proj), process.execPath, ['r.mjs']) }];
     const res = await post({ folder: proj, command: 'node r.mjs' });
     expect(res.status).toBe(403);
     expect(fake.jobs).toHaveLength(0);
@@ -79,11 +79,11 @@ describe('POST /v1/commands', () => {
   });
 
   it('202 with the job for an approved command; the same request id returns it again', async () => {
-    Object.assign(settings, { on: true, folders: [proj], approvals: [{ id: 'a', approvedAt: 1, ...commandIdentity(realpathSync(proj), process.execPath, ['r.mjs']) }] });
+    Object.assign(settings, { on: true, folders: [proj], approvals: [{ id: 'a', approvedAt: 1, ...commandIdentity(realpathSync.native(proj), process.execPath, ['r.mjs']) }] });
     const first = await post({ folder: proj, command: 'node r.mjs E01 && calc', requestId: 'r-1' });
     expect(first.status).toBe(202);
     const { job } = first.json() as { job: { id: string; kind: string; command: string; folder: string; state: string } };
-    expect(job).toMatchObject({ kind: 'command', command: 'node r.mjs E01 && calc', folder: realpathSync(proj), state: 'queued' });
+    expect(job).toMatchObject({ kind: 'command', command: 'node r.mjs E01 && calc', folder: realpathSync.native(proj), state: 'queued' });
     expect(fake.jobs[0].command?.args).toEqual(['r.mjs', 'E01', '&&', 'calc']);
     const again = await post({ folder: proj, command: 'node r.mjs E01 && calc', requestId: 'r-1' });
     expect(again.status).toBe(200);

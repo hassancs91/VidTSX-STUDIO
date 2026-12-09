@@ -10,6 +10,7 @@ import { commandIdentity } from './command-identity';
 import { NOT_ALLOWED } from './folder-match';
 import type { ApprovedCommand } from './own-command-settings';
 import { submitCommand, type CommandSubmitDeps } from './submit-command';
+import { shortPathOf } from '../../utils/short-path-for-tests';
 
 let root = '';
 let proj = '';
@@ -35,7 +36,7 @@ function setup(over: { enabled?: boolean; folders?: string[]; approvals?: Approv
 }
 
 function approval(args: string[]): ApprovedCommand {
-  return { id: 'a1', approvedAt: 1, ...commandIdentity(realpathSync(proj), process.execPath, args) };
+  return { id: 'a1', approvedAt: 1, ...commandIdentity(realpathSync.native(proj), process.execPath, args) };
 }
 
 beforeAll(() => {
@@ -104,6 +105,26 @@ describe('submitCommand', () => {
   it('keeps a declared output file inside the folder', async () => {
     const { deps } = setup();
     const r = await submitCommand(body({ outputPath: 'out/e01.mp4' }), 'x', deps);
-    expect(r.ok && r.job.outputPath).toBe(path.join(realpathSync(proj), 'out', 'e01.mp4'));
+    expect(r.ok && r.job.outputPath).toBe(path.join(realpathSync.native(proj), 'out', 'e01.mp4'));
+  });
+
+  // T146: GitHub's Windows runner hands out C:\Users\RUNNER~1\... The gate
+  // works on real (long) paths, so both spellings of one folder are the same
+  // folder: the approval holds, the folder is allowed, the output is inside.
+  it('treats the 8.3 short spelling of a folder as that folder (T146)', async (ctx) => {
+    const longProj = realpathSync.native(proj);
+    const shortProj = shortPathOf(longProj);
+    if (!shortProj) return ctx.skip(); // Not Windows, or no 8.3 names on this volume.
+    const listedShort = setup({ folders: [shortProj] });
+    const a = await submitCommand(body({ folder: longProj, outputPath: path.join(shortProj, 'out', 'a.mp4') }), 'x', listedShort.deps);
+    expect(a.ok && a.job).toMatchObject({ filePath: longProj, outputPath: path.join(longProj, 'out', 'a.mp4') });
+    expect(a.ok && a.job.approvalAskedAt).toBeUndefined();
+    const listedLong = setup({ folders: [longProj] });
+    const b = await submitCommand(body({ folder: shortProj }), 'x', listedLong.deps);
+    expect(b.ok && b.job).toMatchObject({ filePath: longProj, status: 'queued' });
+    expect(b.ok && b.job.approvalAskedAt).toBeUndefined();
+    // Still refused: the short spelling of a folder that is not on the list.
+    const other = shortPathOf(realpathSync.native(path.join(root, 'elsewhere')));
+    if (other) expect(await submitCommand(body({ folder: other }), 'x', listedLong.deps)).toMatchObject({ status: 403, field: 'folder' });
   });
 });

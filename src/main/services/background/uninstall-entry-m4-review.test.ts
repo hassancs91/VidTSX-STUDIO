@@ -12,7 +12,9 @@ const ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 
 describe('uninstall removes the start-with-Windows entry (T120)', () => {
   it('the NSIS uninstaller deletes the Run value the app registers', () => {
-    const yml = fs.readFileSync(path.join(ROOT, 'electron-builder.yml'), 'utf8');
+    // CRLF-safe (T146): GitHub's Windows runner checks files out with CRLF, and
+    // a captured carriage return made the include path a file that does not exist.
+    const yml = fs.readFileSync(path.join(ROOT, 'electron-builder.yml'), 'utf8').replace(/\r\n/g, '\n');
     const nsis = yml.slice(yml.indexOf('\nnsis:'));
     const include = /\n {2}include:\s*"?([^"\n]+)"?/.exec(nsis.slice(0, nsis.indexOf('\n', 1) + 2000))?.[1];
     expect(include, 'nsis.include is not set').toBeTruthy();

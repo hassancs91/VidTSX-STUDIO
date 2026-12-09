@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type http from 'http';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
+import { existsSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'fs';
 import os from 'os';
 import path from 'path';
 import { createDoorApp } from '../door-app';
@@ -18,7 +18,8 @@ let fake: ReturnType<typeof fakeDoorQueue>;
 const quiet = { info: () => undefined, warn: () => undefined };
 
 beforeAll(() => {
-  dir = mkdtempSync(path.join(os.tmpdir(), 'door-renders-'));
+  // Real form (T146): a job's output path is given back in its real, long form.
+  dir = realpathSync.native(mkdtempSync(path.join(os.tmpdir(), 'door-renders-')));
   writeFileSync(path.join(dir, 'shot.tsx'), "export const compositionConfig = { id: 'shot', width: 320, height: 180, fps: 30, durationInFrames: 30 };\nexport default () => null;\n");
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));

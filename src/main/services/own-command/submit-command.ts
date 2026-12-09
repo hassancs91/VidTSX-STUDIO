@@ -15,6 +15,7 @@ import type { SubmitOutcome } from '../door/submit-render';
 import type { GateResult } from './command-gate';
 import { displayCommandLine, splitCommandLine } from './command-line';
 import { climbs, isInside } from './folder-match';
+import { realPathDeep } from '../../utils/real-path-deep';
 
 const KNOWN = new Set(['folder', 'command', 'outputPath', 'requestId']);
 const REQUEST_ID = /^[A-Za-z0-9._:-]{1,128}$/;
@@ -53,11 +54,17 @@ export interface CommandSubmitDeps extends SubmitOnceDeps {
 
 const fail = (status: number, field: string, error: string): SubmitOutcome => ({ ok: false, status, field, error });
 
-/** The declared output file, inside the command's folder; null when it climbs out. */
-export function outputIn(folder: string, given: string | undefined): string | null | undefined {
+/** The declared output file, inside the command's folder (its real form, so a
+ *  short 8.3 name of that folder counts as inside, T146); null when it climbs
+ *  out. `folder` is the gate's real folder. */
+export async function outputIn(
+  folder: string,
+  given: string | undefined,
+  real: (p: string) => Promise<string> = realPathDeep,
+): Promise<string | null | undefined> {
   if (given === undefined) return undefined;
   if (climbs(given)) return null;
-  const full = path.resolve(folder, given);
+  const full = await real(path.resolve(folder, given));
   return isInside(full, folder) && full !== path.resolve(folder) ? full : null;
 }
 
@@ -69,7 +76,7 @@ export async function submitCommand(body: unknown, callerName: string, deps: Com
   const [program, ...args] = split.argv;
   const gate = await deps.gate({ folder: checked.value.folder, program, args });
   if (!gate.ok) return fail(gate.status, gate.field, gate.error);
-  const output = outputIn(gate.folder, checked.value.outputPath);
+  const output = await outputIn(gate.folder, checked.value.outputPath);
   if (output === null) return fail(400, 'outputPath', '"outputPath" must be a file inside the command\'s folder.');
 
   const id = randomUUID();

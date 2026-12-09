@@ -12,8 +12,8 @@
 // fail closed: an unrecognised argument shape, an unresolvable path, or a
 // missing workspace all deny.
 
-import fs from 'fs/promises';
 import path from 'path';
+import { realPathDeep as realpathDeep } from '../../utils/real-path-deep';
 
 export type FileToolDecision =
   | { behavior: 'allow'; updatedInput: Record<string, unknown> }
@@ -30,28 +30,6 @@ const PATH_ARGS: Record<string, readonly string[]> = {
 
 /** Passed straight through: they reach the network, not the disk. */
 const NETWORK_TOOLS = new Set(['WebSearch', 'WebFetch']);
-
-/**
- * Resolve as far as the filesystem actually goes, then append what does not
- * exist yet. `fs.realpath` throws on a path whose leaf is missing, which is the
- * ordinary case for Write — but the EXISTING prefix is exactly what can hide a
- * symlink out of the workspace, so that prefix must still be resolved.
- */
-async function realpathDeep(target: string): Promise<string> {
-  const resolved = path.resolve(target);
-  let head = resolved;
-  const tail: string[] = [];
-  for (;;) {
-    try {
-      return path.join(await fs.realpath(head), ...tail);
-    } catch {
-      const parent = path.dirname(head);
-      if (parent === head) return resolved; // Nothing on this path exists.
-      tail.unshift(path.basename(head));
-      head = parent;
-    }
-  }
-}
 
 function isInside(root: string, candidate: string): boolean {
   const rel = path.relative(root, candidate);

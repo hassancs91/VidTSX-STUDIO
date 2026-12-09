@@ -1,6 +1,6 @@
 # T43: Release 1.6.0
 
-Milestone: M6 · Type: build · Depends on: T42
+Milestone: M6 · Type: build · Depends on: T42, T146
 
 ## What to build
 Version 1.6.0 goes out with the render box: a pre-release on GitHub, a smoke test of the packaged build, then Latest on Hasan's word. The README and the release notes explain the queue, the tray, the door and own-command jobs, and say plainly that the door is local only and off by default.

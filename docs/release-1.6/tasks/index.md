@@ -60,7 +60,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T40 | Review milestone 6                                       | M6        | review | T36, T37, T38                     | done   | worker 51: T128-T132; worker 53: screens, T133-T136 |
 | T41 | Review the whole app against the plan                    | M6        | review | T40                               | done   | worker 55: T137-T138; worker 57: T139-T140; worker 63 (Vagon): T141-T142 |
 | T42 | Give the go for release 1.6.0                            | M6        | you    | T41                               | done   | Hasan 2026-12-09: go; nothing slips; pre-release first |
-| T43 | Release 1.6.0                                            | M6        | build  | T42                               | in-progress | worker 68 |
+| T43 | Release 1.6.0                                            | M6        | build  | T42, T146                         | in-progress | worker 68 |
 | T44 | Fix the critical advisories in cross-spawn               | M1        | build  | T00                               | done   | from T00 scan      |
 | T45 | Fix the critical advisories in protobufjs                | M1        | build  | T00                               | done   | from T00 scan |
 | T46 | Fix the critical advisories in proxy-addr                | M1        | build  | T00                               | done   | from T00 scan |
@@ -163,3 +163,4 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T143 | A re-made main window is not fully wired (monitor, updater, page close) | M6 | fix | T141 | done | worker 64 leftover, filed by orchestrator; worker 65: fix + unit + app tests; worker 66: check passes after T144 |
 | T144 | Atomic JSON write gives up too soon on a locked file (agent sessions) | M6 | fix | none | done | found by worker 65, filed by orchestrator; done by worker 66 |
 | T145 | Queue screen misses its empty state after "Clear completed" under load | M6 | fix | none | done | orchestrator's final check, filed by orchestrator; worker 67: test waited on a stale row; fixed the spec |
+| T146 | Release CI fails its unit tests on the runner's short temp path | M6 | fix | none | done | release CI failure, filed by orchestrator; worker 69: 3 test assumptions + CRLF test; product: door and own-command output paths compared in real form |
