@@ -60,4 +60,29 @@ describe('renameWithRetry (B5 Problem 5)', () => {
       vi.useRealTimers();
     }
   });
+  it('with a time budget: stops when the next wait would pass it (T144)', async () => {
+    vi.useFakeTimers();
+    try {
+      const rename = vi.fn<(from: string, to: string) => Promise<void>>().mockRejectedValue(errno('EPERM'));
+      const done = renameWithRetry('a.tmp', 'a', { renameImpl: rename, budgetMs: 300, baseDelayMs: 50, maxDelayMs: 100 }).catch(
+        (e: unknown) => e,
+      );
+      await vi.runAllTimersAsync();
+      expect(((await done) as NodeJS.ErrnoException).code).toBe('EPERM');
+      // waits 50 + 100 + 100 = 250; a fourth 100 would pass 300.
+      expect(rename).toHaveBeenCalledTimes(4);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('with a time budget: succeeds after more than the default eight tries', async () => {
+    let n = 0;
+    const rename = vi.fn(async () => {
+      n += 1;
+      if (n < 12) throw errno('EBUSY');
+    });
+    await renameWithRetry('a.tmp', 'a', { renameImpl: rename, budgetMs: 2000, baseDelayMs: 1, maxDelayMs: 2 });
+    expect(rename).toHaveBeenCalledTimes(12);
+  });
 });
