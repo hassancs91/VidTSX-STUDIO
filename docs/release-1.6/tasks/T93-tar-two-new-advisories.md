@@ -22,3 +22,6 @@ harness refused it: ignoring a security finding is your call, not a worker's.
 
 ## What to give back
 `a` or `b`. Until then the check's dependency scan step stays red; every other step is checked as usual.
+
+## Result
+Hasan 2026-12-09: **a**. Worker 60 added both ids to `scripts/check/audit-allowlist.json` (package tar, reason "accepted by Hasan 2026-12-09 until T75 (port to tar 8)") and to CLAUDE.md's scan list. The scan has no expiry field; the stale-entry rule (T78) and T75's note make the entries go when tar 8 lands.

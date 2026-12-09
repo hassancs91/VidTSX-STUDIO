@@ -7,6 +7,12 @@
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
     },
     {
+      "id": "GHSA-343g-5v7x-x325",
+      "package": "tar",
+      "severity": "high",
+      "reason": "published after 1.5.3 (async extract linkpath getDirs out-of-memory DoS); fixed only in tar 8. Accepted by Hasan 2026-12-09 until T75 (port to tar 8); remove this entry when T75 lands (task T93, option a)"
+    },
+    {
       "id": "GHSA-3wwj-8j6r-q339",
       "package": "tar",
       "severity": "high",
@@ -17,6 +23,12 @@
       "package": "tar",
       "severity": "high",
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-5qxq-cgm8-6j7r",
+      "package": "tar",
+      "severity": "high",
+      "reason": "published after 1.5.3 (async extract linkpath getDirs out-of-memory DoS); fixed only in tar 8. Accepted by Hasan 2026-12-09 until T75 (port to tar 8); remove this entry when T75 lands (task T93, option a)"
     },
     {
       "id": "GHSA-7c32-79xj-j3jp",

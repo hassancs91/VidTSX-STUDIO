@@ -56,7 +56,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T36 | Run a project's own render command as a job              | M6        | build  | T35                               | done   | worker 49          |
 | T37 | Approve a new command once                               | M6        | build  | T36                               | done   | worker 50          |
 | T38 | The Claude Code hook that sends renders to the box       | M6        | build  | T36                               | done   | worker 50          |
-| T39 | Install the hook and approve the first command           | M6        | you    | T37, T38                          | skipped | Hasan asleep; live hook install + first approval |
+| T39 | Install the hook and approve the first command           | M6        | you    | T37, T38                          | done   | Hasan 2026-12-09: hook stopped node render.mjs, approval asked, same command reran, other argument asked again (D:\vidtsx-hook-test) |
 | T40 | Review milestone 6                                       | M6        | review | T36, T37, T38                     | done   | worker 51: T128-T132; worker 53: screens, T133-T136 |
 | T41 | Review the whole app against the plan                    | M6        | review | T40                               | done   | worker 55: T137-T138; worker 57: T139-T140 |
 | T42 | Give the go for release 1.6.0                            | M6        | you    | T41                               | todo   |                    |
@@ -92,7 +92,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T72 | Fix the high advisories in vite                          | M1        | build  | T00                               | done   | from T00 scan      |
 | T73 | Fix the high advisories in ws                            | M1        | build  | T00                               | done   | from T00 scan      |
 | T74 | Fix the high advisories in zod                           | M1        | build  | T00                               | done   | from T00 scan      |
-| T75 | Port the archive code to tar 8                           | later     | build  | T48                               | todo   | outside this run; Hasan 2026-12-05 |
+| T75 | Port the archive code to tar 8                           | later     | build  | T48                               | todo   | outside this run; Hasan 2026-12-05. When it lands, remove all 21 tar ids (incl. T93's GHSA-343g-5v7x-x325, GHSA-5qxq-cgm8-6j7r) from scripts/check/audit-allowlist.json and CLAUDE.md |
 | T76 | An over-long prompt shows a raw Node error               | M1        | fix    | none                              | done   | review T05, medium |
 | T77 | MOSS-Image's hard floors refuse the wrong machines       | M1        | fix    | none                              | done   | review T05, low-medium |
 | T78 | The dependency allowlist ignores the package             | M1        | fix    | none                              | done   | review T05, low |
@@ -110,7 +110,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T90 | Damaged search model never reaches the Assets screen        | M1        | fix    | none                              | done   | review T05, low |
 | T91 | Long-prompt hint says 5x slower; the T4 measures ~1.4x        | M1        | fix    | none                              | done   | review T05, low |
 | T92 | TTS failure logs [object Object]; missing engine = "broken file" | M1     | fix    | none                              | done   | review T05, low |
-| T93 | Decide on two new tar advisories (dependency scan red)  | M2        | you    | none                              | skipped | needs Hasan a or b; scan red until then |
+| T93 | Decide on two new tar advisories (dependency scan red)  | M2        | you    | none                              | done   | Hasan 2026-12-09 chose a: both ids allowlisted, accepted until T75 (port to tar 8); worker 60 |
 | T94 | Agent render retried from the Queue screen is never filed | M2       | fix    | none                              | done   | review T12, medium; worker 27 |
 | T95 | Damaged render-queue database stops the app from opening  | M2        | fix    | none                              | done   | review T12, medium; worker 27 |
 | T96 | Two renders of one composition in one second share a file | M2        | fix    | none                              | done   | review T12, medium; worker 27 |
@@ -138,7 +138,7 @@ Plan: [../PLAN.md](../PLAN.md). Status lives only in this table.
 | T118 | An unknown update failure shows its raw error text        | M4        | fix    | none                              | done   | review T27, low; worker 41 |
 | T119 | User start lost while Windows starts the app minimized     | M4        | fix    | none                              | done   | review T27, medium-low; worker 41 |
 | T120 | Uninstalling leaves the Start with Windows entry behind    | M4        | fix    | none                              | done   | review T27, low; worker 41 |
-| T121 | Render from a real Claude Code session over MCP          | M5        | you    | T34                               | skipped | Hasan asleep; needs a model call (no budget) |
+| T121 | Render from a real Claude Code session over MCP          | M5        | you    | T34                               | done   | Hasan 2026-12-09: real Claude Code session rendered hello (640x360, 60 f) via MCP |
 | T122 | Door source can still read files outside itself (import check) | M5    | fix    | none                              | done   | review T35, high; worker 46 |
 | T123 | Door "filePath" takes a network (UNC) path                | M5        | fix    | none                              | done   | review T35, medium; worker 46 |
 | T124 | A caller-named output path replaces an existing file      | M5        | fix    | none                              | done   | review T35, low-medium; worker 46 |
