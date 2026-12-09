@@ -113,6 +113,24 @@
       "package": "tar",
       "severity": "high",
       "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-2756-j7rr-9464",
+      "package": "unzipper",
+      "severity": "high",
+      "reason": "accepted by Hasan 2026-12-09 for 1.5.4; removed in 1.6 (T104 unzipper / T75 tar)"
+    },
+    {
+      "id": "GHSA-343g-5v7x-x325",
+      "package": "tar",
+      "severity": "high",
+      "reason": "accepted by Hasan 2026-12-09 for 1.5.4; removed in 1.6 (T104 unzipper / T75 tar)"
+    },
+    {
+      "id": "GHSA-5qxq-cgm8-6j7r",
+      "package": "tar",
+      "severity": "high",
+      "reason": "accepted by Hasan 2026-12-09 for 1.5.4; removed in 1.6 (T104 unzipper / T75 tar)"
     }
   ]
 }
