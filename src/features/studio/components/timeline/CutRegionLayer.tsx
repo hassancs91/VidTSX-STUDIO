@@ -13,6 +13,7 @@ import type { CutContextWord } from '../../services/cut-proposal';
 import { cutItemDragBounds, mapCutItemToTimeline } from '../../services/cut-proposal';
 import { SNAP_THRESHOLD_PX } from '../../services/snapping';
 import { TRACK_HEIGHT, secondsToPx } from '../../services/timeline-view';
+import { startEdgeAutoScroll } from '../../services/edge-autoscroll';
 
 interface Props {
   timeline: StudioTimeline;
@@ -26,6 +27,8 @@ interface Props {
   onSelectCut: (itemId: string | null) => void;
   onSeek: (seconds: number) => void;
   dispatch: React.Dispatch<TimelineAction>;
+  /** The horizontally scrolling lanes viewport — edge drags edge-scroll it. */
+  scrollRef: React.RefObject<HTMLDivElement | null>;
 }
 
 interface EdgeDrag {
@@ -74,6 +77,7 @@ export const CutRegionLayer = memo(function CutRegionLayer({
   onSelectCut,
   onSeek,
   dispatch,
+  scrollRef,
 }: Props) {
   const [drag, setDrag] = useState<EdgeDrag | null>(null);
   const dragRef = useRef<EdgeDrag | null>(null);
@@ -120,8 +124,10 @@ export const CutRegionLayer = memo(function CutRegionLayer({
       setDrag(origin);
       onSelectCut(itemId);
 
-      const onMove = (e: PointerEvent) => {
-        const deltaSeconds = (e.clientX - startX) / pxPerSecond;
+      let clientX = startX;
+      // Pointer travel plus any edge auto-scroll since the press.
+      const follow = () => {
+        const deltaSeconds = (clientX - startX + (autoScroll?.scrolledPx() ?? 0)) / pxPerSecond;
         const current = dragRef.current;
         if (!current) return;
         let next: EdgeDrag;
@@ -139,7 +145,15 @@ export const CutRegionLayer = memo(function CutRegionLayer({
         dragRef.current = next;
         setDrag(next);
       };
+      const el = scrollRef.current;
+      const autoScroll = el ? startEdgeAutoScroll(el, startX, follow) : null;
+      const onMove = (e: PointerEvent) => {
+        clientX = e.clientX;
+        follow();
+        autoScroll?.update(clientX);
+      };
       const onUp = () => {
+        autoScroll?.stop();
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         const final = dragRef.current;
@@ -162,7 +176,7 @@ export const CutRegionLayer = memo(function CutRegionLayer({
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     },
-    [proposal, pxPerSecond, wordsByAsset, sourceDurationOf, onSelectCut, dispatch],
+    [proposal, pxPerSecond, wordsByAsset, sourceDurationOf, onSelectCut, dispatch, scrollRef],
   );
 
   return (

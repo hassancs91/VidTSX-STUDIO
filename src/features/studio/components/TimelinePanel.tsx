@@ -11,6 +11,7 @@ import { useClipboard } from '../hooks/useClipboard';
 import { useMarqueeSelect } from '../hooks/useMarqueeSelect';
 import { useAssetTranscripts } from '../hooks/useAssetTranscripts';
 import { usePlayheadFollow } from '../hooks/usePlayheadFollow';
+import { useScrubDrag } from '../hooks/useScrubDrag';
 import { useTimelineShortcuts } from '../hooks/useTimelineShortcuts';
 import { useRippleMode } from '../hooks/useRippleMode';
 import { usePaneSize } from '../hooks/usePaneSize';
@@ -161,6 +162,7 @@ export function TimelinePanel({
     selectedClipIds: tl.selectedClipIds,
     getPlayheadSeconds,
     sourceDurationOf,
+    scrollRef,
     lanesRef,
     trackHeight: TRACK_HEIGHT,
     dispatch: tl.dispatch,
@@ -250,6 +252,7 @@ export function TimelinePanel({
     timeline: tl.timeline,
     pxPerSecond,
     trackHeight: TRACK_HEIGHT,
+    scrollRef,
     lanesRef,
     selectedClipIds: tl.selectedClipIds,
     selectMany: tl.selectMany,
@@ -293,31 +296,12 @@ export function TimelinePanel({
     };
   }, []);
 
-  const seekFromPointer = useCallback(
-    (clientX: number) => {
-      const el = scrollRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      const seconds = (clientX - rect.left + el.scrollLeft) / pxPerSecond;
-      playback.seek(Math.max(0, seconds));
-    },
-    [playback, pxPerSecond],
-  );
-
-  const onScrubPointerDown = useCallback(
-    (event: React.PointerEvent) => {
-      if (event.button !== 0) return;
-      seekFromPointer(event.clientX);
-      const onMove = (e: PointerEvent) => seekFromPointer(e.clientX);
-      const onUp = () => {
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-      };
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
-    },
-    [seekFromPointer],
-  );
+  const { onScrubPointerDown } = useScrubDrag({
+    scrollRef,
+    pxPerSecond,
+    maxSeconds: contentSeconds,
+    seek: playback.seek,
+  });
 
   const splitAtPlayhead = useCallback(() => {
     const seconds = playback.secondsRef.current;
@@ -574,6 +558,7 @@ export function TimelinePanel({
                 onMarkerRemove={(markerId) => tl.dispatch({ type: 'marker-remove', markerId })}
                 rangeIn={rangeIn}
                 rangeOut={rangeOut}
+                scrollRef={scrollRef}
               />
             </div>
 
@@ -623,6 +608,7 @@ export function TimelinePanel({
                   onSelectCut={tl.selectCut}
                   onSeek={playback.seek}
                   dispatch={tl.dispatch}
+                  scrollRef={scrollRef}
                 />
               )}
             </div>
@@ -641,6 +627,8 @@ export function TimelinePanel({
               subscribe={playback.subscribe}
               pxPerSecond={pxPerSecond}
               heightPx={RULER_HEIGHT + lanesHeight}
+              grabTopPx={RULER_HEIGHT}
+              onGrabPointerDown={onScrubPointerDown}
             />
           </div>
 

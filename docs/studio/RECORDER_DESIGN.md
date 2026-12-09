@@ -33,6 +33,18 @@
 > later"). §7 is the list of what is still missing — decisions nobody has
 > taken yet, unknowns P0 must read, and the Studio, platform and test work the
 > build will need — kept here so picking this up cold needs only this file.
+>
+> **Rev 3 — 2026-10-31, one addition from a crash-safety review (Hasan:
+> "yes").** Every fragment is flushed to the physical disk and `session.json`
+> is written atomically (S4, R13, §6.2, §7 C), so a power cut or a blue screen
+> loses no more than an app crash does: the last fragment, not the take.
+>
+> **Rev 4 — 2026-11-01, first measurements (§8).** A lab outside the app
+> (Electron 41, the dev laptop) found that the WebCodecs → NVENC encoder holds
+> 4K60, but **Chromium's screen capturer cannot hold 1080p60**: 44–55 fps,
+> because it copies every frame to CPU memory and then throttles itself to 50 %
+> of one thread. §6.1's envelope is wrong on this point. R1 stays open until
+> P0b, a native capture probe (§8.2).
 
 ---
 
@@ -45,7 +57,7 @@
 | S1 | **Constant frame rate** at the chosen fps (30 / 60): no dropped runs, no duplicated runs, no variable-rate file | frame-interval histogram over the recording (ffprobe `-show_frames` pts deltas) + the encoder's dropped-frame counter | ≤ 0.1 % of frames late or dropped over 10 min at 1080p60 |
 | S2 | **GPU encode** — the CPU is left to the thing being recorded | CPU % of the whole app while recording 1440p60 of a moving scene | ≤ 15 % of one core-equivalent on the 1650 Ti laptop |
 | S3 | **Zero A/V offset across every stream** — mic, system audio, camera and screen agree | a clap in front of the camera, measured with `scripts/bench/t1-audio-offset.mjs` (mic vs system vs camera) and a visible flash frame (screen vs camera) | 0 ms at every window; ≤ 1 frame picture-to-picture |
-| S4 | **Crash-safe** — a recording is playable up to the last second written, even if the app dies | kill the process mid-recording; recover on the next launch | every recovered file probes and plays |
+| S4 | **Crash-safe** — a recording is playable up to the last second written, even if the app dies or the machine loses power | kill the process mid-recording; hard-reset a VM mid-recording (Rev 3); recover on the next launch | every recovered file probes and plays, up to the last flushed fragment |
 | S5 | **Instant hand-off** — the recording is on a Studio timeline, scrubbable, seconds after Stop | wall time from Stop to a scrubbable timeline | ≤ 5 s + the proxy job in the background |
 
 And one product thesis, which decides half of the rows below:
@@ -187,6 +199,33 @@ reach S1 at 1080p60 on the 1650 Ti laptop with hardware encode engaged, v1
 ships **A** behind the same UI and the same finishing / hand-off path, and B
 returns as the engine upgrade. The UI, the session format, the sinks and
 Studio's side never know which engine produced the bytes.
+
+> **P0 / P0b status (2026-11-09, §8.1 and §8.3):** Chromium's capturer fails
+> at 1080p60 (50–53 fps on an idle machine) and at 4K (13.8 fps), so A and B
+> are out. Native Desktop Duplication captures 60 fps at 100 % at both sizes.
+> Native capture + encode **passes** the §8.2 gate at 1080p60: Desktop
+> Duplication + Quick Sync in one process (~0.2 cores), or bridged to NVENC
+> (~0.4 cores), scored 100.000 % in 9 of 10 runs and 99.947 % in the tenth.
+> It **misses** the gate at 4K60 on the hybrid dev laptop (best 82.7 %). The
+> NV12 bridge cut the CPU cost to 0.7 cores, but it ran at 30 fps: the Intel
+> GPU that composes the 4K desktop needs ~20 ms per NV12 conversion. So the
+> gate is half met and R1 stays open, inside the native path. Next candidates
+> for 4K: a D3D12 cross-adapter copy, the display on the NVIDIA GPU, or a
+> lower 4K target (§8.3).
+>
+> **Decision (Hasan, 2026-11-09). This replaces the recommendation above and
+> the 4K half of the §8.2 gate.**
+> - R1 is a **native capture helper**: Desktop Duplication, with WGC as the
+>   fallback, plus hardware encode.
+> - **The target is perfect 1080p60.** 4K is best effort, recorded at 30 fps or
+>   scaled down; P1 measures which.
+> - The 4K60 lab chase stops here. The worst-case pattern at 4K60 on a hybrid
+>   laptop is a harder bar than real recordings, and no existing recorder was
+>   scored against it.
+> - The helper is built for every kind of machine, not for the dev laptop. It
+>   encodes on the GPU that owns the screen when that GPU can, and bridges to
+>   the other GPU only on hybrid laptops.
+> - Next: build the helper (P1), in a new session.
 
 ### R2 — Where capture runs: a dedicated hidden engine window
 Options: (a) inside the main app renderer, next to Studio; (b) a **hidden
@@ -434,6 +473,14 @@ line in the engine or in main, not a hope:
 - **Stop writes nothing critical**: the file is already complete to the last
   fragment; finishing only re-wraps it. There is no "saving…" step that can
   fail after an hour of recording.
+- **Every fragment reaches the physical disk** (Rev 3): the sink calls
+  `fs.fdatasync` (`FlushFileBuffers` on Windows) after each fMP4 fragment and
+  every ~2 s on the WAV masters, and `session.json` is rewritten
+  write-temp-then-rename so a torn write can never hide a session from
+  recovery. An app crash does not need this — the OS already holds the bytes —
+  but a power cut or a blue screen loses whatever is still in the Windows
+  write cache, which can be far more than the last fragment. Cost: one flush
+  per 2 s at ≤ 6 MB/s (4K60), nothing on an SSD.
 
 ### R14 — Permissions and macOS
 Windows: nothing to ask. macOS: `systemPreferences.askForMediaAccess('camera' |
@@ -547,6 +594,13 @@ option D (a native capture addon feeding the *same* encoder, muxer and sinks)
 is an upgrade to one stage, not a rewrite. HDR displays capture as SDR in
 Chromium (tone-mapped), as they do in every recorder without an HDR mode.
 
+> **Measured 2026-11-01 (§8.1): the envelope above is wrong.** The read-back
+> happens inside Chromium's desktop capturer, which waits `2 × last capture
+> duration` between grabs (a hard-coded 50 % CPU cap), so it costs frame
+> rate, not only CPU: 44–55 fps at 1080p60 on the dev laptop. And to skip the
+> read-back, a native path has to encode as well — it cannot hand frames to
+> Chromium's encoder without the same copy.
+
 ### 6.2 Where "lags, breaks, stops and sudden problems" actually come from
 
 | Failure Hasan has seen | Root cause in the tools that have it | Our line |
@@ -561,6 +615,7 @@ Chromium (tone-mapped), as they do in every recorder without an HDR mode.
 | Memory climbs until the app dies at minute 40 | frame buffers never released | R13: strict `close()` lifecycle; the P4 2-hour soak with flat memory |
 | Laptop sleeps or the display blanks mid-take | nothing holds the power state | R12: `powerSaveBlocker` for the duration |
 | Disk fills | no guard | R13: refuse under 2 GB, warn, stop cleanly at 500 MB |
+| Power cut or blue screen loses minutes, or the whole file | written bytes sit in the OS write cache; nothing forces them to the disk | R13 (Rev 3): flush after every fragment, atomic `session.json` |
 
 ### 6.3 What stays a limit, in any tool
 
@@ -695,6 +750,11 @@ are grouped by *when* they bite. Tick them off in place.
   fire-and-forget; the sink needs an ack or credit scheme (`invoke` per chunk,
   or a window of N outstanding) so a slow disk shows up as queue depth in the
   bar instead of unbounded memory.
+- [ ] **Flush cost and the power-cut case** (Rev 3): time `fdatasync` per
+  fragment at 4K60 on the laptop's SSD and on a USB drive (the slow case),
+  and confirm it never stalls the sink queue; S4 adds a hard reset of a VM
+  mid-recording next to the process kill (a laptop on battery proves nothing
+  by pulling the plug).
 - [ ] electron-vite with two more HTML inputs (`recorder-bar.html`,
   `recorder-engine.html`) and a third preload: build, dev URL
   (`ELECTRON_RENDERER_URL` + path) and the packaged path under `out/renderer/`.
@@ -756,7 +816,459 @@ masks machinery, P5) · virtual camera output.
 
 ## 8. P0 results
 
-*Empty until the spike runs. The table from §6.4 lands here: per resolution,
-S1 interval histogram, S2 CPU / GPU share, S3 clap offsets, S4 recovery, S5
-Studio round-trip, and the `MediaRecorder` comparison row — then the R1
-decision line.*
+*The full table from §6.4 (S1–S5 per resolution, the `MediaRecorder` row,
+then the R1 decision line) is still owed. What exists so far is below.*
+
+### 8.1 Lab run 1 — 2026-11-01, the video path on the dev laptop
+
+Hasan asked for the measurements outside the app first. The lab is
+`.vidtsx-temp/recorder-lab/` (gitignored; its `README.md` has the run options
+and the traps). It runs on the repo's own Electron 41.0.2 / Chromium 146, so
+the numbers are the app's numbers.
+
+- **Machine:** i7-11800H (8 cores / 16 threads), 64 GB, RTX A3000 Laptop
+  (NVENC) + Intel UHD. Internal Samsung 3840 × 2400 panel, but the desktop was
+  running at **1920 × 1080, 125 %, 60 Hz**, so 4K *capture* was not measured.
+  Not the 1650 Ti gate machine.
+- **Method:** a separate Electron app fills the screen with motion every vsync
+  (scrolling code, circles, a sweeping bar) and stamps a 16-bit frame counter
+  as a barcode in the corner. The recorder captures it the way R2 / R5
+  describe (hidden engine window → worker → paced `VideoEncoder`, H.264 Annex
+  B → main → file, `fdatasync` every 2 s). The analyzer reads the barcode from
+  **every frame of the file**. A paced file has perfect timestamps by
+  construction, so the ffprobe interval histogram in §6.4 cannot see a
+  stutter; the barcode can. **Smooth** = share of frames that advance by
+  exactly one screen frame; a repeat is a frozen frame, a lost frame is one
+  the screen showed that never reached the file.
+- **Covered:** S1 (by barcode) and S2 for the video path. **Not run:** audio,
+  camera, S3, S4, S5.
+
+**Clean runs** (pattern on top, machine lightly loaded; 6–8 s each):
+
+| Run | Output | Capture fps | Smooth | Repeats / lost | App CPU + dwm | Encoder |
+|---|---|---|---|---|---|---|
+| 1080p60, capture-timestamp pacer | 1920 × 1080 | 53.5 | 79.5 % | 37 / 37 in 6 s | 0.59 + 0.20 cores | NVENC 15 % |
+| 1080p60, `setTimeout` pacer | 1920 × 1080 | 52.9 | 73.8 % | 46 / 54 | 0.60 + 0.20 | NVENC 16 % |
+| 1080p60, WGC forced on | 1920 × 1080 | 52.5 | 77.2 % | 45 / 44 | 0.60 + 0.19 | same as the default: WGC **is** the default |
+| 1080p60, WGC off (DXGI / GDI fallback) | 1920 × 1080 | 18.8 | 0 % | — | 0.41 + 0.20 | unusable |
+| Drawn 4K60 frames, no capture, queue 8 | 3840 × 2160 | — | 99.6 % | 0 / 7 (start-up drops) | 0.87 | NVENC 42 % |
+| Drawn 4K60 frames, no capture, queue 30 | 3840 × 2160 | — | **100 %** | **0 / 0** | 1.04 | NVENC 48 % |
+| Drawn 4K60, `latencyMode: 'realtime'` | 3840 × 2160 | — | 99.7 % | 9 drops, all in the first 250 ms | 1.04 | NVENC 41 % |
+
+The same 1080p60 configuration later in the session: 42–48 fps, with dwm
+up from 0.20 to 0.38 cores. The capture rate moves with how busy the machine
+is.
+
+**Chromium's capturer, from its own log** (`--vmodule=desktop_capture_device=3`,
+the `wc-native60-log` run): `WgcCapturerWin`, zero-hertz on,
+`max_cpu_consumption_percentage=50`, and `capture_period = 2 ×
+last_capture_duration`. One grab at 1080p takes **p50 9–10 ms, p95 13 ms**.
+The `--webrtc-max-cpu-consumption-percentage` switch is not in this
+binary. Frames reaching the worker match the frames the capturer produced
+(arrival gaps = capture-timestamp gaps), so the capturer is the whole
+bottleneck.
+
+**Findings**
+
+1. **Encode passes at 4K60.** WebCodecs → NVENC holds 3840 × 2160 at 60 fps
+   and 42 Mb/s with headroom, as long as the encode queue allows ~17–20 frames
+   (latency p50 89 ms, p95 286 ms, which doesn't matter for a file). Size the
+   queue and back-pressure for ≥ 30.
+2. **Capture fails at 1080p60.** Chromium copies every frame to CPU memory
+   (frames arrive as `I420`). Its fixed 50 % cap turns the 7–13 ms grab into
+   a 14–26 ms frame period, so it records **44–55 fps**, and fewer when the
+   machine is busy. S1 (≤ 0.1 % late) is missed by two orders of magnitude.
+   `MediaRecorder` (option A) reads from the same capturer, so no engine
+   choice inside Chromium avoids it.
+3. **4K capture: 13.8 fps** (measured 2026-11-08, the 4K table below). The
+   estimate here was 12–16 fps, from grab time scaling with pixels (4×) under
+   the 50 % cap.
+4. **Pace by capture timestamp, not by a timer (R5).** Each frame goes into
+   the output slot of its own capture time; slots the screen left empty repeat
+   the previous frame. Worker timers on Windows fired up to 15.7 ms late, and
+   the timer pacer scored 73.8 % against 79.5 %.
+5. **The Rev 3 flush is cheap:** `fdatasync` every 2 s took ≈ 10 ms
+   (max 10.9 ms) at 12 Mb/s. It blocks the calling thread for that long, so
+   the sink belongs on a worker thread, not main's event loop.
+6. **Capture-side scaling looks expensive** (a 1920 × 1200 cap on the 1080p
+   screen: 31.6 fps; 720p: 28.8 fps in a loaded batch). This is indicative
+   only. Record native and scale in the encoder or in Studio.
+7. **Measuring traps:**
+   - Electron's `percentCPUUsage` is normalized over logical CPUs, so one
+     busy core reads 6.25 on 16 threads.
+   - Part of the capture work runs in `dwm`.
+   - Another window over the pattern invalidates a run (the lab now flags it
+     INVALID).
+   - Windows Defender scanned the recordings, taking up to 5.6 cores in a
+     loaded batch.
+
+**Rerun on an idle machine, 2026-11-09.** The first batch's `MediaRecorder`
+(27 fps), Intel GPU (19.7 fps, 32 drops) and scaled 720p rows came from a
+batch where Hasan's VS Code covered the pattern while another session and
+Defender held the machine at 95–100 % CPU, so those numbers are void. Batch
+`out/2026-11-09T05-26-44` reran the full list with the desktop at
+1920 × 1080, 60 Hz: machine CPU 7–15 %, the pattern at 60.0 fps in every run,
+12 s per run.
+
+| Run | Output | Capture fps | Smooth | Repeats / lost | App CPU + dwm | Encoder |
+|---|---|---|---|---|---|---|
+| 1080p60, capture-timestamp pacer (start / end of the batch) | 1920 × 1080 | 52.5 / 51.8 | 74.2 / 72.5 % | 97 / 97 · 102 / 101 | 0.57 + 0.16–0.17 cores | NVENC 22–23 % |
+| … with `frameRate: { max: 60 }` | 1920 × 1080 | 52.4 | 74.8 % | 93 / 93 | 0.57 + 0.16 | NVENC 22 % |
+| … `setTimeout` pacer | 1920 × 1080 | 50.6 | 65.6 % | 130 / 135 | 0.60 + 0.17 | NVENC 24 % |
+| 30 fps | 1920 × 1080 | 29.1 | 73.9 % | 13 / 56 | 0.38 + 0.12 | NVENC 14 % |
+| Capture scaled to 1280 × 720 | 1280 × 720 | 43.4 | 44.0 % | 209 / 210 | 0.54 + 0.15 | NVENC 12 % |
+| GPU process on the Intel GPU (`low-power`) | 1920 × 1080 | 50.3 | 69.1 % | 122 / 123, 0 drops | 0.59 + 0.16 | **still NVENC**, 23 % |
+| `MediaRecorder` (option A) | 1920 × 1080 | 51.5 | 83.6 % | 4 / 105 | 0.55 + 0.16 | NVENC 20 % |
+| Drawn 4K60 frames, no capture, queue 8 | 3840 × 2160 | — | 100.0 % | 0 / 0 | 1.01 | NVENC 58 % |
+| … in the Intel GPU process | 3840 × 2160 | — | 65.5 % | 168 drops | 0.99 | NVENC 48 %, Intel 3D 65 % |
+
+- **Finding 2 holds on an idle machine:** Chromium records 1080p60 at 50–53
+  fps, and the `-again` row matches the first. Even 30 fps doesn't come out
+  even (73.9 %).
+- **`MediaRecorder`: 51.5 fps, not 27.** It writes variable frame rate, so a
+  missed screen frame shows up as lost rather than repeated (4 repeats, 105
+  lost), and its 83.6 % isn't directly comparable with the paced rows. It
+  reads from the same capturer and has the same ceiling.
+- **The "Intel GPU path" is not an Intel encode.** `gpu: 'low-power'` moves
+  Chromium's GPU process to the Intel GPU: with drawn frames, Intel 3D load
+  rose to 65 % against ~0. But the hardware encoder stays NVENC (the NVIDIA
+  video-encode engine ran at 23–48 % in both rows). So the row measures Intel
+  composition plus a cross-adapter copy to NVENC: 50.3 fps and 0 drops on an
+  idle machine.
+- **Scaling in the capturer costs frames even when the machine is idle**
+  (43.4 fps at 720p against 52.5 at native size). Finding 6 holds.
+- **The `frameRate: { max: 60 }` drop suspected in the lab README doesn't
+  show** on an idle machine (52.4 against 52.5 fps).
+
+**What it means for R1 (not a decision):** the encoder half of option B
+passes. The capture half, Chromium's desktop capturer, is what fails, at
+1080p60 already. Options A and B share that capturer. The only way past the
+cap is native capture that also encodes (option D). As a separate helper
+process launched by the app, like ffmpeg / whisper.cpp, it keeps the app
+running if the engine crashes and the recording running if the app crashes.
+It needs no rebuild per Electron ABI, and it can use Windows' per-process
+audio loopback, which leaves our own sounds out of the system track (§7 C).
+P0b's answer is in §8.3.
+
+**4K, 2026-11-08.** The desktop is at the panel's native 3840 × 2400, 60 Hz.
+Batch `out/2026-11-08T17-13-47`, machine CPU 21–36 %, 12 s per run. The
+queue-30 row is from `out/2026-11-08T17-30-31`.
+
+| Run | Output | Capture fps | Smooth | App CPU + dwm | Encoder |
+|---|---|---|---|---|---|
+| Full screen, either pacer, 60 or 30 fps, NVIDIA or Intel | — | — | — | — | **no hardware H.264** (see below) |
+| UHD crop (whole screen captured, 3840 × 2160 encoded) | 3840 × 2160 | **13.8** | 0.1 % | 1.59 + 0.28 cores | NVENC 47 %, encode p95 377 ms |
+| Capture scaled to 2560 × 1600 | 2560 × 1600 | 8.5 | 0.0 % | 1.21 + 0.25 | NVENC 29 % |
+| Capture scaled to 1920 × 1200 | 1920 × 1200 | 14.1 | 0.0 % | 0.86 + 0.26 | NVENC 15 % |
+| `MediaRecorder` (option A), full screen | 3840 × 2400 | 4.4 | 2.1 % | 1.60 + 0.32 | software |
+| Drawn 4K60 frames, no capture, queue 8 | 3840 × 2160 | — | 91.1 % | 1.14 | NVENC 34 %, 47 drops |
+| Drawn 4K60 frames, no capture, queue 30 | 3840 × 2160 | — | **100 %** | 1.11 | NVENC 52 %, 0 drops |
+
+- **Finding 3 is settled:** Chromium captures this screen at 13.8 fps. Scaling
+  in the capturer is slower still (8.5–14.1 fps).
+- **Chromium has no hardware H.264 at the panel's own size.**
+  `VideoEncoder.isConfigSupported` returns false for 3840 × 2400 with
+  `prefer-hardware` at levels 6.0, 5.2, 5.1 and 4.2. That holds at 30 fps too
+  and on the Intel GPU. Only OpenH264 (software) is offered. In the Electron
+  engine, a full-panel recording of a 16:10 4K laptop is software-encoded or
+  not possible at all.
+- **Finding 1 holds on a 4K desktop, at queue 30.** With the pattern on
+  screen, queue 8 drops 47 frames (91.1 %). Treat ≥ 30 as the floor, not as
+  headroom.
+
+### 8.2 Next — P0b, the native capture probe (own session)
+
+The same stimulus and analyzer, with capture done natively. Rust 1.92 and
+the VS 2019 Build Tools are installed on the dev laptop. Build in the lab
+folder, never in `src/`, and pin exact crate versions.
+
+1. **4K first, no new code:** switch Windows to the panel's native
+   3840 × 2400, close other apps, and run `node run.mjs` in the lab. It picks
+   the 4K run list (native, UHD crop, 1440p / 1080p scaled, `-again` drift
+   check) and settles finding 3.
+2. **Capture-only probe:**
+   - A Rust exe on the `windows` crate (Microsoft's bindings) captures the
+     primary monitor with Windows.Graphics.Capture.
+   - It uses a free-threaded frame pool and is driven by `FrameArrived`, not
+     polled, so frames stay D3D11 textures.
+   - Per frame, it reads back only the barcode strip (≈ 864 × 48 px through
+     a staging texture) and logs the counter, `SystemRelativeTime` and the
+     arrival time. At the end it writes a JSON report.
+   - Wire it into `run.mjs` as `engine: 'native'`, so it runs on the same
+     pattern next to the Electron runs at 1080p and at 4K.
+3. **If capture holds 60:** add hardware encode on the GPU — the Media
+   Foundation H.264 encoder (MFT) with a D3D11 device manager, or the NVENC
+   SDK. Write Annex B, and `analyze.mjs` reads the file unchanged.
+4. **Gate:** native capture + encode ≥ 99.9 % smooth at 1080p60 and 4K60 on
+   an idle machine moves R1 to a native capture helper. Anything less sends
+   R1 back for a rethink.
+
+### 8.3 P0b results — native capture at 4K and 1080p, 2026-11-08 and 09
+
+**Setup (4K):**
+- The same laptop, stimulus and analyzer as §8.1, with the desktop at native
+  3840 × 2400, 60 Hz.
+- Before each batch: no `chrome-headless-shell`, total CPU under ~25 %, and
+  the hidden miner found earlier that day gone (task and folder removed).
+  Fourteen `unity mcp` servers, one per open Claude session, were polling
+  `tasklist` and holding WMI at ~3 cores, so they were ended first.
+- Four batches: `out/2026-11-08T17-13-47`, `…T17-30-31`, `…T17-47-30` and
+  `…T18-10-26`, all in the lab. 12 s per run.
+
+**The probe** (`native/`: Rust, `windows` =0.62.2, built offline) has two
+capture paths:
+- **WGC:** Windows.Graphics.Capture with a free-threaded pool, driven by
+  `FrameArrived`.
+- **DDA:** DXGI Desktop Duplication on its own thread.
+
+It has two encode paths:
+- The Media Foundation H.264 MFT on the capture GPU.
+- A **two-process bridge** to an MFT on the other GPU.
+
+For a capture-only row, "smooth" is the score a capture-timestamp pacer would
+get, comparable with the §8.1 rows. "Raw" counts the screen frames the capture
+missed, duplicated, or (DDA only) merged into one update.
+
+| Path | Output | Capture fps | Smooth | Raw missed / dup / merged | Cores (probe + dwm) | Notes |
+|---|---|---|---|---|---|---|
+| WGC, capture only (first row of each batch) | 3840 × 2400 | 49.3–52.7 | 48.5–63.3 % | 191–242 / 78–114 / — | 0.01–0.03 + 0.50–0.55 | handler < 0.5 ms |
+| WGC, `MinUpdateInterval` 1 ms (applied) | 3840 × 2400 | 52.4 | 62.3 % | 180 / 87 / — | 0.02 + 0.50 | no change |
+| WGC on the Intel device | 3840 × 2400 | 52.8 | 73.7 % | 103 / 17 / — | 0.03 + 0.15 | sawtooth gone |
+| WGC, 3 pool buffers / above-normal priority | 3840 × 2400 | 48.7–48.8 | 44.8–45.4 % | ~260 / ~125 / — | 0.03–0.04 + 0.55 | no help |
+| WGC + NVENC (MF) | 3840 × 2400 | 50.6 | 52.1 % | 215 / 103 / — | 0.08 + 0.52 | 0 drops, queue ≤ 2, encode p95 10 ms |
+| … fastest preset (q0) / UHD crop / scaled 1920 × 1200 | | 50.0 / 46.6 / 44.1 | 49.7 / 38.1 / 35.6 % | | | encoder never the limit |
+| **DDA, capture only (Intel GPU)** | 3840 × 2400 | **60.0** | **100.0 %** in 3 of 4 runs, 99.7 % in 1 | **0 / 0 / 0** (once 1 / 0 / 1) | 0.02–0.11 | delivery 0.1–0.7 ms |
+| DDA + Quick Sync (Intel) | 3840 × 2400 | 31.5 | 2.6 % | 341 / 0 / 303 | 0.25 + 0.14 | 254 queue-full drops, queue ≤ 61 |
+| … UHD crop / scaled 1920 × 1200 | | 39.9 / 58.4 | 17.8 / 94.2 % | 241 / 0 / 202 · 19 / 0 / 18 | | 1080p: 0 drops |
+| DDA → bridge → NVENC | 3840 × 2400 | 53.3 | 82.7 % | 52 / 0 / 52 | 1.62 + 1.40 (two processes) | bridge 803/803; **pattern fell to 57.4 fps** |
+| … UHD crop / scaled 1920 × 1200 | | 43.2 / 47.8 | 62.9 / 64.4 % | 104 / 0 / 82 · 141 / 0 / 132 | 1.31 + 1.01 · 1.52 + 1.17 | pattern 51.9 / 59.7 fps |
+
+**Findings**
+
+1. **WGC does not hold 4K60 on this laptop, whatever the setting.**
+   - Mechanism: each frame reaches the probe 1.7–2.7 ms later than the one
+     before, relative to its own `SystemRelativeTime`. After 10–25 frames one
+     vsync is lost and the delay resets. So WGC hands frames over at a fixed
+     **52–55 Hz**.
+   - The cause is not the CPU, not the probe (its handler stays < 0.5 ms), not
+     `MinUpdateInterval`, not the buffer count and not priority.
+   - It gets worse over a batch, every time: the `-again` rows scored
+     26.8–47.8 %. Desktop Duplication does not drift.
+2. **This laptop is a Microsoft Hybrid system.**
+   - Which GPU lists `\\.\DISPLAY1` depends on the process's GPU preference:
+     the NVIDIA GPU in a default process, the Intel GPU in a "power saving"
+     one.
+   - The desktop is composed on the Intel GPU. Its 3D load is 31–38 %, but
+     only while the screen is captured.
+   - Desktop Duplication works only from a power-saving process. In a default
+     process, `DuplicateOutput1` and `DuplicateOutput` both return
+     `DXGI_ERROR_UNSUPPORTED`, from either GPU's device.
+   - The lab runs a copy of the probe (`dda-probe.exe`) with a per-app
+     preference in `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`.
+3. **Desktop Duplication on the composing GPU holds 4K60.** Three runs out of
+   four scored 100.0 %, with 0 of 720 screen frames missed, duplicated or
+   merged; the fourth missed 1. Delivery took 0.1–0.7 ms after the present
+   time, and the probe used ≤ 0.11 cores. **The capture half of the gate passes
+   at 4K.**
+4. **Encoding is where a hybrid laptop fails.**
+   - **Quick Sync can't encode 3840 × 2400 at 60** (31.5 fps, 254 drops).
+     Scaled to 1920 × 1200 it nearly works (94.2 %, 0 drops).
+   - **NVENC is on the other GPU,** and the NVIDIA H.264 MFT refuses to
+     activate (`E_UNEXPECTED`) inside a power-saving process. That holds even
+     when it is enumerated with `MFTEnum2` and the NVIDIA LUID. So capture and
+     NVENC need **two processes**.
+   - **D3D11 can't share a texture across adapters,** so the lab bridge moves
+     BGRA frames through shared memory: two CPU copies of 36.9 MB per frame,
+     4 threads each.
+   - **At 4K that costs ~3 cores and ~9 GB/s of memory traffic.** It also
+     slows the Intel GPU's own composition, since that GPU renders out of the
+     same RAM. The pattern itself dropped to 51.9–57.4 fps, Desktop Duplication
+     merged 52–132 updates, and the best row scored 82.7 %. The bridge itself
+     lost 0 of 803 frames.
+5. **Two threading rules for the helper:**
+   - A blocking `AcquireNextFrame` holds the D3D11 device lock for up to a
+     frame, and any other thread on that device waits. The bridge copier's map
+     waits hit p95 16 ms and it dropped 19 of 301 frames. Polling with a 0 ms
+     timeout and a 0.5 ms sleep: 0 drops, map wait max 8.7 ms.
+   - Quick Sync's submit blocked the capture thread for up to 20 ms (handler
+     p95), which made Windows merge frames. Encoder submission belongs off the
+     capture thread (R13).
+6. **Excluded run:** another session's test suite (`vitest`, started 20:14)
+   took the machine to 100 % during `ddabr-native60-again`.
+
+**1080p60, 2026-11-09.**
+- Hasan switched the desktop to 1920 × 1080 (125 %), 60 Hz. Everything else is
+  as above.
+- The idle gate held:
+  - The machine had rebooted and the miner was still gone.
+  - Six `unity mcp` pollers were ended first.
+  - NoMachine's service was running with no client attached (loopback
+    connections only).
+  - Machine CPU was 7–15 % and the pattern ran at 60.0 fps in every run.
+- Four batches:
+  - `out/2026-11-09T05-26-44`: the default list, 22 runs of 12 s.
+  - `…T05-38-46`: DDA + Quick Sync and DDA → bridge, 60 s each.
+  - `…T05-41-08`: WGC on the Intel device next to a WGC baseline.
+  - `…T05-46-24`: four 60 s Quick Sync runs, two of them with the `copy-first`
+    flag.
+- Nothing was INVALID, and every `-again` row matched its early twin.
+- One sample in the `MediaRecorder` run read `svchost` at 53.9 cores, more than
+  the machine has, while machine CPU stood at 10.3 %. It was a sampler artifact
+  (a process that exited between samples), not load.
+
+"Replayed" means the pacer was rerun offline over each run's logged present
+times and barcodes, with the anchor fix from finding 9 below. With the old
+anchor, the replay reproduces all ten measured encode scores exactly.
+
+| Path | Output | Capture fps | Smooth | Raw missed / dup / merged | Cores (probe + dwm) | Notes |
+|---|---|---|---|---|---|---|
+| WGC, capture only (3 runs) | 1920 × 1080 | 55.2–56.1 | 83.7–86.0 % | 52–60 / 3–10 / — | 0.02 + 0.15–0.16 | no sawtooth; one vsync skipped every 8–11 frames |
+| WGC, `MinUpdateInterval` 1 ms | 1920 × 1080 | 55.9 | 84.0 % | 61 / 0 / — | 0.02 + 0.17 | no change |
+| WGC on the Intel device | 1920 × 1080 | 57.7 | 92.1 % | 30 / 3 / — | 0.04 + 0.14 | same-batch baseline 56.1 / 85.5 % |
+| WGC + NVENC (MF), incl. the fastest preset (3 runs) | 1920 × 1080 | 53.7–54.5 | 78.2–80.5 % | 71–82 / 5–8 / — | 0.03–0.05 + 0.14–0.17 | 0 drops, queue ≤ 2, encode p95 7 ms |
+| **DDA, capture only (Intel GPU)** | 1920 × 1080 | **60.0** | **100.0 %** in 2 of 2 | **0 / 0 / 0** | 0.11–0.13 + 0.08–0.11 | delivery p50 0.6 ms |
+| **DDA + Quick Sync (Intel)**, 12 s × 2 | 1920 × 1080 | 60.0 | 99.89 % both; **100.000 %** replayed | 0 / 0 / 0 | 0.18–0.21 + 0.11 | 0 drops, queue ≤ 2, in flight ≤ 4, encode p95 31 ms |
+| … 60 s × 3 | | 60.0 | 84.97 / 99.92 / 100.0 %; **100.0 / 99.947 / 100.0 %** replayed | 0–1 / 0 / 0–1 | 0.20–0.21 + 0.09–0.11 | 84.97 % = the pacer anchor (finding 9) |
+| … 60 s × 2, `copy-first` | | 60.0 | 100.0 / 99.97 %; 100.0 / 100.0 % replayed | 0 / 0 / 0 | 0.20–0.21 + 0.08–0.10 | no effect |
+| **DDA → bridge → NVENC**, 12 s × 2 | 1920 × 1080 | 60.0 | 100.0 / 99.89 %; **100.000 %** replayed | 0 / 0 / 0 | 0.22–0.24 + 0.18 (two processes) | bridge 900/900, copy p95 1.2 + 1.2 ms, pattern 60.0 fps |
+| … 60 s | | 60.0 | **100.000 %** | 0 / 0 / 0 | 0.24 + 0.19 (two processes) | bridge 3780/3780 |
+
+7. **Desktop Duplication + encode passes the gate at 1080p60, on either GPU.**
+   - Ten encode runs in all. Replayed with the fixed pacer, 9 score 100.000 %.
+     The tenth scores 99.947 %: Windows merged two updates once at 11 s, a real
+     capture miss of 1 frame in 3,600.
+   - **Quick Sync on the capture GPU** is the cheapest: one process,
+     0.18–0.21 cores, no drops, encode latency p95 31 ms. Its submit still
+     holds the capture thread for ~2 ms (handler p95 1.9–2.2 ms). That is
+     harmless at 1080p, and finding 5 still applies.
+   - **The bridge to NVENC is cheap at this size:** 0.40–0.43 cores for both
+     processes (~3 at 4K), copies of 0.7–0.9 ms on each side, ~1 GB/s of copy
+     traffic. The pattern stayed at 60.0 fps; at 4K the bridge pulled it down to
+     51.9–57.4. Intel 3D load is 25.5 % against 15.3 % for capture alone.
+8. **WGC fails 1080p60 too, for a different reason than at 4K.**
+   - 55.2–56.1 fps and 83.7–86.0 %, the same with `MinUpdateInterval` 1 ms.
+   - **No sawtooth.** The delivery delay has a slope of ~0 ms per frame (at 4K:
+     +1.9, rising to +4.9 by the end of a batch). Frames reach the probe a steady
+     6–10 ms *before* their `SystemRelativeTime`.
+   - **WGC skips whole vsyncs instead:** 47–57 gaps per 12 s where the
+     timestamp and the content both jump by two, about one every 8–11 frames
+     (66–75 with the encoder attached).
+     A capture-timestamp pacer can't repair a frame that was never captured.
+   - **The cross-adapter copy is about half of it.** With the capture device
+     on the Intel GPU, WGC skips half as often (27 against 47 gaps in the same
+     mini-batch, 92.1 against 85.5 %), and NVIDIA 3D load falls from 18.8 to
+     5.6 %. The rest is inside WGC.
+   - **No drift at 1080p** (83.7 → 86.0 % over the batch). At 4K the `-again`
+     rows fell to 27–48 %.
+   - WGC stays the fallback, not the primary capture path.
+9. **A pacer trap, found and fixed in the lab.**
+   - **Symptom:** one 60 s Quick Sync run scored 84.97 %, with 284 repeats and
+     284 lost. Capture was perfect (0 / 0 / 0) and the encoder dropped nothing.
+   - **Cause:** the pacer anchored its slot clock on the first image's present
+     time. The first Desktop Duplication image carries the time of the last
+     present *before* duplication started, which lies 0.1–0.5 of a frame off the
+     vsync grid of the updates that follow. In that run it was ~0.5 off. Every
+     later frame then sat on the slot-rounding boundary, and jitter flipped 744
+     slots. Each flip moved the output by one screen frame, costing a repeat and
+     a lost frame.
+   - **Not a GPU race.** Copying each frame on the 3D queue before the NV12
+     conversion (`copy-first`) changed nothing, and every captured frame's
+     content was right.
+   - **Fix** (lab probe, `native/src/encode.rs`): re-anchor the grid on the
+     second frame, and put the first image in the slot just before it. The
+     4K bridge rows replay unchanged (82.7 % → 82.7 %).
+   - **For the helper (R5):** lock the output clock to the vsync grid of the
+     update stream. Start the first image at the recording's start, not at its
+     own present time.
+   - **For gate runs:** one frame in a 12 s run is 0.14 %, so a 12 s run can't
+     tell 99.9 % from 99.86 %. Run gate checks for ≥ 60 s.
+10. **A sampling gap:** the Windows GPU counters the lab reads have no Intel
+    video-encode engine, so Quick Sync rows show "none seen" for encoder load.
+
+**4K with the NV12 bridge, 2026-11-09.**
+- Hasan switched the desktop back to 3840 × 2400, 60 Hz.
+- New in the probe (`--bridge-nv12`): the capture process converts each frame
+  to NV12 with the Intel GPU's video processor, cropping or scaling in the same
+  step, before the staging copy. The encode process copies the NV12 frame
+  straight into the encoder's ring, with no second conversion.
+- Smoke tests without the pattern: colours match the BGRA path, and both GPUs
+  map NV12 with the UV plane at RowPitch × Height.
+- Batch `out/2026-11-09T06-18-52`, 60 s per run, every run on the fixed pacer.
+  Machine CPU was 10–30 % and the pattern ran at 60.0 fps in every run.
+- A first attempt (`…T06-12-04`) stopped at its second run because drive D:
+  was full. Only its capture-only row (100.0 %) counts.
+
+| Path | Output | Capture fps | Smooth | Raw missed / dup / merged | Cores (capture + encode) | Notes |
+|---|---|---|---|---|---|---|
+| **DDA, capture only** | 3840 × 2400 | **60.0** | **100.0 %** | 0 / 0 / 0 | 0.12 (+ dwm 0.13) | Intel 3D 61 %, composing the pattern |
+| DDA → BGRA bridge → NVENC | 3840 × 2400 | 53.5 | 78.0 % | 387 / 0 / 387 | 1.19 + 1.10 | Intel 3D 92 %; the GPU copy is ready at once (map wait p50 0.06 ms) |
+| DDA → **NV12 bridge** → NVENC (2 runs) | 3840 × 2400 | 29.9–30.0 | 4.4–4.8 % | ~1,800 / 0 / 1,615–1,642 | 0.38–0.39 + 0.32–0.33 | conversion ready after 20.4–20.7 ms (map wait p50) |
+| … UHD crop | 3840 × 2160 | 30.5 | 6.0 % | 1,767 / 0 / 1,611 | 0.35 + 0.31 | 19.0 ms |
+| … scaled 1920 × 1200 | 1920 × 1200 | 56.5 | 88.1 % | 211 / 0 / 212 | 0.39 + 0.30 | 13.1 ms |
+| DDA + Quick Sync, scaled 1920 × 1200 (one process) | 1920 × 1200 | 57.8 | 92.3 % | 133 / 0 / 134 | 0.30 (+ dwm 0.13) | handler p95 3.1 ms |
+
+11. **The NV12 bridge solves the CPU cost, not the 4K gate.**
+    - **CPU:** 0.71 cores for both processes, against 2.29 for the BGRA bridge
+      in the same batch. Copies take 2.7 ms on each side.
+    - **The Intel GPU is now the limit.** It needs ~20 ms per 3840 × 2400 NV12
+      conversion, more than a frame period. Desktop Duplication then merges
+      every other update: 30 fps.
+    - **Scaled to 1920 × 1200,** the conversion takes 13.1 ms: 56.5 fps and
+      88.1 %. Quick Sync scaled in one process reached 92.3 %.
+    - Not one frame was lost in the bridge or the encoder in any row.
+12. **At 4K, the GPU that composes the desktop is the bottleneck, however the
+    frames move.**
+    - The pattern alone keeps the Intel 3D engine 61 % busy.
+    - The BGRA bridge does little work on that GPU, but its CPU copies (~9 GB/s)
+      slow the GPU's composition through the shared RAM (78.0 %).
+    - The NV12 conversion moves the work onto that GPU, and costs more.
+13. **The fixed pacer, live:** every run in this batch used it. The replay
+    with the fixed anchor reproduces the analyzer exactly (92.273 % against
+    92.27 %). The old anchor would have given 91.903 % for the Quick Sync row.
+
+**Not measured yet:**
+- **A D3D12 cross-adapter copy:** one GPU copy on the Intel side (the BGRA row
+  shows that copy is quick) and no CPU copies. NVENC reads the frame over PCIe.
+- **The display composed on the NVIDIA GPU:** a dGPU-only mode, if the laptop
+  has a MUX switch. Desktop Duplication and NVENC would then share one process
+  and need no bridge.
+- **A shader conversion to NV12** instead of the video processor. Whether it
+  beats ~20 ms on this GPU is unknown.
+- **4K at 30 fps:** the NV12 bridge delivered a steady 30.0, but the lab hasn't
+  scored a 30 fps output at 4K.
+- **A single-GPU machine.** The 1650 Ti gate machine is probably hybrid too.
+- **Long recordings:** the longest run so far is 60 s.
+
+**R1 line (the §8.2 step 4 gate):**
+- **4K60: not met.** Capture passes (Desktop Duplication, 100 %). Capture +
+  encode does not: the best was 82.7 % bridged, 52.1 % with WGC + NVENC, and
+  2.6 % with Quick Sync. The NV12 bridge didn't change that: 30 fps at full
+  size, and 88.1 % scaled to 1920 × 1200 (findings 11–12).
+- **1080p60: met, with Desktop Duplication + encode on either GPU.**
+  - Replayed with the fixed pacer, 9 of 10 runs score 100.000 % and the tenth
+    99.947 %.
+  - Live with the old pacer, every 12 s run scored 99.89–100 %. The one 60 s
+    run at 84.97 % was the pacer's anchor (finding 9).
+  - WGC misses at this size too (55–56 fps).
+- **So the gate is half met.** By the §8.2 rule R1 doesn't move yet, but what
+  is left to rethink is narrow. Chromium's capturer is out at both sizes:
+  13.8 fps at 4K, 50–53 fps at 1080p on an idle machine (§8.1), and no
+  hardware H.264 at a 16:10 4K panel's size. That rules out options A and B.
+  The native helper on a hybrid laptop looks like this:
+  - **Capture:** Desktop Duplication from a process on the composing GPU.
+    WGC is only the fallback; on this laptop it misses 60 fps at both sizes.
+  - **Encode at 1080p:** either GPU works. Quick Sync in the same process is
+    the cheapest (~0.2 cores); the bridge to NVENC costs ~0.4 cores and a
+    second process.
+  - **Encode at 4K:** still open. Quick Sync can't do it. The BGRA bridge is
+    too heavy for the shared RAM, and the NV12 conversion is too slow on the
+    GPU that composes the desktop.
+- **What decides it:** whether any 4K chain fits in the composing GPU's spare
+  time. In order of promise:
+  - a D3D12 cross-adapter copy;
+  - the display composed on the NVIDIA GPU (dGPU-only mode);
+  - a lower 4K target, which is Hasan's call: 4K at 30 fps, or a 4K screen
+    recorded at a smaller size. The smaller size also missed so far (88–92 %
+    at 1920 × 1200).
+- **Decided 2026-11-09:** perfect 1080p60, with 4K as best effort. See the
+  decision under §3 R1.

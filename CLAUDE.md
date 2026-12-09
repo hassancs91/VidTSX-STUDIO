@@ -140,3 +140,19 @@ When a phase requires new packages:
 - Always pin exact versions in package.json.
 - Run `npm install` once, then verify the app still launches before writing feature code.
 - Never install packages speculatively — only when actively implementing the feature that needs them.
+
+## Rules every change follows
+
+For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (tasks in `docs/release-1.6/tasks/`). The check command is `npm run check` (added by task T00). These rules apply to new code; old code is not restructured to meet them.
+
+- (Testing) Every feature has tests for the normal case and at least one failure case, and the check command runs them all.
+- (Error handling) A failure shows the user a plain message and is logged with detail. No raw error or stack trace reaches the screen.
+- (Input validation) Every input is checked on the server for type, size and allowed values. Bad input gets a clear error and is never saved. Here "the server" is the main process: IPC handlers and the door's calls.
+- (Secure defaults) With a setting missing, the app takes the safe path: debug mode off, new things private, access refused.
+- (HTTP status codes) Errors return the matching status code (not found, not allowed, bad input), never a success code with an error inside.
+- (SQL injection) Every query passes user input as parameters. Input containing quotes and SQL words is treated as plain text.
+- (Screen states) Every screen that loads data shows a loading state, an empty state and an error state. Tests force each one.
+- (Accessibility) Every page works by keyboard alone, form fields have labels, and an automated accessibility scan reports no serious problems.
+- (Modularity) Each file has one job that can be said in one line, and no file has become a catch-all.
+- (Separation) Screen code, business rules and data access live in separate places, and the rules can be tested without the screen.
+- (Structured logs) The app logs errors and key events with a time, a level and a message, and never logs a secret or a password.

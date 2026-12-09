@@ -242,7 +242,7 @@ function TrimHandle({
         e.stopPropagation();
         onPointerDown(e);
       }}
-      className="absolute top-0 bottom-0 cursor-col-resize opacity-0 group-hover:opacity-100 transition-opacity"
+      className="absolute top-0 bottom-0 z-10 cursor-col-resize opacity-0 group-hover:opacity-100 transition-opacity"
       style={{
         [side === 'start' ? 'left' : 'right']: 0,
         width: HANDLE_WIDTH,

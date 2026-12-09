@@ -27,7 +27,11 @@ export default defineConfig({
       sourcemap: true,
       rollupOptions: {
         input: {
+          // index = the light bootstrap (splash first); app-main = the app proper, loaded
+          // after the splash paints. An entry rather than a lazy chunk so it lands in
+          // out/main/ and every __dirname-relative path in it stays as it was.
           index: resolve('src/main/index.ts'),
+          'app-main': resolve('src/main/app-main.ts'),
           'embedding-worker': resolve('src/embedding-engine/worker.ts'),
           'content-safety-worker': resolve('src/content-safety-engine/worker.ts'),
           'analysis-worker': resolve('src/analysis-engine/worker.ts'),

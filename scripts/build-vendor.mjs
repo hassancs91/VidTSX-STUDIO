@@ -36,6 +36,16 @@ const PACKAGES = [
   { name: '@react-three/fiber', out: 'react-three-fiber.js' },
   { name: '@react-three/drei', out: 'react-three-drei.js' },
   { name: '@remotion/three', out: 'remotion-three.js' },
+  // Bloom, depth of field, vignette… for 3D templates and Creator pieces. It
+  // carries `postprocessing` inside and shares three + fiber through externals.
+  // `inline`: it imports one three/examples file (n8ao → Pass.js), which has no
+  // URL on the module server. The 'three' external also swallows every
+  // 'three/…' subpath, so the file is aliased to its path on disk to bundle it.
+  {
+    name: '@react-three/postprocessing',
+    out: 'react-three-postprocessing.js',
+    inline: ['three/examples/jsm/postprocessing/Pass.js'],
+  },
 ];
 
 // Bare specifier → absolute URL path served by our module server.
@@ -153,6 +163,9 @@ const ESBUILD_REQUIRE_RE = /var __require = \/\* @__PURE__ \*\/[\s\S]*?\n}\);/;
 
 async function bundlePackage(pkg) {
   const externals = ALL_EXTERNALS.filter((e) => e !== pkg.name);
+  const alias = Object.fromEntries(
+    (pkg.inline ?? []).map((spec) => [spec, join(ROOT, 'node_modules', ...spec.split('/'))]),
+  );
   const shim = buildRequireShim(pkg.name);
 
   const result = await esbuild.build({
@@ -162,6 +175,7 @@ async function bundlePackage(pkg) {
     target: 'es2022',
     platform: 'browser',
     external: externals,
+    alias,
     write: false,
     resolveExtensions: ['.mjs', '.js', '.ts', '.tsx'],
     mainFields: ['module', 'main'],

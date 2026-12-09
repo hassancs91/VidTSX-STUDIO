@@ -1,0 +1,18 @@
+# T83: The packaged Windows build fails: the after-pack check wants a sharp file that sharp 0.35 no longer has
+
+Milestone: M1 · Type: fix · Depends on: none · Seriousness: high (release blocker: no installer can be made, locally or in the release workflow)
+
+## What is wrong
+Found by review T05 (worker 15, 2026-12-06, building release-1.5.3 at 117f7ab4 on the Vagon GPU machine).
+`npx electron-builder --win --dir --publish never` stops in afterPack:
+`after-pack-check: 1 embedding-runtime problem(s): node_modules/sharp/lib/index.js is missing from app.asar`.
+`scripts/embedding-runtime-check.mjs` (`REQUIRED_IN_ASAR`) still names `node_modules/sharp/lib/index.js`, but sharp 0.35.6 (T69's override) ships its code in `dist/` (`"main": "./dist/index.cjs"`); `lib/` holds only `index.d.ts`. The `npm run check` smoke test does not run electron-builder, so the check stayed green.
+The app itself is fine: the `win-unpacked` folder electron-builder wrote before the hook failed launched on the T4 and generated an SD 1.5 and a MOSS-Image picture, and loaded multilingual-e5-small and embedded two texts (transformers + onnxruntime + sharp 0.35 on Electron 42 all load).
+
+## What a fix must achieve
+The after-pack check requires files that the installed sharp version really ships (for example, the file sharp's package.json `main` points to), still fails when sharp is left out of the asar, and `electron-builder --win` completes and writes the installer. Nothing else in the packaging rules is loosened.
+
+## Done when
+- [ ] `npx electron-builder --win --publish never` completes on a clean `npm ci` of the branch and the installer launches
+- [ ] A test still fails the check when sharp is missing from the asar
+- [ ] The expected-failure mark on "every file the after-pack check requires exists in node_modules" (`src/library-search-engine/packaging-sharp-review.test.ts`) is removed, and the test passes.

@@ -28,6 +28,7 @@ export const CREATOR_IMPORT_PACKAGES: readonly string[] = [
   '@react-three/fiber',
   '@react-three/drei',
   '@remotion/three',
+  '@react-three/postprocessing',
 ];
 
 function isRelativeOrAbsolute(spec: string): boolean {
