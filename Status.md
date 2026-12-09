@@ -7,6 +7,16 @@
 
 ---
 
+## 2026-12-09 — 1.6.0, the render box (T43, pre-release)
+
+- **What:** version 1.6.0 = release-1.6 (docs/release-1.6/PLAN.md steps 1-6: queue in main, queue options incl. pausing a running
+  render, the app's own renders through the queue, tray, the door (local API + MCP, `127.0.0.1` only, off by default), own-command
+  jobs). Notes: `docs/release-notes/1.6.0.md`; user docs: `docs/render-box/README.md` (+ `claude-code-hook/`); README "The render box".
+- **Release:** fast-forward of origin/main, tag v1.6.0, CI draft, smoke from a 7-Zip extraction on its own profile, published as a
+  GitHub **pre-release** (Latest stays 1.5.4 until Hasan says `latest`). Details in docs/release-1.6/tasks/T43-release-1-6-0.md.
+
+---
+
 ## 2026-10-31 — LANDED into main: end-to-end-p0, track E, library search (+ assistant timeline read), decision models
 
 - **What:** Hasan's "go" (~19:55) — the four stacked branches merged `--no-ff` into `main` in order, locally, in the landing worktree

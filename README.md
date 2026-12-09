@@ -116,6 +116,15 @@ Turn an image into a 3D model with an optional local AI runtime, downloaded on f
 
 ![AI Models, Image: the installed model and the recommended ones, each with a fit badge for this computer's GPU and its licence](docs/images/readme/ai-models.webp)
 
+### 🗄️ The render box (1.6)
+VidTSX owns one render queue for everything that renders on your computer, so heavy renders take turns instead of fighting for every core.
+- **Queue options** (Settings, Render queue): renders and stills at once, cores to leave free, free disk space to keep; per-job priority, cancel and retry; pause the queue, pause a running render, and "Start now" on any waiting job.
+- **Tray** (Settings, Background, all off by default): keep running in the tray when the window closes, start with Windows, start minimized.
+- **The door**: a local API and MCP server so scripts and Claude Code on this computer can submit renders, follow them and download the result. **It is local only (`127.0.0.1`) and off by default**; every call needs a token. Turn it on in Settings, Outside access.
+- **Own-command jobs** (off by default): run a project's own render command in an allowed folder, inside the queue, after you approve that exact command once.
+
+How to turn the door on, every call, the Claude Code setup, and reaching a box on a VPS through an SSH tunnel: [docs/render-box](docs/render-box/README.md).
+
 ### In the code, not yet switched on
 Text-based editing (edit the video by editing its transcript), the local LLM and embedding model tabs of AI Models, a local voice engine, a Tools screen (frame extractor, model testers), a custom OpenAI/Anthropic-compatible endpoint, and the MiniMax, Kimi, Z.AI, OpenAI and Gemini providers are built and hidden behind flags until they have had a proper testing pass.
 

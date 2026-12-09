@@ -9,8 +9,8 @@ Version 1.6.0 goes out with the render box: a pre-release on GitHub, a smoke tes
 None
 
 ## Done when
-- [ ] The version is 1.6.0; the release notes cover the queue options, tray, door, MCP setup, own-command jobs, and whether a running render can be paused
-- [ ] `docs/render-box/` explains how to turn the door on, the calls, the MCP setup, and how to reach a box on a VPS through a tunnel
+- [x] The version is 1.6.0; the release notes cover the queue options, tray, door, MCP setup, own-command jobs, and whether a running render can be paused
+- [x] `docs/render-box/` explains how to turn the door on, the calls, the MCP setup, and how to reach a box on a VPS through a tunnel
 - [ ] `origin/main` holds the merge before the tag is made
 - [ ] The packaged build starts from a 7-Zip extraction on its own profile, renders one job from the app and one through the door
 - [ ] v1.6.0 is published as a pre-release; it becomes Latest only after Hasan says `latest`
