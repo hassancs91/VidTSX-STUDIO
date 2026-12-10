@@ -123,7 +123,7 @@ function transitionOpacity(clip: SerializedClip, frame: number): number {
 
 /** The video tag for the engine in force, with every prop the clip carries. */
 function videoTag(
-  props: { src: string; trimBefore?: number; volume?: number | ((frame: number) => number); muted?: boolean; playbackRate?: number },
+  props: { src: string; trimBefore?: number; volume?: number | ((frame: number) => number); muted?: boolean; playbackRate?: number; transparent?: boolean },
   media: FilteredMediaProps | { style: React.CSSProperties },
 ) {
   // Identical props to both tags: the swap under test is the DECODER, so
@@ -134,10 +134,16 @@ function videoTag(
   // on the `remotion` tag deliberately: the WebCodecs audio path does not
   // preserve pitch under playbackRate, and we expose clip playbackRate, so
   // that is a separate decision (PREVIEW_ARCHITECTURE.md §D3.5).
+  // The one prop that is OffthreadVideo's alone (X126): `transparent` makes a
+  // render extract the frames WITH alpha (PNG, slower), so only a clip whose
+  // file carries transparency asks for it. Without it a transparent WebM
+  // paints black over the tracks below. The Player's tag is a <video>, which
+  // shows a file's alpha by itself.
+  const { transparent, ...shared } = props;
   return getStudioMediaEngine() === 'webcodecs' ? (
-    <WebCodecsVideo {...props} {...media} logLevel={getStudioMediaLogLevel()} />
+    <WebCodecsVideo {...shared} {...media} logLevel={getStudioMediaLogLevel()} />
   ) : (
-    <OffthreadVideo {...props} {...media} />
+    <OffthreadVideo {...shared} {...(transparent ? { transparent: true } : {})} {...media} />
   );
 }
 
@@ -177,6 +183,7 @@ export function ClipRenderer({ clip, components, captionComponent, filterDefinit
         ...(volume !== undefined ? { volume } : {}),
         ...(clip.muted || pictureOnly ? { muted: true } : {}),
         ...(clip.playbackRate !== undefined ? { playbackRate: clip.playbackRate } : {}),
+        ...(clip.transparent ? { transparent: true } : {}),
       };
       // Filtered: the same tag, with `onVideoFrame` feeding the chain, under
       // the canvas that shows the result. A render's scene copies carry the
@@ -251,7 +258,9 @@ export function ClipRenderer({ clip, components, captionComponent, filterDefinit
       const shot = <ShotComponent {...clip.tsx?.props} />;
       return (
         <AbsoluteFill style={style}>
-          <Sequence from={-offset} layout="absolute-fill">
+          {/* An explicit length: since Remotion 4.0.5xx a Sequence without one reports the
+              COMPOSITION's length to useVideoConfig(), not what is left of the clip. */}
+          <Sequence from={-offset} durationInFrames={Math.max(1, clip.durationInFrames + offset)} layout="absolute-fill">
             {timebase ? <ShotTimebase spec={timebase}>{shot}</ShotTimebase> : shot}
           </Sequence>
         </AbsoluteFill>

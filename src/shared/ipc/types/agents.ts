@@ -6,7 +6,6 @@ import type { StudioMemory } from '../../types/studio-memory';
 import type {
   AgentArtifact,
   AgentChatMessage,
-  AgentJobStatus,
   AgentMemoryProposal,
   AgentMemoryScope,
   AgentSession,
@@ -276,25 +275,6 @@ export interface AgentArtifactResolveResponse {
   assets?: Record<string, string>;
   /** `video` / `image-set`: one servable url per file, in payload order. */
   assetUrls?: string[];
-  error?: string;
-}
-
-// ─── Render jobs the renderer's queue owns (§1.5) ───
-
-export interface AgentJobUpdateRequest {
-  agentId: string;
-  sessionId: string;
-  /** The `job` artifact minted at submit time. */
-  artifactId: string;
-  status: AgentJobStatus;
-  progress?: number;
-  /** Where the queue wrote the file, on a completed render. */
-  outputPath?: string;
-  error?: string;
-}
-
-export interface AgentJobUpdateResponse {
-  success: boolean;
   error?: string;
 }
 

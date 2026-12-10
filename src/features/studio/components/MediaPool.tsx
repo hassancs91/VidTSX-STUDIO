@@ -112,7 +112,7 @@ export function MediaPool({
           onClick={onImport}
           disabled={importing}
           title="Import media files"
-          className="flex items-center gap-1 px-1.5 h-[22px] rounded-[5px] text-[10px] text-text-muted hover:bg-app-hover hover:text-text-secondary transition-colors disabled:opacity-50"
+          className="flex items-center gap-1 px-1.5 h-[22px] rounded-[6px] text-[10px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors disabled:opacity-50"
         >
           <Import size={12} strokeWidth={1.5} />
           {importing ? 'Importing…' : 'Import'}

@@ -44,7 +44,7 @@ export function MemoryEntryForm({ kind, memory, onSave, onCancel }: Props) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3" data-memory-form={kind}>
       <label className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">
+        <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
           {kind === 'rule' ? 'Rule' : 'Correct spelling'}
         </span>
         <TextInput
@@ -68,7 +68,7 @@ export function MemoryEntryForm({ kind, memory, onSave, onCancel }: Props) {
 
       {kind === 'vocabulary' && (
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
             Misspellings it corrects (comma-separated, optional)
           </span>
           <TextInput
@@ -80,10 +80,10 @@ export function MemoryEntryForm({ kind, memory, onSave, onCancel }: Props) {
       )}
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="secondary" onClick={onCancel} disabled={submitting}>
+        <Button type="button" variant="secondary" className="focus-visible:-outline-offset-2" onClick={onCancel} disabled={submitting}>
           Cancel
         </Button>
-        <Button type="submit" variant="primary" disabled={!text.trim() || submitting}>
+        <Button type="submit" variant="hero" className="focus-visible:-outline-offset-2" disabled={!text.trim() || submitting}>
           {submitting ? 'Saving…' : memory ? 'Save' : 'Add'}
         </Button>
       </div>

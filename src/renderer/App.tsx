@@ -3,10 +3,11 @@ import { Sidebar } from "./components/Sidebar";
 import { StatusBar } from "./components/StatusBar";
 import { CaptureChip } from "./components/CaptureChip";
 import { CrashReportingPrompt } from "./components/CrashReportingPrompt";
+import { UpdateInstallConfirm } from "./components/UpdateInstallConfirm";
 import { HomeScreen } from "@features/home";
 import { WorkspaceScreen, SelectedFileProvider } from "@features/workspace";
 import { TranscriptionScreen } from "@features/transcription";
-import { RenderScreen, RenderQueueProvider, useRenderQueue } from "@features/render-queue";
+import { RenderScreen, RenderQueueProvider, useRenderQueue, CommandApprovalPrompt } from "@features/render-queue";
 import { MotionScreen } from "@features/motion";
 import { ImageStudioScreen } from "@features/image-studio";
 import { VideoStudioScreen } from "@features/video-studio";
@@ -39,6 +40,15 @@ const screens: Record<string, React.ComponentType> = {
   assets: AssetLibraryScreen,
   tools: ToolsHubScreen,
   'ai-models': AiModelsScreen,
+};
+
+/** The screen that claims each kind of double-clicked package. */
+const PENDING_KIND_SCREEN: Record<string, string> = {
+  project: 'studio',
+  pack: 'studio',
+  agent: 'agents',
+  flow: 'flows',
+  template: 'creator',
 };
 
 function AppContent({ activeScreen, setActiveScreen }: {
@@ -102,6 +112,25 @@ function AppContent({ activeScreen, setActiveScreen }: {
     });
   }, [setActiveScreen]);
 
+  // The nudges above can be lost on a cold start: main sends them on
+  // `ready-to-show`, and on a slow machine that can come before these
+  // listeners exist (V2-F, 1.5.1 test run). So ask once now as well; the
+  // target screen still claims the path itself.
+  useEffect(() => {
+    let cancelled = false;
+    const ask = async () => {
+      try {
+        const { kind } = await window.api.appPendingPackageKind();
+        const screen = kind ? PENDING_KIND_SCREEN[kind] : null;
+        if (!cancelled && screen && isFeatureEnabled(screen)) setActiveScreen(screen);
+      } catch {
+        // Nothing to do: the nudge path still works when it arrives.
+      }
+    };
+    void ask();
+    return () => { cancelled = true; };
+  }, [setActiveScreen]);
+
   const resolvedActive = (isFeatureEnabled(activeScreen) ? activeScreen : DEFAULT_SCREEN);
 
   useEffect(() => {
@@ -142,6 +171,8 @@ function AppContent({ activeScreen, setActiveScreen }: {
       <StatusBar />
       <CaptureChip />
       <CrashReportingPrompt />
+      <UpdateInstallConfirm />
+      <CommandApprovalPrompt />
     </div>
   );
 }

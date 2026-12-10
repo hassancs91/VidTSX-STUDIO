@@ -90,3 +90,22 @@ does commit ~9.6 GB of private memory it never touches (page file peak use on
 the VM: 173 MB of a system-managed 23 GB file); a machine with 8 GB of RAM and
 a small fixed page file was not tested. For comparison the 15 GB card's own plan
 (nothing moved) committed up to 12.5 GB with the same ~1.0 GB working set.
+
+## Prompt length (review T05, worker 18, 2026-12-06)
+
+Re-timed for T85 on the same T4 in the installed app (release-1.5.3 @ c0f1aaca,
+standard user, normal priority), the 15 GB card's own plan (nothing moved),
+1024×1024, seed 42, CFG 3, euler, warm file cache. Times are the app's
+`durationMs` (sd-cli start to image).
+
+| Prompt | 4 steps | 12 steps | Per step (12 − 4) | Fixed part | 50 steps (est.) |
+|--------|---------|----------|-------------------|------------|-----------------|
+| 80 characters | 38.2 s | 90.1 s | 6.5 s | ≈ 12 s | ≈ 336 s |
+| 8,000 characters | 49.7 s | 120.5 s (twice) | 8.85 s | ≈ 14 s | ≈ 457 s |
+
+An 8,000-character prompt costs about 1.4× per step (1.36× in total), not the
+≈ 5× of worker 15's single run (383 s at 12 steps, 2026-12-06 morning), which
+did not reproduce. The first short run on a cold file cache took 137 s at 12
+steps. Since T91 (worker 19) the Image Studio hint uses this run (the 8.85 s / 6.5 s
+per-step ratio, linear from 1× at a short prompt: "about 1.4×" at 8,000 characters);
+worker 15's ≈ 5× run is kept above for the record only.

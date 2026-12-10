@@ -1,3 +1,5 @@
+import { LOOK } from './prism-look';
+
 interface FolderBreadcrumbProps {
   folderName: string;
   onNavigateRoot: () => void;
@@ -8,13 +10,13 @@ export function FolderBreadcrumb({ folderName, onNavigateRoot }: FolderBreadcrum
     <div className="flex items-center gap-1 text-[12px]">
       <button
         type="button"
-        className="text-text-dim hover:text-accent transition-colors"
+        className={LOOK.crumbRoot}
         onClick={onNavigateRoot}
       >
         All Images
       </button>
-      <span className="text-text-dim">/</span>
-      <span className="text-text-primary font-medium truncate max-w-[150px]">
+      <span className={LOOK.crumbSlash}>/</span>
+      <span className={`truncate max-w-[150px] ${LOOK.crumbName}`}>
         {folderName}
       </span>
     </div>

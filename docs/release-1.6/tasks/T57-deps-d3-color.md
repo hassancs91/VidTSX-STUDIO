@@ -12,16 +12,12 @@ Advisories:
 Dependency scanning
 
 ## Done when
-- [x] `npm run check:deps` no longer reports the ids above for `d3-color`
-- [x] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
-- [x] `npm run check` passes, including the smoke test that starts the app
+- [ ] `npm run check:deps` no longer reports the ids above for `d3-color`
+- [ ] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
+- [ ] `npm run check` passes, including the smoke test that starts the app
 
 ## How to test
 - Run `npm run check` in the worktree. If the bump touches what the app does with `d3-color`, exercise that path in the running app as well.
 
 ## Needs from you
 None
-
-## Result (worker 4, 2026-12-05)
-- overrides d3-color 3.1.0 + d3-interpolate 3.0.1 (DECISIONS [technical]); a bundled import of d3 works. Commit 80c117da.
-- `npm run check` at 80c117da (after T45-T57): types, unit tests (7197 passed), secret scan and smoke PASS; the dependency scan reports only GHSA-9239-v992-p74f (tar, T48).

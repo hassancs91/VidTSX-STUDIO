@@ -69,9 +69,13 @@ export function ShotPlaceholder({ label, detail }: { label: string; detail?: str
         alignItems: 'center',
         justifyContent: 'center',
         gap: 6,
-        background: 'rgba(30, 28, 40, 0.85)',
-        border: '1px dashed rgba(200, 180, 255, 0.4)',
-        color: 'rgba(230, 225, 255, 0.85)',
+        // Tokens, read by the app's own stylesheet: this tile is only ever
+        // drawn in the in-app preview, never in a render. Lilac is the TSX
+        // shot hue. The font below stays as it was (nothing in the preview is
+        // re-fonted).
+        background: 'color-mix(in srgb, var(--color-app-surface) 85%, transparent)',
+        border: '1px dashed color-mix(in srgb, var(--color-accent-lilac) 40%, transparent)',
+        color: 'color-mix(in srgb, var(--color-text-primary) 85%, transparent)',
         fontFamily: 'sans-serif',
         textAlign: 'center',
         padding: 24,

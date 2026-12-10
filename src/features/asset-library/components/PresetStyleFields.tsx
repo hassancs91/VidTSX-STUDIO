@@ -1,8 +1,8 @@
 import type { StudioPresetStyle } from '@shared/types/studio-preset';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 
 const inputClass =
-  'h-[26px] px-2 rounded bg-app-base text-text-primary text-[11px] focus:outline-none w-full';
-const selectClass = `${inputClass} appearance-none`;
+  'h-[26px] px-2 rounded-[8px] bg-app-deep text-text-primary text-[11px] focus:outline-none focus:!border-accent w-full';
 const inputStyle = { border: '0.5px solid var(--color-border-input)' } as const;
 
 const numberOrUndefined = (v: string): number | undefined => (v.trim() === '' ? undefined : Number(v));
@@ -21,18 +21,18 @@ export function PresetStyleFields({
     <div className="grid grid-cols-4 gap-x-3 gap-y-1.5">
       <label className="flex flex-col gap-1 text-[10px] text-text-muted">
         Pacing
-        <select
+        <NativeSelect
           value={style.pacing ?? ''}
           onChange={(e) => onChange({ pacing: (e.target.value || undefined) as StudioPresetStyle['pacing'] })}
           data-preset-pacing
-          className={selectClass}
-          style={inputStyle}
+          className="text-[11px]"
+          wrapperClassName="w-full"
         >
           <option value="">—</option>
           <option value="tight">Tight</option>
           <option value="normal">Normal</option>
           <option value="relaxed">Relaxed</option>
-        </select>
+        </NativeSelect>
       </label>
       <label className="flex flex-col gap-1 text-[10px] text-text-muted">
         Shots / min
@@ -44,21 +44,21 @@ export function PresetStyleFields({
       </label>
       <label className="flex flex-col gap-1 text-[10px] text-text-muted">
         Music bed
-        <select value={style.musicBed ?? ''} onChange={(e) => onChange({ musicBed: (e.target.value || undefined) as StudioPresetStyle['musicBed'] })} className={selectClass} style={inputStyle}>
+        <NativeSelect value={style.musicBed ?? ''} onChange={(e) => onChange({ musicBed: (e.target.value || undefined) as StudioPresetStyle['musicBed'] })} className="text-[11px]" wrapperClassName="w-full">
           <option value="">—</option>
           <option value="none">None</option>
           <option value="quiet">Quiet</option>
           <option value="present">Present</option>
-        </select>
+        </NativeSelect>
       </label>
       <label className="flex flex-col gap-1 text-[10px] text-text-muted">
         Captions
-        <select value={style.captions ?? ''} onChange={(e) => onChange({ captions: (e.target.value || undefined) as StudioPresetStyle['captions'] })} className={selectClass} style={inputStyle}>
+        <NativeSelect value={style.captions ?? ''} onChange={(e) => onChange({ captions: (e.target.value || undefined) as StudioPresetStyle['captions'] })} className="text-[11px]" wrapperClassName="w-full">
           <option value="">—</option>
           <option value="none">None</option>
           <option value="karaoke">Karaoke</option>
           <option value="block">Block</option>
-        </select>
+        </NativeSelect>
       </label>
       <label className="flex flex-col gap-1 text-[10px] text-text-muted">
         Intro (s)

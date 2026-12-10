@@ -1,3 +1,5 @@
+import type { ModelLicence } from '@shared/model-library/licence';
+
 /**
  * Local video engine types (Wan / LTX via stable-diffusion.cpp).
  *
@@ -37,7 +39,11 @@ export interface VideoModelCapabilities {
  * LTX-2.3: gemma LLM encoder (`llm`) + `vae` + `audio_vae` + `embeddings` connectors.
  */
 export interface VideoCompanionRequirement {
-  kind: 'vae' | 't5xxl' | 'clip_vision' | 'llm' | 'audio_vae' | 'embeddings';
+  kind: 'vae' | 't5xxl' | 'clip_vision' | 'llm' | 'audio_vae' | 'embeddings' | 'lora';
+  /** `lora` only: the strength written into the prompt tag (default 1.0). */
+  strength?: number;
+  /** sha256 (hex) of the `downloadUrl` file; the download engine refuses a file that does not match. */
+  sha256?: string;
   /** Accepted canonical filenames. First is the preferred name. */
   fileNames: string[];
   /** Where to obtain this file (HF page). */
@@ -50,6 +56,15 @@ export interface VideoCompanionRequirement {
   downloadUrl?: string;
   /** Exact size of the `downloadUrl` file, for display/progress. */
   sizeBytes?: number;
+  /** Licence of this file when the catalogue states one (plan track L). */
+  licence?: ModelLicence;
+}
+
+/** One output size of a local video model, in landscape (the aspect rule turns it). */
+export interface VideoSizeChoice {
+  label: '480p' | '720p';
+  width: number;
+  height: number;
 }
 
 /**
@@ -59,6 +74,11 @@ export interface VideoCompanionRequirement {
 export interface VideoModelMeta {
   family: VideoModelFamily;
   defaults: VideoGenerationDefaults;
+  /**
+   * The output sizes this model can be asked for, default first (X85). Absent or
+   * one entry = the defaults' size only; more than one = a Resolution choice.
+   */
+  sizes?: VideoSizeChoice[];
   capabilities: VideoModelCapabilities;
   /** Use --diffusion-model instead of -m (diffusion-model-only GGUFs). */
   useDiffusionModelFlag?: boolean;
@@ -70,6 +90,8 @@ export interface VideoModelMeta {
 export interface ResolvedVideoModel {
   modelId: string;
   modelFilePath: string;
+  /** The model's own LoRAs (its `lora` companions, e.g. a few-step LoRA). Absent = none. */
+  loras?: import('../local-image-engine/types').ResolvedLoras;
   family: VideoModelFamily;
   defaults: VideoGenerationDefaults;
   capabilities: VideoModelCapabilities;
@@ -122,6 +144,8 @@ export interface VideoGenerationRequest {
   clipOnCpu?: boolean;
   /** Run the VAE on the CPU (`--vae-on-cpu`). */
   vaeOnCpu?: boolean;
+  /** `--vae-tiling`: decode on the GPU in tiles (V1; planned by the preflight, first OOM retry rung). */
+  vaeTiling?: boolean;
 }
 
 export interface VideoGenerationResult {

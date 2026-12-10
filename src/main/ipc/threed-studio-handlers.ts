@@ -1,4 +1,4 @@
-import { BrowserWindow, dialog, shell } from 'electron';
+import { shell } from 'electron';
 import fs from 'fs/promises';
 import path from 'path';
 import type { IpcMainInvokeEvent } from 'electron';
@@ -20,6 +20,7 @@ import { getModelsDir } from '../services/threed-studio-files';
 import { ensureLibraryRoot } from '../services/library/library-paths';
 import { upsertEntry } from '../services/library/library-store';
 import { reserveLibraryFile, sanitizeFolder, slugify } from '../services/library/library-filing';
+import { showSaveDialogForSender } from '../utils/save-dialog';
 
 /** Default library folder for saved meshes (plan §5 step 3). */
 export const LIBRARY_3D_FOLDER = 'generated/3d';
@@ -52,13 +53,12 @@ export async function handleThreedStudioDelete(_event: IpcMainInvokeEvent, req: 
   }
 }
 
-export async function handleThreedStudioSaveAs(_event: IpcMainInvokeEvent, req: ThreedStudioSaveAsRequest): Promise<ThreedStudioSaveAsResponse> {
+export async function handleThreedStudioSaveAs(event: IpcMainInvokeEvent, req: ThreedStudioSaveAsRequest): Promise<ThreedStudioSaveAsResponse> {
   try {
     const paths = getModelPaths(req.id);
     if (!paths) return { success: false, error: 'Model not found' };
-    const win = BrowserWindow.getFocusedWindow();
-    if (!win) return { success: false, error: 'No focused window' };
-    const result = await dialog.showSaveDialog(win, {
+    // G1: the asking window owns the dialog (not getFocusedWindow(); restored if minimized).
+    const result = await showSaveDialogForSender(event.sender, {
       title: 'Save 3D model',
       defaultPath: `${slugify(paths.entry.name, 'model')}.glb`,
       filters: [{ name: 'GLB 3D model', extensions: ['glb'] }],

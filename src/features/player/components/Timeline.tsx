@@ -142,18 +142,18 @@ export function Timeline({ playerRef, durationInFrames, fps }: TimelineProps) {
       {/* Scrub Bar */}
       <div
         ref={trackRef}
-        className="flex-1 h-1 bg-app-hover rounded-full relative cursor-pointer"
+        className="flex-1 h-1 bg-border-input rounded-full relative cursor-pointer"
         onClick={handleTrackClick}
         onMouseDown={handleMouseDown}
       >
         {/* Filled portion */}
         <div
-          className="absolute top-0 left-0 h-full bg-accent rounded-full"
+          className="absolute top-0 left-0 h-full bg-spectrum rounded-full"
           style={{ width: `${progress * 100}%` }}
         />
         {/* Handle */}
         <div
-          className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-accent-light shadow-md cursor-grab"
+          className="absolute top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-text-primary shadow-md cursor-grab"
           style={{
             left: `calc(${progress * 100}% - 5px)`,
             cursor: isDragging ? "grabbing" : "grab",

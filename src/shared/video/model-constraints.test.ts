@@ -10,6 +10,9 @@ import {
   estimatedCostUsd,
   isCostRateApproximate,
 } from './model-constraints';
+import { getVideoModel } from '@shared/presets/video-models';
+import { estimateVideoClipCost, videoModelPriceTag } from '@shared/presets/video-model-prices';
+import { modelRatePerSecond, toVideoModelInfo } from '../../video-engine/model-info';
 
 function model(overrides: Partial<VideoModelInfoIpc> = {}): VideoModelInfoIpc {
   return {
@@ -120,5 +123,60 @@ describe('cost estimate', () => {
 
   it('returns null when the catalog carries no price at all', () => {
     expect(estimatedCostUsd(model(), undefined, 5)).toBeNull();
+  });
+});
+
+// Bug P1: the Videos panel starts with "Generate audio" on, and Kling 3 bills
+// audio extra — the estimate read $0.56 for a 5 s Kling 3 Pro clip that cost
+// $0.84. The model info comes through the real catalog → IPC mapping.
+describe('cost estimate with audio (P1)', () => {
+  const info = (id: string): VideoModelInfoIpc => {
+    const entry = getVideoModel(id);
+    if (!entry) throw new Error(`no catalog entry ${id}`);
+    return toVideoModelInfo(entry);
+  };
+
+  it('prices Kling 3 Pro at the audio rate when audio is on', () => {
+    const kling = info('kling-3-pro');
+    expect(estimatedCostUsd(kling, undefined, 5, true)).toBeCloseTo(0.84);
+    expect(estimatedCostUsd(kling, undefined, 5, false)).toBeCloseTo(0.56);
+    expect(estimatedCostUsd(kling, undefined, 5)).toBeCloseTo(0.56);
+  });
+
+  it('prices Kling 3 Standard at the audio rate when audio is on', () => {
+    const kling = info('kling-3-standard');
+    expect(estimatedCostUsd(kling, undefined, 10, true)).toBeCloseTo(1.26);
+    expect(estimatedCostUsd(kling, undefined, 10, false)).toBeCloseTo(0.84);
+  });
+
+  it('leaves a model whose price does not depend on audio unchanged', () => {
+    const veo = info('veo-3.1-fast');
+    expect(estimatedCostUsd(veo, undefined, 8, true)).toBeCloseTo(1.2);
+    expect(estimatedCostUsd(veo, undefined, 8, false)).toBeCloseTo(1.2);
+    const seedance = info('seedance-2.5');
+    expect(estimatedCostUsd(seedance, '480p', 4, true)).toBeCloseTo(0.88);
+    const kling25 = info('kling-2.5-turbo-pro');
+    expect(estimatedCostUsd(kling25, undefined, 5, true)).toBeCloseTo(0.35);
+  });
+
+  it('ignores an audio rate on a model that cannot make audio', () => {
+    const m = model({ pricePerSecondUsd: 0.1, pricePerSecondWithAudioUsd: 0.2 });
+    expect(estimatedCostUsd(m, undefined, 5, true)).toBeCloseTo(0.5);
+  });
+
+  it('logs the audio rate in the usage cost (engine side)', () => {
+    const kling = toVideoModelInfo(getVideoModel('kling-3-pro')!);
+    expect(modelRatePerSecond(kling, undefined, true)).toBeCloseTo(0.168);
+    expect(modelRatePerSecond(kling, undefined, false)).toBeCloseTo(0.112);
+    const veo = toVideoModelInfo(getVideoModel('veo-3.1-fast')!);
+    expect(modelRatePerSecond(veo, undefined, true)).toBeCloseTo(0.15);
+  });
+
+  it('names the audio rate in the agent price text and the flow estimate', () => {
+    expect(videoModelPriceTag(getVideoModel('kling-3-pro')!)).toBe('$0.112/s, $0.168/s with audio');
+    expect(videoModelPriceTag(getVideoModel('veo-3.1-fast')!)).toBe('$0.15/s');
+    expect(estimateVideoClipCost('kling-3-pro', 5, '', true)).toBeCloseTo(0.84);
+    expect(estimateVideoClipCost('kling-3-pro', 5, '')).toBeCloseTo(0.56);
+    expect(estimateVideoClipCost('hailuo-02', 6, '', true)).toBeCloseTo(0.27);
   });
 });

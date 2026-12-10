@@ -5,13 +5,13 @@ import type { HomeStartTile } from '../types';
 import { goToScreen, startNewStudioProject } from '../services/home-navigation';
 import { SectionRow } from './SectionRow';
 
-const ICON = { size: 18, strokeWidth: 1.5 } as const;
+const ICON = { size: 16, strokeWidth: 1.5 } as const;
 
 /** The tiles, in order. Each is hidden with its screen's feature flag, so a
  *  build without Flows shows five. */
 export const START_TILES: HomeStartTile[] = [
   { id: 'edit', screen: 'studio', title: 'Edit a video', description: 'New Studio project — footage, cuts, captions, shots' },
-  { id: 'motion', screen: 'creator', title: 'Create a motion graphic', description: 'TSX composition from a prompt or in Agent mode' },
+  { id: 'motion', screen: 'creator', title: 'Create a motion graphic', description: 'TSX composition from a prompt or a template' },
   { id: 'agent', screen: 'agents', title: 'Run an agent', description: 'Pick an agent and start from a quick start' },
   { id: 'image', screen: 'image-studio', title: 'Generate an image', description: 'Cloud or local image models' },
   { id: 'video', screen: 'video-studio', title: 'Generate a video', description: 'Cloud video models with your own keys' },
@@ -38,7 +38,7 @@ export function StartTiles() {
     <section data-home-section="start">
       <SectionRow title="Start" />
       <div
-        className="grid gap-2"
+        className="grid gap-2.5"
         style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))' }}
       >
         {tiles.map((tile) => (
@@ -46,12 +46,13 @@ export function StartTiles() {
             key={tile.id}
             onClick={() => activate(tile)}
             data-home-start={tile.id}
-            className="flex items-start gap-2.5 text-left px-3 py-2.5 rounded-[8px] bg-app-surface hover:bg-app-hover transition-colors"
-            style={{ border: '0.5px solid var(--color-border)' }}
+            className="flex items-start gap-2.5 text-left px-[11px] py-2.5 rounded-[12px] bg-app-surface border-[0.5px] border-border hover:bg-app-raise hover:border-border-hover transition-colors"
           >
-            <span className="shrink-0 mt-px text-accent-light">{ICONS[tile.id]}</span>
+            <span className="shrink-0 w-[30px] h-[30px] rounded-[9px] flex items-center justify-center bg-app-hover text-text-secondary">
+              {ICONS[tile.id]}
+            </span>
             <span className="min-w-0">
-              <span className="block text-[12px] font-medium text-text-primary">{tile.title}</span>
+              <span className="block text-[12px] font-semibold text-text-primary">{tile.title}</span>
               <span className="block text-[10px] text-text-muted mt-0.5 leading-snug">{tile.description}</span>
             </span>
           </button>

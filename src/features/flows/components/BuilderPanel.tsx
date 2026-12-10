@@ -153,7 +153,7 @@ export function BuilderPanel({ flowId, flowName, onSession, onClose }: Props) {
   return (
     <div className="flex flex-col h-full min-h-0" data-builder-panel={sessionId ?? 'none'}>
       <div className="flex items-center gap-2 px-3 h-[32px] shrink-0" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
-        <span className="text-[11px] font-medium text-text-secondary">Ask the builder</span>
+        <span className="font-display text-[11px] font-medium text-text-primary">Ask the builder</span>
         <span className="flex-1" />
         <button onClick={onClose} className="text-[11px] text-text-muted hover:text-text-primary" data-builder-close>
           Close

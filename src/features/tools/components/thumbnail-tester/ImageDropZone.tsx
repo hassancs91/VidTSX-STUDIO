@@ -46,7 +46,9 @@ export function ImageDropZone({
 
     const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
     if (IMAGE_EXTENSIONS.includes(ext)) {
-      onDrop((file as File & { path: string }).path);
+      // X180: the path comes from the preload (Electron took `File.path` away in version 32).
+      const filePath = window.api.pathForDroppedFile(file);
+      if (filePath) onDrop(filePath);
     }
   };
 

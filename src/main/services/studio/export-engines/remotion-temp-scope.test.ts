@@ -24,7 +24,7 @@ describe('withRemotionTempDir', () => {
   it("puts Remotion's per-render assets folder inside the job's dir, through awaits", async () => {
     const assetDir = await withRemotionTempDir(jobDir, async () => {
       await new Promise((r) => setTimeout(r, 5));
-      return Promise.resolve().then(() => RenderInternals.makeDownloadMap().assetDir);
+      return Promise.resolve().then(() => RenderInternals.makeDownloadMap(48000).assetDir);
     });
     expect(path.dirname(assetDir)).toBe(jobDir);
     expect(path.basename(assetDir)).toMatch(new RegExp(`^remotion-v${VERSION.replace(/\./g, '\\.')}-assets[a-z0-9]{10}$`));

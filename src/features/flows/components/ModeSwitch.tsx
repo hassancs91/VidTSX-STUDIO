@@ -15,7 +15,7 @@ export function ModeSwitch({ value, onChange, disabled }: Props) {
   ];
   return (
     <div
-      className="inline-flex items-center rounded-[6px] bg-app-base p-[2px] shrink-0"
+      className="inline-flex items-center rounded-[8px] bg-app-base p-[2px] shrink-0"
       style={{ border: '0.5px solid var(--color-border-input)' }}
       role="radiogroup"
       data-mode-switch={value}
@@ -31,8 +31,8 @@ export function ModeSwitch({ value, onChange, disabled }: Props) {
             title={title}
             disabled={disabled}
             onClick={() => onChange(v)}
-            className={`flex items-center gap-1 h-[20px] px-2 rounded-[4px] text-[11px] transition-colors disabled:opacity-40 ${
-              active ? 'bg-app-active text-accent-light' : 'text-text-muted hover:text-text-secondary'
+            className={`flex items-center gap-1 h-[20px] px-2 rounded-[6px] text-[11px] transition-colors disabled:opacity-40 focus-visible:-outline-offset-2 ${
+              active ? 'bg-app-active text-text-primary font-semibold' : 'text-text-muted hover:text-text-secondary'
             }`}
             data-mode-option={v}
           >

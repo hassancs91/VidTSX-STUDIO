@@ -73,8 +73,8 @@ export function PauseCard({ pending, node, artifacts, assetUrls, busy, revises, 
       </div>
       {/* Stacked for the 340 px column: the line, the note, the button. */}
       <div
-        className="flex flex-col gap-1.5 w-full shrink-0 rounded-[8px] bg-app-surface px-3 py-2"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="flex flex-col gap-1.5 w-full shrink-0 rounded-[12px] bg-app-surface px-3 py-2"
+        style={{ border: '0.5px solid var(--color-border-hover)' }}
         data-pause-retry
       >
         <span className="text-[10px] text-text-dim leading-snug">
@@ -85,15 +85,14 @@ export function PauseCard({ pending, node, artifacts, assetUrls, busy, revises, 
           onChange={(e) => setNote(e.target.value)}
           disabled={busy}
           placeholder={revises ? 'What to change (the builder edits this version)' : 'What to change (appended to the prompt)'}
-          className="w-full h-[24px] rounded-[6px] bg-app-base px-2 text-[11px] text-text-secondary outline-none focus:border-accent"
-          style={{ border: '0.5px solid var(--color-border-input)' }}
+          className="w-full h-[24px] rounded-[8px] bg-app-deep px-2 text-[11px] text-text-primary placeholder:text-text-dim outline-none border-[0.5px] border-border-input focus:border-accent"
           data-pause-note
         />
         <button
           type="button"
           onClick={() => onReply(rejectReply(requestId, note))}
           disabled={busy}
-          className="self-end flex items-center gap-1 shrink-0 rounded-[6px] px-2 py-1 text-[11px] text-text-secondary hover:bg-app-hover disabled:opacity-40"
+          className="self-end flex items-center gap-1 shrink-0 rounded-[8px] px-2 py-1 text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary disabled:opacity-40"
           style={{ border: '0.5px solid var(--color-border-hover)' }}
           data-pause-reject
         >

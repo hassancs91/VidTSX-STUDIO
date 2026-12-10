@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import type { ExtractedProp, PropValue } from '../types';
 
 export interface PropFieldProps {
@@ -60,7 +61,7 @@ export function PropField({ prop, value, onChange }: PropFieldProps) {
           aria-label={prop.name}
         >
           <span
-            className="absolute top-[2px] w-[14px] h-[14px] rounded-full bg-white transition-all"
+            className={`absolute top-[2px] w-[14px] h-[14px] rounded-full transition-all ${on ? 'bg-on-accent' : 'bg-text-muted'}`}
             style={{ left: on ? 16 : 2 }}
           />
         </button>
@@ -69,10 +70,11 @@ export function PropField({ prop, value, onChange }: PropFieldProps) {
     }
     case 'select':
       control = (
-        <select
+        <NativeSelect
           value={typeof current === 'string' ? current : ''}
           onChange={(e) => onChange(e.target.value)}
-          className={`${inputClass} cursor-pointer`}
+          className="text-[11px]"
+          wrapperClassName="w-full"
           style={inputStyle}
           {...focusHandlers()}
         >
@@ -81,7 +83,7 @@ export function PropField({ prop, value, onChange }: PropFieldProps) {
               {opt}
             </option>
           ))}
-        </select>
+        </NativeSelect>
       );
       break;
     case 'color': {

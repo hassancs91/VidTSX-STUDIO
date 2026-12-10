@@ -62,18 +62,18 @@ export function TranscriptViewer({ result, onExport, onCopy }: TranscriptViewerP
     <div className="flex flex-col h-full">
       {/* Header with stats */}
       <div
-        className="px-4 py-3 bg-app-surface"
+        className="px-4 py-3 bg-app-base"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
         <div className="flex items-center gap-4 text-[11px] text-text-muted">
           <span>
-            Language: <span className="text-text-secondary">{result.language}</span>
+            Language: <span className="font-mono text-text-primary">{result.language}</span>
           </span>
           <span>
-            Duration: <span className="text-text-secondary">{formatDuration(result.duration)}</span>
+            Duration: <span className="font-mono text-text-primary">{formatDuration(result.duration)}</span>
           </span>
           <span>
-            Segments: <span className="text-text-secondary">{result.segments.length}</span>
+            Segments: <span className="font-mono text-text-primary">{result.segments.length}</span>
           </span>
         </div>
       </div>
@@ -85,7 +85,7 @@ export function TranscriptViewer({ result, onExport, onCopy }: TranscriptViewerP
             <div
               key={segment.id ?? index}
               className="flex gap-3 py-2 last:border-b-0 hover:bg-app-hover transition-colors rounded px-2 -mx-2"
-              style={{ borderBottom: '0.5px solid rgba(42, 42, 46, 0.5)' }}
+              style={{ borderBottom: '0.5px solid var(--color-border)' }}
             >
               <span className="text-[10px] text-text-dim font-mono w-[60px] shrink-0 pt-0.5">
                 {formatTime(segment.start)}
@@ -109,7 +109,7 @@ export function TranscriptViewer({ result, onExport, onCopy }: TranscriptViewerP
         <Button variant="secondary" onClick={handleCopy}>
           {copyFeedback || 'Copy text'}
         </Button>
-        <div className="w-px h-4 bg-border mx-1" style={{ backgroundColor: 'var(--color-border)' }} />
+        <div className="w-px h-4 mx-1 bg-border-input" />
         <Button variant="secondary" onClick={() => handleExport('srt')}>
           {savedFormat === 'srt' ? 'Saved!' : 'Save SRT'}
         </Button>

@@ -50,15 +50,15 @@ export function InteractionShell({
 }: Props) {
   return (
     <div
-      className={`flex flex-col w-full ${wide ? 'max-w-[720px]' : 'max-w-[440px]'} max-h-full rounded-[8px] bg-app-surface`}
-      style={{ border: '0.5px solid var(--color-accent)' }}
+      className={`flex flex-col w-full ${wide ? 'max-w-[720px]' : 'max-w-[440px]'} max-h-full rounded-[12px] bg-app-surface`}
+      style={{ border: '0.5px solid var(--color-border-hover)' }}
       data-interaction-card={kind}
     >
       <div className="shrink-0 px-3.5 pt-3 pb-2">
         <div className="flex items-start gap-2">
-          <HelpCircle size={14} strokeWidth={1.75} className="shrink-0 mt-[1px] text-accent-light" />
+          <HelpCircle size={14} strokeWidth={1.75} className="shrink-0 mt-[1px] text-text-muted" />
           <div className="min-w-0">
-            <div className="text-[12px] font-medium text-text-primary leading-snug">{title}</div>
+            <div className="text-[12px] font-semibold text-text-primary leading-snug">{title}</div>
             {hint ? (
               <div className="text-[10px] text-text-dim leading-snug mt-0.5">{hint}</div>
             ) : null}
@@ -82,7 +82,7 @@ export function InteractionShell({
           <button
             onClick={onCancel}
             disabled={busy}
-            className="rounded-[6px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover disabled:opacity-40"
+            className="rounded-[8px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary disabled:opacity-40"
             style={{ border: '0.5px solid var(--color-border-hover)' }}
           >
             {cancelLabel}
@@ -90,7 +90,7 @@ export function InteractionShell({
           <button
             onClick={onSend}
             disabled={!canSend || busy}
-            className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white hover:opacity-90 disabled:opacity-40"
+            className="rounded-[8px] bg-app-hover px-2.5 py-1 text-[11px] font-semibold text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active disabled:opacity-40"
           >
             {sendLabel}
           </button>

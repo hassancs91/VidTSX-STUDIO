@@ -2,6 +2,7 @@ import { dialog, IpcMainInvokeEvent } from 'electron';
 import fs from 'fs/promises';
 import path from 'path';
 import { getProjectsDir } from '../utils/paths';
+import { showSaveDialogForSender } from '../utils/save-dialog';
 import { ensureLibraryRoot } from '../services/library/library-paths';
 import type {
   FileListRequest,
@@ -243,11 +244,13 @@ export async function handleDialogOpen(
 }
 
 export async function handleDialogSave(
-  _event: IpcMainInvokeEvent,
+  event: IpcMainInvokeEvent,
   data: DialogSaveRequest
 ): Promise<DialogSaveResponse> {
   try {
-    const result = await dialog.showSaveDialog({
+    // Owned by the asking window (RTX-1): an unowned Save As opened behind the
+    // app, and every further Save click stacked another one.
+    const result = await showSaveDialogForSender(event.sender, {
       defaultPath: data.defaultPath ?? data.defaultName,
       filters: data.filters ?? [{ name: 'All Files', extensions: ['*'] }],
     });

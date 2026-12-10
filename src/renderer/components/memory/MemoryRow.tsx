@@ -42,7 +42,7 @@ export function MemoryRow({
 }) {
   return (
     <div
-      className="flex items-start gap-2 p-2 rounded-[6px] bg-app-base"
+      className="flex items-start gap-2 p-2 rounded-[8px] bg-app-base"
       style={{ border: '0.5px solid var(--color-border)' }}
       data-memory-row={memory.id}
     >
@@ -85,9 +85,9 @@ export function ToggleButton({
           ? 'On — the assistant follows this. Click to turn off without deleting.'
           : 'Off — kept, but the assistant ignores it. Click to turn back on.'
       }
-      className={`px-2 py-0.5 rounded-full text-[9px] font-medium uppercase tracking-wide transition-colors ${
+      className={`px-2 py-0.5 rounded-full text-[9px] font-medium uppercase tracking-wide transition-colors focus-visible:-outline-offset-2 ${
         memory.active
-          ? 'bg-accent-blue/15 text-accent-blue hover:bg-accent-blue/25'
+          ? 'bg-accent/12 text-accent hover:bg-accent/20'
           : 'bg-app-hover text-text-muted hover:text-text-secondary'
       }`}
     >
@@ -109,7 +109,7 @@ export function RowAction({
     <button
       type="button"
       onClick={onClick}
-      className={`px-1.5 py-0.5 rounded text-[10px] hover:bg-app-hover ${
+      className={`px-1.5 py-0.5 rounded text-[10px] hover:bg-app-hover focus-visible:-outline-offset-2 ${
         danger ? 'text-accent-red' : 'text-text-muted hover:text-text-secondary'
       }`}
     >

@@ -1,4 +1,5 @@
 import type { AudioModelDefinition } from './types';
+import { LICENCES } from '../shared/model-library/licences';
 
 // All audio models download directly from public GitHub releases (absolute URLs
 // in each entry's downloadPath) — no owner infrastructure.
@@ -8,6 +9,8 @@ const GH_TTS = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-mode
 /**
  * Hardcoded catalog of available audio models.
  * New models are added via app updates.
+ * Every archive is a re-pack by sherpa-onnx: 'licence' is the licence of the model's origin, and
+ * 'companionLicences' names what else the download brings (espeak-ng's data, the voice a voice is built on).
  */
 export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
   // ═══════════════════════════════════════════════════════════════════
@@ -16,6 +19,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-whisper-tiny',
+    licence: LICENCES.mit,
     name: 'Whisper Tiny',
     type: 'stt',
     sttMode: 'offline',
@@ -38,6 +42,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-whisper-tiny-en',
+    licence: LICENCES.mit,
     name: 'Whisper Tiny (EN only)',
     type: 'stt',
     sttMode: 'offline',
@@ -60,6 +65,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-whisper-base',
+    licence: LICENCES.mit,
     name: 'Whisper Base',
     type: 'stt',
     sttMode: 'offline',
@@ -82,6 +88,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-whisper-base-en',
+    licence: LICENCES.mit,
     name: 'Whisper Base (EN only)',
     type: 'stt',
     sttMode: 'offline',
@@ -104,6 +111,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-whisper-small',
+    licence: LICENCES.mit,
     name: 'Whisper Small',
     type: 'stt',
     sttMode: 'offline',
@@ -126,6 +134,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-whisper-small-en',
+    licence: LICENCES.mit,
     name: 'Whisper Small (EN only)',
     type: 'stt',
     sttMode: 'offline',
@@ -148,6 +157,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-whisper-medium',
+    licence: LICENCES.mit,
     name: 'Whisper Medium',
     type: 'stt',
     sttMode: 'offline',
@@ -170,6 +180,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-whisper-medium-en',
+    licence: LICENCES.mit,
     name: 'Whisper Medium (EN only)',
     type: 'stt',
     sttMode: 'offline',
@@ -192,6 +203,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-whisper-large-v3',
+    licence: LICENCES.mit,
     name: 'Whisper Large V3',
     type: 'stt',
     sttMode: 'offline',
@@ -214,6 +226,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-distil-whisper-small-en',
+    licence: LICENCES.mit,
     name: 'Distil Whisper Small (EN)',
     type: 'stt',
     sttMode: 'offline',
@@ -236,6 +249,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-distil-whisper-medium-en',
+    licence: LICENCES.mit,
     name: 'Distil Whisper Medium (EN)',
     type: 'stt',
     sttMode: 'offline',
@@ -258,6 +272,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-distil-whisper-large-v3',
+    licence: LICENCES.mit,
     name: 'Distil Whisper Large V3',
     type: 'stt',
     sttMode: 'offline',
@@ -284,6 +299,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-sensevoice-zh-en-ja-ko',
+    licence: LICENCES.funasrModel,
     name: 'SenseVoice (ZH/EN/JA/KO)',
     type: 'stt',
     sttMode: 'offline',
@@ -310,6 +326,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-zipformer-streaming-en',
+    licence: LICENCES.apache2,
     name: 'Zipformer Streaming (EN)',
     type: 'stt',
     sttMode: 'online',
@@ -333,6 +350,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-zipformer-streaming-zh-en',
+    licence: LICENCES.apache2,
     name: 'Zipformer Streaming (ZH+EN)',
     type: 'stt',
     sttMode: 'online',
@@ -356,6 +374,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-stt-paraformer-streaming-zh-en',
+    licence: LICENCES.apache2,
     name: 'Paraformer Streaming (ZH+EN+Cantonese)',
     type: 'stt',
     sttMode: 'online',
@@ -382,6 +401,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-vits-ljs-en',
+    licence: LICENCES.mit,
     name: 'VITS LJSpeech (EN)',
     type: 'tts',
     language: 'en',
@@ -405,6 +425,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-vits-vctk-en',
+    licence: LICENCES.mit,
     name: 'VITS VCTK Multi-Speaker (EN)',
     type: 'tts',
     language: 'en',
@@ -428,6 +449,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-vits-zh-aishell3',
+    licence: LICENCES.apache2,
     name: 'VITS AISHELL3 (ZH)',
     type: 'tts',
     language: 'zh',
@@ -451,6 +473,7 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-vits-melo-zh-en',
+    licence: LICENCES.mit,
     name: 'MeloTTS (ZH+EN)',
     type: 'tts',
     language: 'zh,en',
@@ -478,6 +501,8 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-piper-en-glados',
+    licence: LICENCES.gladosFanVoice,
+    companionLicences: [LICENCES.gpl3EspeakNg],
     name: 'Piper GLaDOS (EN)',
     type: 'tts',
     language: 'en',
@@ -501,6 +526,8 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-piper-en-amy-medium',
+    licence: LICENCES.ccBySa4,
+    companionLicences: [LICENCES.gpl3EspeakNg],
     name: 'Piper Amy (EN)',
     type: 'tts',
     language: 'en',
@@ -524,6 +551,8 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-piper-en-lessac-medium',
+    licence: LICENCES.lessacBlizzard2013,
+    companionLicences: [LICENCES.gpl3EspeakNg],
     name: 'Piper Lessac (EN)',
     type: 'tts',
     language: 'en',
@@ -547,6 +576,8 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-piper-en-libritts-medium',
+    licence: LICENCES.ccBy4,
+    companionLicences: [LICENCES.gpl3EspeakNg, LICENCES.lessacBlizzard2013],
     name: 'Piper LibriTTS 904-voice (EN)',
     type: 'tts',
     language: 'en',
@@ -574,6 +605,8 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-kokoro-en-v0-19',
+    licence: LICENCES.apache2,
+    companionLicences: [LICENCES.gpl3EspeakNg],
     name: 'Kokoro v0.19 (EN)',
     type: 'tts',
     language: 'en',
@@ -597,6 +630,8 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-kokoro-multi-v1-0',
+    licence: LICENCES.apache2,
+    companionLicences: [LICENCES.gpl3EspeakNg],
     name: 'Kokoro Multi-Lang v1.0 (ZH+EN)',
     type: 'tts',
     language: 'zh,en',
@@ -620,6 +655,8 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-kokoro-multi-v1-1',
+    licence: LICENCES.apache2,
+    companionLicences: [LICENCES.gpl3EspeakNg],
     name: 'Kokoro Multi-Lang v1.1 (ZH+EN)',
     type: 'tts',
     language: 'zh,en',
@@ -647,6 +684,8 @@ export const AUDIO_MODEL_CATALOG: AudioModelDefinition[] = [
 
   {
     id: 'sherpa-tts-kitten-nano-en',
+    licence: LICENCES.apache2,
+    companionLicences: [LICENCES.gpl3EspeakNg],
     name: 'KittenTTS Nano (EN)',
     type: 'tts',
     language: 'en',

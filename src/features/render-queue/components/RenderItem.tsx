@@ -1,11 +1,20 @@
 import { useState } from 'react';
 import { Button } from '@shared/components';
-import type { RenderQueueJob } from '@shared/ipc/types';
+import type { RenderJobPriority, RenderQueueJob } from '@shared/ipc/types';
 import { RenderProgress } from './RenderProgress';
+import { QueueOrderControls } from './QueueOrderControls';
+import { StartNowButton } from './StartNowButton';
+import { PauseRenderButton } from './PauseRenderButton';
+import { commandFolderLabel, formatLabelOf, laneLabel, sourceLabel, waitReasonLabel } from '../services/job-labels';
+import { CommandLogButton } from './CommandLogButton';
+import { CommandJobDetails } from './CommandJobDetails';
+import { CommandApprovalButtons } from './CommandApprovalButtons';
 import { RenderItemDetails } from './RenderItemDetails';
 import { SyncCheckPanel } from './SyncCheckPanel';
-import { getFormatLabel, formatResolution, formatFileSize } from '../services/queue-manager';
+import { formatResolution, formatFileSize } from '../services/queue-manager';
 import { isSyncCheckableJob } from '../services/sync-check';
+import { isRetryable } from '../services/queue-retry';
+import { clampPercent } from '@shared/render-percent';
 import { useJobProgress } from '../contexts/RenderQueueContext';
 import { useExportSyncCheck } from '../hooks/useExportSyncCheck';
 
@@ -15,6 +24,8 @@ interface RenderItemProps {
   onRetry: (id: string) => void;
   onOpenFile: (path: string) => void;
   onOpenFolder: (path: string) => void;
+  onMove: (id: string, direction: 'up' | 'down') => void;
+  onPriority: (id: string, priority: RenderJobPriority) => void;
 }
 
 const PlayIcon = () => (
@@ -67,13 +78,13 @@ const InfoIcon = () => (
 
 const statusColors: Record<string, string> = {
   rendering: 'var(--color-accent)',
-  queued: 'var(--color-text-dim)',
+  queued: 'var(--color-text-muted)',
   done: 'var(--color-accent-green)',
   error: 'var(--color-accent-red)',
-  cancelled: 'var(--color-text-dim)',
+  cancelled: 'var(--color-text-muted)',
 };
 
-export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }: RenderItemProps) {
+export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, onMove, onPriority }: RenderItemProps) {
   const [showError, setShowError] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const liveProgress = useJobProgress(job.status === 'rendering' ? job.id : undefined);
@@ -87,6 +98,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
   const getStatusText = () => {
     switch (job.status) {
       case 'rendering': {
+        if (job.runPaused) return `Paused at ${clampPercent(progress)}%`;
         const phase = liveProgress?.phase;
         if (phase && phase !== 'rendering') {
           const label =
@@ -95,9 +107,9 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
             phase === 'bundling' ? 'Bundling' :
             phase === 'finishing' ? 'Finishing' :
             phase === 'verifying' ? 'Verifying' : 'Working';
-          return `${label}… ${Math.round(progress)}%`;
+          return `${label}… ${clampPercent(progress)}%`;
         }
-        return `${Math.round(progress)}%`;
+        return `${clampPercent(progress)}%`;
       }
       case 'queued':
         return 'Queued';
@@ -112,19 +124,21 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
     }
   };
 
-  const formatLabel = getFormatLabel(job.codec);
+  const formatLabel = formatLabelOf(job);
   const scale = job.scale ?? 1;
-  const resolutionLabel = formatResolution(
-    Math.round(job.width * scale),
-    Math.round(job.height * scale)
-  );
+  // A command job has no size of its own: its row names its folder (T36).
+  const resolutionLabel = job.kind === 'command' ? commandFolderLabel(job) : formatResolution(Math.round(job.width * scale), Math.round(job.height * scale));
 
   return (
     <div
-      className="flex flex-col border-b"
+      className="flex flex-col shrink-0 rounded-[12px] border bg-app-surface"
       style={{ borderColor: 'var(--color-border)' }}
+      data-render-job={job.id}
+      data-render-status={job.status}
+      data-render-paused={job.runPaused ? 'true' : undefined}
     >
-      <div className="flex items-center gap-3 px-3 py-2.5">
+      {/* Below lg: two lines, notice/bar/status/actions under the name (T110) */}
+      <div className="flex flex-wrap lg:flex-nowrap items-center gap-x-3 gap-y-1.5 px-3 py-2.5">
         {/* Expand toggle */}
         <button
           onClick={() => setExpanded((v) => !v)}
@@ -137,20 +151,24 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
 
         {/* Status icon */}
         <div
-          className="w-8 h-8 rounded flex items-center justify-center shrink-0"
+          className="w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0"
           style={{ backgroundColor: statusColors[job.status] }}
         >
-          <span className="text-white">
+          <span className={job.status === 'queued' || job.status === 'cancelled' ? 'text-text-primary' : 'text-on-accent'}>
             <PlayIcon />
           </span>
         </div>
 
         {/* Info */}
         <div className="flex-1 min-w-0">
-          <div className="text-[12px] text-text-primary truncate">
+          <div className="text-[12px] font-semibold text-text-primary truncate">
             {job.fileName}
           </div>
-          <div className="flex items-center gap-2 text-[10px] text-text-dim">
+          <div className="flex flex-wrap items-center gap-x-2 font-mono text-[10px] text-text-muted [&>span]:whitespace-nowrap">
+            <span data-render-source>{sourceLabel(job)}</span>
+            <span className="text-text-ghost">/</span>
+            <span data-render-lane title="Light jobs (stills) run beside the renders, with their own limit">{laneLabel(job)}</span>
+            <span className="text-text-ghost">/</span>
             <span>{formatLabel}</span>
             <span className="text-text-ghost">/</span>
             <span>{resolutionLabel}</span>
@@ -169,15 +187,23 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
               </>
             )}
           </div>
+          {job.status === 'queued' && waitReasonLabel(job.waitReason, job.waitDrive) && (
+            <div className="text-[10px] text-text-secondary break-words" data-render-wait={job.waitReason}>
+              {waitReasonLabel(job.waitReason, job.waitDrive)}
+            </div>
+          )}
         </div>
 
+        {job.status === 'queued' && <QueueOrderControls job={job} onMove={onMove} onPriority={onPriority} />}
+
+        <div className="flex items-center justify-end gap-3 basis-full min-w-0 lg:contents">
         {/* Engine notice — the full text on hover and in the details panel */}
         {note && (
           <span
             title={note}
             data-render-note
             className="flex items-center gap-1 min-w-0 max-w-[240px] px-2 py-[2px] rounded-full text-[10px] cursor-default"
-            style={{ backgroundColor: 'rgba(127, 119, 221, 0.16)', color: 'var(--color-accent-light)' }}
+            style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent) 16%, transparent)', color: 'var(--color-accent-light)' }}
           >
             <InfoIcon />
             <span className="truncate">{note}</span>
@@ -195,9 +221,12 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
           {getStatusText()}
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-1.5 ml-2">
-          {(job.status === 'rendering' || job.status === 'queued') && (
+        {/* Actions — one fixed column (its widest state is three buttons, 194 px),
+            so the bar and the status sit at the same x in every row state */}
+        <div className="flex items-center justify-end gap-1.5 ml-2 min-w-[200px] shrink-0">
+          {job.status === 'queued' && (job.waitReason === 'approval' ? <CommandApprovalButtons job={job} /> : <StartNowButton job={job} />)}
+          <PauseRenderButton job={job} />
+          {(job.status === 'rendering' || (job.status === 'queued' && job.waitReason !== 'approval')) && (
             <Button variant="secondary" onClick={() => onCancel(job.id)}>
               Cancel
             </Button>
@@ -223,19 +252,23 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
               )}
             </>
           )}
+          <CommandLogButton job={job} />
+          {isRetryable(job) && (
+            <Button variant="secondary" onClick={() => onRetry(job.id)}>
+              Retry
+            </Button>
+          )}
           {job.status === 'error' && (
             <>
-              <Button variant="secondary" onClick={() => onRetry(job.id)}>
-                Retry
-              </Button>
               <button
                 onClick={() => setShowError(!showError)}
-                className="text-[11px] text-text-muted hover:text-text-secondary transition-colors"
+                className="rounded-[8px] border-[0.5px] border-border-hover px-[10px] py-[4px] text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors"
               >
                 {showError ? 'Hide' : 'Details'}
               </button>
             </>
           )}
+        </div>
         </div>
       </div>
 
@@ -246,8 +279,8 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
           style={{ marginLeft: 76 }}
         >
           <div
-            className="text-[10px] text-accent-red font-mono p-2 rounded"
-            style={{ backgroundColor: 'rgba(240, 149, 149, 0.1)' }}
+            className="text-[10px] text-accent-red font-mono whitespace-pre-line p-2 rounded-[8px] border border-accent-red/25"
+            style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-red) 7%, transparent)' }}
           >
             {job.error}
           </div>
@@ -262,8 +295,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder }:
         onOpenReport={onOpenFile}
       />
 
-      {/* Expanded details panel */}
-      {expanded && <RenderItemDetails job={job} />}
+      {expanded && (job.kind === 'command' ? <CommandJobDetails job={job} /> : <RenderItemDetails job={job} />)}
     </div>
   );
 }

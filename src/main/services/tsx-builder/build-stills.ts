@@ -44,7 +44,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { nativeImage } from 'electron';
-import { makeCancelSignal, renderStill, selectComposition } from '@remotion/renderer';
+import { makeCancelSignal, selectComposition } from '@remotion/renderer';
 import type { VideoConfig } from 'remotion';
 import { bundleComposition } from '../remotion-bundler';
 import { getRemotionBinariesDir } from '../../utils/paths';
@@ -54,7 +54,7 @@ import type { Bitmap } from './loop-seam';
 import { assetsProp, type AssetKeyMap } from './build-assets';
 import { assetRootUrl } from '../asset-roots';
 import { BACKDROP_PROP } from './look-backdrop';
-import { frameTextFor, readFrameTextLog, withFrameTextProbe, type FrameText, type FrameTextGroup } from './frame-text';
+import { frameTextFor, withFrameTextProbe, type FrameText } from './frame-text';
 
 /** A build's files: its assets folder and the lookup keys its code uses. */
 export interface BuildAssetSource {
@@ -198,64 +198,8 @@ export async function prepareBuildRender(
 export const framePath = (outDir: string, label: string, frame: number, ext: 'png' | 'jpg') =>
   path.join(outDir, `${label}-f${String(frame).padStart(3, '0')}.${ext}`);
 
-/** A rendered frame; `text` = what its page's frame-text probe last logged (asked with `frameText`). */
-export interface PreparedFrame {
-  frame: number;
-  path: string;
-  text?: FrameTextGroup[] | null;
-}
-
-/**
- * Render `frames` (clamped, in order) of a prepared build to `<outDir>/<label>-fNNN.<ext>`,
- * full size unless `scale`. Each frame is its own renderStill: a fresh page that renders only it.
- * `reverse` renders the last frame first (the purity check's "alone" pass).
- */
-export async function renderPreparedFrames(
-  prepared: PreparedBuild,
-  outDir: string,
-  frames: number[],
-  options: { label: string; imageFormat?: 'jpeg' | 'png'; scale?: number; reverse?: boolean; frameText?: boolean; signal?: AbortSignal },
-): Promise<PreparedFrame[]> {
-  const { signal } = options;
-  const imageFormat = options.imageFormat ?? 'jpeg';
-  const binariesDirectory = getRemotionBinariesDir() ?? undefined;
-  const { cancel, cancelSignal } = makeCancelSignal();
-  signal?.addEventListener('abort', cancel, { once: true });
-  const out: PreparedFrame[] = [];
-  const ordered = clampFrames(frames, prepared.composition.durationInFrames);
-  if (options.reverse) ordered.reverse();
-  try {
-    for (const frame of ordered) {
-      signal?.throwIfAborted();
-      const output = framePath(outDir, options.label, frame, imageFormat === 'png' ? 'png' : 'jpg');
-      // The page's last report wins: it logs after every DOM change and closes after its screenshot.
-      const seen: { groups: FrameTextGroup[] | null } = { groups: null };
-      const onBrowserLog = (log: { text: string }) => {
-        const groups = readFrameTextLog(log.text);
-        if (groups) seen.groups = groups;
-      };
-      await renderStill({
-        composition: prepared.composition,
-        serveUrl: prepared.serveUrl,
-        output,
-        frame,
-        imageFormat,
-        ...(imageFormat === 'jpeg' ? { jpegQuality: 90 } : {}),
-        ...(options.scale ? { scale: options.scale } : {}),
-        inputProps: prepared.inputProps,
-        chromiumOptions: { disableWebSecurity: true, gl: prepared.gl },
-        timeoutInMilliseconds: STILL_TIMEOUT_MS,
-        binariesDirectory,
-        cancelSignal,
-        ...(options.frameText ? { onBrowserLog } : {}),
-      });
-      out.push({ frame, path: output, ...(options.frameText ? { text: seen.groups } : {}) });
-    }
-  } finally {
-    signal?.removeEventListener('abort', cancel);
-  }
-  return out;
-}
+export { renderPreparedFrames, type PreparedFrame } from './render-prepared-frames';
+import { renderPreparedFrames } from './render-prepared-frames';
 
 /**
  * Render `frames` of the single-file artifact `code` for the model. Each file

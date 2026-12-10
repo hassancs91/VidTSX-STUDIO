@@ -74,3 +74,7 @@ my_notes.md
 
 # A/B test reports rendered from the raw footage (frames of it are embedded): local only
 /*-report.html
+
+# Playwright smoke test output (npm run check:smoke)
+test-results/
+playwright-report/

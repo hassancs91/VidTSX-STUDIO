@@ -95,7 +95,7 @@ export function ProxyGpuEncoderRow() {
     : 'Downloaded, but no supported GPU encoder works on this machine (NVIDIA, Intel Quick Sync or AMD needed).';
 
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border" data-proxy-gpu-row>
+    <div className="bg-app-base rounded-[10px] p-3 border border-border" data-proxy-gpu-row>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] text-text-muted mb-1">Faster proxy generation (GPU encoder)</div>
@@ -111,12 +111,12 @@ export function ProxyGpuEncoderRow() {
             </div>
           )}
           {status?.fallback && (
-            <div className="text-[10px] text-amber-400 mt-1 italic" data-proxy-gpu-fallback>
+            <div className="text-[10px] text-accent-amber mt-1 italic" data-proxy-gpu-fallback>
               {status.fallback.encoder.toUpperCase()} failed this session — proxies are using the CPU encoder
               until the app restarts or the setting is toggled. ({status.fallback.reason.slice(0, 120)})
             </div>
           )}
-          {error && <div className="text-[10px] text-red-400 mt-1">{error}</div>}
+          {error && <div className="text-[10px] text-accent-red mt-1">{error}</div>}
         </div>
         {!installed ? (
           <Button variant="secondary" onClick={() => void download()} disabled={downloading || !status} data-proxy-gpu-download>
@@ -126,6 +126,7 @@ export function ProxyGpuEncoderRow() {
           <input
             type="checkbox"
             className="w-4 h-4 accent-accent cursor-pointer shrink-0 disabled:cursor-not-allowed"
+            aria-label="Faster proxy generation (GPU encoder)"
             checked={status?.enabled === true}
             onChange={(e) => void toggle(e.target.checked)}
             disabled={!detected}

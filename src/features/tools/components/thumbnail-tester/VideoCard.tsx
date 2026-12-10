@@ -135,7 +135,7 @@ function GridCard({
     <div
       className="flex flex-col group"
       style={isHighlighted ? {
-        outline: '2px solid #7F77DD',
+        outline: '2px solid var(--color-accent)',
         outlineOffset: 6,
         borderRadius: 12,
       } : undefined}
@@ -197,7 +197,7 @@ function SearchCard({
     <div
       className="flex gap-4 group"
       style={isHighlighted ? {
-        outline: '2px solid #7F77DD',
+        outline: '2px solid var(--color-accent)',
         outlineOffset: 6,
         borderRadius: 12,
       } : undefined}
@@ -272,7 +272,7 @@ function SidebarCard({
     <div
       className="flex gap-[8px] group"
       style={isHighlighted ? {
-        outline: '2px solid #7F77DD',
+        outline: '2px solid var(--color-accent)',
         outlineOffset: 3,
         borderRadius: 8,
       } : undefined}

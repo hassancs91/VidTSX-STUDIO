@@ -99,6 +99,8 @@ export interface VideoModelInfo {
   pricePerSecondUsd?: number;
   /** Per-resolution rates, where the provider publishes them. */
   pricePerSecondByResolutionUsd?: Partial<Record<VideoResolution, number>>;
+  /** The rate with audio on, where audio is billed extra (Kling 3). */
+  pricePerSecondWithAudioUsd?: number;
 }
 
 /** Provider-reported spend, when the API returns one (BytePlus tokens). */
@@ -111,6 +113,8 @@ export interface VideoJobProgress {
   step: number;
   totalSteps: number;
   percent: number;
+  /** What the run is doing beyond the step count (decoding, an out-of-memory retry and its rung — V1). */
+  note?: string;
 }
 
 export type VideoPollResult =

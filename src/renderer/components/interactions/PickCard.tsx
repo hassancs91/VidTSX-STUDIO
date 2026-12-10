@@ -78,11 +78,12 @@ export function PickCard({
               disabled={busy}
               data-interaction-option={candidate.id}
               aria-pressed={selected}
-              className={`relative w-full text-left rounded-[6px] p-2 transition-colors disabled:opacity-50 ${
+              // The chosen option is a lighter block (no cyan edge); its mark stays cyan.
+              className={`relative w-full text-left rounded-[8px] p-2 transition-colors disabled:opacity-50 focus-visible:-outline-offset-2 ${
                 selected ? 'bg-app-active' : 'bg-app-base hover:bg-app-hover'
               }`}
               style={{
-                border: `0.5px solid ${selected ? 'var(--color-accent)' : 'var(--color-border)'}`,
+                border: `0.5px solid ${selected ? 'var(--color-border-hover)' : 'var(--color-border)'}`,
               }}
             >
               {preview?.imageUrl ? (
@@ -102,11 +103,11 @@ export function PickCard({
                     background: selected ? 'var(--color-accent)' : 'transparent',
                   }}
                 >
-                  {selected ? <Check size={9} strokeWidth={2.5} className="text-white" /> : null}
+                  {selected ? <Check size={9} strokeWidth={2.5} className="text-on-accent" /> : null}
                 </span>
                 <span className="min-w-0">
                   <span
-                    className={`block text-[11px] leading-snug ${selected ? 'text-accent-light' : 'text-text-secondary'}`}
+                    className={`block text-[11px] leading-snug ${selected ? 'font-semibold text-text-primary' : 'text-text-secondary'}`}
                   >
                     {candidate.label}
                   </span>

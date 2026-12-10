@@ -48,9 +48,9 @@ export function AssetToolbar({
         type="button"
         onClick={onImport}
         className="
-          flex items-center gap-1.5 px-3 py-1.5 rounded
-          bg-accent text-white text-[12px] font-medium
-          hover:opacity-90 transition-opacity
+          flex items-center gap-1.5 px-3 py-1.5 rounded-[8px]
+          bg-spectrum text-on-accent text-[12px] font-bold
+          hover:brightness-110 transition-[filter]
         "
       >
         <ImportIcon /> Import
@@ -69,7 +69,7 @@ export function AssetToolbar({
             }}
             onBlur={submitFolder}
             placeholder="Folder name"
-            className="h-[28px] px-2 rounded bg-app-surface text-text-primary text-[12px] focus:outline-none"
+            className="h-[28px] px-2 rounded-[8px] bg-app-deep text-text-primary text-[12px] focus:outline-none focus:!border-accent"
             style={{ border: '0.5px solid var(--color-border-input)' }}
           />
         </div>
@@ -78,9 +78,9 @@ export function AssetToolbar({
           type="button"
           onClick={() => setCreatingFolder(true)}
           className="
-            flex items-center gap-1.5 px-3 py-1.5 rounded
-            bg-app-surface text-text-secondary text-[12px]
-            hover:bg-app-hover transition-colors
+            flex items-center gap-1.5 px-3 py-1.5 rounded-[8px]
+            border border-border-hover text-text-secondary text-[12px]
+            hover:bg-app-hover hover:text-text-primary transition-colors
           "
         >
           <FolderIcon open={false} /> New Folder
@@ -92,9 +92,9 @@ export function AssetToolbar({
         onClick={onBrands}
         data-brands-button
         className="
-          flex items-center gap-1.5 px-3 py-1.5 rounded
-          bg-app-surface text-text-secondary text-[12px]
-          hover:bg-app-hover transition-colors
+          flex items-center gap-1.5 px-3 py-1.5 rounded-[8px]
+          border border-border-hover text-text-secondary text-[12px]
+          hover:bg-app-hover hover:text-text-primary transition-colors
         "
         title="Brand palettes, fonts, and style notes injected into generated shots"
       >
@@ -106,9 +106,9 @@ export function AssetToolbar({
         onClick={onPresets}
         data-presets-button
         className="
-          flex items-center gap-1.5 px-3 py-1.5 rounded
-          bg-app-surface text-text-secondary text-[12px]
-          hover:bg-app-hover transition-colors
+          flex items-center gap-1.5 px-3 py-1.5 rounded-[8px]
+          border border-border-hover text-text-secondary text-[12px]
+          hover:bg-app-hover hover:text-text-primary transition-colors
         "
         title="Editing presets: the workflow, style knobs and instructions the Studio assistant follows per kind of video"
       >
@@ -123,10 +123,10 @@ export function AssetToolbar({
         disabled={Boolean(aiDisabledReason) || describeBusy || describeCount === 0}
         data-describe-button
         className="
-          flex items-center gap-1.5 px-3 py-1.5 rounded
-          bg-app-surface text-text-secondary text-[12px]
-          hover:bg-app-hover transition-colors
-          disabled:opacity-40 disabled:hover:bg-app-surface disabled:cursor-not-allowed
+          flex items-center gap-1.5 px-3 py-1.5 rounded-[8px]
+          border border-border-hover text-text-secondary text-[12px]
+          hover:bg-app-hover hover:text-text-primary transition-colors
+          disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-text-secondary disabled:cursor-not-allowed
         "
         title={
           aiDisabledReason ??
@@ -144,10 +144,10 @@ export function AssetToolbar({
         disabled={Boolean(aiDisabledReason) || organizeBusy}
         data-organize-button
         className="
-          flex items-center gap-1.5 px-3 py-1.5 rounded
-          bg-app-surface text-text-secondary text-[12px]
-          hover:bg-app-hover transition-colors
-          disabled:opacity-40 disabled:hover:bg-app-surface disabled:cursor-not-allowed
+          flex items-center gap-1.5 px-3 py-1.5 rounded-[8px]
+          border border-border-hover text-text-secondary text-[12px]
+          hover:bg-app-hover hover:text-text-primary transition-colors
+          disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-text-secondary disabled:cursor-not-allowed
         "
         title={aiDisabledReason ?? 'Propose a tidier folder layout — you review every move'}
       >
@@ -160,8 +160,8 @@ export function AssetToolbar({
         type="button"
         onClick={onRefresh}
         className="
-          px-3 py-1.5 rounded text-[12px]
-          text-text-muted hover:text-text-primary hover:bg-app-hover
+          px-3 py-1.5 rounded-[8px] border border-border-hover text-[12px]
+          text-text-secondary hover:text-text-primary hover:bg-app-hover transition-colors
         "
         title="Refresh"
       >

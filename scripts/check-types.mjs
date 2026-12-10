@@ -5,8 +5,8 @@
 import { execSync } from 'node:child_process';
 
 const BASELINE = {
-  'tsconfig.web.check.json': 26,
-  'tsconfig.node.check.json': 10,
+  'tsconfig.web.check.json': 24,
+  'tsconfig.node.check.json': 8,
 };
 
 let failed = false;

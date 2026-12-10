@@ -43,6 +43,10 @@ export interface SerializedClip {
   /** The media asset behind `src` — what an analysis track is keyed by
    *  (docs/studio/FILTER_PACKS_DESIGN.md "Analysis tracks"). */
   assetId?: string;
+  /** Video only: the file behind `src` carries transparency (the asset's
+   *  `probe.hasAlpha`), so a render extracts its frames WITH alpha. Slower,
+   *  hence per clip and never on ordinary footage (X126). */
+  transparent?: true;
   volume?: number;
   muted?: boolean;
   playbackRate?: number;
@@ -264,6 +268,9 @@ export function serializeTimeline(
   const { fps, width, height } = project.settings;
   const sourceDurationOf = (assetId: string) =>
     project.assets.find((a) => a.id === assetId)?.probe.duration;
+  const alphaAssetIds = new Set(
+    project.assets.filter((a) => a.kind === 'video' && a.probe.hasAlpha === true).map((a) => a.id),
+  );
 
   const tracks: SerializedTrack[] = [];
   for (const track of project.timeline.tracks) {
@@ -374,6 +381,9 @@ export function serializeTimeline(
         ...(trimBefore ? { trimBefore } : {}),
         ...(src ? { src } : {}),
         ...(src && clip.assetId ? { assetId: clip.assetId } : {}),
+        ...(src && clip.kind === 'video' && clip.assetId && alphaAssetIds.has(clip.assetId)
+          ? { transparent: true as const }
+          : {}),
         ...(clip.gain !== undefined ? { volume: clip.gain } : {}),
         ...(track.muted ? { muted: true } : {}),
         ...(clip.speed !== undefined && clip.speed !== 1 ? { playbackRate: clip.speed } : {}),

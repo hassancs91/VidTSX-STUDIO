@@ -4,6 +4,7 @@ import { Select } from '@shared/components/Select';
 import type { BuildBudget } from '@shared/ipc/types';
 import { BUDGET_CHOICES, budgetHint } from '@shared/tsx-engine/build-budgets';
 import { useBuildCostEstimate } from '@shared/hooks/useBuildCostEstimate';
+import { LOOK } from './prism-look';
 
 export interface GenerateShotSpec {
   kind: 'cutaway' | 'overlay';
@@ -43,8 +44,7 @@ export function GenerateShotForm({ onGenerate, providerId, model }: Props) {
 
   return (
     <div
-      className="flex flex-col gap-2 p-2 rounded-[6px] bg-app-surface"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className={`flex flex-col gap-2 p-2 ${LOOK.paneCard}`}
       data-generate-shot-form
     >
       <Select
@@ -61,16 +61,14 @@ export function GenerateShotForm({ onGenerate, providerId, model }: Props) {
         placeholder="What should the shot show?"
         rows={3}
         data-shot-brief
-        className="bg-app-base text-text-primary rounded-[6px] px-[8px] py-[6px] text-[11px] focus:outline-none resize-none"
-        style={{ border: '0.5px solid var(--color-border-input)' }}
+        className={`px-[8px] py-[6px] text-[11px] resize-none ${LOOK.field}`}
       />
       <div className="flex items-center gap-2">
         <input
           value={duration}
           onChange={(e) => setDuration(e.target.value)}
           data-shot-duration
-          className="w-[48px] bg-app-base text-text-primary rounded-[6px] px-[8px] h-[24px] text-[11px] focus:outline-none"
-          style={{ border: '0.5px solid var(--color-border-input)' }}
+          className={`w-[48px] px-[8px] h-[24px] text-[11px] ${LOOK.field}`}
         />
         <span className="text-[10px] text-text-dim">seconds</span>
         <div className="flex-1" />

@@ -15,16 +15,12 @@ Advisories:
 Dependency scanning
 
 ## Done when
-- [x] `npm run check:deps` no longer reports the ids above for `simple-git`
-- [x] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
-- [x] `npm run check` passes, including the smoke test that starts the app
+- [ ] `npm run check:deps` no longer reports the ids above for `simple-git`
+- [ ] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
+- [ ] `npm run check` passes, including the smoke test that starts the app
 
 ## How to test
 - Run `npm run check` in the worktree. If the bump touches what the app does with `simple-git`, exercise that path in the running app as well.
 
 ## Needs from you
 None
-
-## Result (worker 4, 2026-12-05)
-- overrides simple-git 4.1.0 under node-llama-cpp 3.18.1 (used only to clone llama.cpp source; import and the used methods load on 4.x; DECISIONS [technical]). Commit d53b171c.
-- `npm run check` at 80c117da (after T45-T57): types, unit tests (7197 passed), secret scan and smoke PASS; the dependency scan reports only GHSA-9239-v992-p74f (tar, T48).

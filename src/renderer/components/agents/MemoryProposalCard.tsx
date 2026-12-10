@@ -56,13 +56,13 @@ export function MemoryProposalCard({ proposal, agentName, error, onResolve }: Pr
 
   return (
     <div
-      className="rounded-[8px] bg-app-surface p-2.5"
-      style={{ border: '0.5px solid var(--color-accent)' }}
+      className="rounded-[12px] bg-app-surface p-2.5"
+      style={{ border: '0.5px solid var(--color-border-hover)' }}
       data-memory-proposal={proposal.id}
     >
       <div className="flex items-center gap-1.5 mb-1.5">
-        <Brain size={12} strokeWidth={1.75} className="text-accent-light" />
-        <span className="text-[11px] font-medium text-text-primary">Remember this?</span>
+        <Brain size={12} strokeWidth={1.75} className="text-text-muted" />
+        <span className="text-[11px] font-semibold text-text-primary">Remember this?</span>
         <span className="text-[9px] text-text-dim">{KIND_LABEL[proposal.kind]}</span>
       </div>
 
@@ -71,8 +71,7 @@ export function MemoryProposalCard({ proposal, agentName, error, onResolve }: Pr
         onChange={(e) => setText(e.target.value)}
         maxLength={MEMORY_TEXT_LIMITS[proposal.kind]}
         rows={proposal.kind === 'profile' ? 3 : 2}
-        className="w-full resize-none rounded-[6px] bg-app-base px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent leading-snug"
-        style={{ border: '0.5px solid var(--color-border-input)' }}
+        className="w-full resize-none rounded-[8px] bg-app-deep px-2 py-1.5 text-[11px] text-text-primary outline-none border-[0.5px] border-border-input focus:border-accent leading-snug"
         data-memory-proposal-text
       />
 
@@ -88,11 +87,11 @@ export function MemoryProposalCard({ proposal, agentName, error, onResolve }: Pr
               key={value}
               onClick={() => setScope(value)}
               data-memory-proposal-scope={value}
-              className={`px-2 py-[3px] rounded-[5px] text-[10px] transition-colors ${
-                scope === value ? 'bg-app-active text-accent-light' : 'text-text-muted hover:bg-app-hover'
+              className={`px-2 py-[3px] rounded-[6px] text-[10px] transition-colors focus-visible:-outline-offset-2 ${
+                scope === value ? 'bg-app-active text-text-primary font-semibold' : 'text-text-muted hover:bg-app-hover'
               }`}
               style={{
-                border: `0.5px solid ${scope === value ? 'var(--color-accent)' : 'var(--color-border-hover)'}`,
+                border: `0.5px solid ${scope === value ? 'var(--color-border-hover)' : 'var(--color-border-input)'}`,
               }}
             >
               {value === 'agent' ? `${agentName} only` : 'All agents'}
@@ -110,7 +109,7 @@ export function MemoryProposalCard({ proposal, agentName, error, onResolve }: Pr
       <div className="flex items-center justify-end gap-1.5 mt-2">
         <button
           onClick={() => onResolve({ proposalId: proposal.id, action: 'reject' })}
-          className="rounded-[6px] px-2.5 py-1 text-[10px] text-text-secondary hover:bg-app-hover"
+          className="rounded-[8px] px-2.5 py-1 text-[10px] text-text-secondary hover:bg-app-hover hover:text-text-primary"
           style={{ border: '0.5px solid var(--color-border-hover)' }}
         >
           No thanks
@@ -119,7 +118,7 @@ export function MemoryProposalCard({ proposal, agentName, error, onResolve }: Pr
           onClick={accept}
           disabled={trimmed.length === 0}
           data-memory-proposal-accept
-          className="rounded-[6px] bg-accent px-2.5 py-1 text-[10px] text-white hover:opacity-90 disabled:opacity-40"
+          className="rounded-[8px] bg-app-hover px-2.5 py-1 text-[10px] font-semibold text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active disabled:opacity-40"
         >
           {edited ? 'Save edited' : 'Remember it'}
         </button>

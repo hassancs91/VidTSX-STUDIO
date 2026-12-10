@@ -29,6 +29,8 @@ import { SD_MODEL_CATALOG } from '../../local-image-engine/model-registry';
 import { enqueueDownload } from './download-manager';
 import { getImageModelsDir, getLastScan, scanImageLibrary } from './sdimage-library';
 import { missingCompanionsFor } from './sdimage-companions';
+import { loraDirFor } from './lora-companions';
+import { assertLicencesAccepted } from './licence-guard';
 
 type ProgressCallback = (progress: SdDownloadProgress) => void;
 
@@ -40,6 +42,8 @@ interface DownloadFile {
   taskId: string;
   /** When true a download failure throws; companions are best-effort (false). */
   required: boolean;
+  /** Destination folder when it is not the models folder (a LoRA goes to its family's LoRA folder). */
+  dir?: string;
   /** Catalogue sha256 (hex); the engine refuses to reveal a file that does not match. */
   sha256?: string;
 }
@@ -49,6 +53,8 @@ const COMPANION_LABELS: Record<CompanionRequirement['kind'], string> = {
   t5xxl: 'Text encoder',
   vae: 'VAE',
   llm: 'LLM encoder',
+  tokenizer: 'Tokenizer',
+  lora: 'LoRA',
 };
 
 /** Download tasks for a model's missing, directly-downloadable companions. */
@@ -63,6 +69,7 @@ function companionFiles(meta: SdModelMeta, modelsDir: string): DownloadFile[] {
       taskId: `sdimage-companion-${companion.fileNames[0].toLowerCase()}`,
       required: false,
       ...(companion.sha256 ? { sha256: companion.sha256 } : {}),
+      ...(companion.kind === 'lora' ? { dir: loraDirFor(modelsDir, meta.family) } : {}),
     });
   }
   return files;
@@ -85,8 +92,9 @@ async function runDownloadSet(
   const multiFile = files.length > 1;
   for (let i = 0; i < files.length; i++) {
     const file = files[i];
-    const finalPath = path.join(modelsDir, file.fileName);
+    const finalPath = path.join(file.dir ?? modelsDir, file.fileName);
     try {
+      if (file.dir) await fs.mkdir(file.dir, { recursive: true });
       await enqueueDownload(
         {
           id: file.taskId,
@@ -126,6 +134,9 @@ export async function downloadProfileModel(
   if (!profile) {
     throw new ModelLibraryError('unknown-model', `Unknown model: ${profileId}`);
   }
+  // Main is the guard behind the licence dialog (X73): a catalogue model whose
+  // licence, or a companion's, needs acceptance is not downloaded without it.
+  await assertLicencesAccepted(profile);
   if (!profile.downloadUrl) {
     throw new ModelLibraryError(
       'import-failed',
@@ -155,7 +166,7 @@ export async function downloadProfileModel(
 }
 
 /**
- * Fetch only the missing companions for an already-installed model — the
+ * Fetch only the missing (or cut-off) companions for an already-installed model — the
  * "Download files" action on a "Needs N files" row. Works for profile and custom
  * imports (reads companions from the scanned model's meta). No-op when nothing is
  * missing or directly downloadable.
@@ -169,9 +180,26 @@ export async function downloadModelCompanions(
   if (!installed) {
     throw new ModelLibraryError('unknown-model', `Model not installed: ${modelId}`);
   }
+  // "Download missing files" sits behind the same guard as the full download (X74). An
+  // imported model has no catalogue profile: it carries no licence and is never refused.
+  const profile = SD_MODEL_CATALOG.find((p) => p.id === installed.id);
+  if (profile) await assertLicencesAccepted(profile);
 
   const modelsDir = await getImageModelsDir();
   const files = companionFiles(installed.meta, modelsDir);
+  // T84: a cut-off catalogue model file is fetched again over itself ("Download again").
+  const cutModel = installed.issues?.some((i) => i.code === 'incomplete-file' && i.kind === 'model');
+  if (cutModel && profile?.downloadUrl) {
+    files.unshift({
+      url: profile.downloadUrl,
+      fileName: path.basename(installed.filePath),
+      dir: path.dirname(installed.filePath),
+      label: 'Model',
+      taskId: `sdimage-model-${profile.id}`,
+      required: true,
+      ...(profile.sha256 ? { sha256: profile.sha256 } : {}),
+    });
+  }
   if (files.length === 0) return;
 
   await runDownloadSet(files, modelsDir, modelId, onProgress);

@@ -2,6 +2,8 @@ export * from './types';
 export * from './components/RenderScreen';
 export * from './components/RenderItem';
 export * from './components/RenderProgress';
+export * from './components/WaitingRenderNotice';
+export * from './components/CommandApprovalPrompt';
 export * from './hooks/useRenderQueue';
 export * from './hooks/useRenderHistory';
 export * from './services/queue-manager';

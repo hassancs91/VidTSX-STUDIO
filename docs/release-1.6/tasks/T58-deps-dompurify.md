@@ -12,17 +12,12 @@ Advisories:
 Dependency scanning
 
 ## Done when
-- [x] `npm run check:deps` no longer reports the ids above for `dompurify`
-- [x] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
-- [x] `npm run check` passes, including the smoke test that starts the app
+- [ ] `npm run check:deps` no longer reports the ids above for `dompurify`
+- [ ] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
+- [ ] `npm run check` passes, including the smoke test that starts the app
 
 ## How to test
 - Run `npm run check` in the worktree. If the bump touches what the app does with `dompurify`, exercise that path in the running app as well.
 
 ## Needs from you
 None
-
-## Result (worker 4, 2026-12-05)
-- overrides dompurify 3.5.1 + renderer Vite alias of monaco's vendored './dompurify/dompurify.js' to the npm package (DECISIONS [technical]); the built bundle's source map lists only node_modules/dompurify/dist/purify.es.mjs (no vendored 3.2.7). Commit 2e3bd01b.
-- `npm run check` at dcd8b2e6: types, unit tests (7197 passed), secret scan and smoke PASS; dependency scan reports only GHSA-9239-v992-p74f (tar, T48).
-- Not driven by hand: a Monaco hover/markdown render in the running app (folded into T59's app pass).

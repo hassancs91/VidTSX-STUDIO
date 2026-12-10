@@ -48,6 +48,8 @@ vi.mock('../services/ai-usage', () => ({
 }));
 
 import { handleLlmProvidersGet } from './llm-handlers';
+import { PROVIDER_PRESETS } from '../../engine/presets';
+import { filterUsableLlmProviders } from '../../shared/services/llm-provider-filter';
 
 const savedOpenai: ProviderConfig = {
   id: 'openai',
@@ -184,11 +186,40 @@ describe('handleLlmProvidersGet — V1 preset narrowing (H1/H2/H4)', () => {
   it('an active pointer at a filtered preset with no saved config falls back (H2 guard)', async () => {
     state.activeProvider = 'gemini';
     const res = await handleLlmProvidersGet();
-    expect(res.activeProvider).toBeNull(); // nothing usable saved → null, not a blank 'gemini'
+    // Nothing saved: the keyless subscription default is the one usable row
+    // (RSH-2 below), so the pointer lands there, never on a blank 'gemini'.
+    expect(res.activeProvider).toBe('claude-subscription');
 
     state.providers = [savedOpenai];
     state.activeProvider = 'gemini';
     const withSaved = await handleLlmProvidersGet();
     expect(withSaved.activeProvider).toBe('openai'); // first usable provider
+  });
+});
+
+// RSH-2 (release 1.5 test run): on a fresh profile initLLMEngine registers the
+// keyless Claude subscription, and AI > Providers draws its switch ON with
+// nothing to save — but this handler returned no provider at all, so every
+// picker read "No providers configured" until the user toggled and saved.
+describe('handleLlmProvidersGet — a fresh profile (RSH-2)', () => {
+  it('reports the Claude subscription enabled when nothing is saved, as the engine registers it', async () => {
+    const res = await handleLlmProvidersGet();
+    expect(res.providers.map((p) => p.id)).toEqual(['claude-subscription']);
+    expect(res.providers[0]).toMatchObject({ enabled: true, authMode: 'subscription' });
+    expect(filterUsableLlmProviders(res.providers).map((p) => p.id)).toEqual(['claude-subscription']);
+  });
+
+  it('a saved config wins: a subscription the user switched off stays off', async () => {
+    const preset = PROVIDER_PRESETS.find((p) => p.id === 'claude-subscription')!;
+    state.providers = [{ ...preset, enabled: false }];
+    const res = await handleLlmProvidersGet();
+    expect(res.providers.filter((p) => p.id === 'claude-subscription')).toHaveLength(1);
+    expect(res.providers[0].enabled).toBe(false);
+  });
+
+  it('invents no subscription beside other saved configs (the engine registers none then)', async () => {
+    state.providers = [savedOpenai];
+    const res = await handleLlmProvidersGet();
+    expect(res.providers.map((p) => p.id)).toEqual(['openai']);
   });
 });

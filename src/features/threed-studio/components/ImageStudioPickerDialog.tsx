@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button, Modal } from '@shared/components';
 import type { ImageStudioEntry } from '../../../shared/ipc/types';
+import { LOOK } from './prism-look';
 
 export interface PickedImage {
   id: string;
@@ -42,14 +43,14 @@ export function ImageStudioPickerDialog({ onPick, onCancel }: ImageStudioPickerD
           placeholder="Search prompts…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="h-[26px] w-full px-2 mb-2 rounded text-[11px] bg-app-base border border-border text-text-primary placeholder:text-text-dim focus:outline-none focus:border-accent"
+          className={`h-[26px] w-full px-2 mb-2 text-[11px] ${LOOK.field}`}
         />
         {error && <div className="text-[11px] text-accent-red">{error}</div>}
         {!images && !error && <div className="text-[11px] text-text-dim p-3 text-center">Loading…</div>}
         {images && shown.length === 0 && <div className="text-[11px] text-text-dim p-3 text-center">No images{q ? ' match' : ' in Image Studio yet'}</div>}
         <div className="max-h-[50vh] overflow-auto" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(96px, 1fr))', gap: 6 }}>
           {shown.map((img) => (
-            <button key={img.id} type="button" onClick={() => onPick(img)} className="rounded overflow-hidden border border-border hover:border-accent bg-app-deep" title={img.prompt} style={{ aspectRatio: '1 / 1' }}>
+            <button key={img.id} type="button" onClick={() => onPick(img)} className={`rounded-[6px] overflow-hidden border border-border-input hover:border-accent bg-app-deep ${LOOK.focusInset}`} title={img.prompt} style={{ aspectRatio: '1 / 1' }}>
               <img src={img.url} alt={img.prompt} className="w-full h-full object-cover" loading="lazy" decoding="async" />
             </button>
           ))}

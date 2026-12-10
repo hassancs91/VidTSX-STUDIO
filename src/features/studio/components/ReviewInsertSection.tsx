@@ -9,6 +9,7 @@ import { Button } from '@shared/components/Button';
 import type { StudioMediaAsset, StudioProposal, StudioProposalItem, StudioTimeline } from '../types';
 import type { TimelineAction } from '../hooks/useTimeline';
 import { insertItemPlacement } from '../services/apply-insert-proposal';
+import { LOOK } from './prism-look';
 
 interface Props {
   proposal: StudioProposal;
@@ -33,9 +34,9 @@ function formatTc(seconds: number): string {
 
 const LANE_LABEL: Record<string, string> = { broll: 'b-roll', overlay: 'overlay', audio: 'audio' };
 const LANE_STYLE: Record<string, string> = {
-  broll: 'bg-accent/20 text-accent-light',
-  overlay: 'bg-accent-blue/15 text-accent-blue',
-  audio: 'bg-emerald-500/15 text-emerald-500',
+  broll: LOOK.chipLilac,
+  overlay: LOOK.chipBlue,
+  audio: LOOK.chipMint,
 };
 
 export function ReviewInsertSection({
@@ -55,19 +56,18 @@ export function ReviewInsertSection({
   const noteLines = (proposal.agentNote ?? '').split('\n').filter(Boolean);
 
   return (
-    <div className="flex flex-col gap-2" data-review-insert>
+    <div className={`flex flex-col gap-2 ${LOOK.reviewCard}`} data-review-insert>
       {noteLines.length > 0 && (
         <div className="text-[11px] text-text-secondary leading-snug">{noteLines[0]}</div>
       )}
 
       <label className="flex items-center gap-2 text-[11px] text-text-secondary cursor-pointer select-none">
-        <input type="checkbox" checked={previewResult} onChange={onTogglePreviewResult} />
+        <input type="checkbox" className="accent-accent" checked={previewResult} onChange={onTogglePreviewResult} />
         Preview result (play as if the clip were placed)
       </label>
 
       <div
-        className="flex flex-col rounded-[6px] overflow-hidden"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className={LOOK.paneList}
       >
         {proposal.items.map((item) => {
           const asset = item.insert ? byId.get(item.insert.assetId) : undefined;
@@ -87,7 +87,7 @@ export function ReviewInsertSection({
             >
               <input
                 type="checkbox"
-                className="mt-[2px] shrink-0"
+                className="mt-[2px] shrink-0 accent-accent"
                 checked={!rejected}
                 onClick={(e) => e.stopPropagation()}
                 onChange={() =>
@@ -104,7 +104,7 @@ export function ReviewInsertSection({
                 <div className="flex items-center gap-[6px]">
                   <span className="text-[10px] text-text-primary truncate">{name}</span>
                   <span
-                    className={`text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full ${LANE_STYLE[lane] ?? 'bg-app-active text-text-secondary'}`}
+                    className={`text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full ${LANE_STYLE[lane] ?? LOOK.chipNeutral}`}
                   >
                     {LANE_LABEL[lane] ?? lane}
                   </span>
@@ -123,7 +123,7 @@ export function ReviewInsertSection({
                 )}
                 <div className="flex gap-3">
                   <button
-                    className="text-[10px] text-accent-blue hover:underline"
+                    className={`text-[10px] ${LOOK.link}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       onPlayItem(item);

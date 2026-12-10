@@ -9,12 +9,12 @@ An outside caller can cancel only jobs that came from outside, never one the use
 Idempotency
 
 ## Done when
-- [ ] Cancel on an outside job works, waiting or running
-- [ ] Cancel on an in-app job gets 403 and the job carries on
-- [ ] Cancel on an unknown id gets 404; cancel on a finished job gets 409
-- [ ] (Idempotency) The same request sent twice, by a double click or a retry, has the effect of one.
-- [ ] A repeated request id with a different body gets 409
-- [ ] The 101st waiting outside job is refused with 429, and it is accepted again once one starts
+- [x] Cancel on an outside job works, waiting or running
+- [x] Cancel on an in-app job gets 403 and the job carries on
+- [x] Cancel on an unknown id gets 404; cancel on a finished job gets 409
+- [x] (Idempotency) The same request sent twice, by a double click or a retry, has the effect of one.
+- [x] A repeated request id with a different body gets 409
+- [x] The 101st waiting outside job is refused with 429, and it is accepted again once one starts
 
 ## How to test
 - Code tests: each status code above, the request-id table, the cap at 100 and 101.

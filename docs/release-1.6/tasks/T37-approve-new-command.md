@@ -9,15 +9,15 @@ The first time a command is new for its folder, the job waits as "needs approval
 None
 
 ## Done when
-- [ ] A new command waits as "needs approval"; it does not run and takes no slot
-- [ ] Yes runs it and stores the approval; No fails the job with "not approved" and stores nothing
-- [ ] The same program and script with other arguments runs without asking
-- [ ] The same script in another folder asks again
-- [ ] A command with inline code asks again unless it matches an approved one exactly
-- [ ] With the window closed, a tray notification opens the approval when clicked
-- [ ] Settings lists approved commands by folder; removing one makes the next submit ask again
-- [ ] The approval can only be given in the app: no door call and no MCP tool can approve
-- [ ] A job that waits for approval longer than 24 hours fails with "approval timed out"
+- [x] A new command waits as "needs approval"; it does not run and takes no slot
+- [x] Yes runs it and stores the approval; No fails the job with "not approved" and stores nothing
+- [x] The same program and script with other arguments runs without asking
+- [x] The same script in another folder asks again
+- [x] A command with inline code asks again unless it matches an approved one exactly
+- [x] With the window closed, a tray notification opens the approval when clicked
+- [x] Settings lists approved commands by folder; removing one makes the next submit ask again
+- [x] The approval can only be given in the app: no door call and no MCP tool can approve
+- [x] A job that waits for approval longer than 24 hours fails with "approval timed out"
 
 ## How to test
 - Code tests: the matching rule (program, script, folder, inline-code forms for node, python, powershell, cmd, bash), the stored list, the timeout.

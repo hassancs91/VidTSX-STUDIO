@@ -9,12 +9,12 @@ Built only if the spike (T13) passed. A running render gets Pause and Resume on 
 None
 
 ## Done when
-- [ ] Pause on a running render stops its progress and its CPU use; Resume continues from the same frame
-- [ ] The finished file of a paused-and-resumed render has the same frame count as an unpaused one
-- [ ] The stall guard and the frame timeout do not fail a paused render, however long the pause
-- [ ] Start now pauses the running renders and resumes them when the forced job ends or is cancelled
-- [ ] Cancelling a paused render ends it and leaves no suspended process behind
-- [ ] Quitting the app with a paused render leaves no suspended process behind; the job returns to waiting on the next launch
+- [x] Pause on a running render stops its progress and its CPU use; Resume continues from the same frame
+- [x] The finished file of a paused-and-resumed render has the same frame count as an unpaused one
+- [x] The stall guard and the frame timeout do not fail a paused render, however long the pause
+- [x] Start now pauses the running renders and resumes them when the forced job ends or is cancelled
+- [x] Cancelling a paused render ends it and leaves no suspended process behind
+- [x] Quitting the app with a paused render leaves no suspended process behind; the job returns to waiting on the next launch
 
 ## How to test
 - Code tests: the pause state in the scheduler, the guard hold, resume after Start now, cancel while paused.
@@ -22,3 +22,8 @@ None
 
 ## Needs from you
 None
+
+## Result (worker 32, 2026-12-08)
+- Main: `job-context.ts` (each queue job runs in an AsyncLocalStorage context; `child_process.spawn` wrapped once records each job's processes), `process-suspend.ts` (NtSuspendProcess / NtResumeProcess in one PowerShell call; SIGSTOP/SIGCONT elsewhere), `job-pauser.ts` (suspends a job's process trees, suspends what a paused job starts, resumes exactly what it suspended), `running-pauses.ts` + `pause-commands.ts` (scheduler side: Pause/Resume, Start now pauses the other heavy renders and resumes them when it ends, resume before cancel and quit, pause-casualty rule), stall guard `isHeld` (clock stopped while paused). `retry-job.ts` split out of the scheduler.
+- IPC `render:queue:pause-job` / `render:queue:resume-job`; row shows "Paused at N%" with Pause / Resume (`data-queue-pause-job`, `data-queue-resume-job`, `data-render-paused`).
+- App test `e2e/pause-render.spec.ts` (15 s pause in the check). Long run: `PAUSE_RENDER_SECONDS=360 PAUSE_RENDER_TIMEOUT_SECONDS=60` passed (7.1 min): a 6-minute pause against a 60 s frame timeout and the 5-minute stall threshold, no stall, no casualty, 1800 / 1800 frames like the plain render.

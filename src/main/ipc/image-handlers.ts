@@ -18,6 +18,7 @@ import { agyCliService } from '../services/agy-cli';
 import { codexCliService } from '../services/codex-cli';
 import { aiUsageService } from '../services/ai-usage';
 import { ModerationBlockedError } from '../../shared/content-safety';
+import { validateImagePrompts } from '../services/image-prompt-validation';
 import type {
   ImageProvidersGetResponse,
   ImageProvidersSaveRequest,
@@ -239,6 +240,7 @@ export async function handleImageModelsGet(
         credits: m.credits,
         paramSchema: m.paramSchema,
         paramDefaults: m.paramDefaults,
+        ...(m.slowWithLongPrompt ? { slowWithLongPrompt: true } : {}),
         params: providerId ? resolveImageModelParams(providerId, m.id) : undefined,
       })),
     };
@@ -252,6 +254,15 @@ export async function handleImageGenerate(
   _event: IpcMainInvokeEvent,
   data: ImageGenerateRequest
 ): Promise<ImageGenerateResponse> {
+  // T76: refuse a bad prompt before any engine (or the sd-cli command line) sees it.
+  const promptError = validateImagePrompts(data?.prompt, data?.params?.negativePrompt);
+  if (promptError) {
+    log.warn('Image generation refused: bad prompt', {
+      promptChars: typeof data?.prompt === 'string' ? data.prompt.length : typeof data?.prompt,
+      error: promptError,
+    });
+    return { success: false, error: promptError };
+  }
   const ctrl = data.callId ? new AbortController() : undefined;
   if (data.callId && ctrl) {
     // If an old controller is still registered for this callId (caller reusing
@@ -300,6 +311,8 @@ export async function handleImageGenerate(
       images: result.images,
       model: result.model,
       durationMs: result.durationMs,
+      // X60: a local run names the memory-saving moves its preflight applied.
+      ...(result.autoMemoryMoves?.length ? { autoMemoryMoves: result.autoMemoryMoves } : {}),
     };
   } catch (err) {
     if (ctrl?.signal.aborted) {
@@ -309,6 +322,13 @@ export async function handleImageGenerate(
       return { success: false, error: err.message, blocked: err.toBlockInfo() };
     }
     const error = err instanceof Error ? err.message : 'Image generation failed';
+    // B1: a refused / failed generation used to leave no trace in the app log.
+    log.warn('Image generation failed', {
+      operation: data.operation,
+      provider: data.providerId || imageEngine.getActiveProvider() || 'unknown',
+      model: data.model,
+      error: error.slice(0, 500),
+    });
     return { success: false, error };
   } finally {
     if (data.callId && activeImageGenerates.get(data.callId) === ctrl) {

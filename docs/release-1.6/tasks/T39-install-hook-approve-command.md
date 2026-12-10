@@ -9,7 +9,7 @@ Milestone: M6 · Type: you · Depends on: T37, T38
 4. Follow `docs/render-box/` to install the hook file.
 5. In a Claude Code session in that repo, ask for a render. Watch it reach the box and wait as "needs approval".
 6. Approve it in the app, and watch it render beside an in-app render.
-7. Ask for a second render with other arguments. It should run without asking.
+7. Ask for a second render with other arguments. Under the exact-command rule (T128/T129, accepted by Hasan 2026-12-09) it asks for approval again; the same command as step 6 runs without asking.
 8. Reply `done`, or say what went wrong.
 
 ## What to give back

@@ -15,6 +15,14 @@ import type { AgentChatRow } from '../../hooks/agents/event-folding';
 import { AGENT_TOOL_LABELS } from '../../hooks/agents/event-folding';
 import { QuickStarts } from './QuickStarts';
 
+// Send is the hero of the composer: the one spectrum control in the chat.
+const SEND_CLASS =
+  'flex items-center justify-center w-[22px] h-[22px] rounded-[7px] bg-spectrum text-on-accent hover:brightness-110 disabled:opacity-40 disabled:hover:brightness-100';
+// Stop ends the turn: the app's outlined-red style, never a hero.
+const STOP_CLASS =
+  'flex items-center justify-center w-[22px] h-[22px] rounded-[7px] text-accent-red hover:bg-accent-red/10';
+const STOP_BORDER = { border: '0.5px solid color-mix(in srgb, var(--color-accent-red) 45%, transparent)' } as const;
+
 interface Props {
   agentName: string;
   agentDescription: string;
@@ -57,8 +65,9 @@ interface Props {
   memoryProposal?: ReactNode;
   /**
    * W7 (embedded form): a pending `ask_user` card rendered under the
-   * conversation, for hosts with no stage to put it on — the TSX Creator's
-   * Agent mode. The Agents workspace leaves this unset and uses the stage.
+   * conversation, for a host with no stage to put it on. No screen passes it
+   * today: the TSX Creator, which did, now works through its builder panel.
+   * The Agents workspace leaves this unset and uses the stage.
    */
   interactionCard?: ReactNode;
   /** W7: the host owns the provider / model / brand pickers (the Creator
@@ -148,21 +157,21 @@ export function AgentChat({
           onClick={onOpenMemory}
           title="What this agent remembers"
           data-agent-memory-button
-          className="flex items-center justify-center w-[20px] h-[20px] rounded-[5px] text-text-muted hover:bg-app-hover"
+          className="flex items-center justify-center w-[20px] h-[20px] rounded-[6px] text-text-muted hover:bg-app-hover hover:text-text-primary"
         >
           <Brain size={12} strokeWidth={1.75} />
         </button>
         <button
           onClick={onNewSession}
           title="New session"
-          className="flex items-center justify-center w-[20px] h-[20px] rounded-[5px] text-text-muted hover:bg-app-hover"
+          className="flex items-center justify-center w-[20px] h-[20px] rounded-[6px] text-text-muted hover:bg-app-hover hover:text-text-primary"
         >
           <RotateCcw size={12} strokeWidth={1.75} />
         </button>
       </div>
 
       {toolsAvailable === false ? (
-        <div className="flex items-start gap-1.5 mx-2.5 mt-2 rounded-[6px] bg-amber-500/10 px-2 py-1.5 text-[10px] text-accent-amber leading-snug">
+        <div className="flex items-start gap-1.5 mx-2.5 mt-2 rounded-[8px] bg-accent-amber/10 px-2 py-1.5 text-[10px] text-accent-amber leading-snug">
           <AlertTriangle size={11} strokeWidth={1.75} className="shrink-0 mt-[1px]" />
           <span>
             This provider cannot run tools, so {agentName} can only talk. Pick a Claude, MiniMax,
@@ -186,21 +195,21 @@ export function AgentChat({
         {memoryProposal}
         {interactionCard}
         {waitingForAnswer && !interactionCard ? (
-          <div className="rounded-[6px] bg-accent-blue/10 px-2 py-1.5 text-[10px] text-accent-blue leading-snug">
+          <div className="rounded-[7px] bg-accent-blue/10 px-2 py-1.5 text-[10px] text-accent-blue leading-snug">
             Waiting for your choice — answer it on the right.
           </div>
         ) : null}
         {questionSkipped ? (
-          <div className="rounded-[6px] bg-accent-blue/10 px-2 py-1.5 text-[10px] text-accent-blue leading-snug" data-agent-question-skipped>
+          <div className="rounded-[7px] bg-accent-blue/10 px-2 py-1.5 text-[10px] text-accent-blue leading-snug" data-agent-question-skipped>
             You skipped the question: your next message answers it.
           </div>
         ) : null}
       </div>
 
-      <div className="p-2.5 shrink-0" style={{ borderTop: '0.5px solid var(--color-border)' }}>
+      <div className="p-2.5 shrink-0">
         <div
-          className="rounded-[8px] bg-app-base px-2 py-1.5 focus-within:ring-1 focus-within:ring-accent/40"
-          style={{ border: '0.5px solid var(--color-border)' }}
+          className="rounded-[12px] bg-app-deep px-2.5 py-2 focus-within:ring-1 focus-within:ring-accent/40"
+          style={{ border: '0.5px solid var(--color-border-input)' }}
         >
           <textarea
             ref={boxRef}
@@ -215,14 +224,15 @@ export function AgentChat({
             }}
             rows={3}
             placeholder={composerHint ?? `Tell ${agentName} what you want…`}
-            className="w-full resize-none bg-transparent text-[11px] text-text-primary placeholder:text-text-ghost outline-none leading-snug"
+            className="w-full resize-none bg-transparent text-[11px] text-text-primary placeholder:text-text-dim outline-none leading-snug"
           />
           <div className="flex items-center justify-end pt-1">
             {busy ? (
               <button
                 onClick={onCancel}
                 title="Stop"
-                className="flex items-center justify-center w-[22px] h-[22px] rounded-[5px] text-accent-blue hover:bg-accent-blue/15"
+                className={STOP_CLASS}
+                style={STOP_BORDER}
               >
                 <Square size={12} strokeWidth={1.75} />
               </button>
@@ -231,9 +241,9 @@ export function AgentChat({
                 onClick={submit}
                 title="Send (Enter)"
                 disabled={draft.trim().length === 0}
-                className="flex items-center justify-center w-[22px] h-[22px] rounded-[5px] text-accent-blue hover:bg-accent-blue/15 disabled:opacity-40"
+                className={SEND_CLASS}
               >
-                <Send size={12} strokeWidth={1.75} />
+                <Send size={12} strokeWidth={2} />
               </button>
             )}
           </div>
@@ -254,7 +264,7 @@ function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center h-full gap-2 text-center px-3">
-      <div className="text-[12px] font-medium text-text-secondary">{name}</div>
+      <div className="font-display text-[12px] font-semibold text-text-primary">{name}</div>
       <div className="text-[11px] text-text-dim leading-snug max-w-[240px]">{description}</div>
       {children}
     </div>

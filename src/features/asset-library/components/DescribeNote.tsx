@@ -17,7 +17,7 @@ export function DescribeNote({ message, onDismiss }: DescribeNoteProps) {
   return (
     <div
       data-describe-note
-      className="flex items-start gap-3 px-3 py-2 rounded bg-app-surface"
+      className="flex items-start gap-3 px-3 py-2 rounded-[10px] bg-app-surface"
       style={{ border: '0.5px solid var(--color-border)' }}
     >
       <div className="flex-1 min-w-0 text-[11px] leading-[1.5] text-text-secondary">

@@ -6,7 +6,9 @@ import { z } from 'zod';
 import { formatBrandSummary } from '../../library/brand-summary';
 import { getLibraryRoot } from '../../library/library-paths';
 import { loadIndex } from '../../library/library-store';
-import { classifyMediaKind } from '../media-import';
+import { formatLibraryListing } from './library-listing';
+import { formatLibrarySearchListing } from './library-search-listing';
+import { toolLibrarySearch } from './tool-library-search';
 import { resolveProjectBrand } from '../project-brand';
 import { LIBRARY_REF_PREFIX } from '../shot-asset-refs';
 import {
@@ -19,8 +21,8 @@ import {
   type StudioToolContext,
 } from './types';
 
-/** Library listings are capped so a large root cannot flood the context. */
-const LIBRARY_LIST_CAP = 150;
+/** At most this many rows answer a library query (design §8.2). */
+const LIBRARY_SEARCH_LIST_LIMIT = 20;
 
 export function buildProjectTools(ctx: StudioToolContext): StudioTool[] {
   const { req } = ctx;
@@ -31,7 +33,10 @@ export function buildProjectTools(ctx: StudioToolContext): StudioTool[] {
     {
       scope: z.enum(['project', 'library']).optional(),
       kind: z.enum(['video', 'audio', 'image']).optional().describe('Filter by media kind'),
-      query: z.string().optional().describe('Case-insensitive substring over names/paths and descriptions'),
+      query: z
+        .string()
+        .optional()
+        .describe('Project scope: a case-insensitive substring of the name or description. Library scope: ranked by the library search (words + meaning when the local search model is on, else words only) — at most 20 refs that may fit, in search order (the order is not a ranking of fit); read the descriptions. Without a query the library scope lists everything (capped)'),
     },
     async (args) => {
       const scope = args.scope ?? 'project';
@@ -52,21 +57,14 @@ export function buildProjectTools(ctx: StudioToolContext): StudioTool[] {
       }
       try {
         const index = await loadIndex(getLibraryRoot());
-        const rows: string[] = [];
-        for (const entry of index.entries) {
-          const kind = classifyMediaKind(entry.relPath);
-          if (!kind || (args.kind && kind !== args.kind)) continue;
-          if (q && !entry.relPath.toLowerCase().includes(q) && !(entry.description ?? '').toLowerCase().includes(q)) continue;
-          const length = entry.probe?.duration ? `, ${entry.probe.duration.toFixed(1)} s` : '';
-          rows.push(
-            `- ${LIBRARY_REF_PREFIX}${entry.relPath} (${kind}${length}, ${entry.origin}${entry.brandId ? `, brand: ${entry.brandId}` : ''})${entry.description ? ` — "${entry.description}"` : ''}`,
-          );
-          if (rows.length >= LIBRARY_LIST_CAP) {
-            rows.push(`… capped at ${LIBRARY_LIST_CAP} — narrow with query/kind.`);
-            break;
-          }
-        }
-        return text(rows.length > 0 ? rows.join('\n') : 'No matching assets in the library.');
+        const query = args.query?.trim() ?? '';
+        if (!query) return text(formatLibraryListing(index.entries, { kind: args.kind }, LIBRARY_REF_PREFIX));
+        // §8.2: a library query is ranked by the shared search (the raw query; `kind` → `kinds`), ≤ 20 rows.
+        const result = await toolLibrarySearch(
+          { query, ...(args.kind ? { kinds: [args.kind] } : {}), limit: LIBRARY_SEARCH_LIST_LIMIT },
+          index.entries,
+        );
+        return text(formatLibrarySearchListing(result, index.entries, query, args.kind, LIBRARY_REF_PREFIX));
       } catch (err) {
         return text(`Could not read the library: ${errorText(err)}`, true);
       }

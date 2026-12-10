@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NativeSelect } from './NativeSelect';
 import type { LlmModelCatalogEntry } from '../../shared/presets/llm-models';
 import {
   buildLlmModelOptions,
@@ -17,9 +18,6 @@ interface ModelSelectProps {
   disabled?: boolean;
 }
 
-const SELECT_CLASS =
-  'bg-app-base border border-border rounded-[6px] px-2 py-1.5 text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer w-full';
-
 /**
  * The app-wide model dropdown, beside ProviderSelect: provider default, the
  * catalog, and "Custom…" which opens a free-text id box (the Flows picker
@@ -32,8 +30,7 @@ export function ModelSelect({ models, defaultModel, value, onChange, disabled }:
 
   return (
     <div className="flex flex-col gap-1">
-      <select
-        className={SELECT_CLASS}
+      <NativeSelect
         value={custom ? CUSTOM_MODEL_OPTION : value}
         disabled={disabled}
         onChange={(e) => {
@@ -53,7 +50,7 @@ export function ModelSelect({ models, defaultModel, value, onChange, disabled }:
               {o.label}
             </option>
           ))}
-      </select>
+      </NativeSelect>
       {custom && (
         <input
           type="text"
@@ -62,7 +59,7 @@ export function ModelSelect({ models, defaultModel, value, onChange, disabled }:
           disabled={disabled}
           placeholder="Model id, exactly as the provider names it"
           onChange={(e) => onChange(e.target.value.trim())}
-          className="bg-app-base border border-border rounded-[6px] px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent w-full font-mono"
+          className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1.5 text-[11px] text-text-primary outline-none focus:border-accent w-full font-mono"
           data-testid="model-select-custom"
         />
       )}

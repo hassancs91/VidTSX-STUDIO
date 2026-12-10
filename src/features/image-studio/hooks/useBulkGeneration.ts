@@ -1,8 +1,10 @@
 import { useState, useCallback, useRef } from 'react';
 import type { ImageStudioEntry } from '../../../shared/ipc/types';
-import type { AspectRatioPreset } from '../types';
+import type { AspectRatioPreset, BulkJobError } from '../types';
 import { ASPECT_RATIOS } from '../services/aspect-ratios';
+import { autoMemoryNotice } from '../services/auto-memory-notice';
 import { STYLE_PRESETS, CONTENT_PRESETS } from '../services/style-presets';
+import { formatBulkError } from '../services/bulk-error';
 
 export type BulkJobStatus = 'pending' | 'generating' | 'done' | 'error';
 
@@ -11,7 +13,8 @@ export interface BulkJob {
   prompt: string;
   status: BulkJobStatus;
   images: ImageStudioEntry[];
-  error?: string;
+  /** Set when status is 'error': the reason the row shows (B1). */
+  error?: BulkJobError;
 }
 
 export interface BulkSettings {
@@ -55,6 +58,8 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
   );
   const [isRunning, setIsRunning] = useState(false);
   const abortRef = useRef(false);
+  // One notice per run of prompts: main changed a run to fit the graphics card.
+  const [notice, setNotice] = useState<string | null>(null);
   const runningCountRef = useRef(0);
   const pendingQueueRef = useRef<number[]>([]);
 
@@ -73,6 +78,7 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
       images: [],
     })));
     setIsRunning(true);
+    setNotice(null);
 
     const { width, height } = ASPECT_RATIOS[settings.aspectRatio];
     const hasReferences = settings.referenceImages && settings.referenceImages.length > 0;
@@ -104,11 +110,15 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
         if (!result.success || !result.images) {
           setJobs((prev) =>
             prev.map((j, i) =>
-              i === index ? { ...j, status: 'error' as BulkJobStatus, error: result.error || 'Generation failed' } : j
+              i === index ? { ...j, status: 'error' as BulkJobStatus, error: formatBulkError(result.error) } : j
             )
           );
           return;
         }
+
+        // The first answer of the run that carries moves gives the run's one notice.
+        const runNotice = autoMemoryNotice(result);
+        if (runNotice) setNotice((prev) => prev ?? runNotice);
 
         const savedImages: ImageStudioEntry[] = [];
         for (const img of result.images) {
@@ -135,7 +145,7 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
         );
       } catch (err) {
         if (abortRef.current) return;
-        const error = err instanceof Error ? err.message : 'Generation failed';
+        const error = formatBulkError(err);
         setJobs((prev) =>
           prev.map((j, i) =>
             i === index ? { ...j, status: 'error' as BulkJobStatus, error } : j
@@ -179,6 +189,7 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
       status: 'pending' as BulkJobStatus,
       images: [],
     })));
+    setNotice(null);
   }, [prompts]);
 
   const totalImages = jobs.reduce((acc, j) => acc + j.images.length, 0);
@@ -197,6 +208,7 @@ export function useBulkGeneration({ onImageSaved, settings, prompts, concurrency
     jobs,
     isRunning,
     totalProgress,
+    notice,
     start,
     cancel,
     resetJobs,

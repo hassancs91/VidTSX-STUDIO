@@ -1,5 +1,8 @@
 import { contextBridge } from 'electron';
 import { appShellApi } from './api/app-shell';
+import { backgroundApi } from './api/background';
+import { doorApi } from './api/door';
+import { ownCommandsApi } from './api/own-commands';
 import { fileApi } from './api/file';
 import { bundleApi } from './api/bundle';
 import { renderApi } from './api/render';
@@ -41,18 +44,25 @@ import { studioApi } from './api/studio';
 import { studioSyncCheckApi } from './api/studio-sync-check';
 import { updaterApi } from './api/updater';
 import { libraryApi } from './api/library';
+import { librarySearchApi } from './api/library-search';
+import { decisionsApi } from './api/decisions';
 import { memoryApi } from './api/memory';
 import { studioNotesApi } from './api/studio-notes';
 import { studioBrandFontsApi } from './api/studio-brand-fonts';
 import { newsApi } from './api/news';
+import { licencesApi } from './api/licences';
 import { agentsApi } from './api/agents';
 import { homeApi } from './api/home';
+import { droppedFileApi } from './api/dropped-file';
 
 const api = {
   ...appShellApi,
   ...fileApi,
   ...bundleApi,
   ...renderApi,
+  ...backgroundApi,
+  ...doorApi,
+  ...ownCommandsApi,
   ...settingsApi,
   ...whisperApi,
   ...llmApi,
@@ -91,12 +101,16 @@ const api = {
   ...studioSyncCheckApi,
   ...updaterApi,
   ...libraryApi,
+  ...librarySearchApi,
+  ...decisionsApi,
   ...memoryApi,
   ...studioNotesApi,
   ...studioBrandFontsApi,
   ...newsApi,
+  ...licencesApi,
   ...agentsApi,
   ...homeApi,
+  ...droppedFileApi,
 };
 
 contextBridge.exposeInMainWorld('api', api);

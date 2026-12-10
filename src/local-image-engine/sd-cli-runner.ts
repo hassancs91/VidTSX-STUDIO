@@ -1,10 +1,15 @@
 import { spawn, ChildProcess } from 'child_process';
+import { planLoras, withLoraTags } from './lora-args';
 import type {
   SdGenerationRequest,
   SdGenerationProgress,
   ResolvedSdModel,
 } from './types';
-import { classifySdCliFailure, SdCliError } from './sd-cli-failure';
+import { classifySdCliFailure, classifySpawnThrow, SdCliError } from './sd-cli-failure';
+import { parseSdCliStep } from './sd-cli-progress';
+import { logEngine } from '../logging/log-engine';
+
+const log = logEngine.createLogger('SdCliRunner');
 
 export interface SdCliRunOptions {
   sdCliBinaryPath: string;
@@ -37,10 +42,11 @@ export function buildArgs(
 ): string[] {
   const { defaults } = resolved;
   const useDiffusionModel = Boolean(resolved.useDiffusionModelFlag) && !resolved.allInOne;
+  const loras = planLoras(resolved.loras, request);
 
   const args: string[] = [
     useDiffusionModel ? '--diffusion-model' : '-m', resolved.modelFilePath,
-    '-p', request.prompt,
+    '-p', withLoraTags(request.prompt, loras?.uses ?? []),
     '-W', String(request.width ?? defaults.width),
     '-H', String(request.height ?? defaults.height),
     '--steps', String(request.steps ?? defaults.steps),
@@ -68,7 +74,8 @@ export function buildArgs(
   }
 
   if (request.offloadToCpu) {
-    args.push('--offload-to-cpu');
+    // E2: the pair the plan states. A negative --max-vram keeps that many GiB of VRAM free.
+    args.push('--offload-to-cpu', '--max-vram', '-1');
   }
 
   if (request.clipOnCpu) {
@@ -79,6 +86,10 @@ export function buildArgs(
     args.push('--vae-on-cpu');
   }
 
+  if (request.vaeTiling) {
+    args.push('--vae-tiling');
+  }
+
   if (request.threads !== undefined && request.threads > 0) {
     args.push('-t', String(request.threads));
   }
@@ -87,12 +98,9 @@ export function buildArgs(
     args.push('--vae', request.vaePath);
   }
 
-  if (request.loraPath) {
-    args.push('--lora-model-dir', request.loraPath);
-  }
-
-  if (request.loraMultiplier !== undefined) {
-    args.push('--lora-multiplier', String(request.loraMultiplier));
+  // One folder for every LoRA of the run; each LoRA and its strength is a tag in the prompt.
+  if (loras) {
+    args.push('--lora-model-dir', loras.dir);
   }
 
   if (request.batchCount !== undefined && request.batchCount > 1) {
@@ -115,45 +123,24 @@ export function buildArgs(
     if (companionPaths.vae && !request.vaePath) {
       args.push('--vae', companionPaths.vae);
     }
+    if (companionPaths.tokenizer) {
+      args.push('--tokenizer', companionPaths.tokenizer);
+    }
   }
 
   return args;
 }
 
 /**
- * Parse progress from sd-cli stdout/stderr output.
- * Looks for patterns like "step 5/20", "[5/20]", "5/20", or "25%"
+ * Step progress from one chunk of sd-cli output. Only sampling bars count (see
+ * `sd-cli-progress.ts`): the tensor-loading bar, a bare "5/20" and a bare "25%" are not progress.
  */
 function parseProgress(
   line: string,
   requestId: string,
 ): SdGenerationProgress | null {
-  // Match step patterns: "step 5/20", "[5/20]", "5/20"
-  const stepMatch = line.match(/(?:step\s+)?(\d+)\s*[/]\s*(\d+)/i);
-  if (stepMatch) {
-    const step = parseInt(stepMatch[1], 10);
-    const totalSteps = parseInt(stepMatch[2], 10);
-    return {
-      requestId,
-      step,
-      totalSteps,
-      percent: Math.round((step / totalSteps) * 100),
-    };
-  }
-
-  // Match percentage pattern: "25%" or "25.0%"
-  const percentMatch = line.match(/(\d+(?:\.\d+)?)\s*%/);
-  if (percentMatch) {
-    const percent = Math.round(parseFloat(percentMatch[1]));
-    return {
-      requestId,
-      step: 0,
-      totalSteps: 0,
-      percent,
-    };
-  }
-
-  return null;
+  const step = parseSdCliStep(line);
+  return step ? { requestId, ...step } : null;
 }
 
 /**
@@ -174,10 +161,24 @@ export function runSdCli(options: SdCliRunOptions): Promise<SdCliRunResult> {
     options.onArgs?.(args);
     let fullOutput = '';
 
-    const proc = spawn(options.sdCliBinaryPath, args, {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      windowsHide: true,
-    });
+    let proc: ChildProcess;
+    try {
+      proc = spawn(options.sdCliBinaryPath, args, {
+        stdio: ['pipe', 'pipe', 'pipe'],
+        windowsHide: true,
+      });
+    } catch (err) {
+      // T76: spawn throws synchronously (no 'error' event) for an over-long
+      // command line (ENAMETOOLONG) and a few other argument faults.
+      const raw = err instanceof Error ? err.message : String(err);
+      const commandLineChars = args.reduce((n, a) => n + a.length + 1, options.sdCliBinaryPath.length);
+      log.error('sd-cli spawn threw before the process started', err, {
+        requestId: options.requestId,
+        commandLineChars,
+      });
+      reject(new SdCliError(classifySpawnThrow(err), raw.slice(0, 300)));
+      return;
+    }
 
     activeProcess = proc;
 

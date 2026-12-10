@@ -1,4 +1,5 @@
 import type { FitResult, HardwareTier } from '@shared/model-library/fit';
+import type { ModelLicence } from '@shared/model-library/licence';
 
 /**
  * The AI Models screen's sections — one rail entry each, grouped
@@ -78,6 +79,8 @@ export interface CatalogRowData {
   hint?: string;
   /** Model page ("Get ↗"); link-only entries have this and no download. */
   sourceUrl?: string;
+  /** The model's licence (plan track L); absent while a catalogue has no licence data. */
+  licence?: ModelLicence;
   /** True when a one-click download exists. */
   hasDownload: boolean;
 }

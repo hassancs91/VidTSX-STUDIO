@@ -1,6 +1,11 @@
 import type { IpcMainInvokeEvent } from 'electron';
-import type { SdVideoModelDownloadRequest, SdVideoModelDownloadResponse } from '../../shared/ipc/types';
-import { downloadVideoProfileModel } from '../services/sdvideo-download';
+import type {
+  SdVideoDownloadCompanionsRequest,
+  SdVideoDownloadCompanionsResponse,
+  SdVideoModelDownloadRequest,
+  SdVideoModelDownloadResponse,
+} from '../../shared/ipc/types';
+import { downloadVideoModelCompanions, downloadVideoProfileModel } from '../services/sdvideo-download';
 
 /**
  * One-click video profile download (model + missing companions). Progress
@@ -16,6 +21,27 @@ export async function handleSdVideoModelDownload(
 ): Promise<SdVideoModelDownloadResponse> {
   try {
     await downloadVideoProfileModel(data.modelId);
+    return { success: true };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : 'Download failed',
+    };
+  }
+}
+
+/**
+ * "Download missing files" on an installed video model: only the companions
+ * that are not on disk (a few-step LoRA added to the catalogue), never the
+ * model file. Progress: the same global DOWNLOAD_PROGRESS broadcast, with the
+ * same `metadata.type` and the model's id.
+ */
+export async function handleSdVideoDownloadCompanions(
+  _event: IpcMainInvokeEvent,
+  data: SdVideoDownloadCompanionsRequest,
+): Promise<SdVideoDownloadCompanionsResponse> {
+  try {
+    await downloadVideoModelCompanions(data.modelId);
     return { success: true };
   } catch (err) {
     return {

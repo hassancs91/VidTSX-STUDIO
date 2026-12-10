@@ -9,11 +9,11 @@ One button on the Queue screen pauses the queue: no new job starts and the runni
 None
 
 ## Done when
-- [ ] With the queue paused, the running job finishes and the next one does not start
-- [ ] Resume starts the next job at once
-- [ ] Paused is still paused after a restart, and the screen says so
-- [ ] A job added while paused waits, and its row gives "paused" as the reason
-- [ ] Light jobs are held by the pause as well
+- [x] With the queue paused, the running job finishes and the next one does not start
+- [x] Resume starts the next job at once
+- [x] Paused is still paused after a restart, and the screen says so
+- [x] A job added while paused waits, and its row gives "paused" as the reason
+- [x] Light jobs are held by the pause as well
 
 ## How to test
 - Code tests: the pause flag in the scheduler, persistence, jobs added while paused.

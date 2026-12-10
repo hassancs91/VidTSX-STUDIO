@@ -19,7 +19,10 @@ import type {
   VideoProviderRequest,
 } from '../types';
 import { VideoEngineError } from '../types';
+import { logEngine } from '../../logging/log-engine';
 import { framesForDuration, LOCAL_VIDEO_ASPECTS, LOCAL_VIDEO_DURATIONS, sizeForAspect } from './local-video-request';
+import { localResolutionsFor, sizeForResolution } from './local-video-resolution';
+import { planLocalVideoRetry } from './local-video-retry';
 
 /** The slice of the local sd-cli video engine this provider drives (injected, so tests need no Electron). */
 export interface LocalVideoEngineLike {
@@ -41,31 +44,15 @@ export interface LocalSdVideoProviderOptions {
   ensure?: () => Promise<void>;
 }
 
-/** sd-cli's classified failure that a CPU-placement retry can answer. */
-const OUT_OF_MEMORY = 'out-of-memory';
-
-/**
- * CPU placement escalation on out-of-memory, one rung per retry: first the
- * weights offloaded and the text encoder on the CPU (Wan's umt5 encoder
- * expands to 5.9 GB), then the VAE too (its decode of 33 frames at 832×480
- * overflowed a 6 GB card after all 20 sampling steps). Each rung keeps the
- * GPU for as much as still fits; a rung the request already satisfies is
- * skipped.
- */
-const RETRY_LADDER: ReadonlyArray<Partial<LocalVideoRequest>> = [
-  { offloadToCpu: true, clipOnCpu: true },
-  { offloadToCpu: true, clipOnCpu: true, vaeOnCpu: true },
-];
-
-function satisfies(request: LocalVideoRequest, rung: Partial<LocalVideoRequest>): boolean {
-  return (Object.keys(rung) as Array<keyof LocalVideoRequest>).every((key) => request[key] === rung[key]);
-}
+const log = logEngine.createLogger('LocalSdVideo');
 
 interface LocalJob {
   status: 'pending' | 'running' | 'completed' | 'failed';
   /** The engine request currently carrying this job (changes on a retry). */
   engineId: string;
   request: LocalVideoRequest;
+  /** What the current retry is doing, shown on the card (V1); unset before any retry. */
+  retryNote?: string;
   /** Rungs of RETRY_LADDER used so far. */
   retries: number;
   progress?: VideoJobProgress;
@@ -95,6 +82,7 @@ function sniffExtension(base64: string): string {
 /** Capability view of an installed, ready local model — what the pickers and the normalizer read. */
 export function toLocalVideoModelInfo(model: InstalledModel<VideoModelMeta>): VideoModelInfo {
   const { defaults, capabilities, family } = model.meta;
+  const resolutions = localResolutionsFor(model.meta);
   const route =
     capabilities.t2v && capabilities.i2v
       ? 'text or image → video'
@@ -108,6 +96,8 @@ export function toLocalVideoModelInfo(model: InstalledModel<VideoModelMeta>): Vi
     dialect: 'local-sd',
     durations: { kind: 'discrete', values: [...LOCAL_VIDEO_DURATIONS] },
     aspectRatios: [...LOCAL_VIDEO_ASPECTS],
+    // X85: only a model whose catalogue entry states more than one size offers the choice.
+    ...(resolutions ? { resolutions } : {}),
     supports: { audio: family === 'ltx', firstFrame: capabilities.i2v, lastFrame: false, seed: true },
     pricePerSecondUsd: 0,
   };
@@ -181,7 +171,8 @@ export class LocalSdVideoProvider implements VideoProvider {
     }
 
     const initImagePath = request.firstFrame ? await this.stageFirstFrame(request.firstFrame) : undefined;
-    const { width, height } = sizeForAspect(defaults, request.aspectRatio);
+    // X85: the chosen resolution picks the size; the aspect rule then turns it as it does the default.
+    const { width, height } = sizeForAspect(sizeForResolution(model.meta, request.resolution), request.aspectRatio);
     let local: LocalVideoRequest = {
       modelId: model.id,
       prompt: request.prompt,
@@ -219,7 +210,7 @@ export class LocalSdVideoProvider implements VideoProvider {
     }
     switch (job.status) {
       case 'pending':
-        return { status: 'pending' };
+        return { status: 'pending', ...(job.progress ? { progress: job.progress } : {}) };
       case 'running':
         return { status: 'running', ...(job.progress ? { progress: job.progress } : {}) };
       case 'completed': {
@@ -272,7 +263,12 @@ export class LocalSdVideoProvider implements VideoProvider {
       const job = this.jobFor(p.requestId);
       if (!job) return;
       job.status = 'running';
-      job.progress = { step: p.step, totalSteps: p.totalSteps, percent: p.percent };
+      // After the last step sd-cli decodes with no progress line: say so (V1).
+      const decoding = p.totalSteps > 0 && p.step >= p.totalSteps;
+      const note = [job.retryNote, decoding ? 'Sampling done, decoding the frames (can take minutes)' : undefined]
+        .filter(Boolean)
+        .join(' · ');
+      job.progress = { step: p.step, totalSteps: p.totalSteps, percent: p.percent, ...(note ? { note } : {}) };
     };
     this.engine.onComplete = (requestId, result) => {
       const job = this.jobFor(requestId);
@@ -284,32 +280,36 @@ export class LocalSdVideoProvider implements VideoProvider {
     this.engine.onError = (requestId, error, code) => {
       const job = this.jobFor(requestId);
       if (!job) return;
-      // Out of memory after the last sampling step is the VAE decode: go
-      // straight to the rung that moves the VAE, rather than sampling again
-      // only to fail at the same place.
-      const decodeFailed =
-        job.progress !== undefined && job.progress.totalSteps > 0 && job.progress.step >= job.progress.totalSteps;
-      if (code === OUT_OF_MEMORY && decodeFailed) {
-        const vaeRung = RETRY_LADDER.findIndex((r) => r.vaeOnCpu);
-        if (vaeRung > job.retries) job.retries = vaeRung;
-      }
-      while (job.retries < RETRY_LADDER.length && satisfies(job.request, RETRY_LADDER[job.retries])) job.retries++;
-      const rung = code === OUT_OF_MEMORY ? RETRY_LADDER[job.retries] : undefined;
-      if (rung) {
-        // Same job, next rung of the ladder; the fit estimate counts the model
-        // file, not what sd-cli actually keeps on the card.
-        const retryRequest: LocalVideoRequest = { ...job.request, ...rung };
-        const retryId = this.engine.enqueue(retryRequest);
-        job.retries += 1;
-        job.request = retryRequest;
+      const decision = planLocalVideoRetry({
+        request: job.request,
+        retries: job.retries,
+        progress: job.progress,
+        error,
+        code,
+      });
+      if (decision.kind === 'retry') {
+        // Same job, next rung — visible on the card and in the log, never silent.
+        const retryId = this.engine.enqueue(decision.request);
+        job.retries = decision.retries;
+        job.retryNote = decision.note;
+        log.warn('Out of GPU memory, retrying', {
+          modelId: job.request.modelId,
+          stage: decision.stage,
+          rung: job.retries,
+          flags: decision.flags,
+        });
+        job.request = decision.request;
         job.engineId = retryId;
         job.status = 'pending';
-        job.progress = undefined;
+        job.progress = { step: 0, totalSteps: 0, percent: 0, note: job.retryNote };
         this.byEngineId.set(retryId, this.byEngineId.get(requestId) ?? requestId);
         return;
       }
+      if (decision.outOfMemory) {
+        log.warn('Out of GPU memory, no retry left', { modelId: job.request.modelId, stage: decision.stage });
+      }
       job.status = 'failed';
-      job.error = error;
+      job.error = decision.error;
       this.releaseInput(job);
     };
   }

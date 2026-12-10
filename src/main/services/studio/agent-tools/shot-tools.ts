@@ -1,6 +1,6 @@
 // TSX shots: generate_tsx_shot (one shot built by the TSX builder, P3 part
 // 5), list_shots (the pool as the agent may see it) and propose_shots (one
-// shot-plan proposal for the review panel).
+// shot-plan proposal for the review card).
 //
 // generate_tsx_shot BLOCKS for the whole build (minutes; the tool server's
 // timeout is pinned above any build, index.ts) and returns the frames the
@@ -53,7 +53,7 @@ export function buildShotTools(ctx: StudioToolContext): StudioTool[] {
     },
     async (args) => {
       if (reviewBlocked(ctx)) {
-        return text('A proposal is already open in the review panel. Ask the user to apply or reject it first — do not generate shots that cannot be proposed.', true);
+        return text('A proposal is already open in the review card. Ask the user to apply or reject it first — do not generate shots that cannot be proposed.', true);
       }
       if (generatedShots.size >= SHOTS_PER_PASS_CAP) {
         return text(`This pass already generated ${SHOTS_PER_PASS_CAP} shots (the per-pass cap). Propose what you have, and ask the user before starting another pass.`, true);
@@ -115,6 +115,7 @@ export function buildShotTools(ctx: StudioToolContext): StudioTool[] {
         const lines = [
           `Shot ready: id "${shot.id}" (${shot.kind}, ${seconds} s, v${shot.activeVersion}).`,
           ...buildOutcomeLines(build, stills),
+          'It already shows on the timeline as a live preview the user can play while you build the next one; propose_shots then places the set where you say, for the user to keep or reject.',
           `Generated ${generatedShots.size}/${SHOTS_PER_PASS_CAP} this pass. When every shot of this pass is done, call propose_shots ONCE with all of them.`,
         ];
         return {
@@ -169,7 +170,7 @@ export function buildShotTools(ctx: StudioToolContext): StudioTool[] {
 
   const proposeShots = tool(
     'propose_shots',
-    'Submit shots as ONE shot-plan proposal for the review panel, where the user previews and accepts/rejects each before anything lands on the timeline. Accepts shots generated this pass AND any ready shot already in the pool (see list_shots) — re-proposing an existing shot places it without regenerating. Call at most once per pass, with ALL the shots to place.',
+    'Submit shots as ONE shot-plan proposal for the review card, where the user previews and accepts/rejects each before anything lands on the timeline. Accepts shots generated this pass AND any ready shot already in the pool (see list_shots) — re-proposing an existing shot places it without regenerating. Call at most once per pass, with ALL the shots to place.',
     {
       items: z
         .array(
@@ -186,7 +187,7 @@ export function buildShotTools(ctx: StudioToolContext): StudioTool[] {
     async (args) => {
       emitTool(ctx, 'propose_shots', `${args.items.length} shot${args.items.length === 1 ? '' : 's'}`);
       if (reviewBlocked(ctx)) {
-        return text('A proposal is already open in the review panel. Ask the user to apply or reject it first, then try again.', true);
+        return text('A proposal is already open in the review card. Ask the user to apply or reject it first, then try again.', true);
       }
       const unknown = args.items.filter((i) => !resolveProposable(i.shotId));
       if (unknown.length > 0) {
@@ -204,7 +205,7 @@ export function buildShotTools(ctx: StudioToolContext): StudioTool[] {
       state.proposalId = proposal.id;
       ctx.emit({ projectId: req.projectId, kind: 'proposal', proposal });
       return text(
-        `Shot plan proposed: ${args.items.length} shot${args.items.length === 1 ? '' : 's'} now in the review panel. ` +
+        `Shot plan proposed: ${args.items.length} shot${args.items.length === 1 ? '' : 's'} now in the review card. ` +
           'Summarize what you made for the user and let them review — do not call propose_shots again.',
       );
     },

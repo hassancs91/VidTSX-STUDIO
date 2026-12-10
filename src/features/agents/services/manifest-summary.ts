@@ -2,7 +2,12 @@
 // (agents plan §1.7). Pure functions: the dialogs and the card call them, and
 // they are the only place either rule is written down.
 
-import type { AgentManifest, InstalledAgent } from '@shared/types/agents';
+import type {
+  AgentManifest,
+  AgentNeedStatus,
+  AgentProviderNeed,
+  InstalledAgent,
+} from '@shared/types/agents';
 import type { AgentCapability, TrustTag } from '../types';
 
 const UNVERIFIED_NOTICE =
@@ -100,4 +105,45 @@ export function capabilitiesFor(manifest: AgentManifest): AgentCapability[] {
     capabilities.push({ id: 'memory', label: 'Proposes things to remember (you approve each)' });
   }
   return capabilities;
+}
+
+const NEED_LABELS: Record<AgentProviderNeed, string> = {
+  'image-provider': 'image provider',
+  'video-provider': 'video provider',
+  'audio-provider': 'audio provider',
+  'agent-provider': 'AI provider that can run tools',
+};
+
+/** "image provider", "video provider", … — the words the card and header use. */
+export function needLabel(need: AgentProviderNeed): string {
+  return NEED_LABELS[need];
+}
+
+const SHORT_LABELS: Record<AgentProviderNeed, string> = {
+  'image-provider': 'image',
+  'video-provider': 'video',
+  'audio-provider': 'audio',
+  'agent-provider': 'tool-capable AI',
+};
+
+/** The card's two short lines: what it needs, and what of that is missing. */
+export function needsCardLines(needs: AgentNeedStatus[] | undefined): { needs: string; missing: string | null } | null {
+  if (!needs || needs.length === 0) return null;
+  const all = needs.map((n) => SHORT_LABELS[n.need]);
+  const missing = needs.filter((n) => !n.met).map((n) => SHORT_LABELS[n.need]);
+  return {
+    needs: `Needs ${all.join(', ')} provider${all.length === 1 ? '' : 's'}`,
+    missing: missing.length > 0 ? `Not set up: ${missing.join(', ')}` : null,
+  };
+}
+
+/** The needs that are not set up yet, as one sentence; null when all are met. */
+export function unmetNeedsSentence(needs: AgentNeedStatus[] | undefined): string | null {
+  const unmet = (needs ?? [])
+    .filter((n) => !n.met)
+    .map((n) => needLabel(n.need))
+    .map((label) => `${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label}`);
+  if (unmet.length === 0) return null;
+  const list = unmet.length === 1 ? unmet[0] : `${unmet.slice(0, -1).join(', ')} and ${unmet[unmet.length - 1]}`;
+  return `Needs ${list}. Add ${unmet.length === 1 ? 'one' : 'them'} in AI → Providers.`;
 }

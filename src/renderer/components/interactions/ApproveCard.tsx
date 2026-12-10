@@ -56,7 +56,7 @@ export function ApproveCard({
           <button
             onClick={() => setAll('approved')}
             disabled={busy}
-            className="rounded-[5px] px-2 py-[3px] text-[10px] text-text-secondary hover:bg-app-hover disabled:opacity-40"
+            className="rounded-[6px] px-2 py-[3px] text-[10px] text-text-secondary hover:bg-app-hover hover:text-text-primary disabled:opacity-40 focus-visible:-outline-offset-2"
             style={{ border: '0.5px solid var(--color-border-hover)' }}
           >
             Accept all
@@ -64,7 +64,7 @@ export function ApproveCard({
           <button
             onClick={() => setAll('rejected')}
             disabled={busy}
-            className="rounded-[5px] px-2 py-[3px] text-[10px] text-text-secondary hover:bg-app-hover disabled:opacity-40"
+            className="rounded-[6px] px-2 py-[3px] text-[10px] text-text-secondary hover:bg-app-hover hover:text-text-primary disabled:opacity-40 focus-visible:-outline-offset-2"
             style={{ border: '0.5px solid var(--color-border-hover)' }}
           >
             Reject all
@@ -79,7 +79,7 @@ export function ApproveCard({
           return (
             <div
               key={item.id}
-              className="flex items-start gap-2 rounded-[6px] bg-app-base p-2"
+              className="flex items-start gap-2 rounded-[8px] bg-app-base p-2"
               style={{ border: '0.5px solid var(--color-border)' }}
             >
               {preview?.imageUrl ? (
@@ -138,7 +138,7 @@ function VerdictButton({
       onClick={onClick}
       title={title}
       disabled={disabled}
-      className="flex items-center justify-center w-[20px] h-[20px] rounded-[5px] hover:bg-app-hover disabled:opacity-40"
+      className="flex items-center justify-center w-[20px] h-[20px] rounded-[6px] hover:bg-app-hover disabled:opacity-40"
       style={{
         border: `0.5px solid ${active ? colour : 'var(--color-border-hover)'}`,
         color: active ? colour : 'var(--color-text-dim)',

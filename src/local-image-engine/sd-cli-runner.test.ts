@@ -101,7 +101,7 @@ describe('buildArgs', () => {
         operation: 'img2img',
         sourceImagePath: '/in.png',
         strength: 0.5,
-        loraPath: '/lora',
+        loraPath: '/loras/detail.safetensors',
         loraMultiplier: 0.8,
       }),
       '/o.png',
@@ -109,8 +109,28 @@ describe('buildArgs', () => {
     expect(valAfter(args, '-s')).toBe('42');
     expect(valAfter(args, '-i')).toBe('/in.png');
     expect(valAfter(args, '--strength')).toBe('0.5');
-    expect(valAfter(args, '--lora-model-dir')).toBe('/lora');
-    expect(valAfter(args, '--lora-multiplier')).toBe('0.8');
+    expect(valAfter(args, '--lora-model-dir')).toBe('/loras');
+    expect(args).not.toContain('--lora-multiplier');
+    expect(valAfter(args, '-p')).toBe(`${req({}).prompt} <lora:detail:0.8>`);
+  });
+
+  it('sends no LoRA flag and leaves the prompt alone when no LoRA is in play', () => {
+    const args = buildArgs(resolved(), req({}), '/o.png');
+    expect(args).not.toContain('--lora-model-dir');
+    expect(args).not.toContain('--lora-multiplier');
+    expect(valAfter(args, '-p')).toBe(req({}).prompt);
+  });
+
+  it("adds the model's own LoRAs: one folder, one prompt tag each", () => {
+    const model = { ...resolved(), loras: { dir: '/m/loras', uses: [{ name: 'turbo-4step', strength: 1 }] } };
+    const args = buildArgs(model, req({}), '/o.png');
+    expect(valAfter(args, '--lora-model-dir')).toBe('/m/loras');
+    expect(valAfter(args, '-p')).toBe(`${req({}).prompt} <lora:turbo-4step:1.0>`);
+  });
+
+  it('refuses a request LoRA outside the model LoRA folder (the engine reads one folder)', () => {
+    const model = { ...resolved(), loras: { dir: '/m/loras', uses: [{ name: 'turbo-4step', strength: 1 }] } };
+    expect(() => buildArgs(model, req({ loraPath: '/other/detail.safetensors' }), '/o.png')).toThrow(/one folder/);
   });
 
   it('honors request overrides for width/height/steps/sampler', () => {

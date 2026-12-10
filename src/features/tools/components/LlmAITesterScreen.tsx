@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Button } from '@shared/components';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useLlmAITester } from '../hooks/useLlmAITester';
 
 // ─── Icons ────────────────────────────────────────────────────────────
@@ -44,8 +45,9 @@ function CompletionTab({
         {/* Model selection */}
         <div>
           <div className="text-[10px] text-text-dim mb-1">Model</div>
-          <select
-            className="w-full bg-app-base border border-border rounded-[6px] px-2 h-[28px] text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+          <NativeSelect
+            className="text-[11px]"
+            wrapperClassName="w-full"
             value={hook.selectedModelId ?? ''}
             onChange={(e) => hook.setSelectedModelId(e.target.value)}
           >
@@ -58,7 +60,7 @@ function CompletionTab({
                 </option>
               ))
             )}
-          </select>
+          </NativeSelect>
           {hook.selectedModelId && hook.activeModelId !== hook.selectedModelId && (
             <div className="text-[9px] text-text-dim mt-1">
               Model will be auto-loaded on generate
@@ -131,7 +133,7 @@ function CompletionTab({
             </Button>
           ) : (
             <Button
-              variant="primary"
+              variant="hero"
               onClick={handleGenerate}
               disabled={!hook.selectedModelId || !prompt.trim() || hook.modelLoading}
             >
@@ -265,8 +267,9 @@ function ChatTab({
         {/* Model */}
         <div className="w-[240px]">
           <div className="text-[10px] text-text-dim mb-1">Model</div>
-          <select
-            className="w-full bg-app-base border border-border rounded-[6px] px-2 h-[28px] text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+          <NativeSelect
+            className="text-[11px]"
+            wrapperClassName="w-full"
             value={hook.selectedModelId ?? ''}
             onChange={(e) => hook.setSelectedModelId(e.target.value)}
           >
@@ -279,7 +282,7 @@ function ChatTab({
                 </option>
               ))
             )}
-          </select>
+          </NativeSelect>
         </div>
 
         {/* System prompt */}
@@ -388,7 +391,7 @@ function ChatTab({
           <Button variant="primary" onClick={hook.cancel}>Stop</Button>
         ) : (
           <Button
-            variant="primary"
+            variant="hero"
             onClick={handleSend}
             disabled={!input.trim() || !hook.selectedModelId || hook.modelLoading}
           >
@@ -430,7 +433,7 @@ export function LlmAITesterScreen({ onBack }: { onBack: () => void }) {
           Tools
         </button>
         <div className="w-px h-4 bg-border" />
-        <span className="text-[13px] font-medium text-text-secondary">LLM Tester</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">LLM Tester</span>
 
         {/* Tabs */}
         <div className="flex items-center gap-1 ml-4">
@@ -441,10 +444,10 @@ export function LlmAITesterScreen({ onBack }: { onBack: () => void }) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3 h-[26px] rounded-md text-[11px] font-medium transition-colors ${
+              className={`px-3 h-[26px] rounded-[8px] text-[11px] transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-app-active text-accent-light'
-                  : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
+                  ? 'bg-app-active font-semibold text-text-primary'
+                  : 'font-medium text-text-muted hover:bg-app-hover hover:text-text-secondary'
               }`}
             >
               {tab.label}

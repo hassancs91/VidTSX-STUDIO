@@ -44,8 +44,9 @@ export function trimTimelineToRange(
       const next: StudioClip = { ...clip, timelineStart: start - inSec, duration: end - start };
       if (headCut > 0) {
         delete next.fadeInSec;
-        // Same convention as trimClip: sourceIn advances by timeline seconds.
-        if (clip.sourceIn !== undefined) next.sourceIn = clip.sourceIn + headCut;
+        // Same convention as trimClip: sourceIn advances by the head cut × speed (D1).
+        const rate = clip.speed !== undefined && clip.speed > 0 ? clip.speed : 1;
+        if (clip.sourceIn !== undefined) next.sourceIn = clip.sourceIn + headCut * rate;
       }
       if (tailCut > 0) delete next.fadeOutSec;
       return [next];

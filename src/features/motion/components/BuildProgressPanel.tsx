@@ -23,6 +23,14 @@ const WAITING_TEXT = {
 
 const ENDED_TEXT: Partial<Record<TsxJobIpc['status'], string>> = { done: 'Done', error: 'Failed', cancelled: 'Cancelled' };
 
+// The status line. The Prism mockup sets it large (19 px display type: "Building is
+// the showpiece"); the restyle rule is that text sizes stay. Built at today's size in
+// the display face; `true` gives the mockup's size. Nothing else reads this.
+const BUILD_STATUS_LARGE = false;
+const BUILD_STATUS_CLASS = BUILD_STATUS_LARGE
+  ? 'font-display text-[19px] leading-[1.2] font-semibold tracking-[-0.015em] text-text-primary'
+  : 'font-display text-[12px] font-semibold tracking-[-0.01em] text-text-primary';
+
 interface Props {
   job: TsxJobIpc;
   /** A queued build: whose build it waits for. */
@@ -59,18 +67,17 @@ export function BuildProgressPanel({ job, waiting, onCancel, onClose }: Props) {
   return (
     <div className="flex-1 flex flex-col min-w-0 min-h-0" data-build-panel={job.id}>
       <div
-        className="flex items-center h-[36px] px-3 gap-2 shrink-0 bg-app-surface"
+        className="flex items-center h-[36px] px-3 gap-2 shrink-0 bg-app-base"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <span className="text-[11px] font-medium text-text-secondary shrink-0">{title.kind}</span>
-        <span className="text-[11px] text-text-dim truncate" title={job.prompt}>{title.name}</span>
+        <span className="text-[11px] font-semibold text-text-primary shrink-0">{title.kind}</span>
+        <span className="text-[11px] text-text-muted truncate" title={job.prompt}>{title.name}</span>
         <div className="ml-auto flex items-center gap-2 shrink-0">
           {active ? (
             <button
               onClick={onCancel}
               disabled={Boolean(build.stopping)}
-              className="px-3 py-1 rounded-[6px] text-[11px] font-medium transition-colors cursor-pointer text-red-400 hover:text-white hover:bg-red-500/80 disabled:opacity-50 disabled:cursor-default"
-              style={{ border: '1px solid rgba(239,68,68,0.4)' }}
+              className="px-3 py-1 rounded-[8px] text-[11px] font-semibold transition-colors cursor-pointer text-accent-red border-[0.5px] border-accent-red/45 hover:bg-accent-red/10 disabled:opacity-50 disabled:cursor-default"
               data-build-cancel
             >
               {build.stopping ? 'Stopping…' : 'Cancel'}
@@ -81,11 +88,15 @@ export function BuildProgressPanel({ job, waiting, onCancel, onClose }: Props) {
         </div>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto p-3 flex flex-col gap-3">
-        <div className="flex flex-col gap-1" data-build-status>
-          <div className="text-[12px] text-text-primary">{status}</div>
-          <div className="text-[10px] text-text-dim">{formatLine(build)}</div>
-          <div className="text-[10px] text-text-muted flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-3.5">
+        <div
+          className="flex flex-col gap-1.5 px-4 py-3.5 rounded-[14px] bg-app-surface"
+          style={{ border: '0.5px solid var(--color-border)' }}
+          data-build-status
+        >
+          <div className={BUILD_STATUS_CLASS}>{status}</div>
+          <div className="font-mono text-[10px] text-text-muted">{formatLine(build)}</div>
+          <div className="font-mono text-[10px] text-text-secondary flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>{formatElapsed(jobElapsedMs(job, now))}</span>
             <span className="text-text-dim">·</span>
             <span>{checks.short}</span>
@@ -94,19 +105,19 @@ export function BuildProgressPanel({ job, waiting, onCancel, onClose }: Props) {
             {verdictChips(build).map((chip) => (
               <span
                 key={chip.text}
-                className={`px-1.5 rounded text-[9px] ${chip.bad ? 'text-accent-red' : 'text-text-secondary'}`}
-                style={{ border: '0.5px solid var(--color-border)' }}
+                className={`px-[7px] py-[2px] rounded-[6px] text-[9px] ${chip.bad ? 'text-accent-red' : 'text-text-secondary'}`}
+                style={{ border: '0.5px solid var(--color-border-input)' }}
               >
                 {chip.text}
               </span>
             ))}
           </div>
           {checks.error && (
-            <div className="text-[10px] text-accent-red truncate" title={checks.error}>{checks.error}</div>
+            <div className="font-mono text-[10px] text-accent-red truncate" title={checks.error}>{checks.error}</div>
           )}
           {active && job.status !== 'queued' && (
-            <div className="h-[3px] rounded-full bg-app-base overflow-hidden mt-1">
-              <div className="h-full bg-accent rounded-full transition-[width] duration-500" style={{ width: `${job.progress.percent}%` }} />
+            <div className="h-[4px] rounded-[2px] bg-border-input overflow-hidden mt-1">
+              <div className="h-full bg-spectrum transition-[width] duration-500" style={{ width: `${job.progress.percent}%` }} />
             </div>
           )}
           {outcome && (

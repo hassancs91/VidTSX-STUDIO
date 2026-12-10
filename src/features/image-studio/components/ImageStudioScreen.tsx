@@ -1,5 +1,6 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import { useToast } from '@renderer/contexts/ToastContext';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useImageModels } from '../hooks/useImageModels';
 import { useImageGallery } from '../hooks/useImageGallery';
 import { useImageGeneration } from '../hooks/useImageGeneration';
@@ -14,6 +15,7 @@ import { ImageGallery } from './ImageGallery';
 import { FolderBreadcrumb } from './FolderBreadcrumb';
 import { CreateFolderDialog } from './CreateFolderDialog';
 import { DeleteFolderDialog } from './DeleteFolderDialog';
+import { LOOK } from './prism-look';
 import type { GalleryImage } from '../types';
 
 function getAspectLabel(w: number | null, h: number | null): string {
@@ -120,7 +122,7 @@ export function ImageStudioScreen() {
     addEntry(entry);
   }, [addEntry]);
 
-  const { pending, isGenerating, error, generate } = useImageGeneration({
+  const { pending, isGenerating, error, notice, generate } = useImageGeneration({
     onImageSaved,
     activeFolderId,
   });
@@ -315,12 +317,12 @@ export function ImageStudioScreen() {
             onNavigateRoot={() => setActiveFolderId(null)}
           />
         ) : (
-          <span className="text-[13px] font-medium text-text-secondary">
+          <span className={`text-[13px] ${LOOK.screenTitle}`}>
             Image Studio
           </span>
         )}
         {allImages.length > 0 && (
-          <span className="text-[11px] text-text-dim">
+          <span className={`text-[11px] ${LOOK.toolbarMeta}`}>
             {filteredImages.length !== images.length
               ? `${filteredImages.length} / ${images.length}`
               : images.length}{' '}
@@ -336,7 +338,7 @@ export function ImageStudioScreen() {
           {/* Remove background from a file outside the gallery */}
           <button
             type="button"
-            className="h-[26px] px-2 rounded flex items-center gap-1 text-[11px] bg-app-base border border-border text-text-secondary hover:border-accent hover:text-accent-light transition-colors disabled:opacity-50"
+            className={`h-[26px] px-2 flex items-center gap-1 text-[11px] disabled:opacity-50 ${LOOK.toolbarButton}`}
             onClick={() => removeBgFileInputRef.current?.click()}
             disabled={rembg.job !== null}
             title="Remove the background of an image file (or drop one onto the gallery)"
@@ -366,7 +368,7 @@ export function ImageStudioScreen() {
           {activeFolderId === null && (
             <button
               type="button"
-              className="h-[26px] px-2 rounded flex items-center gap-1 text-[11px] bg-app-base border border-border text-text-secondary hover:border-accent hover:text-accent-light transition-colors"
+              className={`h-[26px] px-2 flex items-center gap-1 text-[11px] ${LOOK.toolbarButton}`}
               onClick={() => setShowCreateFolder(true)}
               title="New folder"
             >
@@ -382,10 +384,8 @@ export function ImageStudioScreen() {
           {filteredImages.length > 0 && (
             <button
               type="button"
-              className={`h-[26px] px-2 rounded flex items-center gap-1 text-[11px] border transition-colors ${
-                allFilteredSelected
-                  ? 'bg-accent/15 border-accent text-accent-light'
-                  : 'bg-app-base border-border text-text-secondary hover:border-accent hover:text-accent-light'
+              className={`h-[26px] px-2 flex items-center gap-1 text-[11px] ${
+                allFilteredSelected ? LOOK.toolbarButtonOn : LOOK.toolbarButton
               }`}
               onClick={allFilteredSelected ? clearSelection : handleSelectAll}
               title={allFilteredSelected ? 'Deselect all' : `Select all ${filteredImages.length} visible images`}
@@ -414,35 +414,35 @@ export function ImageStudioScreen() {
                 placeholder="Search prompts..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-[26px] w-[160px] px-2 rounded text-[11px] bg-app-base border border-border text-text-primary placeholder:text-text-dim focus:outline-none focus:border-accent"
+                className={`h-[26px] w-[160px] px-2 text-[11px] text-text-primary placeholder:text-text-dim ${LOOK.toolbarField}`}
               />
 
-              <select
+              <NativeSelect
                 value={filterModel}
                 onChange={(e) => setFilterModel(e.target.value)}
-                className="h-[26px] px-1.5 rounded text-[11px] bg-app-base border border-border text-text-secondary focus:outline-none focus:border-accent cursor-pointer"
+                className="text-[11px]"
               >
                 <option value="">All models</option>
                 {uniqueModels.map((m) => (
                   <option key={m} value={m}>{m}</option>
                 ))}
-              </select>
+              </NativeSelect>
 
-              <select
+              <NativeSelect
                 value={filterAspect}
                 onChange={(e) => setFilterAspect(e.target.value)}
-                className="h-[26px] px-1.5 rounded text-[11px] bg-app-base border border-border text-text-secondary focus:outline-none focus:border-accent cursor-pointer"
+                className="text-[11px]"
               >
                 <option value="">All ratios</option>
                 {uniqueAspects.map((a) => (
                   <option key={a} value={a}>{a}</option>
                 ))}
-              </select>
+              </NativeSelect>
 
               {hasFilters && (
                 <button
                   type="button"
-                  className="h-[26px] px-2 rounded text-[11px] text-text-dim hover:text-text-primary transition-colors"
+                  className={`h-[26px] px-2 text-[11px] ${LOOK.btnText}`}
                   onClick={() => { setSearchQuery(''); setFilterModel(''); setFilterAspect(''); }}
                   title="Clear filters"
                 >
@@ -452,7 +452,7 @@ export function ImageStudioScreen() {
 
               <button
                 type="button"
-                className="h-[26px] w-[26px] rounded flex items-center justify-center bg-app-base border border-border text-text-secondary hover:border-accent hover:text-accent-light transition-colors"
+                className={`h-[26px] w-[26px] flex items-center justify-center ${LOOK.toolbarIconButton}`}
                 onClick={() => setShuffleSeed((s) => s + 1)}
                 title="Shuffle images"
               >
@@ -477,6 +477,7 @@ export function ImageStudioScreen() {
             modelsLoading={modelsLoading}
             isGenerating={isGenerating}
             error={error}
+            notice={notice}
             inputImages={inputImages}
             onGenerate={generate}
             onInputImagesChange={setInputImages}
@@ -496,7 +497,7 @@ export function ImageStudioScreen() {
         </div>
         {/* Resize handle */}
         <div
-          className="w-[4px] shrink-0 cursor-col-resize hover:bg-accent/30 active:bg-accent/50 transition-colors"
+          className="w-[4px] shrink-0 cursor-col-resize hover:bg-border-hover active:bg-border-hover transition-colors"
           onMouseDown={handleResizeStart}
           style={{ borderRight: '0.5px solid var(--color-border)' }}
         />

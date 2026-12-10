@@ -1,6 +1,7 @@
 import { ArrowUpToLine } from 'lucide-react';
 import type { StudioStylePromotionProposal } from '@shared/types/studio-memory';
 import { STYLE_NOTES_MAX } from '@shared/studio/brand';
+import { LOOK } from './prism-look';
 
 interface Props {
   proposal: StudioStylePromotionProposal;
@@ -16,11 +17,10 @@ interface Props {
 export function StylePromotionCard({ proposal, error, resolving, onAccept, onReject }: Props) {
   return (
     <div
-      className="rounded-[8px] bg-app-base p-2.5 space-y-1.5"
-      style={{ border: '0.5px solid var(--color-accent, #7F77DD)' }}
+      className="rounded-[10px] border border-accent-lilac/30 bg-accent-lilac/[0.05] p-2.5 space-y-1.5"
       data-style-promotion={proposal.id}
     >
-      <div className="flex items-center gap-1.5 text-[10px] text-accent">
+      <div className="flex items-center gap-1.5 text-[10px] text-accent-lilac">
         <ArrowUpToLine size={11} strokeWidth={1.75} className="shrink-0" />
         <span className="font-medium">Make this part of the brand?</span>
         <span className="text-text-ghost truncate">· {proposal.brandName}</span>
@@ -53,7 +53,7 @@ export function StylePromotionCard({ proposal, error, resolving, onAccept, onRej
           onClick={onReject}
           disabled={resolving}
           data-style-promotion-reject
-          className="px-2 py-1 rounded-[5px] text-[10px] transition-colors disabled:opacity-40 text-text-muted hover:bg-app-hover hover:text-text-secondary"
+          className={`px-2 py-1 text-[10px] disabled:opacity-40 ${LOOK.btnText}`}
         >
           No thanks
         </button>
@@ -62,7 +62,7 @@ export function StylePromotionCard({ proposal, error, resolving, onAccept, onRej
           onClick={onAccept}
           disabled={resolving}
           data-style-promotion-accept
-          className="px-2 py-1 rounded-[5px] text-[10px] font-medium transition-colors disabled:opacity-40 bg-accent/15 text-accent hover:bg-accent/25"
+          className={`px-2 py-1 text-[10px] disabled:opacity-40 ${LOOK.btnQuiet}`}
         >
           Promote to brand
         </button>

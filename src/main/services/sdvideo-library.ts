@@ -12,7 +12,7 @@
 import fs from 'fs/promises';
 import { existsSync } from 'fs';
 import path from 'path';
-import type { InstalledModel, ModelCategoryDescriptor, ModelIssue } from '@shared/model-library/types';
+import type { InstalledModel, ModelCategoryDescriptor } from '@shared/model-library/types';
 import { ModelLibraryError } from '@shared/model-library/types';
 import { classifyFile, registerCategory, scanModelFiles } from './model-library';
 import type {
@@ -22,6 +22,8 @@ import type {
 } from '../../local-video-engine/types';
 import { VIDEO_MODEL_CATALOG, type VideoModelProfile } from '../../local-video-engine/model-registry';
 import { getAiModelsFolder } from './settings';
+import { companionPlaceHint } from './lora-companions';
+import { missingVideoCompanions, resolveVideoCompanions } from './sdvideo-companions';
 
 const VIDEO_EXTENSIONS = ['.safetensors', '.gguf'];
 
@@ -73,69 +75,13 @@ export function videoProfileById(id: string): VideoModelProfile | undefined {
 
 // ─── Companion resolution (model dir first, then folder root) ───────────
 
-function findCompanionFile(fileNames: string[], searchDirs: string[]): string | undefined {
-  for (const dir of searchDirs) {
-    for (const fileName of fileNames) {
-      const candidate = path.join(dir, fileName);
-      if (existsSync(candidate)) return candidate;
-    }
-  }
-  return undefined;
-}
-
-interface VideoCompanionResolution {
-  companionPaths: ResolvedVideoModel['companionPaths'];
-  issues: Extract<ModelIssue, { code: 'missing-companion' }>[];
-}
-
-export function resolveVideoCompanions(
-  meta: VideoModelMeta,
-  modelDir: string,
-  modelsRoot: string,
-): VideoCompanionResolution {
-  const companionPaths: ResolvedVideoModel['companionPaths'] = {};
-  const issues: Extract<ModelIssue, { code: 'missing-companion' }>[] = [];
-
-  const searchDirs = modelDir === modelsRoot ? [modelDir] : [modelDir, modelsRoot];
-
-  const kindToPathKey: Record<
-    VideoCompanionRequirement['kind'],
-    keyof ResolvedVideoModel['companionPaths']
-  > = {
-    vae: 'vae',
-    t5xxl: 't5xxl',
-    clip_vision: 'clipVision',
-    llm: 'llm',
-    audio_vae: 'audioVae',
-    embeddings: 'embeddings',
-  };
-
-  for (const req of meta.companions ?? []) {
-    const found = findCompanionFile(req.fileNames, searchDirs);
-    if (found) {
-      companionPaths[kindToPathKey[req.kind]] = found;
-    } else {
-      issues.push({
-        code: 'missing-companion',
-        kind: req.kind,
-        expectedNames: req.fileNames,
-        searchedDirs: searchDirs,
-        sourceUrl: req.sourceUrl,
-      });
-    }
-  }
-
-  return { companionPaths, issues };
-}
+export { resolveVideoCompanions };
 
 /** Companions of a profile that are not yet present on disk. */
 export async function missingCompanionsFor(
   profile: VideoModelProfile,
 ): Promise<VideoCompanionRequirement[]> {
-  const root = await getVideoModelsDir();
-  return (profile.meta.companions ?? []).filter(
-    (req) => !findCompanionFile(req.fileNames, [root]),
-  );
+  return missingVideoCompanions(profile.meta, await getVideoModelsDir());
 }
 
 // ─── Scan ───────────────────────────────────────────────────────────────
@@ -213,7 +159,7 @@ export function resolveInstalledVideoModel(
   }
 
   const meta = installed.meta;
-  const { companionPaths, issues } = resolveVideoCompanions(
+  const { companionPaths, loras, issues } = resolveVideoCompanions(
     meta,
     path.dirname(installed.filePath),
     modelsRoot,
@@ -224,7 +170,7 @@ export function resolveInstalledVideoModel(
     throw new ModelLibraryError(
       'missing-companion',
       `${installed.name} needs "${issue.expectedNames[0]}" (${issue.kind}). ` +
-        `Place it in the video models folder. Get it: ${issue.sourceUrl}`,
+        `${companionPlaceHint(issue, 'Place it in the video models folder.')} Get it: ${issue.sourceUrl}`,
     );
   }
 
@@ -236,6 +182,7 @@ export function resolveInstalledVideoModel(
     capabilities: meta.capabilities,
     useDiffusionModelFlag: meta.useDiffusionModelFlag,
     companionPaths,
+    ...(loras ? { loras } : {}),
   };
 }
 

@@ -56,7 +56,7 @@ function AudioPreview({ url, label, disabled }: { url: string | null; label: str
       title={url ? (playing ? 'Stop' : 'Play') : 'Silent'}
       aria-label={`${playing ? 'Stop' : 'Play'} ${label}`}
       data-param-audio-play={playing ? 'playing' : 'stopped'}
-      className="w-[34px] h-[34px] shrink-0 rounded-[6px] bg-app-base flex items-center justify-center text-text-dim hover:text-accent-light disabled:hover:text-text-dim cursor-pointer disabled:cursor-default"
+      className="w-[34px] h-[34px] shrink-0 rounded-[8px] bg-app-deep flex items-center justify-center text-text-dim hover:text-accent-light disabled:hover:text-text-dim cursor-pointer disabled:cursor-default"
       style={boxStyle}
     >
       {!url ? (
@@ -88,7 +88,7 @@ export function ParamFileField({ kind, path, url, label, onPick, onClear, disabl
       {kind === 'audio' ? (
         <AudioPreview url={path ? url : null} label={label} disabled={disabled} />
       ) : (
-        <div className="w-[34px] h-[34px] shrink-0 rounded-[6px] overflow-hidden bg-app-base flex items-center justify-center" style={boxStyle}>
+        <div className="w-[34px] h-[34px] shrink-0 rounded-[8px] overflow-hidden bg-app-deep flex items-center justify-center" style={boxStyle}>
           {path && url ? (
             <img src={url} alt="" className="w-full h-full object-cover" />
           ) : (

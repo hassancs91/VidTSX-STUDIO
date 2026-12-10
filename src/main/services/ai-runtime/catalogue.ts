@@ -7,7 +7,7 @@
  *
  * No `electron` import — this module is unit-tested in plain Node.
  */
-import type { AiRuntimeVariant } from '@shared/ipc/types/ai-runtime';
+import type { AiRuntimeBuild, AiRuntimeVariant } from '@shared/ipc/types/ai-runtime';
 
 export type { AiRuntimeVariant };
 
@@ -24,7 +24,7 @@ export const AI_RUNTIME_VARIANTS: readonly AiRuntimeVariant[] = ['cu126', 'cpu']
 
 export interface AiRuntimeCatalogueEntry {
   version: string;
-  variant: AiRuntimeVariant;
+  variant: AiRuntimeVariant | 'cu130';
   /** Primary URL first, mirrors after (download engine falls through on hard failure). */
   urls: readonly string[];
   /** sha256 of the zip. */
@@ -92,12 +92,25 @@ export const AI_RUNTIME_CATALOGUE: Record<AiRuntimeVariant, AiRuntimeCatalogueEn
   },
 };
 
-/** Folder name of an installed runtime: `<version>-<variant>`. */
-export function aiRuntimeDirName(version: string, variant: AiRuntimeVariant): string {
-  return `${version}-${variant}`;
+/**
+ * The CUDA 13.0 build (`cu130`) that RTX 50 cards need — see runtime-build.ts.
+ * null in 2.0 as shipped: the zip is not built or uploaded yet, so an RTX 50 card gets
+ * the CPU runtime and a message. To publish it, replace `null` with the entry that
+ * scripts/ai-runtime/build-stack.ps1 prints for the cu130 build (never by hand, never a
+ * placeholder). Its `minDriver` is the driver floor the choice enforces.
+ */
+export const AI_RUNTIME_CU130_ENTRY: AiRuntimeCatalogueEntry | null = null;
+
+/** Folder name of an installed runtime: `<version>-<build>` (`cu126`, `cu130` or `cpu`). */
+export function aiRuntimeDirName(version: string, build: AiRuntimeBuild): string {
+  return `${version}-${build}`;
 }
 
-/** Download-task id per variant (one task at a time per variant). */
+/**
+ * Download-task id per SLOT (one task at a time per slot). The cu130 build downloads under
+ * the GPU slot's id: the renderer follows `install.downloadId`, and a model job cancels the
+ * runtime download by its slot (ipc/python-model-job.ts).
+ */
 export function aiRuntimeDownloadId(variant: AiRuntimeVariant): string {
   return `ai-runtime-${variant}`;
 }
@@ -108,11 +121,14 @@ export function formatRuntimeBytes(bytes: number): string {
   return `${Math.round(bytes / 1_000_000)} MB`;
 }
 
-const DIR_NAME_RE = /^(\d{4}\.\d{2}\.\d+)-(cu126|cpu)$/;
+const DIR_NAME_RE = /^(\d{4}\.\d{2}\.\d+)-(cu126|cu130|cpu)$/;
 
-/** Parse `<version>-<variant>` back into its parts; null for anything else (e.g. `.tmp` staging). */
-export function parseAiRuntimeDirName(name: string): { version: string; variant: AiRuntimeVariant } | null {
+/**
+ * Parse `<version>-<build>` back into its parts; null for anything else (e.g. `.tmp` staging).
+ * `variant` is the BUILD on disk; `slotOfBuild` (runtime-build.ts) gives the renderer's slot.
+ */
+export function parseAiRuntimeDirName(name: string): { version: string; variant: AiRuntimeBuild } | null {
   const m = DIR_NAME_RE.exec(name);
   if (!m) return null;
-  return { version: m[1], variant: m[2] as AiRuntimeVariant };
+  return { version: m[1], variant: m[2] as AiRuntimeBuild };
 }

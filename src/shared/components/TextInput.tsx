@@ -11,7 +11,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(
     return (
       <input
         ref={ref}
-        className={`bg-app-base text-text-primary rounded-[6px] px-[8px] focus:outline-none ${sizeClasses} ${className}`}
+        className={`bg-app-deep text-text-primary placeholder:text-text-dim rounded-[8px] px-[8px] focus:outline-none ${sizeClasses} ${className}`}
         style={{
           fontSize: 11,
           border: "0.5px solid var(--color-border-input)",

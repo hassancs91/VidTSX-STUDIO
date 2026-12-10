@@ -114,4 +114,12 @@ describe('text_to_speech', () => {
     expect(res.isError).toBe(true);
     expect(res.content[0].text).toContain('No TTS model loaded');
   });
+
+  it('says local voices are not in this version when the voice engine is missing (T92)', async () => {
+    setTextToSpeechDepsForTests(fakeDeps({ load: () => { throw new Error('sherpa-onnx-node is not available'); } }));
+    const res = await textToSpeechTool.handler({ text: 'x' }, ctx());
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain("aren't available in this version");
+    expect(res.content[0].text).not.toMatch(/delete/i);
+  });
 });

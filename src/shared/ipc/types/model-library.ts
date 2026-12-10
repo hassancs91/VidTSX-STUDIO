@@ -1,11 +1,12 @@
 // ─── Generic model-library IPC types (category-agnostic) ───
+import type { ModelLicence } from '../../model-library/licence';
 import type { ModelCategory, ModelIssue, ModelUsageRecord } from '../../model-library/types';
 import type { FitResult, HardwareTier } from '../../model-library/fit';
 import type { ImageModelParams, ImageParamSchema } from '../../presets/image-model-params';
 
 /** Config a user picks in the Set-up dialog for a custom/unrecognized model. */
 export interface ModelSetupConfig {
-  /** Category-specific family key (image: sd15/sdxl/sd3/flux1/flux2). */
+  /** Category-specific family key (image: sd15/sdxl/sd3/flux1/flux2/moss). */
   family: string;
   name?: string;
   allInOne?: boolean;
@@ -47,10 +48,16 @@ export interface ProfileModelIpc {
   fit?: FitResult;
   /** Curated pick shown by default in the catalog (docs/ai-models-redesign.md §3.3). */
   recommended?: boolean;
+  /** Licence of the model (plan track L); absent only on a catalogue that is not filled yet. */
+  licence?: ModelLicence;
+  /** Licences of the model's companion files (encoder, VAE, LoRA) that are not the model's own. */
+  companionLicences?: ModelLicence[];
   /** Coarse hardware class from the same estimate the fit badge uses. */
   tier?: HardwareTier;
   /** ISO date a release pass generated real output from this entry (the "Tested" chip). */
   verifiedOn?: string;
+  /** Second-line copy after the size (a measured fact, e.g. time per image). */
+  hint?: string;
 }
 
 export interface CompanionFileIpc {

@@ -8,6 +8,7 @@ import { FlowEditor } from './FlowEditor';
 import { RunControls } from './RunControls';
 import { RunFormView } from './RunFormView';
 import { RunHistoryDropdown } from './RunHistoryDropdown';
+import { WaitingRenderNotice } from '@features/render-queue';
 
 export type FlowView = 'run' | 'edit';
 
@@ -83,13 +84,13 @@ function FlowWorkspaceInner({ flowId, onBack, initialView = 'run', prefill, prop
                 (e.target as HTMLInputElement).blur();
               }
             }}
-            className="bg-transparent text-[13px] font-medium text-text-secondary outline-none focus:bg-app-hover px-1.5 py-0.5 rounded"
+            className="bg-transparent text-[13px] font-semibold text-text-primary outline-none focus:bg-app-hover px-1.5 py-0.5 rounded-[6px]"
           />
         ) : (
           <span className="text-[13px] text-text-muted">Loading…</span>
         )}
 
-        <div className="inline-flex items-center rounded-[6px] bg-app-base p-[2px] ml-2" style={{ border: '0.5px solid var(--color-border-input)' }} role="tablist" data-flow-view-switch>
+        <div className="inline-flex items-center rounded-[8px] bg-app-base p-[2px] ml-2" style={{ border: '0.5px solid var(--color-border-input)' }} role="tablist" data-flow-view-switch>
           {(
             [
               { id: 'run', label: 'Run', icon: Play },
@@ -101,8 +102,8 @@ function FlowWorkspaceInner({ flowId, onBack, initialView = 'run', prefill, prop
               role="tab"
               aria-selected={view === id}
               onClick={() => setView(id)}
-              className={`flex items-center gap-1 h-[20px] px-2.5 rounded-[4px] text-[11px] transition-colors ${
-                view === id ? 'bg-app-active text-accent-light' : 'text-text-muted hover:text-text-secondary'
+              className={`flex items-center gap-1 h-[20px] px-2.5 rounded-[6px] text-[11px] transition-colors focus-visible:-outline-offset-2 ${
+                view === id ? 'bg-app-active text-text-primary font-semibold' : 'text-text-muted hover:text-text-secondary'
               }`}
               data-flow-view={id}
             >
@@ -114,6 +115,12 @@ function FlowWorkspaceInner({ flowId, onBack, initialView = 'run', prefill, prop
 
         <div className="flex-1" />
         {error && <span className="text-[11px] text-accent-red mr-3">{error}</span>}
+        {/* This run's render waiting in the queue: why, and Start now (T22). */}
+        {isActive && runState.runId && (
+          <span className="mr-3 min-w-0">
+            <WaitingRenderNotice match={(j) => j.source === 'flow' && j.sourceRef === runState.runId} />
+          </span>
+        )}
         {status === 'ready' && (
           <>
             <RunHistoryDropdown runs={runs} activeRunId={runState.runId} onSelect={(id) => void hydrate(id)} disabled={isActive} />

@@ -21,6 +21,8 @@ const ENCRYPTED_KEYS = new Set([
   'llmProviders',
   'imageProviders',
   'sttProviders',
+  // The door's token (T28): stored encrypted, shown only on request.
+  'doorToken',
 ]);
 
 /** Stored shape of an encrypted value: a JSON string "enc.v1:<base64>". */

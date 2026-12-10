@@ -4,6 +4,7 @@ import { PRESET_BODY_MAX, PRESET_PROMPT_BUDGET } from '@shared/types/studio-pres
 import { validatePresetInput, type StudioPresetInput } from '@shared/studio/preset';
 import { formatWorkflowLines, parseWorkflowLines } from '@shared/studio/preset-workflow-lines';
 import { cutSpecProblems, presetCutBase, withPresetCutBase } from '@shared/studio/preset-cut';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useCutStyleFile } from '../hooks/useCutStyleFile';
 import { PresetCutFields } from './PresetCutFields';
 import { PresetStyleFields } from './PresetStyleFields';
@@ -20,11 +21,10 @@ const EMPTY: StudioPresetInput = {
 const DEFAULT_WORKFLOW = 'transcribe\nauto_cut:normal\neditorial\nshots:2\ncaptions';
 
 const inputClass =
-  'h-[26px] px-2 rounded bg-app-base text-text-primary text-[11px] focus:outline-none w-full';
-const selectClass = `${inputClass} appearance-none`;
+  'h-[26px] px-2 rounded-[8px] bg-app-deep text-text-primary text-[11px] focus:outline-none focus:!border-accent w-full';
 const inputStyle = { border: '0.5px solid var(--color-border-input)' } as const;
 const areaClass =
-  'px-2 py-1.5 rounded bg-app-base text-text-primary text-[11px] focus:outline-none resize-y font-mono leading-snug w-full';
+  'px-2 py-1.5 rounded-[8px] bg-app-deep text-text-primary text-[11px] focus:outline-none focus:!border-accent resize-y font-mono leading-snug w-full';
 
 /** Create/edit form for one preset (V1 completion plan §2.5) — validation
  *  mirrors the store's. The workflow is typed one step per line
@@ -106,36 +106,36 @@ export function PresetForm({
         </label>
         <label className="flex flex-col gap-1 text-[10px] text-text-muted">
           Kind
-          <select
+          <NativeSelect
             value={input.videoKind}
             onChange={(e) => setInput({ ...input, videoKind: e.target.value as StudioPresetInput['videoKind'] })}
             data-preset-kind
-            className={selectClass}
-            style={inputStyle}
+            className="text-[11px]"
+            wrapperClassName="w-full"
           >
             <option value="short">Short</option>
             <option value="long">Long-form</option>
             <option value="course">Course</option>
             <option value="custom">Custom</option>
-          </select>
+          </NativeSelect>
         </label>
         <label className="flex flex-col gap-1 text-[10px] text-text-muted">
           Orientation
-          <select
+          <NativeSelect
             value={input.orientation ?? ''}
             onChange={(e) => {
               const { orientation: _o, ...rest } = input;
               const value = e.target.value as StudioPresetInput['orientation'] | '';
               setInput(value ? { ...rest, orientation: value } : rest);
             }}
-            className={selectClass}
-            style={inputStyle}
+            className="text-[11px]"
+            wrapperClassName="w-full"
           >
             <option value="">Any</option>
             <option value="16:9">16:9</option>
             <option value="9:16">9:16</option>
             <option value="1:1">1:1</option>
-          </select>
+          </NativeSelect>
         </label>
       </div>
 
@@ -152,14 +152,14 @@ export function PresetForm({
       {brands.length > 0 && (
         <label className="flex flex-col gap-1 text-[10px] text-text-muted">
           Default brand (new projects on this preset start with it; the brand itself is never changed)
-          <select
+          <NativeSelect
             value={input.defaultBrandId ?? ''}
             onChange={(e) => {
               const { defaultBrandId: _b, ...rest } = input;
               setInput(e.target.value ? { ...rest, defaultBrandId: e.target.value } : rest);
             }}
-            className={selectClass}
-            style={inputStyle}
+            className="text-[11px]"
+            wrapperClassName="w-full"
           >
             <option value="">Library default</option>
             {brands.map((b) => (
@@ -167,7 +167,7 @@ export function PresetForm({
                 {b.name}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
       )}
 
@@ -227,7 +227,7 @@ export function PresetForm({
         <button
           type="button"
           onClick={onCancel}
-          className="px-3 py-1.5 rounded text-[11px] text-text-secondary hover:bg-app-hover"
+          className="px-3 py-1.5 rounded-[8px] border border-border-hover text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary"
         >
           Cancel
         </button>
@@ -236,7 +236,7 @@ export function PresetForm({
           onClick={() => void submit()}
           disabled={saving}
           data-preset-save
-          className="px-3 py-1.5 rounded bg-accent text-white text-[11px] font-medium hover:opacity-90 disabled:opacity-50"
+          className="px-3 py-1.5 rounded-[8px] bg-spectrum text-on-accent text-[11px] font-bold hover:brightness-110 disabled:opacity-50"
         >
           {saving ? 'Saving…' : preset ? 'Save' : 'Create'}
         </button>

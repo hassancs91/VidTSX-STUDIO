@@ -1,3 +1,4 @@
+import { readFileSync } from 'fs';
 import path from 'path';
 import type {
   AudioModelDefinition,
@@ -11,6 +12,8 @@ import type {
   TtsResult,
 } from './types';
 import { AUDIO_MODEL_CATALOG } from './model-registry';
+import { offsetSegments, planAudioPieces } from './stt-chunks';
+import { assertSayableText, voiceVocabulary, type VoiceVocabulary } from './tts-text-guard';
 
 let sherpaModule: unknown = null;
 let sherpaLoadAttempted = false;
@@ -184,12 +187,30 @@ function buildFromTextSplitting(fullText: string, durationSeconds: number): SttS
  * Singleton audio engine managing local STT and TTS via sherpa-onnx.
  * Only instantiated in the Electron main process.
  */
+/**
+ * The vocabulary of a voice without an espeak-ng data dir (T86). An espeak voice
+ * phonemizes any text itself, so it gets null (only empty text is refused). A voice
+ * whose files can't be read also gets null: the empty-text check still applies.
+ */
+function readVoiceVocabulary(modelPath: string, config: TtsSherpaConfig): VoiceVocabulary | null {
+  if (config.dataDir) return null;
+  try {
+    const tokens = readFileSync(path.join(modelPath, config.tokens), 'utf-8');
+    const lexicon = config.lexicon ? readFileSync(path.join(modelPath, config.lexicon), 'utf-8') : undefined;
+    return voiceVocabulary(tokens, lexicon);
+  } catch {
+    return null;
+  }
+}
+
 class AudioEngine {
   private modelsBasePath = '';
   private activeSttModelId: string | null = null;
   private activeTtsModelId: string | null = null;
   private sttRecognizer: unknown = null;
   private ttsInstance: unknown = null;
+  /** What the loaded voice can read (T86); null = it converts any text itself. */
+  private ttsVocabulary: VoiceVocabulary | null = null;
   private streamingStream: unknown = null;
   private decodeInterval: ReturnType<typeof setInterval> | null = null;
   private streamingCallback: ((result: SttPartialResult) => void) | null = null;
@@ -241,17 +262,15 @@ class AudioEngine {
       throw new Error('sherpa-onnx-node is not available');
     }
 
-    // Unload previous STT model
-    this.unloadStt();
-
     const config = modelDef.sherpaConfig as SttSherpaConfig;
 
-    if (modelDef.sttMode === 'online') {
-      this.sttRecognizer = this.createOnlineRecognizer(sherpa, config, modelPath);
-    } else {
-      this.sttRecognizer = this.createOfflineRecognizer(sherpa, config, modelPath);
-    }
+    // T88: build the new recognizer first, so a failed load keeps the loaded model.
+    const recognizer = modelDef.sttMode === 'online'
+      ? this.createOnlineRecognizer(sherpa, config, modelPath)
+      : this.createOfflineRecognizer(sherpa, config, modelPath);
 
+    this.unloadStt();
+    this.sttRecognizer = recognizer;
     this.activeSttModelId = modelId;
   }
 
@@ -367,17 +386,19 @@ class AudioEngine {
     if (modelDef.sttMode === 'online') {
       result = this.transcribeWithOnlineRecognizer(wave);
     } else {
-      result = this.transcribeWithOfflineRecognizer(wave);
+      result = this.transcribeWithOfflineRecognizer(wave, (done, total) => {
+        if (total > 1) onProgress?.(20 + Math.round((75 * done) / total), `Decoding part ${done} of ${total}...`);
+      });
     }
 
     onProgress?.(100, 'Complete');
     return result;
   }
 
-  private transcribeWithOfflineRecognizer(wave: {
-    samples: Float32Array;
-    sampleRate: number;
-  }): SttResult {
+  private transcribeWithOfflineRecognizer(
+    wave: { samples: Float32Array; sampleRate: number },
+    onPiece?: (done: number, total: number) => void,
+  ): SttResult {
     const recognizer = this.sttRecognizer as {
       createStream: () => {
         acceptWaveform: (obj: { samples: Float32Array; sampleRate: number }) => void;
@@ -386,23 +407,30 @@ class AudioEngine {
       getResult: (stream: unknown) => { text: string; timestamps?: number[]; tokens?: string[] };
     };
 
-    const stream = recognizer.createStream();
-    stream.acceptWaveform({ samples: wave.samples, sampleRate: wave.sampleRate });
+    // T87: Whisper hears 30 s per decode, so a long file goes in pieces and the
+    // pieces' text and segment times are joined with each piece's offset.
+    const pieces = planAudioPieces(wave.samples, wave.sampleRate);
+    const texts: string[] = [];
+    const segments: SttSegment[] = [];
+    pieces.forEach((piece, index) => {
+      const samples = wave.samples.subarray(piece.start, piece.end);
+      const stream = recognizer.createStream();
+      stream.acceptWaveform({ samples, sampleRate: wave.sampleRate });
+      recognizer.decode(stream);
+      const result = recognizer.getResult(stream);
+      const text = result.text.trim();
+      if (text) texts.push(text);
+      const pieceSeconds = samples.length / wave.sampleRate;
+      const pieceSegments = buildSegmentsFromTokens(result.tokens, result.timestamps, text, pieceSeconds);
+      segments.push(...offsetSegments(pieceSegments, piece.start / wave.sampleRate));
+      onPiece?.(index + 1, pieces.length);
+    });
 
-    recognizer.decode(stream);
-    const result = recognizer.getResult(stream);
     const durationSeconds = wave.samples.length / wave.sampleRate;
     const language = this.getModelInfo(this.activeSttModelId!)?.language ?? 'unknown';
 
-    const segments = buildSegmentsFromTokens(
-      result.tokens,
-      result.timestamps,
-      result.text.trim(),
-      durationSeconds,
-    );
-
     return {
-      text: result.text.trim(),
+      text: texts.join(' '),
       segments,
       language,
       durationSeconds,
@@ -563,9 +591,6 @@ class AudioEngine {
       throw new Error('sherpa-onnx-node is not available');
     }
 
-    // Unload previous TTS model
-    this.unloadTts();
-
     const config = modelDef.sherpaConfig as TtsSherpaConfig;
     const OfflineTts = sherpa.OfflineTts as new (cfg: unknown) => unknown;
 
@@ -581,14 +606,20 @@ class AudioEngine {
       numThreads: 2,
     };
 
-    this.ttsInstance = new OfflineTts(ttsConfig);
+    // T88: build the new voice first, so a failed load keeps the loaded one.
+    const instance = new OfflineTts(ttsConfig);
+    this.unloadTts();
+    this.ttsInstance = instance;
     this.activeTtsModelId = modelId;
+    this.ttsVocabulary = readVoiceVocabulary(modelPath, config);
   }
 
   generateSpeech(request: TtsRequest): TtsResult {
     if (!this.ttsInstance) {
       throw new Error('No TTS model loaded');
     }
+    // T86: text that turns into zero tokens crashes sherpa's native code (the whole app).
+    assertSayableText(typeof request.text === 'string' ? request.text : '', this.ttsVocabulary);
 
     const modelDef = this.getModelInfo(this.activeTtsModelId!);
     if (!modelDef) {
@@ -627,6 +658,7 @@ class AudioEngine {
 
   private unloadTts(): void {
     this.ttsInstance = null;
+    this.ttsVocabulary = null;
     this.activeTtsModelId = null;
   }
 

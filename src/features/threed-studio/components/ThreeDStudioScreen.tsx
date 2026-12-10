@@ -9,6 +9,7 @@ import { randomSeed } from '../services/threed-request';
 import type { GalleryModel, Quality } from '../types';
 import { ControlPanel, type SourceDraft } from './ControlPanel';
 import { ModelGallery } from './ModelGallery';
+import { LOOK } from './prism-look';
 
 type Prefill = { draft: SourceDraft; quality: Quality; removeBackground: boolean; seed: number | null } | null;
 
@@ -68,15 +69,15 @@ export function ThreeDStudioScreen() {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center gap-2 h-[40px] px-3 bg-app-surface shrink-0" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
-        <span className="text-[13px] font-medium text-text-secondary">3D Studio</span>
-        <span className="text-[11px] text-text-dim">·</span>
-        <span className="text-[11px] text-text-dim">{gallery.models.length}</span>
-        <span className="text-[10px] text-text-dim ml-2">Image → 3D mesh (TripoSR, runs on your computer)</span>
+        <span className={`text-[13px] ${LOOK.screenTitle}`}>3D Studio</span>
+        <span className={`text-[11px] ${LOOK.toolbarMeta}`}>·</span>
+        <span className={`text-[11px] ${LOOK.toolbarMeta}`}>{gallery.models.length}</span>
+        <span className={`text-[10px] ml-2 ${LOOK.toolbarMeta}`}>Image → 3D mesh (TripoSR, runs on your computer)</span>
         <div className="flex-1" />
-        <button type="button" className="h-[26px] px-2.5 rounded text-[11px] text-text-secondary hover:text-text-primary hover:bg-app-hover transition-colors" onClick={() => void gallery.openFolder()} title="Open the models folder">
+        <button type="button" className={`h-[26px] px-2.5 text-[11px] ${LOOK.toolbarButton}`} onClick={() => void gallery.openFolder()} title="Open the models folder">
           Open folder
         </button>
-        <button type="button" className="h-[26px] w-[26px] rounded flex items-center justify-center text-text-secondary hover:text-text-primary hover:bg-app-hover transition-colors" onClick={() => void gallery.refresh()} title="Refresh">
+        <button type="button" className={`h-[26px] w-[26px] flex items-center justify-center ${LOOK.toolbarIconButton}`} onClick={() => void gallery.refresh()} title="Refresh">
           <svg width={13} height={13} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
             <polyline points="23 4 23 10 17 10" />
             <polyline points="1 20 1 14 7 14" />

@@ -60,6 +60,7 @@ import {
   handleStudioPackPackageInstall,
   handleStudioPackPackagePending,
 } from '../studio-pack-package-handlers';
+import { handleStudioPackItemRemove } from '../studio-pack-item-handlers';
 import {
   handleStudioPackageExport,
   handleStudioPackageImport,
@@ -161,6 +162,7 @@ export function registerStudioIpc(): void {
   ipcMain.handle(IPC.STUDIO_PACK_PACKAGE_INSPECT, handleStudioPackPackageInspect);
   ipcMain.handle(IPC.STUDIO_PACK_PACKAGE_INSTALL, handleStudioPackPackageInstall);
   ipcMain.handle(IPC.STUDIO_PACK_PACKAGE_PENDING, handleStudioPackPackagePending);
+  ipcMain.handle(IPC.STUDIO_PACK_ITEM_REMOVE, handleStudioPackItemRemove);
   ipcMain.handle(IPC.STUDIO_FILTER_LIST, handleStudioFilterList);
   ipcMain.handle(IPC.STUDIO_FILTER_MODULE, handleStudioFilterModule);
   ipcMain.handle(IPC.STUDIO_ANALYSIS_REQUEST, handleStudioAnalysisRequest);

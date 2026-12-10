@@ -70,7 +70,7 @@ export function TimelineToolbar({
       style={{ borderBottom: '0.5px solid var(--color-border)' }}
     >
       <Clock subscribe={subscribe} fps={fps} />
-      <span className="text-[10px] font-mono text-text-ghost tabular-nums">
+      <span className="text-[10px] font-mono text-text-dim tabular-nums">
         / {formatClock(durationSeconds, fps)}
       </span>
 
@@ -172,14 +172,14 @@ function Clock({
   }, [subscribe]);
 
   return (
-    <span className="text-[11px] font-mono text-text-secondary tabular-nums">
+    <span className="text-[11px] font-mono text-text-primary tabular-nums">
       {formatClock(seconds, fps)}
     </span>
   );
 }
 
 function Divider() {
-  return <div className="w-px h-[14px] mx-1 bg-[var(--color-border)]" />;
+  return <div className="w-px h-[14px] mx-1 bg-border-input" />;
 }
 
 function ToolButton({
@@ -201,7 +201,7 @@ function ToolButton({
       disabled={disabled}
       title={label}
       aria-label={label}
-      className={`flex items-center justify-center w-[24px] h-[22px] rounded-[5px] transition-colors disabled:opacity-30 disabled:cursor-default ${
+      className={`flex items-center justify-center w-[24px] h-[22px] rounded-[6px] transition-colors disabled:opacity-30 disabled:cursor-default ${
         active
           ? 'bg-app-active text-accent-light'
           : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'

@@ -4,8 +4,11 @@ import { Select } from '@shared/components/Select';
 import { isFeatureEnabled } from '@shared/feature-flags';
 import { useSettings } from '@renderer/hooks/useSettings';
 import { useWhisper } from '@renderer/hooks/useWhisper';
+import { useLicenceGate } from '../hooks/useLicenceGate';
+import { profileLicences } from '../services/licence-gate';
 import { splitWhisperCatalog, whisperToCatalogRow } from '../services/whisper-catalog';
 import { AudioModelsContent } from './AudioModelsContent';
+import { LicencePrompt } from './LicencePrompt';
 import { AllModelsList } from './local/AllModelsList';
 import { InstalledSimpleRow } from './local/InstalledSimpleRow';
 import { LocalDefaultsRow } from './local/LocalDefaultsRow';
@@ -39,8 +42,14 @@ export function AudioTabContent() {
   const showVoiceEngine = isFeatureEnabled('audio-engine');
   const binary = whisper.binaryStatus;
 
+  // Licence first (plan L2): a size whose licence needs acceptance asks before its download starts.
+  const gate = useLicenceGate();
   const catalogActions = {
-    onDownload: (id: string) => void whisper.downloadModel(id),
+    onDownload: gate.guard(
+      (id) => profileLicences(whisper.models, id),
+      (id) => whisper.downloadModel(id),
+    ),
+    onOpenExternal: gate.openExternal,
     onPause: (id: string) => void whisper.pauseDownload(id),
     onResume: (id: string) => void whisper.resumeDownload(id),
     onCancel: (id: string) => void whisper.cancelDownload(id),
@@ -119,6 +128,8 @@ export function AudioTabContent() {
                 name={`Whisper ${m.name}`}
                 family="whisper"
                 sizeLabel={m.size}
+                licence={m.licence}
+                onOpenExternal={gate.openExternal}
                 badges={m.id === whisperModel ? <StatusBadge tone="accent">Default</StatusBadge> : undefined}
                 onDelete={(id) => void whisper.deleteModel(id)}
               />
@@ -150,9 +161,10 @@ export function AudioTabContent() {
           <p className="-mt-2 mb-3 text-[11px] text-text-muted">
             Models for the built-in voice engine — text-to-speech and real-time transcription.
           </p>
-          <AudioModelsContent />
+          <AudioModelsContent licenceGuard={gate.guard} onOpenExternal={gate.openExternal} />
         </div>
       )}
+      <LicencePrompt step={gate.step} onAccept={gate.accept} onCancel={gate.cancel} onOpenExternal={gate.openExternal} />
     </>
   );
 }

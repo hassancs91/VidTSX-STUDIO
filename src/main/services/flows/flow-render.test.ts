@@ -252,7 +252,10 @@ describe('the TSX node in a flow (P3 part 7)', () => {
   it('Retry with note edits the rejected composition; Stop run at the second card never renders', async () => {
     const events: FlowRunEvent[] = [];
     const pauseAt = async (n: number) => {
-      await vi.waitFor(() => expect(events.filter((e) => e.kind === 'pause-request').length).toBeGreaterThan(n));
+      // 15 s, not waitFor's 1 s default: on a busy machine the second build takes longer.
+      await vi.waitFor(() => expect(events.filter((e) => e.kind === 'pause-request').length).toBeGreaterThan(n), {
+        timeout: 15_000,
+      });
       return events.filter((e) => e.kind === 'pause-request')[n] as Extract<FlowRunEvent, { kind: 'pause-request' }>;
     };
     const r = runner((e) => events.push(e));

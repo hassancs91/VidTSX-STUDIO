@@ -1,7 +1,8 @@
-// The Creator's brand picker with its swatch strip (decision 7: one picker
-// feeds both the prompt pipeline and, in Agent mode, the session).
+// The Creator's brand picker with its swatch strip (decision 7: one picker —
+// the brand chosen here goes into the build request the builder works from).
 
 import type { StudioBrand } from '@shared/types/asset-library';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 
 interface Props {
   brands: StudioBrand[];
@@ -25,11 +26,12 @@ export function MotionBrandField({ brands, selectedBrandId, onChange, disabled }
 
   return (
     <div className="px-3 pb-3 flex flex-col gap-1">
-      <label className="text-[10px] text-text-dim">
-        Brand <span className="text-text-dim">(optional)</span>
+      <label className="text-[10px] text-text-muted">
+        Brand <span className="text-text-muted">(optional)</span>
       </label>
-      <select
-        className="bg-app-base border border-border rounded-[6px] px-2 py-1.5 text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer w-full"
+      <NativeSelect
+        className="text-[11px]"
+        wrapperClassName="w-full"
         value={selectedBrandId}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
@@ -41,7 +43,7 @@ export function MotionBrandField({ brands, selectedBrandId, onChange, disabled }
             {b.name}
           </option>
         ))}
-      </select>
+      </NativeSelect>
       {brand ? (
         <div className="flex gap-1 mt-1">
           {swatches.map((color, i) => (

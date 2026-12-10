@@ -43,7 +43,7 @@ export interface ExportRenderSettings {
    * W×H through `resolveRenderScale` (`src/shared/render-scale.ts`).
    */
   scale?: number;
-  cpuUsage?: string | null;
+  cpuUsage?: string | number | null;
   gpuBackend?: RenderGpuBackend;
   hardwareAcceleration?: RenderHardwareAcceleration;
   timeoutInMilliseconds: number;

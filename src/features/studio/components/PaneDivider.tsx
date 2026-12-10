@@ -65,7 +65,7 @@ export function PaneDivider({ orientation, onDelta, onEnd, label }: Props) {
       aria-label={label}
       title={label}
       onPointerDown={onPointerDown}
-      className={`shrink-0 z-10 transition-colors hover:bg-accent/40 active:bg-accent/60 ${
+      className={`shrink-0 z-10 transition-colors hover:bg-border-hover active:bg-accent/60 ${
         orientation === 'col' ? 'w-[5px] -mx-[2px] cursor-col-resize' : 'h-[5px] -my-[2px] cursor-row-resize'
       }`}
       style={{ touchAction: 'none' }}

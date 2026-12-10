@@ -4,8 +4,7 @@ import {
   type RenderQualityLevel,
   type ResolutionPresetId,
 } from '@shared/render-presets';
-
-const SELECT = 'bg-app-base border border-border rounded px-2 py-1 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer shrink-0';
+import { NativeSelect } from '../../NativeSelect';
 
 /**
  * Settings › Rendering — the Output the Studio Export dialog starts on
@@ -26,7 +25,7 @@ export function ExportOutputDefaultRow({
   settingsLoading: boolean;
 }) {
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border" data-export-output-default-row>
+    <div className="bg-app-base rounded-[10px] p-3 border border-border" data-export-output-default-row>
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] text-text-muted mb-1">Default Studio export output</div>
@@ -36,29 +35,31 @@ export function ExportOutputDefaultRow({
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <select
-            className={SELECT}
+          <NativeSelect
+            wrapperClassName="shrink-0" className="text-[12px]"
             value={renderDefaultExportResolution}
             onChange={(e) => void setRenderDefaultExportOutput({ resolution: e.target.value as ResolutionPresetId, quality: renderDefaultExportQuality })}
             disabled={settingsLoading}
             data-export-default-resolution
+            aria-label="Default Studio export resolution"
           >
             <option value="original">Full (project size)</option>
             {EXPORT_RESOLUTION_PRESETS.map((p) => (
               <option key={p.value} value={p.value}>{p.label}</option>
             ))}
-          </select>
-          <select
-            className={SELECT}
+          </NativeSelect>
+          <NativeSelect
+            wrapperClassName="shrink-0" className="text-[12px]"
             value={renderDefaultExportQuality}
             onChange={(e) => void setRenderDefaultExportOutput({ resolution: renderDefaultExportResolution, quality: e.target.value as RenderQualityLevel })}
             disabled={settingsLoading}
             data-export-default-quality
+            aria-label="Default Studio export quality"
           >
             {RENDER_QUALITY_OPTIONS.map((q) => (
               <option key={q.value} value={q.value}>{q.label}</option>
             ))}
-          </select>
+          </NativeSelect>
         </div>
       </div>
     </div>

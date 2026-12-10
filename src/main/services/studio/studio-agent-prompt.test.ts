@@ -90,6 +90,53 @@ describe('buildAgentSystemPrompt — run_auto_cut takes the project cut style (B
   );
 });
 
+describe('buildAgentSystemPrompt — reuse before generate: search the library before generating any sound (E3)', () => {
+  const prompt = buildAgentSystemPrompt({ projectName: 'T', assets: [], shots: [], toolsAvailable: true, reviewOpen: false });
+
+  it('list_assets is where a sound is looked up first', () => {
+    expect(prompt).toContain(
+      'For any SOUND (a whoosh, a hit, a chime, a music bed) search it first: `list_assets(scope: "library", kind: "audio", query: "whoosh")`',
+    );
+  });
+
+  it('generate_sfx / generate_music say they check the library first and that `force` is the way past it', () => {
+    expect(prompt).toContain('`generate_sfx(prompt, durationSeconds?, loop?, promptInfluence?, force?)`');
+    expect(prompt).toContain('It searches the library FIRST (words + meaning; no cost, no provider needed): whenever the library has sounds of that kind it returns up to 20 `library:<path>` refs that may fit instead of generating — found by search, NOT checked, in search order (the order is not a ranking of fit).');
+    expect(prompt).toContain('Read each description and pick by plain meaning: a clip fits only if it IS the sound asked for — a loosely related or merely similar clip is not a fit.');
+    expect(prompt).toContain('pass `force: true` only when none of them fits');
+    expect(prompt).toContain('The same library check as generate_sfx (a bed shorter than the length you ask is not offered)');
+  });
+
+  it('the full-edit Sound step searches the library before generating, and library sounds need no provider', () => {
+    expect(prompt).toContain('6. Sound: search the library before generating any sound — `list_assets(scope: "library", kind: "audio", query: …)`');
+    expect(prompt).toContain('only when nothing fits, `generate_sfx`');
+    expect(prompt).toContain('Library sounds need no provider; skip only the generation');
+    expect(prompt).not.toContain('6. Sound: `generate_sfx` for a transition');
+  });
+
+  it('the preset mapping: an `sfx` / `music` step lists the library first', () => {
+    expect(prompt).toContain('an `sfx` step means `list_assets(scope: "library", kind: "audio")` FIRST and a library sound that fits, else `generate_sfx`');
+    expect(prompt).toContain('a `music` step the same — a library bed first, else `generate_music`');
+    expect(prompt).not.toContain('an `sfx` step means `generate_sfx` + `insert_asset');
+  });
+
+  it('the miss rule (E-d15, fix round 3): a miss answers the closest library sounds; `force: true` is the only way to generate while the library scores', () => {
+    expect(prompt).toContain('Even a sound the library lacks starts there: on a miss generate_sfx / generate_music answer the closest library sounds before anything is generated.');
+    expect(prompt).toContain('It generates without `force` only when the library has no sound of that kind (or, searching by words only, no clip shares a word with the prompt).');
+    expect(prompt).toContain('and the same rule — library beds that may fit instead of a new track whenever the library has beds that long, read each description, `force: true` to generate; a composition plan always generates');
+    expect(prompt).toContain('A miss answers the closest library sounds, not a new file — call again with `force: true` only when none of them fits either.');
+    expect(prompt).toContain('on a miss either tool answers the closest library sounds instead of generating — `force: true` generates when none fits');
+  });
+
+  it('library search (LIBRARY_SEARCH_DESIGN.md §8.1): the generate_sfx / generate_music lines claim nothing — no labels, no "already has" / "matching" / "may have"', () => {
+    const lines = prompt.split('\n').filter((l) => l.startsWith('- `generate_sfx(') || l.startsWith('- `generate_music('));
+    expect(lines).toHaveLength(2);
+    for (const line of lines) {
+      for (const claim of ['already has', 'matching', 'may have', 'weak match', '`matched`', '`closest`', 'up to three']) expect(line).not.toContain(claim);
+    }
+  });
+});
+
 describe('buildAgentSystemPrompt — W3 state block and workflows', () => {
   const base = {
     projectName: 'Test',

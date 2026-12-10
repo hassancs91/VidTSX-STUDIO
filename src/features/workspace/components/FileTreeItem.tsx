@@ -88,14 +88,14 @@ export function FileTreeItem({
   };
 
   const stateClasses = isSelected
-    ? "bg-app-active text-accent-light"
+    ? "bg-app-active text-text-primary shadow-fringe"
     : isDragOver && isFolder
       ? "bg-accent/20 text-accent-light"
       : "text-text-primary hover:bg-app-hover";
 
   return (
     <div
-      className={`flex items-center gap-[6px] py-[4px] pr-[10px] text-[12px] rounded-[4px] cursor-pointer transition-colors duration-150 ${stateClasses}`}
+      className={`mx-px flex items-center gap-[6px] py-[4px] pr-[10px] text-[12px] rounded-[6px] cursor-pointer transition-colors duration-150 ${stateClasses}`}
       style={{ paddingLeft: 10 + depth * 14 }}
       draggable
       onClick={handleClick}
@@ -110,7 +110,7 @@ export function FileTreeItem({
           <ChevronIcon expanded={isExpanded ?? false} />
         </span>
       )}
-      <span className={isSelected ? "text-accent-light" : "text-text-secondary"}>
+      <span className={isSelected ? "font-semibold text-text-primary" : "text-text-secondary"}>
         {isFolder ? (
           isExpanded ? (
             <FolderOpenIcon />

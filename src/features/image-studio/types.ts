@@ -20,6 +20,12 @@ export interface GenerationSettings {
   params?: ImageModelParams;
 }
 
+/** Why a Bulk prompt failed: `short` fits its row, `full` is for hover / expand. */
+export interface BulkJobError {
+  short: string;
+  full: string;
+}
+
 export interface GalleryImage extends ImageStudioEntry {
   thumbnailUrl: string;
 }

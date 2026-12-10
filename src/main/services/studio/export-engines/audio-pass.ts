@@ -50,6 +50,7 @@ export async function renderTimelineAudio(options: AudioPassOptions): Promise<vo
         defaultVideoImageFormat: null,
         defaultPixelFormat: null,
         defaultProResProfile: null,
+        defaultSampleRate: null,
       },
       inputProps: {},
       outputLocation: options.outputPath,

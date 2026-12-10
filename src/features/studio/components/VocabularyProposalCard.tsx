@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { SpellCheck } from 'lucide-react';
 import type { StudioVocabularyProposal, StudioVocabularySource } from '@shared/types/studio-memory';
+import { LOOK } from './prism-look';
 
 const SOURCE_LABEL: Record<StudioVocabularySource, string> = {
   transcript: 'heard',
@@ -35,8 +36,7 @@ export function VocabularyProposalCard({ proposal, error, resolving, onAccept, o
 
   return (
     <div
-      className="rounded-[8px] bg-app-base p-2.5 space-y-1.5"
-      style={{ border: '0.5px solid var(--color-accent-green, #22c55e)' }}
+      className="rounded-[10px] border border-accent-green/30 bg-accent-green/[0.05] p-2.5 space-y-1.5"
       data-vocabulary-proposal={proposal.id}
     >
       <div className="flex items-center gap-1.5 text-[10px] text-accent-green">
@@ -55,7 +55,7 @@ export function VocabularyProposalCard({ proposal, error, resolving, onAccept, o
               checked={ticked.has(t.term)}
               onChange={() => toggle(t.term)}
               disabled={resolving}
-              className="mt-[2px] accent-[var(--color-accent-green,#22c55e)]"
+              className="mt-[2px] accent-accent-green"
             />
             <span className="min-w-0 leading-snug">
               <span className="text-[11px] text-text-primary">{t.term}</span>
@@ -85,7 +85,7 @@ export function VocabularyProposalCard({ proposal, error, resolving, onAccept, o
           onClick={onReject}
           disabled={resolving}
           data-vocabulary-proposal-reject
-          className="px-2 py-1 rounded-[5px] text-[10px] transition-colors disabled:opacity-40 text-text-muted hover:bg-app-hover hover:text-text-secondary"
+          className={`px-2 py-1 text-[10px] disabled:opacity-40 ${LOOK.btnText}`}
         >
           No thanks
         </button>
@@ -94,7 +94,7 @@ export function VocabularyProposalCard({ proposal, error, resolving, onAccept, o
           onClick={() => onAccept([...ticked])}
           disabled={resolving || count === 0}
           data-vocabulary-proposal-accept
-          className="px-2 py-1 rounded-[5px] text-[10px] font-medium transition-colors disabled:opacity-40 bg-accent-green/15 text-accent-green hover:bg-accent-green/25"
+          className={`px-2 py-1 text-[10px] disabled:opacity-40 ${LOOK.btnQuiet}`}
         >
           Add {count} to brand
         </button>

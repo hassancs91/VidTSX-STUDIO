@@ -208,8 +208,7 @@ function Card({
         : 'var(--color-accent-red)';
   return (
     <div
-      className="flex gap-2 rounded-[6px] bg-app-deep px-2.5 py-2"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="flex gap-2 rounded-[8px] border border-border-input bg-app-base px-2.5 py-2"
       {...rest}
     >
       <span className="mt-[1px] shrink-0" style={{ color }}>

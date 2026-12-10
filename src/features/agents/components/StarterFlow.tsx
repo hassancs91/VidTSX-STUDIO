@@ -111,12 +111,12 @@ export function StarterFlow({ tree, busy, onFinish, brandPicker }: Props) {
           onClick={back}
           disabled={trail.length === 0 || busy}
           data-starter-back
-          className="flex items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[10px] text-text-muted hover:bg-app-hover disabled:opacity-30 disabled:hover:bg-transparent"
+          className="flex items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[10px] text-text-muted hover:bg-app-hover hover:text-text-primary disabled:opacity-30 disabled:hover:bg-transparent"
         >
           <ChevronLeft size={11} strokeWidth={1.75} />
           Back
         </button>
-        <span className="text-[10px] text-text-dim">
+        <span className="font-mono text-[10px] text-text-dim">
           Step {index} of {Math.max(total, index)}
         </span>
       </div>

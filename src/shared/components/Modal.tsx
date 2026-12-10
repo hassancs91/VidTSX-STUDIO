@@ -44,11 +44,11 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-scrim backdrop-blur-[3px]"
       onClick={onClose}
     >
       <div
-        className="bg-app-surface border border-border rounded-lg min-w-[320px] shadow-xl"
+        className="bg-app-surface border border-border-hover rounded-[14px] min-w-[320px] shadow-dialog"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -56,9 +56,10 @@ export function Modal({ isOpen, onClose, title, children }: ModalProps) {
           className="flex items-center justify-between px-4 py-3"
           style={{ borderBottom: "0.5px solid var(--color-border)" }}
         >
-          <h2 className="text-[13px] font-medium text-text-primary">{title}</h2>
+          <h2 className="font-display text-[13px] font-semibold tracking-[-0.01em] text-text-primary">{title}</h2>
           <button
             onClick={onClose}
+            aria-label="Close"
             className="text-text-muted hover:text-text-primary transition-colors p-1 -m-1 rounded hover:bg-app-hover"
           >
             <CloseIcon />

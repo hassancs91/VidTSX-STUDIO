@@ -57,6 +57,37 @@ describe('createStallGuard', () => {
     expect(r.cancel).not.toHaveBeenCalled();
   });
 
+  it('stops its clock while the render is held (paused, T20), however long', async () => {
+    const r = fakeRender();
+    let held = false;
+    const guard = createStallGuard({ stallAfterMs: 5 * MIN, cancel: r.cancel, isHeld: () => held });
+    const run = guard.run(() => r.promise);
+    await vi.advanceTimersByTimeAsync(4 * MIN);
+    held = true;
+    await vi.advanceTimersByTimeAsync(60 * MIN);
+    held = false;
+    // The clock starts again at the resume: 4 more minutes is still fine...
+    await vi.advanceTimersByTimeAsync(4 * MIN);
+    expect(r.cancel).not.toHaveBeenCalled();
+    guard.noteProgress({ renderedFrames: 1, encodedFrames: 0 });
+    r.resolve();
+    await expect(run).resolves.toBeUndefined();
+  });
+
+  it('still stops a render that stalls after its resume', async () => {
+    const r = fakeRender();
+    let held = true;
+    const guard = createStallGuard({ stallAfterMs: 5 * MIN, cancel: r.cancel, isHeld: () => held, settleGraceMs: 1000 });
+    const run = guard.run(() => r.promise);
+    const outcome = expect(run).rejects.toThrow(/stalled/);
+    await vi.advanceTimersByTimeAsync(20 * MIN);
+    held = false;
+    await vi.advanceTimersByTimeAsync(6 * MIN);
+    expect(r.cancel).toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2000);
+    await outcome;
+  });
+
   it('lets a slow first frame through when it lands before the threshold', async () => {
     const r = fakeRender();
     const guard = createStallGuard({ stallAfterMs: 5 * MIN, cancel: r.cancel });

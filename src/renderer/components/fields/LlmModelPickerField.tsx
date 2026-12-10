@@ -47,7 +47,7 @@ export function LlmModelPickerField({ label, providerId, model, onChange, modelM
   if (providers === null) {
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">{label}</span>
+        <span className="text-[10px] text-text-muted">{label}</span>
         <div className="text-[11px] text-text-dim">Loading providers…</div>
       </div>
     );
@@ -56,7 +56,7 @@ export function LlmModelPickerField({ label, providerId, model, onChange, modelM
   if (providers.length === 0) {
     return (
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">{label}</span>
+        <span className="text-[10px] text-text-muted">{label}</span>
         <div className="text-[11px] text-text-dim">No LLM providers configured. Add one in AI → Providers.</div>
       </div>
     );
@@ -65,7 +65,7 @@ export function LlmModelPickerField({ label, providerId, model, onChange, modelM
   return (
     <div className="flex flex-col gap-2" data-llm-model-picker>
       <label className="flex flex-col gap-1">
-        <span className="text-[10px] uppercase tracking-wider text-text-muted">{label} — Provider</span>
+        <span className="text-[10px] text-text-muted">{label} — Provider</span>
         <Select
           value={providerId}
           placeholder="Select a provider"
@@ -76,7 +76,7 @@ export function LlmModelPickerField({ label, providerId, model, onChange, modelM
       </label>
       {providerId && (
         <div className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted">{label} — Model</span>
+          <span className="text-[10px] text-text-muted">{label} — Model</span>
           <ModelSelect
             models={picker.models}
             defaultModel={picker.defaultModel}
@@ -88,7 +88,7 @@ export function LlmModelPickerField({ label, providerId, model, onChange, modelM
       )}
       {onModeChange && (
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted">Binding</span>
+          <span className="text-[10px] text-text-muted">Binding</span>
           <Select
             value={modelMode ?? 'default'}
             disabled={disabled}

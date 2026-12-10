@@ -6,6 +6,7 @@ import type {
   SdImageGenerateCompleteEvent,
   SdImageGenerateErrorEvent,
 } from '../../../shared/ipc/types';
+import { autoMemoryNotice } from '../services/auto-memory-notice';
 
 interface GenerationState {
   generating: boolean;
@@ -182,11 +183,9 @@ export function useImageAITester() {
             generating: false,
             error: result.error || 'Generation failed',
           }));
-        } else if (result.autoOffloadEnabled) {
-          setGeneration((prev) => ({
-            ...prev,
-            notice: 'CPU offload auto-enabled — this model is larger than your GPU VRAM (slower, but avoids an out-of-memory crash).',
-          }));
+        } else {
+          const notice = autoMemoryNotice(result);
+          if (notice) setGeneration((prev) => ({ ...prev, notice }));
         }
         // On success, the complete/error events handle updating state
       } catch (err) {

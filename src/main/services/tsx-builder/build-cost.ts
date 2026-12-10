@@ -6,9 +6,12 @@
 // the Claude subscription is "on your plan"; anything else, or a model with
 // no price, is "cost unknown". Tokens only: generated images are not in it.
 //
-// Cache writes bill at 2× input: the Agent SDK writes the 1-hour cache. The
-// rule (input + output + cache read + 2× input per cache write) gave the
-// SDK's own `total_cost_usd` within 0.6 % on all 35 stored builds (10-21).
+// Cache writes: the 35 stored builds (10-21) wrote the 1-hour cache, 2× input;
+// the rule (input + output + cache read + 2× input per cache write) gave the
+// SDK's own `total_cost_usd` within 0.6 % on all of them. A run on the Claude
+// API key writes the 5-minute cache, 1.25× input: the U1 Quick build
+// (GPU e2e 2026-11-10) logged $0.0842 = 1.25× within 2 %, 2× would be $0.117.
+// Only the API key is priced here (the subscription is "on your plan").
 
 import type { BuildBudget, BuildTokens, TsxBuildCostEstimate } from '@shared/ipc/types';
 import { measuredTokens } from '@shared/tsx-engine/build-budgets';
@@ -33,8 +36,11 @@ export const CLAUDE_PRICES: Record<string, ClaudePrice> = {
   'claude-haiku-4-5': { input: 1, output: 5, cacheRead: 0.1 },
 };
 
-/** The 1-hour cache write the Agent SDK uses, as a multiple of input. */
+/** The 1-hour cache write, as a multiple of input: the fallback for a price list without a write price. */
 export const CACHE_WRITE_MULTIPLIER = 2;
+
+/** The 5-minute cache write a Claude API-key run makes, as a multiple of input (U1). */
+export const API_KEY_CACHE_WRITE_MULTIPLIER = 1.25;
 
 /** `claude-haiku-4-5-20251001` → `claude-haiku-4-5`; a `[1m]` tag is dropped. */
 export function claudePriceFor(model: string): ClaudePrice | undefined {
@@ -57,7 +63,7 @@ function claudePerToken(price: ClaudePrice): ModelPricing {
     input: price.input / 1e6,
     output: price.output / 1e6,
     cacheRead: price.cacheRead / 1e6,
-    cacheWrite: (price.input * CACHE_WRITE_MULTIPLIER) / 1e6,
+    cacheWrite: (price.input * API_KEY_CACHE_WRITE_MULTIPLIER) / 1e6,
   };
 }
 

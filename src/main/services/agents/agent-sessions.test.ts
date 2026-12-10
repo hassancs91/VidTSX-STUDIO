@@ -93,6 +93,21 @@ describe('createAgentSession', () => {
     expect(renamed?.title).toBe('Something else');
     expect(renamed?.libraryFolder).toBe('agents/motion-post/launch-teaser');
   });
+
+  it('survives many writes of one session at once and leaves no temp files (T10)', async () => {
+    const session = await make('Busy');
+    const stamps = Array.from({ length: 20 }, (_, i) => `2030-01-01T00:00:${String(i).padStart(2, '0')}.000Z`);
+    await Promise.all(stamps.map((lastOpenedAt) => patchAgentSession(AGENT_ID, session.id, { lastOpenedAt })));
+
+    const dir = path.dirname(
+      (await fs.readdir(userData, { recursive: true }))
+        .map((f) => path.join(userData, String(f)))
+        .find((f) => f.endsWith('session.json'))!,
+    );
+    expect((await fs.readdir(dir)).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+    const saved = JSON.parse(await fs.readFile(path.join(dir, 'session.json'), 'utf-8')) as { lastOpenedAt: string };
+    expect(stamps).toContain(saved.lastOpenedAt);
+  });
 });
 
 describe('listAgentSessions', () => {

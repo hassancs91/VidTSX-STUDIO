@@ -1,6 +1,7 @@
-import { clipboard, nativeImage, dialog, BrowserWindow } from 'electron';
+import { clipboard, nativeImage } from 'electron';
 import { writeFile } from 'fs/promises';
 import path from 'path';
+import { showSaveDialogForSender } from '../utils/save-dialog';
 import type {
   ScreenshotCopyRequest,
   ScreenshotCopyResponse,
@@ -28,18 +29,14 @@ export async function handleScreenshotCopy(
 }
 
 export async function handleScreenshotSave(
-  _event: Electron.IpcMainInvokeEvent,
+  event: Electron.IpcMainInvokeEvent,
   data: ScreenshotSaveRequest
 ): Promise<ScreenshotSaveResponse> {
   try {
-    const window = BrowserWindow.getFocusedWindow();
-    if (!window) {
-      return { success: false, error: 'No focused window' };
-    }
-
     const defaultFileName = data.fileName || `screenshot-${Date.now()}.png`;
 
-    const result = await dialog.showSaveDialog(window, {
+    // X-G1a: the asking window owns the dialog (not getFocusedWindow(); restored if minimized).
+    const result = await showSaveDialogForSender(event.sender, {
       title: 'Save Screenshot',
       defaultPath: defaultFileName,
       filters: [

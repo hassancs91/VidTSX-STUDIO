@@ -9,7 +9,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
   AgentArtifact,
-  AgentJobRequest,
   AgentSession,
   InteractionReply,
   InteractionRequest,
@@ -33,11 +32,9 @@ export interface UseAgentRunOptions {
   /** Model on that provider; '' or absent = its default (W1). Sent every
    *  turn; main remembers it on the session. */
   model?: string;
-  /** Told about a submitted render so the queue can pick it up (§1.5 step 2). */
-  onJobRequest?: (request: AgentJobRequest) => void;
 }
 
-export function useAgentRun({ agentId, sessionId, providerId, model, onJobRequest }: UseAgentRunOptions) {
+export function useAgentRun({ agentId, sessionId, providerId, model }: UseAgentRunOptions) {
   const [session, setSession] = useState<AgentSession | null>(null);
   const [messages, setMessages] = useState<AgentChatRow[]>([]);
   const [artifacts, setArtifacts] = useState<AgentArtifact[]>([]);
@@ -55,8 +52,6 @@ export function useAgentRun({ agentId, sessionId, providerId, model, onJobReques
   // every keystroke; a ref is the cheap way to keep one subscription alive.
   const sessionIdRef = useRef<string | null>(sessionId);
   sessionIdRef.current = sessionId;
-  const jobRequestRef = useRef(onJobRequest);
-  jobRequestRef.current = onJobRequest;
   /** True while the user is looking at the newest artifact — see `select`. */
   const followLatest = useRef(true);
 
@@ -136,7 +131,6 @@ export function useAgentRun({ agentId, sessionId, providerId, model, onJobReques
           );
           break;
         case 'job-request':
-          jobRequestRef.current?.(event.request);
           setMessages((rows) => noteOnPending(rows, 'Queued for rendering.'));
           break;
         case 'done':

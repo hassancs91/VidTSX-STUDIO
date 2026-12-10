@@ -44,13 +44,13 @@ export function ImagePickField({ label, value, onChange, source, disabled }: Pro
 
   return (
     <div className="flex flex-col gap-1" data-image-pick>
-      <span className="text-[10px] uppercase tracking-wider text-text-muted">{label}</span>
+      <span className="text-[10px] text-text-muted">{label}</span>
       <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => void pick()}
           disabled={disabled || busy}
-          className="flex items-center gap-1.5 h-[26px] px-2.5 rounded-[6px] text-[11px] text-text-secondary hover:bg-app-hover disabled:opacity-40"
+          className="flex items-center gap-1.5 h-[26px] px-2.5 rounded-[8px] text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors disabled:opacity-40"
           style={{ border: '0.5px solid var(--color-border-hover)' }}
         >
           <FolderOpen size={11} strokeWidth={1.75} />

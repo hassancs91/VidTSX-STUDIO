@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifySdCliFailure, SdCliError } from './sd-cli-failure';
+import { classifySdCliFailure, classifySpawnThrow, SdCliError } from './sd-cli-failure';
 
 // The real truncated-download failure that motivated this classifier (A3):
 // sd.cpp parses the gguf header fine, then dies reading tensor data.
@@ -110,5 +110,26 @@ describe('SdCliError', () => {
     expect(err.message).toBe(
       'This model file looks incomplete or corrupt. Delete it and re-download.',
     );
+  });
+});
+
+describe('classifySpawnThrow (T76)', () => {
+  it('maps ENAMETOOLONG to a plain prompt-too-long message', () => {
+    const err = Object.assign(new Error('spawn ENAMETOOLONG'), { code: 'ENAMETOOLONG' });
+    const failure = classifySpawnThrow(err);
+    expect(failure.code).toBe('prompt-too-long');
+    expect(failure.message).toMatch(/prompt is too long/i);
+    expect(failure.message).not.toMatch(/ENAMETOOLONG|spawn/);
+  });
+
+  it('maps a missing binary to the reinstall message', () => {
+    const err = Object.assign(new Error('spawn x ENOENT'), { code: 'ENOENT' });
+    expect(classifySpawnThrow(err).code).toBe('missing-dll');
+  });
+
+  it('falls back to a plain spawn-failed message for anything else', () => {
+    const failure = classifySpawnThrow(new TypeError('The argument \'args\' is invalid'));
+    expect(failure.code).toBe('spawn-failed');
+    expect(failure.message).not.toMatch(/argument/);
   });
 });

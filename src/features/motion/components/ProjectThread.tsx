@@ -34,7 +34,7 @@ export function ProjectThread({ turns, currentVersion, onOpenVersion }: Props) {
   return (
     <div className="shrink-0 px-3 pt-2 flex flex-col gap-1" style={{ borderTop: '0.5px solid var(--color-border)' }} data-project-thread>
       <div className="flex items-center gap-2">
-        <span className="text-[11px] text-text-muted font-medium">Thread</span>
+        <span className="text-[11px] text-text-secondary font-semibold">Thread</span>
         {turns.length > THREAD_COLLAPSED_TURNS && (
           <button
             onClick={() => setExpanded((e) => !e)}
@@ -45,7 +45,7 @@ export function ProjectThread({ turns, currentVersion, onOpenVersion }: Props) {
           </button>
         )}
       </div>
-      <div className="flex flex-col gap-1.5 overflow-y-auto" style={expanded ? { maxHeight: 220 } : undefined}>
+      <div className="flex flex-col gap-1.5 overflow-y-auto p-1 -m-1" style={expanded ? { maxHeight: 228 } : undefined}>
         {shown.map((turn, i) => {
           const index = offset + i;
           const summaryOpen = openSummaries.has(index);
@@ -58,7 +58,7 @@ export function ProjectThread({ turns, currentVersion, onOpenVersion }: Props) {
                   <button
                     onClick={() => onOpenVersion(turn.version!)}
                     title={`Open v${turn.version}`}
-                    className={`px-1 rounded text-[10px] leading-[16px] cursor-pointer ${turn.version === currentVersion ? 'text-accent-light bg-app-active' : 'text-text-secondary hover:bg-app-hover'}`}
+                    className={`px-1 rounded-[5px] font-mono text-[10px] leading-[16px] cursor-pointer ${turn.version === currentVersion ? 'text-accent bg-app-active' : 'text-text-secondary hover:bg-app-hover'}`}
                     data-thread-version={turn.version}
                   >
                     v{turn.version}

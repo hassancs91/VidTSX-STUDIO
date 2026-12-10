@@ -3,11 +3,12 @@ import type { StudioShot } from '../types';
 import type { ShotJobProgress } from '../hooks/useShotJobs';
 import { describeShotUsage } from '../services/asset-usage';
 import type { PoolDensity } from './DensityToggle';
+import { LOOK } from './prism-look';
 
 const SHOT_KIND_STYLE: Record<string, string> = {
-  cutaway: 'bg-accent/20 text-accent-light',
-  overlay: 'bg-accent-blue/15 text-accent-blue',
-  title: 'bg-amber-500/15 text-amber-500',
+  cutaway: LOOK.chipLilac,
+  overlay: LOOK.chipBlue,
+  title: LOOK.chipAmber,
 };
 
 interface Props {
@@ -50,7 +51,7 @@ export function ShotCard({ shot, density, progress, used, onAdd, onRemove, onCan
     <span
       data-usage-badge={shot.id}
       title={describeShotUsage(used)}
-      className="shrink-0 px-1 py-px rounded-[3px] bg-accent/15 text-[8px] font-medium text-accent-light"
+      className={`shrink-0 px-1 py-px rounded-[4px] text-[8px] font-medium ${LOOK.chipNeutral}`}
     >
       {used} clip{used === 1 ? '' : 's'}
     </span>
@@ -65,7 +66,7 @@ export function ShotCard({ shot, density, progress, used, onAdd, onRemove, onCan
           }}
           title="Add to the timeline at the playhead"
           aria-label={`Add shot ${shot.name} to the timeline`}
-          className="flex items-center justify-center w-[18px] h-[18px] rounded-[4px] bg-black/40 text-text-muted hover:text-accent-light opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+          className="flex items-center justify-center w-[18px] h-[18px] rounded-[4px] focus-visible:-outline-offset-2 bg-black/40 text-text-muted hover:text-text-primary opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
         >
           <Plus size={12} strokeWidth={2} />
         </button>
@@ -83,7 +84,7 @@ export function ShotCard({ shot, density, progress, used, onAdd, onRemove, onCan
               : 'Cancel this build: the shot keeps its current version'
           }
           aria-label={`Cancel the build of ${shot.name}`}
-          className="flex items-center justify-center w-[18px] h-[18px] rounded-[4px] bg-black/40 text-text-muted hover:text-accent-red shrink-0"
+          className="flex items-center justify-center w-[18px] h-[18px] rounded-[4px] focus-visible:-outline-offset-2 bg-black/40 text-text-muted hover:text-accent-red shrink-0"
         >
           <Square size={9} strokeWidth={2.25} />
         </button>
@@ -99,19 +100,16 @@ export function ShotCard({ shot, density, progress, used, onAdd, onRemove, onCan
               ? 'Remove the shot and its clips — asks first, the shot is on the timeline (files stay on disk)'
               : 'Remove the shot and its clips (files stay on disk)'
           }
-          className="flex items-center justify-center w-[18px] h-[18px] rounded-[4px] bg-black/40 text-text-muted hover:text-accent-red opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
+          className="flex items-center justify-center w-[18px] h-[18px] rounded-[4px] focus-visible:-outline-offset-2 bg-black/40 text-text-muted hover:text-accent-red opacity-0 group-hover:opacity-100 transition-opacity shrink-0"
         >
           <X size={11} strokeWidth={1.75} />
         </button>
       )}
     </>
   );
+  const edge = `border ${shot.status === 'error' ? 'border-accent-red' : 'border-border'}`;
   const shared = {
     'data-shot-card': shot.id,
-    style: {
-      border:
-        shot.status === 'error' ? '0.5px solid var(--color-accent-red, #e5484d)' : '0.5px solid var(--color-border)',
-    },
     title: shot.status === 'error' ? (shot.error ?? 'Generation failed') : `${shot.prompt ?? shot.name}\n\nDouble-click to add at the playhead`,
     onDoubleClick: () => {
       if (shot.status === 'ready') onAdd();
@@ -120,7 +118,7 @@ export function ShotCard({ shot, density, progress, used, onAdd, onRemove, onCan
 
   if (density === 'grid') {
     return (
-      <div {...shared} className="group relative min-w-0 rounded-[5px] overflow-hidden bg-app-surface">
+      <div {...shared} className={`group relative min-w-0 rounded-[8px] overflow-hidden bg-app-surface ${edge}`}>
         <div className="relative aspect-video bg-app-base flex items-center justify-center">
           <Clapperboard size={16} strokeWidth={1.25} className="text-text-ghost" />
           <span className="absolute bottom-[3px] left-[3px]">{kindChip}</span>
@@ -141,7 +139,7 @@ export function ShotCard({ shot, density, progress, used, onAdd, onRemove, onCan
   }
 
   return (
-    <div {...shared} className="group relative flex items-center gap-2 px-2 py-[6px] rounded-[6px] bg-app-surface">
+    <div {...shared} className={`group relative flex items-center gap-2 px-2 py-[6px] rounded-[8px] bg-app-surface ${edge}`}>
       <Clapperboard size={14} strokeWidth={1.5} className="text-text-ghost shrink-0" />
       <div className="flex flex-col min-w-0 flex-1">
         <span className="flex items-center gap-1 min-w-0">

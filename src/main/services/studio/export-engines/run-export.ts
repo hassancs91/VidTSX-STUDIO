@@ -19,6 +19,7 @@ import { renderTimelineAudio } from './audio-pass';
 import { checkExportDisk } from './export-disk-check';
 import { checkExportFonts } from './export-font-check';
 import { finishExport } from './finishing';
+import { failureWithKeptVideo } from './keep-rendered-video';
 import { resolveExportEngine } from './registry';
 import { EXPORT_COLOR, type ExportRenderSettings } from './types';
 import { summaryLine, verifyExport } from './verify';
@@ -90,6 +91,18 @@ export async function runStudioExport(options: StudioExportRunOptions): Promise<
     throw new Error(fonts.message);
   }
 
+  // The output folder (E1): a fresh profile has no Videos\VidTSX, and the mux at the very
+  // end can't create it. Made here, after the refusals and before the first frame, so a
+  // folder that can't be made fails now instead of after the whole render.
+  const outputDir = path.dirname(options.outputPath);
+  try {
+    await fs.mkdir(outputDir, { recursive: true });
+  } catch (err) {
+    active.delete(options.jobId);
+    log.warn('Export refused: output folder could not be created', { jobId: options.jobId, outputDir, error: err instanceof Error ? err.message : String(err) });
+    throw new Error(`Could not create the export folder ${outputDir}. Pick another output folder and export again.`);
+  }
+
   const workDir = path.join(getTempDir(), 'export', options.jobId);
   // Remotion's own temporary folders for this job (its copy of every source, the browser
   // profile) are made here, so they leave with the scratch on success, cancel and failure.
@@ -137,33 +150,46 @@ async function produceExport(options: StudioExportRunOptions, workDir: string, s
   // counts stay on every later tick: the queue row persists the last one.
   const allFrames = { done: entry.durationInFrames, total: entry.durationInFrames };
   options.onProgress('finishing', 0, allFrames, 'Mixing audio…');
+  // X2 / X133: once the frames are rendered, a failed later step (the audio pass, the mux) keeps
+  // the video: it leaves the scratch before the scratch is removed, and the error says where it
+  // is. A cancel keeps nothing.
+  const keepOptions = { jobId: options.jobId, product, outputPath: options.outputPath, signal };
+  const onKeeping = (): void => options.onProgress('finishing', 99, allFrames, 'Keeping the rendered video…');
   let audioPath = product.audioPath;
   if (!audioPath) {
     audioPath = path.join(workDir, 'audio.wav');
-    await renderTimelineAudio({
-      bundleUrl: options.bundleUrl,
-      entry,
-      outputPath: audioPath,
-      render: options.render,
-      signal,
-      onProgress: (fraction) => options.onProgress('finishing', Math.round(fraction * 80), allFrames, 'Mixing audio…'),
-    });
+    try {
+      await renderTimelineAudio({
+        bundleUrl: options.bundleUrl,
+        entry,
+        outputPath: audioPath,
+        render: options.render,
+        signal,
+        onProgress: (fraction) => options.onProgress('finishing', Math.round(fraction * 80), allFrames, 'Mixing audio…'),
+      });
+    } catch (err) {
+      throw await failureWithKeptVideo(err, keepOptions, onKeeping);
+    }
   }
   const audioDoneAt = Date.now();
 
   // 3. Mux under the colour policy.
   options.onProgress('finishing', 80, allFrames, 'Writing the file…');
-  await finishExport({
-    videoPath: product.videoPath,
-    videoDemuxer: product.videoDemuxer,
-    expectedFrames: product.frames,
-    audioPath,
-    outputPath: options.outputPath,
-    color: EXPORT_COLOR,
-    fps: entry.fps,
-    signal,
-    onProgress: (fraction) => options.onProgress('finishing', 80 + Math.round(fraction * 20), allFrames, 'Writing the file…'),
-  });
+  try {
+    await finishExport({
+      videoPath: product.videoPath,
+      videoDemuxer: product.videoDemuxer,
+      expectedFrames: product.frames,
+      audioPath,
+      outputPath: options.outputPath,
+      color: EXPORT_COLOR,
+      fps: entry.fps,
+      signal,
+      onProgress: (fraction) => options.onProgress('finishing', 80 + Math.round(fraction * 20), allFrames, 'Writing the file…'),
+    });
+  } catch (err) {
+    throw await failureWithKeptVideo(err, keepOptions, onKeeping);
+  }
   log.info('Export finished', {
     jobId: options.jobId,
     engine: options.engineId,

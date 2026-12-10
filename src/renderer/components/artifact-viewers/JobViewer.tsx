@@ -43,24 +43,26 @@ export function JobViewer({ artifact, live }: ArtifactViewerProps) {
   return (
     <div className="flex items-center justify-center h-full w-full p-6">
       <div
-        className="w-full max-w-[420px] rounded-[8px] bg-app-surface p-4"
+        className="w-full max-w-[420px] rounded-[12px] bg-app-surface p-4"
         style={{ border: '0.5px solid var(--color-border)' }}
       >
         <div className="flex items-center gap-2 mb-1">
           <StatusIcon status={status} />
-          <span className="text-[12px] font-medium text-text-primary truncate">{artifact.title}</span>
+          <span className="text-[12px] font-semibold text-text-primary truncate">{artifact.title}</span>
         </div>
         <div className="text-[10px] text-text-dim mb-3">
           {job === 'render' ? 'Render queue' : 'Video generation'} ·{' '}
           {live?.statusText ?? STATUS_LABEL[status]}
         </div>
 
-        <div className="h-[4px] rounded-[2px] bg-app-hover overflow-hidden">
+        <div className="h-[4px] rounded-[2px] bg-border-input overflow-hidden">
           <div
             className="h-full transition-[width] duration-200"
             style={{
               width: `${Math.max(0, Math.min(100, percent))}%`,
               backgroundColor: STATUS_COLOR[status],
+              // A job in progress fills with the spectrum, like every progress bar.
+              ...(status === 'running' ? { backgroundImage: 'var(--gradient-spectrum)' } : {}),
             }}
           />
         </div>
@@ -76,7 +78,7 @@ export function JobViewer({ artifact, live }: ArtifactViewerProps) {
         {live?.onCancel && (status === 'pending' || status === 'running') ? (
           <button
             onClick={live.onCancel}
-            className="mt-3 rounded-[6px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover"
+            className="mt-3 rounded-[8px] px-2.5 py-1 text-[11px] text-text-secondary hover:bg-app-hover hover:text-text-primary"
             style={{ border: '0.5px solid var(--color-border-hover)' }}
           >
             Cancel

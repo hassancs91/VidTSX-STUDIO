@@ -7,6 +7,7 @@ import type { AutoCutPhase } from '../hooks/useAutoCut';
 import type { ResolvedCutStyleState } from '../hooks/useResolvedCutStyle';
 import type { CutStyleOverrideChoice } from '../services/cut-style-override';
 import { AutoCutRunner } from './AutoCutRunner';
+import { LOOK } from './prism-look';
 
 interface Props {
   projectId: string;
@@ -187,7 +188,7 @@ function EditorialPassEntry({
       className="flex flex-col gap-2 pt-1"
       style={{ borderTop: '0.5px solid var(--color-border)' }}
     >
-      <span className="text-[10px] uppercase tracking-wider text-text-muted">
+      <span className={`text-[10px] ${LOOK.sectionLabel}`}>
         Editorial pass (AI)
       </span>
       <div>
@@ -252,7 +253,7 @@ function TranscriptReadout({ asset }: { asset: StudioMediaAsset }) {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-1">
-      <span className="text-[10px] text-text-dim">{label}</span>
+      <span className="text-[10px] text-text-muted">{label}</span>
       {children}
     </label>
   );

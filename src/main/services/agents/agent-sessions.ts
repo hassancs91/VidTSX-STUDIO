@@ -22,6 +22,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { randomUUID } from 'crypto';
+import { writeJsonFileAtomic } from '../../utils/atomic-json-write';
 import type {
   AgentArtifact,
   AgentChatMessage,
@@ -106,12 +107,11 @@ async function readJsonFile(
   return parsed;
 }
 
-/** Temp file then rename, so a crash leaves the previous version intact. */
+/** Each write has its OWN temp name and a lock-refused rename is retried for
+ *  up to ~2 s (T10, T144): opening a session while a job note runs a turn
+ *  writes one file twice at once, and Windows refuses the second rename. */
 async function writeJsonFile(file: string, value: unknown): Promise<void> {
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  const tmp = `${file}.tmp`;
-  await fs.writeFile(tmp, JSON.stringify(value, null, 2), 'utf-8');
-  await fs.rename(tmp, file);
+  await writeJsonFileAtomic(file, value);
 }
 
 function isSession(value: unknown): value is AgentSession {

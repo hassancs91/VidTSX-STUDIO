@@ -16,7 +16,7 @@ import { initLogging } from './services/log-init';
 import { migrateImageStudio } from './services/image-studio-migrate';
 import { migrateVideoStudio } from './services/video-studio-migrate';
 import { migrateTranscriptionProjects } from './services/transcription-projects-migrate';
-import { migrateRenderQueue } from './services/render-queue-migrate';
+import { migrateRenderQueueAtStartup } from './services/render-queue-migrate';
 import { migrateSettings, migrateProviderSettings } from './services/settings-migrate';
 import { migrateSensitiveSettings } from './services/settings-db';
 import { migrateAiUsage } from './services/ai-usage-migrate';
@@ -25,7 +25,9 @@ import { migrateDownloads } from './services/download-manager/download-state-mig
 import { initSystemMonitor } from './services/system-monitor';
 import { initDownloadEngine, restoreDownloads } from './services/download-manager';
 import { initUpdater } from './services/updater/updater-service';
+import { getMainWindow, sendToMainWindow, setMainWindow } from './services/main-window';
 import { gracefulShutdown } from './services/shutdown';
+import { closeDecision, closeHeldByQuitQuestion, initBackground, installCloseToTray, installQuitQuestion, prepareStart, showWindowAtStart, showWindowForUserStart } from './services/background';
 import {
   hasPendingPackage,
   packageFromArgv,
@@ -51,7 +53,8 @@ export interface BootMarks {
   appLoaded: number;
 }
 
-let mainWindow: BrowserWindow | null = null;
+/** startApp has made the main window once (T119). */
+let mainWindowMade = false;
 let splash: SplashHandle | null = null;
 
 /** Milliseconds since the OS created this process (Electron's own clock), or null. */
@@ -65,25 +68,24 @@ function sinceLaunch(at: number): number | null {
  *  another screen cannot drop it. */
 function queuePackageOpen(pkg: PendingPackage): void {
   setPendingPackage(pkg);
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    const channel =
-      pkg.kind === 'agent' ? IPC.AGENTS_PACKAGE_OPEN_FILE
-      : pkg.kind === 'flow' ? IPC.FLOWS_PACKAGE_OPEN_FILE
-      : pkg.kind === 'pack' ? IPC.STUDIO_PACK_PACKAGE_OPEN_FILE
-      : pkg.kind === 'template' ? IPC.TEMPLATES_PACKAGE_OPEN_FILE
-      : IPC.STUDIO_PACKAGE_OPEN_FILE;
-    mainWindow.webContents.send(channel, { filePath: pkg.filePath });
-  }
+  const channel =
+    pkg.kind === 'agent' ? IPC.AGENTS_PACKAGE_OPEN_FILE
+    : pkg.kind === 'flow' ? IPC.FLOWS_PACKAGE_OPEN_FILE
+    : pkg.kind === 'pack' ? IPC.STUDIO_PACK_PACKAGE_OPEN_FILE
+    : pkg.kind === 'template' ? IPC.TEMPLATES_PACKAGE_OPEN_FILE
+    : IPC.STUDIO_PACKAGE_OPEN_FILE;
+  // No window yet: the screen claims the parked package when it mounts.
+  sendToMainWindow(channel, { filePath: pkg.filePath });
 }
 
 /** A second launch: hand over its package (if any) and bring the window forward. */
 export function handleSecondInstance(argv: string[]): void {
   const pkg = packageFromArgv(argv);
   if (pkg) queuePackageOpen(pkg);
-  if (mainWindow) {
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.focus();
-  }
+  // The window may be hidden in the tray (T24) or gone (T141): bring it back.
+  // Before startApp has made it (a start by Windows still loading, T119) it
+  // shows once ready.
+  showWindowForUserStart(mainWindowMade);
 }
 
 /** macOS hands file-association opens here rather than on argv. */
@@ -104,6 +106,9 @@ export function createMainWindow(): BrowserWindow {
     show: false,
     width: 1200,
     height: 800,
+    // Below this the screens are cut off (T103); every screen fits at 800x600.
+    minWidth: 800,
+    minHeight: 600,
     backgroundColor: '#1a1a1e',
     icon: iconPath,
     ...(isMac && {
@@ -126,7 +131,8 @@ export function createMainWindow(): BrowserWindow {
   });
 
   win.once('ready-to-show', () => {
-    win.show();
+    // A start by Windows with Start minimized on stays in the tray (T25).
+    if (showWindowAtStart()) win.show();
     // Show first, then drop the splash, so the desktop never flashes between them.
     if (splash) {
       splash.close();
@@ -154,7 +160,11 @@ export function createMainWindow(): BrowserWindow {
 
   // Q10 quit-flush: defer the first close while the Studio editor flushes its
   // debounced autosave (the renderer acks instantly when nothing is dirty).
-  installQuitFlushGuard(win);
+  // Close to the tray (T24) hides instead; the flush then waits for the real close.
+  // With renders running the close asks first (T26); a held close flushes nothing.
+  installCloseToTray(win);
+  installQuitQuestion(win);
+  installQuitFlushGuard(win, () => closeDecision() === 'hide' || closeHeldByQuitQuestion());
 
   if (process.env.ELECTRON_RENDERER_URL) {
     win.loadURL(process.env.ELECTRON_RENDERER_URL);
@@ -162,10 +172,10 @@ export function createMainWindow(): BrowserWindow {
     win.loadFile(path.join(__dirname, '../renderer/index.html'));
   }
 
-  mainWindow = win;
-  win.on('closed', () => {
-    if (mainWindow === win) mainWindow = null;
-  });
+  // The one owner of "the main window" (T143): the monitor, the updater and
+  // the tray follow this window, and one made again later.
+  setMainWindow(win);
+  mainWindowMade = true;
   return win;
 }
 
@@ -205,8 +215,9 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   // Migrate legacy per-project JSON files under transcription-projects/ into SQLite.
   await migrateTranscriptionProjects();
 
-  // Migrate legacy render-queue.json + render-history.json into SQLite.
-  await migrateRenderQueue();
+  // Migrate legacy render-queue.json + render-history.json into SQLite. A
+  // damaged queue database is logged and never stops the app opening (T95).
+  await migrateRenderQueueAtStartup();
 
   // Initialize flows projects DB (node-graph builder).
   await migrateFlowsProjects();
@@ -244,6 +255,11 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   // Scratch folders and Remotion asset copies a crash or a kill left behind
   // (Stage 4) — disk only, off the startup path.
   void sweepExportScratch().catch(() => {});
+  // Library index v2 (E1): back up a pre-E1 index once, back-fill `kind`,
+  // then probe durations in the background. Never blocks startup.
+  void import('./services/library/library-migrate')
+    .then(({ migrateLibraryIndexAtStartup }) => migrateLibraryIndexAtStartup())
+    .catch(() => {});
   // Webpack bundle folders unused for 7 days (bundle-cache-prune.ts), except any
   // a saved render-queue job still points at. Disk only, off the startup path;
   // when the queue cannot be read, nothing is pruned.
@@ -297,7 +313,11 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   }
 
   splash?.setStatus('Opening VidTSX Studio…');
-  const win = createMainWindow();
+  // Close to the tray (T24) and start with Windows (T25): decide whether this
+  // start stays in the tray, and make the tray icon, before the window exists.
+  prepareStart();
+  await initBackground({ getWindow: getMainWindow, createWindow: createMainWindow });
+  createMainWindow();
 
   app.setAboutPanelOptions({
     applicationName: 'VidTSX Studio',
@@ -307,10 +327,27 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   });
 
   // Start system resource monitor (always-on, sends push events every 2s)
-  initSystemMonitor(win);
+  initSystemMonitor();
 
   // Auto-update: first check is delayed 30s so it never competes with startup.
-  initUpdater(win);
+  initUpdater();
+
+  // The render queue lives in main (release-1.6 step 1): recover what the last
+  // run left and start waiting jobs, a few seconds in so the first render
+  // never competes with the window's first paint.
+  setTimeout(() => {
+    void import('./services/render-queue')
+      .then(({ startRenderQueue }) => startRenderQueue())
+      // Commands waiting for the user's yes: ask, and time out after 24 h (T37).
+      .then(() => import('./services/own-command/approvals-app'))
+      .then(({ startApprovalWatch }) => startApprovalWatch())
+      .catch((err) => logEngine.error('RenderQueue', 'Could not start the render queue', err));
+  }, 3000);
+
+  // The door (T28): open it if the user left it on in Settings > Outside access.
+  void import('./services/door')
+    .then(({ startDoorAtLaunch }) => startDoorAtLaunch())
+    .catch((err) => logEngine.error('Door', 'Could not open the door', err));
 
   const splashShownAt = splashHandle?.shownAt() ?? null;
   logEngine.info(

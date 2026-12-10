@@ -15,7 +15,9 @@ import type {
 import { getAiRuntimeDir, getAiRuntimeRoot } from '../../utils/paths';
 import { AI_RUNTIME_CATALOGUE, AI_RUNTIME_VARIANTS, AI_RUNTIME_VERSION, formatRuntimeBytes, parseAiRuntimeDirName } from './catalogue';
 import { aiRuntimePythonPath, readAiRuntimeManifest } from './manifest';
-import { checkDisk, checkPathBudget, checkPlatform, chooseVariant, readLongPathsEnabled, rootBudgetChars } from './preflight';
+import { checkDisk, checkPathBudget, checkPlatform, readLongPathsEnabled, rootBudgetChars } from './preflight';
+import { resolveRuntimeBuild, runtimeBuildCatalogue, slotOfBuild } from './runtime-build';
+import { applyFallbackMarker, readRuntimeFallbackMarker } from './fallback-marker';
 import { getGpuFacts } from './gpu';
 import { getAiRuntimeDevOverrides } from './dev-overrides';
 import { getAiRuntimeInstallProgress, getAiRuntimeLastError, isAiRuntimeInstalling, isAiRuntimeRemoving } from './install';
@@ -47,7 +49,7 @@ export async function scanInstalledRuntime(): Promise<InstalledScan> {
   const candidates = entries
     .filter((e) => e.isDirectory())
     .map((e) => ({ name: e.name, parsed: parseAiRuntimeDirName(e.name) }))
-    .filter((c): c is { name: string; parsed: { version: string; variant: AiRuntimeVariant } } => c.parsed !== null)
+    .filter((c): c is { name: string; parsed: NonNullable<ReturnType<typeof parseAiRuntimeDirName>> } => c.parsed !== null)
     .sort((a, b) => {
       if (a.parsed.version === AI_RUNTIME_VERSION) return -1;
       if (b.parsed.version === AI_RUNTIME_VERSION) return 1;
@@ -63,7 +65,8 @@ export async function scanInstalledRuntime(): Promise<InstalledScan> {
     await fs.stat(python);
     return {
       kind: 'installed',
-      info: { version: parsed.version, variant: parsed.variant, dir, python, torch: manifest.torch, bytesOnDisk: manifest.bytesOnDisk },
+      // A `<version>-cu130` folder is the GPU slot's runtime on an RTX 50 card.
+      info: { version: parsed.version, variant: slotOfBuild(parsed.variant), dir, python, torch: manifest.torch, bytesOnDisk: manifest.bytesOnDisk },
     };
   } catch (err) {
     return { kind: 'broken', dir, reason: err instanceof Error ? err.message : String(err) };
@@ -108,13 +111,26 @@ export async function getAiRuntimeStatus(): Promise<AiRuntimeStatus> {
   const root = getAiRuntimeRoot();
   const [gpu, longPaths, scan] = await Promise.all([getGpuFacts(), readLongPathsEnabled(), scanInstalledRuntime()]);
   const diskFreeBytes = await freeBytesAt(root).catch(() => 0);
-  const recommendation = chooseVariant(gpu, AI_RUNTIME_CATALOGUE.cu126.minDriver);
+  // RTX 50 cards need the cu130 build; while the catalogue holds no entry for it the CPU
+  // runtime is recommended and `fallback` says why.
+  // A GPU build whose self-test found it cannot run on this card left a marker in the root:
+  // the CPU runtime stays recommended, with the message, also after a restart.
+  const resolved = applyFallbackMarker(
+    resolveRuntimeBuild(gpu, runtimeBuildCatalogue(AI_RUNTIME_CATALOGUE)),
+    await readRuntimeFallbackMarker(root),
+    gpu?.name ?? null,
+    AI_RUNTIME_CATALOGUE.cpu,
+  );
+  const recommendation = { variant: resolved.variant, reason: resolved.reason };
   const platformIssue = checkPlatform();
 
   const variants = {} as Record<AiRuntimeVariant, AiRuntimeVariantInfo>;
   for (const variant of AI_RUNTIME_VARIANTS) {
-    const entry = AI_RUNTIME_CATALOGUE[variant];
-    const installDir = getAiRuntimeDir(entry.version, variant);
+    // The GPU slot shows the build this machine would install there: the cu130 entry on a
+    // card that needs it (when the catalogue holds one), the cu126 entry otherwise.
+    const gpuSlot = variant === 'cu126' && resolved.variant === 'cu126' ? resolved : null;
+    const entry = gpuSlot?.entry ?? AI_RUNTIME_CATALOGUE[variant];
+    const installDir = getAiRuntimeDir(entry.version, gpuSlot?.build ?? variant);
     const issue =
       platformIssue ??
       (variant === 'cu126' && recommendation.variant !== 'cu126'
@@ -156,5 +172,6 @@ export async function getAiRuntimeStatus(): Promise<AiRuntimeStatus> {
     rootBudgetChars: rootBudgetChars(AI_RUNTIME_CATALOGUE.cu126.maxRelativePathLength),
     longPathsEnabled: longPaths,
     diskFreeBytes,
+    fallback: resolved.fallback,
   };
 }

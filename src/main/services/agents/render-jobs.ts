@@ -1,19 +1,14 @@
 // Driving a queued render to a filed `video` artifact (agents plan §1.5).
 //
-// `video-jobs.ts` is the same shape for the video ENGINE, which lives in main
-// and can be subscribed to directly. A render cannot be: the render queue is
-// owned by the RENDERER (`RenderQueueContext`), which starts jobs, persists
-// them, shows them on the Queue screen and owns cancel. So the renderer reports
-// each state change over `AGENT_JOB_UPDATE` and this file does the rest.
+// Since release 1.6 the render queue lives in main: `render-job-follow.ts`
+// follows each agent job there and calls `applyRenderJobUpdate`, and a session
+// opened later is reconciled against the queue's rows
+// (`render-job-reconcile.ts`). No window reports state any more.
 //
-// Two rules carried over from the video reconciler, for the same reasons:
-//
-//   * Filing is IDEMPOTENT. The output path is fixed at submit time and stored
-//     on the job artifact as `outputRelPath`, so filing twice upserts the same
-//     library entry rather than making a second copy.
-//   * The renderer's event is an OPTIMISATION, never the only route. A render
-//     that finished while the session was closed is reconciled on open by
-//     asking whether that file is on disk (`reconcileSessionRenderJobs`).
+// Filing is IDEMPOTENT. The output path is fixed at submit time and stored on
+// the job artifact as `outputRelPath`, and a job that already has a
+// `resultArtifactId` is left alone, so a repeated event never makes a second
+// library entry or a second video artifact.
 
 import fs from 'fs/promises';
 import path from 'path';
@@ -25,7 +20,7 @@ import type {
 } from '../../../shared/types/agents';
 import { ensureLibraryRoot, resolveLibraryPath } from '../library/library-paths';
 import { upsertEntry } from '../library/library-store';
-import { sanitizeFolder, GENERATED_FOLDER } from '../library/library-filing';
+import { sanitizeFolder, GENERATED_FOLDER, reserveLibraryFile } from '../library/library-filing';
 import { readBrand } from '../library/brand-store';
 import { probeVideo } from '../frame-extractor';
 import type { AgentArtifactStore } from './artifact-store';
@@ -36,6 +31,8 @@ const log = logEngine.createLogger('AgentRenderJobs');
 
 /** MP4 is the only codec an agent render asks for; the queue agrees (§1.5). */
 const RENDER_EXTENSION = '.mp4';
+
+export const OUTPUT_MISSING = 'The render reported success but its output file is missing.';
 
 export interface RenderJobFiling {
   /** Brand to auto-tag; a stale id degrades to untagged (video-jobs rule). */
@@ -56,10 +53,6 @@ export interface RenderJobUpdate {
   status: AgentJobStatus;
   progress?: number;
   error?: string;
-}
-
-function renderJobs(store: AgentArtifactStore): AgentArtifact[] {
-  return store.list().filter((a) => a.kind === 'job' && a.payload.job === 'render');
 }
 
 /** Register the finished file in the library and describe it as an artifact. */
@@ -131,18 +124,23 @@ export async function applyRenderJobUpdate(
   // reason. Both reach here, and without this the second one wins, so a render
   // the user deliberately stopped ends up labelled Failed with what reads like
   // an error. The user's act is the true cause, so it stands. `failed` is the
-  // only status refused, which leaves a queue RETRY (failed → running → done)
-  // working exactly as before.
+  // only status refused, which leaves a queue RETRY (cancelled or failed →
+  // pending → running → done) working: the follower keeps watching a failed or
+  // cancelled row for exactly that (T94).
   if (artifact.payload.status === 'cancelled' && update.status === 'failed') return;
 
   if (update.status !== 'completed') {
     const changed =
       update.status !== artifact.payload.status || update.progress !== artifact.payload.progress;
     if (!changed) return;
+    // A Retry on the Queue screen runs the same row again (T94): back at
+    // waiting or rendering, the old failure reason no longer applies.
+    const retried = (update.status === 'pending' || update.status === 'running') && artifact.payload.error;
     const updated = await deps.store.patchPayload(artifact.id, {
       status: update.status,
       ...(update.progress !== undefined ? { progress: update.progress } : {}),
       ...(update.error ? { error: update.error } : {}),
+      ...(retried ? { error: undefined } : {}),
     });
     deps.emit({ sessionId: deps.sessionId, kind: 'artifact-updated', artifact: updated });
     if (update.status === 'failed' || update.status === 'cancelled') {
@@ -155,9 +153,11 @@ export async function applyRenderJobUpdate(
 
   const video = await fileRenderOutput(deps, artifact);
   if (!video) {
+    // Already recorded (a session reopened over the same done row): say it once.
+    if (artifact.payload.status === 'failed' && artifact.payload.error === OUTPUT_MISSING) return;
     const updated = await deps.store.patchPayload(artifact.id, {
       status: 'failed',
-      error: 'The render reported success but its output file is missing.',
+      error: OUTPUT_MISSING,
     });
     deps.emit({ sessionId: deps.sessionId, kind: 'artifact-updated', artifact: updated });
     deps.onSettled?.(`Render job ${artifact.id} finished but its file is missing.`);
@@ -175,48 +175,13 @@ export async function applyRenderJobUpdate(
 }
 
 /**
- * Session open (§1.5): a render that finished while the app was closed left no
- * event behind, so ask the disk — present means file it now.
- *
- * A MISSING file is deliberately not treated as a failure here. The render
- * queue persists across restarts, so the job may still be waiting its turn, and
- * only the renderer can tell "still queued" from "gone".
- *
- * KNOWN GAP (measured 2026-09-08, Stage 6): the renderer does not report the
- * "gone" case either. `useAgentRenderBridge` walks the queue's ROWS, so a job
- * artifact whose row has disappeared — Clear completed, or a queue emptied
- * between sessions — is told nothing by anyone and sits at `running` for good.
- * Closing it needs the bridge to know the queue has finished loading before it
- * can tell "no row yet" from "no row ever", and `RenderQueueContext` exposes no
- * such flag. Cancelling no longer causes this (that was a matching bug, fixed
- * in `render-job-match.ts`); the remaining path is the user clearing the queue
- * out from under a live agent render.
- */
-export async function reconcileSessionRenderJobs(deps: RenderJobDeps): Promise<void> {
-  const root = await ensureLibraryRoot();
-  for (const artifact of renderJobs(deps.store)) {
-    if (artifact.kind !== 'job') continue;
-    if (artifact.payload.resultArtifactId) continue;
-    if (artifact.payload.status === 'failed' || artifact.payload.status === 'cancelled') continue;
-    const relPath = artifact.payload.outputRelPath;
-    if (!relPath) continue;
-    try {
-      await fs.access(resolveLibraryPath(root, relPath));
-    } catch {
-      continue; // Not on disk yet — the queue still owns this one.
-    }
-    await applyRenderJobUpdate(deps, { artifactId: artifact.id, status: 'completed' });
-  }
-}
-
-/**
  * Finish the request the render tool could only half-fill (§1.5 step 2).
  *
  * The tool knows which composition to render; only the session knows where the
  * output belongs in the library (§1.11) and which file on disk the queue should
  * be pointed at. Both are settled here, and the expected library path is
  * written onto the job artifact so a session reopened after a restart can
- * reconcile without asking the renderer.
+ * reconcile even when its queue row is gone.
  *
  * Returns null when the request names something that is not a composition —
  * a render of nothing is not worth queueing.
@@ -231,12 +196,12 @@ export async function buildQueueRequest(
     : undefined;
   if (!composition || composition.kind !== 'composition') return null;
 
+  // A fresh name per render, so a second render of the same composition never
+  // overwrites the first one's file (the flow render does the same).
   const root = await ensureLibraryRoot();
   const folder = sanitizeFolder(ctx.session.libraryFolder, GENERATED_FOLDER);
-  const relPath = `${folder}/${request.outputName ?? 'render'}${RENDER_EXTENSION}`;
-  const outputPath = resolveLibraryPath(root, relPath);
-  await fs.mkdir(path.dirname(outputPath), { recursive: true });
-  await ctx.store.patchPayload(request.artifactId, { outputRelPath: relPath });
+  const { relPath, absPath: outputPath } = await reserveLibraryFile(root, folder, request.outputName ?? 'render', RENDER_EXTENSION);
+  await ctx.store.patchPayload(request.artifactId, { outputRelPath: relPath, compositionArtifactId: composition.id });
 
   return {
     ...request,

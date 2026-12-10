@@ -10,6 +10,7 @@ import type {
   SdImageModelDeleteRequest,
   SdImageModelDeleteResponse,
   SdImageCliStatusResponse,
+  SdImageCliInstallRequest,
   SdImageCliInstallResponse,
   SdImageSetActiveModelRequest,
   SdImageSetActiveModelResponse,
@@ -26,13 +27,15 @@ import type {
 } from '../../shared/ipc/types';
 import { imageLocalEngine } from '../../local-image-engine';
 import { SD_MODEL_CATALOG } from '../../local-image-engine/model-registry';
-import fs from 'fs/promises';
 import { checkGenerationPrompt } from '../../moderation-engine/generation-gate';
 import { ModerationBlockedError } from '../../shared/content-safety';
+import { validateImagePrompts } from '../services/image-prompt-validation';
+import { logEngine } from '../../logging/log-engine';
 import { checkImageBase64 } from '../services/content-safety/image-safety';
 import { recordBlocked } from '../services/content-safety/blocked-counters';
-import { isSdCliInstalled, getSdCliBinaryPath } from '../services/sdimage-models';
-import { installSdCli, isSdCliInstalling } from '../services/sdcli-install';
+import { isSdCliInstalled } from '../services/sdimage-models';
+import { installSdCli, sdCliInstallNeeded } from '../services/sdcli-install';
+import { getSdCliStatus } from '../services/sdcli-status';
 import { resetSdImageEngine } from '../services/sdimage-init';
 import { refreshSdVideoBinary } from '../services/sdvideo-init';
 import { scanImageLibrary, removeImageModel } from '../services/sdimage-library';
@@ -41,6 +44,8 @@ import { applySdParamOverride } from '../services/image-model-params';
 import { LOCAL_IMAGE_PROVIDER_ID } from '../services/image-init';
 import { downloadProfileModel, downloadModelCompanions } from '../services/sdimage-download';
 import { getSdImageSettings, saveSdImageSettings } from '../services/settings';
+
+const log = logEngine.createLogger('SdImageHandlers');
 
 export async function handleSdImageStatus(
   _event: IpcMainInvokeEvent,
@@ -131,19 +136,18 @@ export async function handleSdImageModelDelete(
 export async function handleSdImageCliStatus(
   _event: IpcMainInvokeEvent,
 ): Promise<SdImageCliStatusResponse> {
-  return {
-    installed: isSdCliInstalled(),
-    path: getSdCliBinaryPath(),
-    installing: isSdCliInstalling(),
-  };
+  return getSdCliStatus();
 }
 
 export async function handleSdImageCliInstall(
   _event: IpcMainInvokeEvent,
+  req?: SdImageCliInstallRequest,
 ): Promise<SdImageCliInstallResponse> {
   try {
-    if (!isSdCliInstalled() || isSdCliInstalling()) {
-      await installSdCli();
+    // A build chosen by hand ("use the Vulkan build") also replaces a current engine of the other build.
+    const build = req?.build === 'cuda12' || req?.build === 'vulkan' ? req.build : null;
+    if (sdCliInstallNeeded(build)) {
+      await installSdCli(build);
       // Forget the memoized engine init so the next engine use resolves the
       // freshly installed binary instead of the missing bundled path — and
       // re-point the video engine, which shares the binary.
@@ -180,6 +184,13 @@ export async function handleSdImageGenerate(
   data: SdImageGenerateRequest,
 ): Promise<SdImageGenerateResponse> {
   try {
+    // T76: type + size before anything else; sd-cli takes the prompts on its command line.
+    const promptError = validateImagePrompts(data?.prompt, data?.negativePrompt);
+    if (promptError) {
+      log.warn('Local image generation refused: bad prompt', { error: promptError });
+      return { success: false, error: promptError };
+    }
+
     // Content Safety Gate A — the positive prompt only. The negative prompt
     // is deliberately unchecked: naming unsafe content there EXCLUDES it.
     const safety = checkGenerationPrompt(data.prompt);
@@ -201,7 +212,8 @@ export async function handleSdImageGenerate(
           await checkImageBase64(result.imageBase64);
           event.sender.send(IPC.SDIMAGE_GENERATE_COMPLETE, { requestId, result });
         } catch (err) {
-          fs.unlink(result.outputPath).catch(() => {}); // never keep blocked pixels on disk
+          // Blocked pixels are never on disk: the engine deleted its temp file
+          // once read (RL-3), and nothing was filed.
           const blocked = err instanceof ModerationBlockedError ? err.toBlockInfo() : undefined;
           event.sender.send(IPC.SDIMAGE_GENERATE_ERROR, {
             requestId,
@@ -221,10 +233,15 @@ export async function handleSdImageGenerate(
       LOCAL_IMAGE_PROVIDER_ID,
       data.modelId ?? imageLocalEngine.getActiveModelId(),
     );
-    const { request, autoOffloadEnabled } = await applySdGenerationPreflight(withOverride);
+    const { request, autoOffloadEnabled, autoMemoryMoves } = await applySdGenerationPreflight(withOverride);
 
     const requestId = imageLocalEngine.enqueue(request);
-    return { success: true, requestId, autoOffloadEnabled: autoOffloadEnabled || undefined };
+    return {
+      success: true,
+      requestId,
+      autoOffloadEnabled: autoOffloadEnabled || undefined,
+      autoMemoryMoves: autoMemoryMoves.length > 0 ? autoMemoryMoves : undefined,
+    };
   } catch (err) {
     if (err instanceof ModerationBlockedError) {
       return { success: false, error: err.message, blocked: err.toBlockInfo() };

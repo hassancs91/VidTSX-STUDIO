@@ -4,6 +4,10 @@ import type { ExportEngineId } from '@shared/studio/export-engines';
 import { AppInfoSection } from './AppInfoSection';
 import { RenderTimeoutRow } from './rows/RenderTimeoutRow';
 import { CpuUsageDefaultRow } from './rows/CpuUsageDefaultRow';
+import { RenderQueueLimitsRow } from './rows/RenderQueueLimitsRow';
+import { OutsideAccessRow } from './rows/OutsideAccessRow';
+import { OwnCommandsRow } from './rows/OwnCommandsRow';
+import { BackgroundRow } from './rows/BackgroundRow';
 import { GpuBackendDefaultRow } from './rows/GpuBackendDefaultRow';
 import { HardwareAccelerationDefaultRow } from './rows/HardwareAccelerationDefaultRow';
 import { ExportEngineDefaultRow } from './rows/ExportEngineDefaultRow';
@@ -12,6 +16,8 @@ import type { RenderQualityLevel, ResolutionPresetId } from '@shared/render-pres
 import { CrashReportingRow } from './rows/CrashReportingRow';
 import { ProxyGpuEncoderRow } from './rows/ProxyGpuEncoderRow';
 import { NewsRow } from './rows/NewsRow';
+import { LibrarySearchRow } from './rows/LibrarySearchRow';
+import { DecisionsRow } from './rows/DecisionsRow';
 import { UpdateSection } from './UpdateSection';
 
 export function GeneralSettingsContent({
@@ -65,7 +71,7 @@ export function GeneralSettingsContent({
   return (
     <>
       <SectionHeader>Output</SectionHeader>
-      <div className="bg-app-surface rounded-lg p-3 border border-border">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border">
         <div className="flex items-center justify-between">
           <div>
             <div className="text-[11px] text-text-muted mb-1">
@@ -124,7 +130,23 @@ export function GeneralSettingsContent({
         <ProxyGpuEncoderRow />
       </div>
 
+      <SectionHeader>Render queue</SectionHeader>
+      <RenderQueueLimitsRow />
+
+      <SectionHeader>Background</SectionHeader>
+      <BackgroundRow />
+
+      <SectionHeader>Outside access</SectionHeader>
+      <OutsideAccessRow />
+      <OwnCommandsRow />
+
       {/* Image models folder controls moved to the dedicated "AI Models" screen. */}
+
+      <SectionHeader>Library</SectionHeader>
+      <div className="flex flex-col gap-2">
+        <LibrarySearchRow />
+        <DecisionsRow />
+      </div>
 
       <SectionHeader>Privacy</SectionHeader>
       <div className="flex flex-col gap-2">

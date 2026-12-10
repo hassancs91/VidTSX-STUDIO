@@ -63,12 +63,32 @@ function Model({ url, wireframe, rotation }: { url: string; wireframe: boolean; 
   );
 }
 
-const BG: Record<ViewerBackground, string> = { dark: '#15151a', light: '#e8e8ec', grid: '#1d1d24' };
+// Backdrops come from the app tokens (global.css). "light" is a viewing aid for
+// dark models, not a theme color.
+const BG: Record<ViewerBackground, string> = {
+  dark: 'var(--color-app-deep)',
+  light: 'var(--color-viewer-light)',
+  grid: 'var(--color-app-surface)',
+};
+
+/** three.js needs a real color, not a var(): read the token's value off the page. */
+function tokenColor(name: string, fallback: string): string {
+  if (typeof document === 'undefined') return fallback;
+  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return value || fallback;
+}
 
 export function GlbViewer({ url, className, controls = false, autoRotate = false, rotation }: GlbViewerProps) {
   const [wireframe, setWireframe] = useState(false);
   const [background, setBackground] = useState<ViewerBackground>('dark');
   const supported = useMemo(() => hasWebGL(), []);
+  const gridColors = useMemo(
+    () => ({
+      major: tokenColor('--color-border-hover', '#363b4d'),
+      minor: tokenColor('--color-border-input', '#262a38'),
+    }),
+    [],
+  );
 
   if (!supported) {
     return (
@@ -86,7 +106,7 @@ export function GlbViewer({ url, className, controls = false, autoRotate = false
             <Model url={url} wireframe={wireframe} rotation={rotation} />
           </Stage>
         </Suspense>
-        {background === 'grid' && <gridHelper args={[4, 16, '#3a3a48', '#26262f']} position={[0, -0.6, 0]} />}
+        {background === 'grid' && <gridHelper args={[4, 16, gridColors.major, gridColors.minor]} position={[0, -0.6, 0]} />}
         <OrbitControls makeDefault autoRotate={autoRotate} autoRotateSpeed={1.2} enableDamping />
       </Canvas>
       {controls && (
@@ -94,7 +114,7 @@ export function GlbViewer({ url, className, controls = false, autoRotate = false
           <button
             type="button"
             onClick={() => setWireframe((w) => !w)}
-            className={`px-1.5 h-[22px] rounded text-[10px] border transition-colors ${wireframe ? 'bg-accent/20 border-accent text-accent-light' : 'bg-black/40 border-white/20 text-white/70 hover:text-white'}`}
+            className={`px-1.5 h-[22px] rounded text-[10px] border transition-colors ${wireframe ? 'bg-white border-black/20 text-black font-semibold' : 'bg-black/40 border-white/20 text-white/70 hover:text-white'}`}
             title="Toggle wireframe"
           >
             Wireframe
@@ -104,7 +124,7 @@ export function GlbViewer({ url, className, controls = false, autoRotate = false
               key={b}
               type="button"
               onClick={() => setBackground(b)}
-              className={`px-1.5 h-[22px] rounded text-[10px] border transition-colors ${background === b ? 'bg-accent/20 border-accent text-accent-light' : 'bg-black/40 border-white/20 text-white/70 hover:text-white'}`}
+              className={`px-1.5 h-[22px] rounded text-[10px] border transition-colors ${background === b ? 'bg-white border-black/20 text-black font-semibold' : 'bg-black/40 border-white/20 text-white/70 hover:text-white'}`}
               title={`${b} background`}
             >
               {b}

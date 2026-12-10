@@ -264,6 +264,25 @@ export interface FlowsImportRequest {
   json?: string;
   /** The user answered yes to the downgrade prompt. */
   confirmDowngrade?: boolean;
+  /** F2: the user pressed Install in the import dialog. Without it a
+   *  `.vidtsxflow` is only read, never installed (`needsConfirm: 'install'`). */
+  confirmInstall?: boolean;
+}
+
+/** F2: what a `.vidtsxflow` holds, read without installing it, for the import dialog. */
+export interface FlowImportPreview {
+  id: string;
+  name: string;
+  description?: string;
+  version: string;
+  author: string;
+  signature: 'verified' | 'signed-unknown' | 'unsigned';
+  /** Publisher display name, only for `verified`. */
+  publisher?: string;
+  licensee?: string;
+  steps: number;
+  /** `requires.capabilities` — the providers the flow needs. */
+  needs: string[];
 }
 
 export interface FlowsImportResponse {
@@ -271,9 +290,14 @@ export interface FlowsImportResponse {
   project?: FlowProject;
   /** The unsigned / unverified-publisher notice, and anything else worth a toast. */
   warnings?: string[];
-  /** The install stopped and wants an explicit yes (an older version than the installed one). */
-  needsConfirm?: 'downgrade';
+  /** The install stopped and wants an explicit yes: `install` = a package was
+   *  only read (F2 consent; `preview` + `filePath` come with it), `downgrade` =
+   *  an older version than the installed one. */
+  needsConfirm?: 'downgrade' | 'install';
   installedVersion?: string;
+  preview?: FlowImportPreview;
+  /** The package path, so the dialog can install the file the picker chose. */
+  filePath?: string;
   /** True when the user closed the file dialog. */
   canceled?: boolean;
   error?: string;

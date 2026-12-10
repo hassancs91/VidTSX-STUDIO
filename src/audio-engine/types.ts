@@ -1,3 +1,4 @@
+import type { ModelLicence } from '../shared/model-library/licence';
 export type AudioModelType = 'stt' | 'tts';
 
 /** online = streaming (live mic), offline = batch (file transcription) */
@@ -44,6 +45,10 @@ export interface AudioModelDefinition {
   /** Relative file paths within the extracted model directory */
   files: string[];
   sherpaConfig: SherpaConfig;
+  /** The licence of the model's ORIGIN (the download is a re-pack by sherpa-onnx). Release 2.0, L1. */
+  licence: ModelLicence;
+  /** What else the download brings: espeak-ng's data inside the archive, the voice a voice is built on. */
+  companionLicences?: ModelLicence[];
   /** If true, model is excluded from the UI */
   hidden?: boolean;
 }

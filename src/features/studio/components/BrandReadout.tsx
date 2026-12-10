@@ -24,8 +24,7 @@ export function BrandReadout({ brand, source }: Props) {
   }
   return (
     <div
-      className="flex flex-col gap-1.5 p-2 rounded-[6px] bg-app-base"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="flex flex-col gap-1.5 p-2 rounded-[8px] border border-border-input bg-app-base"
       data-brand-readout={source}
     >
       <div className="flex items-center gap-1">

@@ -3,6 +3,7 @@ import { Button } from '@shared/components';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { copyTextToClipboard } from '@shared/hooks/useCopyToClipboard';
 import type { GalleryVideo } from '../types';
+import { LOOK } from './prism-look';
 
 const CopyIcon = () => (
   <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -77,7 +78,7 @@ export function VideoLightbox({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+      className={`fixed inset-0 z-50 flex items-center justify-center ${LOOK.lightboxScrim}`}
       onClick={handleBackdropClick}
     >
       {hasMultiple && (
@@ -114,7 +115,7 @@ export function VideoLightbox({
           src={video.videoUrl}
           controls
           autoPlay
-          className="max-w-full max-h-[70vh] rounded-lg bg-black"
+          className={`max-w-full max-h-[70vh] bg-black ${LOOK.tile}`}
         />
 
         <div className="text-center max-w-[700px]">
@@ -143,7 +144,7 @@ export function VideoLightbox({
           <Button variant="secondary" onClick={() => onSaveAs(video.id)}>
             Save As
           </Button>
-          <Button variant="secondary" onClick={() => onDelete(video.id)}>
+          <Button variant="danger" onClick={() => onDelete(video.id)}>
             Delete
           </Button>
           <Button variant="secondary" onClick={onClose}>

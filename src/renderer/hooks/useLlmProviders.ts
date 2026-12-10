@@ -3,6 +3,7 @@ import type {
   LlmProviderConfig,
   LlmProviderPreset,
 } from '../../shared/ipc/types';
+import { llmKeyIntent } from '../../shared/services/llm-key-intent';
 
 interface TestState {
   testing: boolean;
@@ -83,6 +84,9 @@ export function useLlmProviders() {
       if (!result.success) {
         setSaveError(result.error || 'Failed to save');
       } else {
+        // Mirror what main now stores (X1): removals took effect, typed keys
+        // became saved keys and leave the renderer.
+        setProviders((prev) => prev.map(llmKeyIntent.settle));
         window.dispatchEvent(new CustomEvent('vidtsx:llm-providers-changed'));
       }
       return result.success;

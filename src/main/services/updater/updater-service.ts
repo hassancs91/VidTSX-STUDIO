@@ -10,7 +10,7 @@
  *  - Background checks stay silent on failure; user-triggered ones always answer.
  */
 
-import { app, BrowserWindow } from 'electron';
+import { app } from 'electron';
 import { autoUpdater, CancellationToken, type UpdateInfo } from 'electron-updater';
 import { IPC } from '../../../shared/ipc/channels';
 import type {
@@ -29,6 +29,11 @@ import {
 } from '../settings';
 import { getUpdateBlockers } from './update-gate';
 import { normalizeReleaseNotes } from './release-notes';
+import { configureAutoUpdater } from './updater-config';
+import { runInstall } from './update-install';
+import { toUserMessage } from './update-error-text';
+import { sendToMainWindow } from '../main-window';
+import { FAKE_UPDATE_VERSION, fakeQuitAndInstall, fakeUpdateReady } from './update-test-seam';
 
 /** Delay after launch before the first check — keeps startup I/O clean. */
 const FIRST_CHECK_DELAY_MS = 30_000;
@@ -36,12 +41,14 @@ const CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 /** While an update sits staged, re-evaluate the busy gate at this cadence. */
 const BLOCKER_POLL_MS = 30_000;
 
-let mainWindow: BrowserWindow | null = null;
 let initialized = false;
 let downloadToken: CancellationToken | null = null;
 let blockerTimer: ReturnType<typeof setInterval> | null = null;
 let firstCheckTimer: ReturnType<typeof setTimeout> | null = null;
 let pollTimer: ReturnType<typeof setInterval> | null = null;
+/** App tests only: a pretend update is ready (update-test-seam.ts). */
+let fakeUpdate = false;
+const listeners = new Set<(state: UpdaterState) => void>();
 
 let state: UpdaterState = {
   status: 'idle',
@@ -65,34 +72,30 @@ export function getUpdaterState(): UpdaterState {
   return state;
 }
 
+/** Hear every state change inside main (the tray's update entry, T26). */
+export function subscribeUpdaterState(listener: (state: UpdaterState) => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 function push(patch: Partial<UpdaterState>): void {
   state = { ...state, ...patch };
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send(IPC.UPDATER_STATE, { state });
+  // Whichever window is the main window now (T143): one made again gets it too.
+  sendToMainWindow(IPC.UPDATER_STATE, { state });
+  for (const listener of listeners) {
+    try {
+      listener(state);
+    } catch (error) {
+      logEngine.warn('Updater', `An updater state listener failed: ${error instanceof Error ? error.message : String(error)}`);
+    }
   }
 }
 
 function markUnsupported(reason: string): void {
   push({ status: 'unsupported', unsupportedReason: reason });
   logEngine.info('Updater', `Auto-update unavailable: ${reason}`);
-}
-
-/** Turns updater/network failures into sentences a non-technical user can act on. */
-function toUserMessage(error: unknown): string {
-  const raw = error instanceof Error ? error.message : String(error);
-  if (/ENOTFOUND|EAI_AGAIN|ENETUNREACH|ECONNREFUSED|ETIMEDOUT/i.test(raw)) {
-    return "Couldn't reach the update server. Check your internet connection and try again.";
-  }
-  if (/404/.test(raw)) {
-    return 'No published release was found for this build channel.';
-  }
-  if (/sha512|checksum|signature/i.test(raw)) {
-    return 'The downloaded update failed its integrity check and was discarded. Try again.';
-  }
-  if (/EACCES|EPERM/i.test(raw)) {
-    return 'Permission denied while writing the update. Try running the app again, or reinstall manually.';
-  }
-  return raw;
 }
 
 async function refreshBlockers(): Promise<void> {
@@ -231,6 +234,7 @@ export async function downloadUpdate(): Promise<{ success: boolean; error?: stri
     return { success: true };
   } catch (error) {
     downloadToken = null;
+    logEngine.warn('Updater', `downloadUpdate failed: ${error instanceof Error ? error.message : String(error)}`);
     const message = toUserMessage(error);
     push({ status: 'error', error: message, progress: null });
     return { success: false, error: message };
@@ -275,43 +279,31 @@ export async function setPrefs(prefs: {
 
 /**
  * Quits and installs. Awaits full teardown first so the installer can never race
- * SQLite's WAL merge — see services/shutdown.ts.
+ * SQLite's WAL merge — see services/shutdown.ts. Waits while work is running
+ * unless `force` ("Install now", T26).
  */
-export async function installUpdate(): Promise<{
-  success: boolean;
-  reason?: 'busy' | 'not-ready' | 'unsupported';
-  blockers?: string[];
-  error?: string;
-}> {
-  if (state.status === 'unsupported') return { success: false, reason: 'unsupported' };
-  if (state.status !== 'downloaded') return { success: false, reason: 'not-ready' };
-
-  const blockers = await getUpdateBlockers();
-  if (blockers.length > 0) {
-    push({ blockers });
-    return { success: false, reason: 'busy', blockers };
-  }
-
-  push({ installing: true });
-  logEngine.info('Updater', `Installing ${state.availableVersion} — shutting down`);
-
-  try {
-    const { gracefulShutdown } = await import('../shutdown');
-    await gracefulShutdown();
-    autoUpdater.quitAndInstall(true, true);
-    return { success: true };
-  } catch (error) {
-    push({ installing: false });
-    const message = toUserMessage(error);
-    logEngine.error('Updater', 'Install failed', error);
-    return { success: false, error: message };
-  }
+export async function installUpdate(opts: { force?: boolean } = {}): ReturnType<typeof runInstall> {
+  return runInstall(
+    {
+      status: () => state.status,
+      blockers: getUpdateBlockers,
+      setBlockers: (blockers) => push({ blockers }),
+      setInstalling: (installing) => push({ installing }),
+      shutdown: async () => {
+        const { gracefulShutdown } = await import('../shutdown');
+        await gracefulShutdown();
+      },
+      quitAndInstall: () => (fakeUpdate ? fakeQuitAndInstall() : autoUpdater.quitAndInstall(true, true)),
+      toUserMessage,
+      log: logEngine.createLogger('Updater'),
+    },
+    { force: opts.force === true },
+  );
 }
 
-export function initUpdater(win: BrowserWindow): void {
+export function initUpdater(): void {
   if (initialized) return;
   initialized = true;
-  mainWindow = win;
 
   void (async () => {
     const [autoDownload, channel, skippedVersion] = await Promise.all([
@@ -320,6 +312,15 @@ export function initUpdater(win: BrowserWindow): void {
       getUpdateSkippedVersion(),
     ]);
     push({ autoDownload, channel, skippedVersion });
+
+    if (fakeUpdateReady()) {
+      fakeUpdate = true;
+      push({ status: 'downloaded', availableVersion: FAKE_UPDATE_VERSION, releaseNotes: null, progress: null, error: null });
+      logEngine.info('Updater', `App test: pretending update ${FAKE_UPDATE_VERSION} is downloaded`);
+      void refreshBlockers();
+      startBlockerPolling();
+      return;
+    }
 
     // Dev builds have no packaged app to replace. VIDTSX_DEV_UPDATE=1 plus a
     // dev-app-update.yml lets the full flow be exercised from `npm run dev`.
@@ -339,15 +340,15 @@ export function initUpdater(win: BrowserWindow): void {
     // electron-updater's own logger: its "error" lines duplicate what the 'error'
     // event above already classifies, so they stay warnings (breadcrumbs), never
     // crash-report events of their own.
-    autoUpdater.logger = {
-      info: (message?: unknown) => logEngine.info('Updater', String(message)),
-      warn: (message?: unknown) => logEngine.warn('Updater', String(message)),
-      error: (message?: unknown) => logEngine.warn('Updater', String(message)),
-    };
-    autoUpdater.autoDownload = false; // driven by our own setting instead
-    autoUpdater.autoInstallOnAppQuit = true;
-    autoUpdater.allowPrerelease = channel === 'beta';
-    if (devUpdateForced) autoUpdater.forceDevUpdateConfig = true;
+    configureAutoUpdater(autoUpdater, {
+      channel,
+      devUpdateForced,
+      logger: {
+        info: (message?: unknown) => logEngine.info('Updater', String(message)),
+        warn: (message?: unknown) => logEngine.warn('Updater', String(message)),
+        error: (message?: unknown) => logEngine.warn('Updater', String(message)),
+      },
+    });
 
     wireEvents();
 
@@ -366,5 +367,4 @@ export function disposeUpdater(): void {
     pollTimer = null;
   }
   stopBlockerPolling();
-  mainWindow = null;
 }

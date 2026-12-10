@@ -219,6 +219,8 @@ export function trimClip(
   if (!found || found.track.locked) return timeline;
   const { clip, track } = found;
   const sourceIn = clip.sourceIn ?? 0;
+  // D1: edge moves are timeline seconds; a sped clip consumes delta × speed of source.
+  const rate = clipRate(clip);
   const others = track.clips.filter((c) => c.id !== clipId);
   const end = clipEndTime(clip);
 
@@ -227,14 +229,14 @@ export function trimClip(
       .filter((c) => clipEndTime(c) <= clip.timelineStart)
       .reduce((max, c) => Math.max(max, clipEndTime(c)), 0);
     // Can't reveal source before its first frame.
-    const earliest = Math.max(prevEnd, clip.timelineStart - sourceIn, 0);
+    const earliest = Math.max(prevEnd, clip.timelineStart - sourceIn / rate, 0);
     const newStart = Math.max(earliest, Math.min(atSeconds, end - MIN_CLIP_DURATION));
     const delta = newStart - clip.timelineStart;
     const next: StudioClip = clampFades({
       ...clip,
       timelineStart: newStart,
       duration: clip.duration - delta,
-      ...(clip.sourceIn !== undefined ? { sourceIn: sourceIn + delta } : {}),
+      ...(clip.sourceIn !== undefined ? { sourceIn: Math.max(0, sourceIn + delta * rate) } : {}),
     });
     return withTrackClips(timeline, track.id, [...others, next]);
   }
@@ -245,7 +247,7 @@ export function trimClip(
   // Can't run past the last frame of the source.
   const sourceLimit =
     sourceDuration !== undefined
-      ? clip.timelineStart + Math.max(MIN_CLIP_DURATION, sourceDuration - sourceIn)
+      ? clip.timelineStart + Math.max(MIN_CLIP_DURATION, (sourceDuration - sourceIn) / rate)
       : Number.POSITIVE_INFINITY;
   const latest = Math.min(nextStart, sourceLimit);
   const newEnd = Math.min(latest, Math.max(atSeconds, clip.timelineStart + MIN_CLIP_DURATION));

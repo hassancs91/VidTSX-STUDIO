@@ -2,7 +2,7 @@
 // built-in outranks the signature; the agents' three states otherwise.
 
 import { describe, it, expect } from 'vitest';
-import { trustTagForFlow } from './flow-trust';
+import { importTagForFlow, trustTagForFlow } from './flow-trust';
 
 const pkg = (signature: 'verified' | 'signed-unknown' | 'unsigned', publisher?: string) => ({
   version: '1.0.0',
@@ -25,5 +25,19 @@ describe('trustTagForFlow', () => {
 
   it('a user flow has no tag', () => {
     expect(trustTagForFlow({ source: 'user' })).toMatchObject({ id: 'none', tone: 'muted' });
+  });
+});
+
+describe('importTagForFlow (F2: the import dialog, before install)', () => {
+  it('an unsigned package reads like an unsigned agent, with the notice', () => {
+    const tag = importTagForFlow({ signature: 'unsigned' });
+    expect(tag).toMatchObject({ id: 'unsigned', label: 'Unverified. Use at your own risk', tone: 'warning' });
+    expect(tag.notice).toMatch(/not reviewed/);
+  });
+
+  it('signed packages keep the card tags; a verified one has no notice', () => {
+    expect(importTagForFlow({ signature: 'verified', publisher: 'VidTSX' })).toMatchObject({ id: 'verified', label: 'Verified by VidTSX', tone: 'accent' });
+    expect(importTagForFlow({ signature: 'verified', publisher: 'VidTSX' }).notice).toBeUndefined();
+    expect(importTagForFlow({ signature: 'signed-unknown' })).toMatchObject({ id: 'signed-unknown', label: 'Signed, unverified publisher' });
   });
 });

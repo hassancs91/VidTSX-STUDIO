@@ -1,10 +1,13 @@
+import type { LicensedProfile } from '@shared/model-library/types';
+import { LICENCES, civitaiCreatorTerms } from '@shared/model-library/licences';
 import type { ModelProfileEnvelope } from '@shared/model-library/types';
 import type { SdModelMeta } from './types';
 import {
   FLUX1_COMPANIONS,
   FLUX2_4B_COMPANIONS,
   FLUX2_9B_COMPANIONS,
-} from './family-presets';
+  MOSS_COMPANIONS,
+} from './family-companions';
 
 /**
  * Curated catalog of SD/Flux model profiles (design §3.1). A profile is
@@ -20,14 +23,17 @@ import {
  */
 export type SdModelProfile = ModelProfileEnvelope<SdModelMeta>;
 
-export const SD_MODEL_CATALOG: SdModelProfile[] = [
+export const SD_MODEL_CATALOG: LicensedProfile<SdModelMeta>[] = [
   // ═══════════════════════════════════════════════════════════════════
   // Tiny / Test models
   // ═══════════════════════════════════════════════════════════════════
 
   {
     id: 'bk-sdm-tiny-q4_0',
-    recommended: true,
+    licence: LICENCES.openrailM,
+    // Not recommended (RCS-1, 1.5 test run): every picture comes out red-brown —
+    // the cast is in the 4-bit weights (a full-precision VAE does not remove it) —
+    // and Content Safety then blocks harmless fruit. SD 1.5 Base Q8 is the starter.
     category: 'image',
     name: 'BK-SDM-Tiny Q4 (fastest)',
     sizeBytes: 686_000_000,
@@ -38,7 +44,9 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
     sha256: '63c37ad4560a340467ecfdca5bf3d04026932ac75c2eaa7969802cc6b3c4f5be',
     meta: {
       family: 'sd15',
-      defaults: { width: 512, height: 512, steps: 4, cfgScale: 7.0, sampler: 'lcm' },
+      // Not an LCM model: 4 LCM steps gave a flat noise field (RL-1, 1.5 test run).
+      // A small distilled SD 1.5, sampled like one.
+      defaults: { width: 512, height: 512, steps: 20, cfgScale: 7.0, sampler: 'euler_a' },
       capabilities: { txt2img: true, img2img: false, reference: false },
     },
   },
@@ -49,6 +57,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd15-base-q4',
+    licence: LICENCES.openrailM,
     category: 'image',
     name: 'SD 1.5 Base Q4 (GGUF)',
     sizeBytes: 1_747_190_784,
@@ -66,6 +75,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd15-base-q8',
+    licence: LICENCES.openrailM,
     recommended: true,
     category: 'image',
     name: 'SD 1.5 Base Q8 (GGUF)',
@@ -84,6 +94,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd15-dreamshaper-8',
+    licence: civitaiCreatorTerms(4384, 'dreamshaper'),
     category: 'image',
     name: 'DreamShaper 8 (SD 1.5)',
     sizeBytes: 2_130_000_000,
@@ -99,6 +110,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd15-realistic-vision-v6',
+    licence: LICENCES.openrailM,
     category: 'image',
     name: 'Realistic Vision V6.0 (SD 1.5)',
     sizeBytes: 2_130_000_000,
@@ -116,6 +128,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd15-deliberate-v3',
+    licence: LICENCES.ccByNcNd4,
     category: 'image',
     name: 'Deliberate V3 (SD 1.5)',
     sizeBytes: 2_130_000_000,
@@ -131,6 +144,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd15-anything-v5',
+    licence: civitaiCreatorTerms(9409, 'anything-v5ink'),
     category: 'image',
     name: 'Anything V5 (SD 1.5, Anime)',
     sizeBytes: 2_130_000_000,
@@ -146,6 +160,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd15-epicrealism',
+    licence: civitaiCreatorTerms(25694, 'epicrealism'),
     category: 'image',
     name: 'epiCRealism Natural Sin (SD 1.5)',
     sizeBytes: 2_130_000_000,
@@ -165,6 +180,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sdxl-base-q4',
+    licence: LICENCES.openrailPlusPlus,
     category: 'image',
     name: 'SDXL Base 1.0 Q4 (GGUF)',
     sizeBytes: 3_940_010_720,
@@ -182,6 +198,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sdxl-turbo-q8',
+    licence: LICENCES.sdxlTurbo,
     category: 'image',
     name: 'SDXL Turbo Q8 (GGUF, 1-step)',
     sizeBytes: 5_040_957_760,
@@ -199,6 +216,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sdxl-lightning',
+    licence: LICENCES.openrailPlusPlus,
     recommended: true,
     category: 'image',
     name: 'SDXL Lightning Q8 (GGUF, 4-step)',
@@ -217,6 +235,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sdxl-juggernaut-xl',
+    licence: civitaiCreatorTerms(133005, 'juggernaut-xl'),
     category: 'image',
     name: 'Juggernaut XL (SDXL)',
     sizeBytes: 6_940_000_000,
@@ -232,6 +251,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sdxl-realvisxl-v5',
+    licence: LICENCES.openrailPlusPlus,
     category: 'image',
     name: 'RealVisXL V5.0 (SDXL)',
     sizeBytes: 6_800_000_000,
@@ -247,6 +267,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sdxl-dreamshaper-xl',
+    licence: civitaiCreatorTerms(112902, 'dreamshaper-xl'),
     category: 'image',
     name: 'DreamShaper XL (SDXL)',
     sizeBytes: 6_500_000_000,
@@ -262,6 +283,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sdxl-epicrealism-xl',
+    licence: civitaiCreatorTerms(277058, 'epicrealism-xl'),
     category: 'image',
     name: 'epiCRealism XL (SDXL)',
     sizeBytes: 6_500_000_000,
@@ -281,6 +303,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd35-medium-q4',
+    licence: LICENCES.stabilityCommunity,
     category: 'image',
     name: 'SD 3.5 Medium Q4 (GGUF)',
     sizeBytes: 8_915_187_392,
@@ -298,6 +321,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd35-medium-q8',
+    licence: LICENCES.stabilityCommunity,
     category: 'image',
     name: 'SD 3.5 Medium Q8 (GGUF)',
     sizeBytes: 10_026_419_712,
@@ -315,6 +339,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd35-large-q4',
+    licence: LICENCES.stabilityCommunity,
     category: 'image',
     name: 'SD 3.5 Large Q4 (GGUF)',
     sizeBytes: 11_942_648_448,
@@ -332,6 +357,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd35-large-q8',
+    licence: LICENCES.stabilityCommunity,
     category: 'image',
     name: 'SD 3.5 Large Q8 (GGUF)',
     sizeBytes: 15_949_811_072,
@@ -349,6 +375,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'sd35-large-turbo-q4',
+    licence: LICENCES.stabilityCommunity,
     recommended: true,
     category: 'image',
     name: 'SD 3.5 Large Turbo Q4 (GGUF, 4-step)',
@@ -371,6 +398,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux2-klein-4b-q4',
+    licence: LICENCES.apache2,
     recommended: true,
     category: 'image',
     name: 'Flux.2 Klein 4B Q4 (GGUF, 4-step)',
@@ -391,6 +419,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux2-klein-4b-q8',
+    licence: LICENCES.apache2,
     category: 'image',
     name: 'Flux.2 Klein 4B Q8 (GGUF, 4-step)',
     sizeBytes: 4_300_629_440,
@@ -410,7 +439,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux2-klein-9b-q4',
-    recommended: true,
+    licence: LICENCES.fluxNonCommercial,
     category: 'image',
     name: 'Flux.2 Klein 9B Q4 (GGUF, 4-step)',
     sizeBytes: 5_616_208_032,
@@ -429,11 +458,63 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
   },
 
   // ═══════════════════════════════════════════════════════════════════
+  // MOSS-Image SFT (release 1.5.3): --diffusion-model + --llm Qwen3.5 9B +
+  // FLUX.2 VAE + --tokenizer. Sizes and hashes: Hugging Face API, 2026-12-05.
+  // Q4 is the default size. Not "recommended" (T04: ~5-6 min per image).
+  // ═══════════════════════════════════════════════════════════════════
+
+  {
+    id: 'moss-image-sft-q4',
+    licence: LICENCES.apache2,
+    category: 'image',
+    name: 'MOSS-Image SFT Q4 (GGUF)',
+    sizeBytes: 3_327_400_800,
+    sizeLabel: '3.3 GB',
+    matchFileNames: ['MOSS-Image-SFT-Q4_0.gguf'],
+    sourceUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF',
+    downloadUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF/resolve/main/MOSS-Image-SFT-Q4_0.gguf',
+    sha256: 'b59d2461fa431d670471f74ab54fd90a0bfb36799fd3ffbec1cf103568a883b8',
+    // Measured (T04, docs/release-1.6/moss-image-measurements.md), default settings.
+    // Only the T4 time is shown: the laptop run had no memory record and predates
+    // the 6 GB plan, so the card says 6 GB cards are slower instead (T80, Hasan).
+    hint: '~5.5 min per 1024² image on a 16 GB T4; 6 GB cards are slower',
+    verifiedOn: '2026-12-05',
+    meta: {
+      family: 'moss',
+      defaults: { width: 1024, height: 1024, steps: 50, cfgScale: 3.0, sampler: 'euler' },
+      capabilities: { txt2img: true, img2img: false, reference: false },
+      useDiffusionModelFlag: true,
+      companions: MOSS_COMPANIONS,
+    },
+  },
+
+  {
+    id: 'moss-image-sft-q8',
+    licence: LICENCES.apache2,
+    category: 'image',
+    name: 'MOSS-Image SFT Q8 (GGUF)',
+    sizeBytes: 5_705_571_168,
+    sizeLabel: '5.7 GB',
+    matchFileNames: ['MOSS-Image-SFT-Q8_0.gguf'],
+    sourceUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF',
+    downloadUrl: 'https://huggingface.co/leejet/MOSS-Image-SFT-GGUF/resolve/main/MOSS-Image-SFT-Q8_0.gguf',
+    sha256: '740040af6492ae5f951d5b7a8cb56927c1a02e64696f4bd4bd124bb798ce5635',
+    meta: {
+      family: 'moss',
+      defaults: { width: 1024, height: 1024, steps: 50, cfgScale: 3.0, sampler: 'euler' },
+      capabilities: { txt2img: true, img2img: false, reference: false },
+      useDiffusionModelFlag: true,
+      companions: MOSS_COMPANIONS,
+    },
+  },
+
+  // ═══════════════════════════════════════════════════════════════════
   // FLUX.1 — diffusion-model-only GGUFs (need clip_l + t5xxl + ae.safetensors)
   // ═══════════════════════════════════════════════════════════════════
 
   {
     id: 'flux-schnell-q2k',
+    licence: LICENCES.apache2,
     category: 'image',
     name: 'Flux.1 Schnell Q2_K (GGUF, 4-step)',
     sizeBytes: 4_110_959_520,
@@ -453,6 +534,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux-dev-q2k',
+    licence: LICENCES.flux1DevNonCommercial,
     category: 'image',
     name: 'Flux.1 Dev Q2_K (GGUF)',
     sizeBytes: 4_151_878_816,
@@ -472,6 +554,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux-schnell-q3k',
+    licence: LICENCES.apache2,
     category: 'image',
     name: 'Flux.1 Schnell Q3_K (GGUF, 4-step)',
     sizeBytes: 5_312_873_376,
@@ -491,6 +574,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux-dev-q3k',
+    licence: LICENCES.flux1DevNonCommercial,
     category: 'image',
     name: 'Flux.1 Dev Q3_K (GGUF)',
     sizeBytes: 5_353_792_672,
@@ -510,6 +594,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux-mini-q4',
+    licence: LICENCES.fluxMiniNonCommercial,
     category: 'image',
     name: 'Flux.1 Mini Q4 (GGUF, 3.2B)',
     sizeBytes: 5_345_764_000,
@@ -529,6 +614,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux-schnell-q4',
+    licence: LICENCES.apache2,
     recommended: true,
     category: 'image',
     name: 'Flux.1 Schnell Q4 (GGUF, 4-step)',
@@ -549,6 +635,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux-schnell-q8',
+    licence: LICENCES.apache2,
     category: 'image',
     name: 'Flux.1 Schnell Q8 (GGUF, 4-step)',
     sizeBytes: 12_801_721_248,
@@ -568,6 +655,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux-schnell',
+    licence: LICENCES.apache2,
     category: 'image',
     name: 'Flux Schnell (Full Precision)',
     sizeBytes: 23_782_506_688,
@@ -588,6 +676,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux-dev-q4',
+    licence: LICENCES.flux1DevNonCommercial,
     category: 'image',
     name: 'Flux.1 Dev Q4 (GGUF)',
     sizeBytes: 6_925_526_176,
@@ -607,7 +696,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux-dev-q8',
-    recommended: true,
+    licence: LICENCES.flux1DevNonCommercial,
     category: 'image',
     name: 'Flux.1 Dev Q8 (GGUF)',
     sizeBytes: 12_842_640_544,
@@ -627,6 +716,7 @@ export const SD_MODEL_CATALOG: SdModelProfile[] = [
 
   {
     id: 'flux-fill-dev-q4',
+    licence: LICENCES.flux1DevNonCommercial,
     category: 'image',
     name: 'Flux.1 Fill Dev Q4 (GGUF, Inpaint)',
     sizeBytes: 10_263_727_008,

@@ -50,7 +50,7 @@ export async function showSplash(): Promise<SplashHandle> {
     fullscreenable: false,
     center: true,
     title: 'VidTSX Studio',
-    backgroundColor: '#131316',
+    backgroundColor: '#08090c',
     icon: app.isPackaged
       ? path.join(process.resourcesPath, iconFile)
       : path.join(__dirname, '../../resources', iconFile),

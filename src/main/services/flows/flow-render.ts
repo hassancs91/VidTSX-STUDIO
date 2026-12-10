@@ -1,11 +1,11 @@
-// Settling a `render` job inside a flow run (flows plan §1.3, W8 Stage 3 —
-// the "renderer-queue bridge" Stage 1 left). The render queue's rows live in
-// the renderer, and a flow run lives in main, so a flow does not enqueue: it
-// renders through the same two main services the queue's handler calls
-// (`media/remotion-render.ts`), tracked in `getActiveJobs()` under the job
-// id `render_composition` minted, and files the MP4 through the agents'
-// `applyRenderJobUpdate` — the one filing path, so the library entry, the
-// probe and the `video` artifact are the same as an agent session's.
+// Settling a `render` job inside a flow run (flows plan §1.3, W8 Stage 3).
+// The render goes through `media/remotion-render.ts`, which since release 1.6
+// (T22) is a heavy job in the app's one render queue: it shows on the Queue
+// screen as "Flow: <the flow's name>" (the runner wraps each step in
+// `withRenderSource`), waits its turn, and a cancel there fails this step in
+// plain words. The MP4 is filed through the agents' `applyRenderJobUpdate` —
+// the one filing path, so the library entry, the probe and the `video`
+// artifact are the same as an agent session's.
 //
 // Resume: a render the app closed on is RERUN (the node is `skipped` →
 // `idle`, `render_composition` mints a fresh job and the output is reserved
@@ -18,6 +18,7 @@ import { applyRenderJobUpdate, type RenderJobDeps } from '../agents/render-jobs'
 import { ensureLibraryRoot } from '../library/library-paths';
 import { GENERATED_FOLDER, reserveLibraryFile, sanitizeFolder } from '../library/library-filing';
 import { renderTsxToMp4 } from '../media/remotion-render';
+import { QueueJobCancelledError } from '../render-queue/queued-work';
 import type { SettleJobOptions } from './flow-jobs';
 
 type JobArtifact = Extract<AgentArtifact, { kind: 'job' }>;
@@ -75,8 +76,11 @@ export async function settleRenderJob(job: JobArtifact, opts: SettleJobOptions):
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    const cancelled = opts.signal.aborted || /cancel/i.test(message);
+    // Cancelled from the Queue screen while the run itself goes on.
+    const fromQueue = err instanceof QueueJobCancelledError && !opts.signal.aborted;
+    const cancelled = opts.signal.aborted || fromQueue || /cancel/i.test(message);
     await opts.store.patchPayload(job.id, { status: cancelled ? 'cancelled' : 'failed', error: message });
+    if (fromQueue) throw new Error('The render was cancelled from the render queue, so this step stopped.');
     throw new Error(cancelled ? 'Cancelled.' : `The render failed: ${message}`);
   }
 

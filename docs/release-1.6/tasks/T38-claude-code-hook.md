@@ -9,11 +9,11 @@ A hook file for Claude Code that the user installs once. It stops a Claude sessi
 None
 
 ## Done when
-- [ ] The hook file and a short install guide are in `docs/render-box/`
-- [ ] With the hook installed, a direct `npx remotion render` in a Claude session is blocked with a message that names the box's submit tool
-- [ ] A command that only mentions those words, such as a `grep` for `remotion render`, is not blocked
-- [ ] With the box not running, the hook's message says so and tells the user how to run the render directly on purpose
-- [ ] The list of blocked commands is one file the user can edit
+- [x] The hook file and a short install guide are in `docs/render-box/`
+- [x] With the hook installed, a direct `npx remotion render` in a Claude session is blocked with a message that names the box's submit tool
+- [x] A command that only mentions those words, such as a `grep` for `remotion render`, is not blocked
+- [x] With the box not running, the hook's message says so and tells the user how to run the render directly on purpose
+- [x] The list of blocked commands is one file the user can edit
 
 ## How to test
 - Code tests: the hook's matcher against a table of commands that must be blocked and commands that must pass.
@@ -21,3 +21,7 @@ None
 
 ## Needs from you
 None
+
+## Done notes (worker 50)
+- Files: `docs/render-box/claude-code-hook/` (vidtsx-render-hook.mjs, render-commands.json, README.md). Tests: `src/main/services/own-command/claude-code-hook.test.ts` (matcher table, list file, both messages, the hook process fed Claude Code's PreToolUse stdin with a stand-in door, the README's settings snippet).
+- "Blocked in a Claude session" is proven with the exact stdin/exit-code protocol Claude Code uses (exit 2 + stderr); a live session needs model calls (none allowed) and is T39.

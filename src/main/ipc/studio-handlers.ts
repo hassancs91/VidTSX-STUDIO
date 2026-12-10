@@ -79,10 +79,10 @@ import {
 import {
   classifyMediaKind,
   hashFileHead,
-  importMediaFiles,
   MEDIA_DIALOG_FILTERS,
   probeMedia,
 } from '../services/studio/media-import';
+import { importMediaFilesMarkingLibrary } from '../services/studio/pool-import';
 import { getProjectCacheDir, getProjectDir, safeResolveCachePath } from '../services/studio/studio-paths';
 import { flushProjectPoster, scheduleProjectPoster } from '../services/studio/project-poster';
 import { getLibraryRoot } from '../services/library/library-paths';
@@ -98,6 +98,7 @@ import { buildAgentSystemPrompt } from '../services/studio/studio-agent-prompt';
 import { loadAgentChat, resetAgentChat, saveAgentChat } from '../services/studio/agent-chat-store';
 import { findSttEntry } from '../../shared/presets/stt-models';
 import { transcriptionEngine } from '../../transcription-engine';
+import { fillAlphaFlagsOnLoad } from '../services/studio/export-alpha';
 import { createExportEntry } from '../services/studio/export-entry';
 import { isExportVerifyAvailable, listExportEngineStatus } from '../services/studio/export-engines';
 import { getRenderDefaultExportEngine } from '../services/settings';
@@ -180,7 +181,9 @@ export async function handleStudioProjectLoad(
     await snapshotOnOpen(project);
     return {
       success: true,
-      project,
+      // X128: assets from before 2.0 get probe.hasAlpha here (WebM / MOV only),
+      // so the preview plays a transparent overlay from its original.
+      project: await fillAlphaFlagsOnLoad(project),
       folderPath,
       ...(loaded.recovered ? { recovered: true } : {}),
       ...(loaded.unsaved ? { unsaved: true } : {}),
@@ -294,7 +297,9 @@ export async function handleStudioMediaImport(
       }
       filePaths = result.filePaths;
     }
-    const { assets, errors } = await importMediaFiles(data.projectId, filePaths);
+    // A pool import of a file that lies under the library root is a `library:`
+    // landing too (T6 usedIn) — the seam marks it (pool-import.ts, tested there).
+    const { assets, errors } = await importMediaFilesMarkingLibrary(data.projectId, filePaths);
     return { success: true, assets, errors: errors.length > 0 ? errors : undefined };
   } catch (err) {
     return { success: false, error: errorMessage(err, 'Failed to import media') };
@@ -547,6 +552,7 @@ export async function handleStudioAgentSend(
         ...(data.timelineDurationSeconds !== undefined
           ? { timelineDurationSeconds: data.timelineDurationSeconds }
           : {}),
+        ...(data.timelineCuts ? { timelineCuts: data.timelineCuts } : {}),
         ...(data.script ? { script: data.script } : {}),
       }),
     );

@@ -1,4 +1,3 @@
-import { dialog, BrowserWindow } from 'electron';
 import { copyFile } from 'fs/promises';
 import path from 'path';
 import type { IpcMainInvokeEvent } from 'electron';
@@ -20,6 +19,7 @@ import {
   fileVideoInFolder,
 } from '../services/video-studio-save';
 import { ModerationBlockedError } from '../../shared/content-safety';
+import { showSaveDialogForSender } from '../utils/save-dialog';
 
 export async function handleVideoStudioSave(
   _event: IpcMainInvokeEvent,
@@ -88,7 +88,7 @@ export async function handleVideoStudioDelete(
 }
 
 export async function handleVideoStudioSaveAs(
-  _event: IpcMainInvokeEvent,
+  event: IpcMainInvokeEvent,
   data: VideoStudioSaveAsRequest,
 ): Promise<VideoStudioSaveAsResponse> {
   try {
@@ -97,14 +97,10 @@ export async function handleVideoStudioSaveAs(
       return { success: false, error: 'Video not found' };
     }
 
-    const win = BrowserWindow.getFocusedWindow();
-    if (!win) {
-      return { success: false, error: 'No focused window' };
-    }
-
     const fileName = path.basename(sourcePath);
     const ext = path.extname(fileName).slice(1) || 'mp4';
-    const result = await dialog.showSaveDialog(win, {
+    // X-G1a: the asking window owns the dialog (not getFocusedWindow(); restored if minimized).
+    const result = await showSaveDialogForSender(event.sender, {
       title: 'Save Video',
       defaultPath: fileName,
       filters: [{ name: `${ext.toUpperCase()} Video`, extensions: [ext] }],

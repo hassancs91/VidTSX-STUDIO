@@ -37,6 +37,7 @@ import { getProjectCacheDir, getShotVersionPath } from './studio-paths';
 import { shotVersionFiles } from './shot-version-files';
 import { writeExportContext } from './export-engines/export-context';
 import type { ExportSource } from '../../../shared/studio/export-source';
+import { proxySourcePaths, resolveAlphaFlags } from './export-alpha';
 
 const log = logEngine.createLogger('StudioExport');
 
@@ -208,7 +209,10 @@ export async function createExportEntry(
   /** Range exports render exactly this many frames (the window can run past
    *  the last clip — trailing black/silence, like every NLE's in/out export). */
   durationInFramesOverride?: number,
-  /** 'proxy' = a draft: every video asset with a ready proxy is read from it (else its original). */
+  /**
+   * 'proxy' = a draft: every video asset with a ready proxy is read from it
+   * (else its original; a transparent asset always from its original, X128).
+   */
   videoSource: ExportSource = 'original',
 ): Promise<StudioExportEntry> {
   const { width, height, fps } = project.settings;
@@ -220,17 +224,18 @@ export async function createExportEntry(
   // A full export renders the ORIGINAL media; a draft (Phase 2) reads the
   // 540p preview proxies — per asset, the proxy when it is ready, else the
   // original. The composition keeps the project size either way.
-  const sourcePaths: Record<string, string> = {};
-  if (videoSource === 'proxy') {
-    const cacheDir = await getProjectCacheDir(project.id);
-    for (const asset of project.assets) {
-      if (asset.kind === 'video' && asset.proxy?.status === 'ready') {
-        sourcePaths[asset.id] = path.join(cacheDir, ...asset.proxy.path.split('/'));
-      }
-    }
-  }
+  // X126: a clip whose file carries transparency (a template overlay's WebM)
+  // is extracted with alpha, or it paints black over the tracks below. Assets
+  // imported before 2.0 have no flag and are probed here, from their original.
+  const alphaProject = await resolveAlphaFlags(project, new Set());
+  // X128: a proxy is H.264 and never has alpha, so a transparent asset is read
+  // from its original even in a draft (proxySourcePaths leaves it out).
+  const sourcePaths: Record<string, string> =
+    videoSource === 'proxy'
+      ? proxySourcePaths(alphaProject, await getProjectCacheDir(project.id))
+      : {};
   const serialized = serializeTimeline(
-    project,
+    alphaProject,
     (assetId) => {
       const asset = byId.get(assetId);
       if (!asset) return null;

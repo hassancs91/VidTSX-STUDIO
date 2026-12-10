@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { Button, Modal, RenderSettingsModal, SkeletonLoader, type RenderSettings } from '@shared/components';
 import { IsolatedPreview, useComponentLoader, setupVirtualModuleGlobals } from '@features/player';
 import { CodeEditor, useCodeEditor, usePropsExtractor, PropsPanel } from '@features/editor';
-import { useRenderQueue } from '@features/render-queue';
+import { useRenderQueue, WaitingRenderNotice } from '@features/render-queue';
+import { sameFilePath } from '@shared/same-file-path';
 import { useToast } from '@renderer/contexts/ToastContext';
 import type { MotionProject } from '../types';
 import type { PipelineStepLog, PipelineMode } from '@shared/tsx-engine';
@@ -23,6 +24,15 @@ function RenderIcon() {
 let globalsInitialized = false;
 
 type Tab = 'preview' | 'code' | 'debug' | 'rendered';
+
+// Debug tab: one tinted chip per pipeline step (tokens; anything else is neutral).
+const DEBUG_STEP_CLASS: Record<string, string> = {
+  plan: 'bg-accent/15 text-accent',
+  generate: 'bg-accent-green/15 text-accent-green',
+  verify: 'bg-accent-amber/15 text-accent-amber',
+  fix: 'bg-accent-red/15 text-accent-red',
+};
+const DEBUG_STEP_OTHER = 'bg-app-hover text-text-muted';
 
 type SavedDebug = {
   model: string;
@@ -203,9 +213,10 @@ export function MotionPreviewPanel({
 
   return (
     <div className="flex-1 flex flex-col min-w-0">
-      {/* Tab bar */}
+      {/* Tab bar. It wraps in a narrow panel so the waiting notice, its Start
+          now and Render stay inside (T114); at full width it is one 36 px row. */}
       <div
-        className="flex items-center h-[36px] px-2 gap-1 shrink-0 bg-app-surface"
+        className="flex flex-wrap items-center min-h-[36px] px-2 py-1 gap-x-0.5 gap-y-1 shrink-0 bg-app-base"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
         {tabs.map((tab) => {
@@ -215,9 +226,9 @@ export function MotionPreviewPanel({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`px-3 py-1 rounded-[6px] text-[11px] transition-colors duration-150 cursor-pointer ${
+              className={`px-3 py-1 rounded-[8px] text-[11px] transition-colors duration-150 cursor-pointer ${
                 activeTab === tab.id
-                  ? 'bg-app-active text-accent-light'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : isRenderedTab && !hasVideo
                     ? 'text-text-dim'
                     : 'text-text-muted hover:bg-app-hover'
@@ -231,9 +242,10 @@ export function MotionPreviewPanel({
           );
         })}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 min-w-0 max-w-full">
+          {project?.currentVersion && <WaitingRenderNotice match={(j) => sameFilePath(j.filePath, project?.currentVersion)} />}
           {output && (
-            <span className="text-[10px] text-text-dim">
+            <span className="font-mono text-[10px] text-text-dim">
               {output.model} — {output.durationMs}ms
             </span>
           )}
@@ -266,7 +278,7 @@ export function MotionPreviewPanel({
           )}
 
           {error && (
-            <div className="absolute top-2 left-2 right-2 z-10 bg-app-surface rounded-[6px] px-3 py-2 border border-border">
+            <div className="absolute top-2 left-2 right-2 z-10 bg-app-surface rounded-[8px] px-3 py-2 border border-border-hover">
               <span className="text-[11px] text-accent-red">{error}</span>
             </div>
           )}
@@ -274,7 +286,7 @@ export function MotionPreviewPanel({
           {/* Preview tab */}
           {activeTab === 'preview' && hasContent && !loading && (
             <div className="flex-1 min-h-0 m-2 flex gap-2">
-              <div className="flex-1 min-w-0 bg-app-player rounded-lg overflow-hidden">
+              <div className="flex-1 min-w-0 bg-app-player rounded-[12px] overflow-hidden" style={{ border: '0.5px solid var(--color-border)' }}>
                 {!globalsReady && (
                   <div className="flex items-center justify-center h-full">
                     <div
@@ -391,28 +403,16 @@ export function MotionPreviewPanel({
                     <div key={i}>
                       <div className="flex items-center gap-2 mb-1">
                         <span
-                          className="text-[9px] font-medium px-1.5 py-0.5 rounded"
-                          style={{
-                            backgroundColor: stepLog.step === 'plan' ? 'var(--color-accent-dim, rgba(99,102,241,0.15))' :
-                              stepLog.step === 'generate' ? 'rgba(34,197,94,0.15)' :
-                              stepLog.step === 'verify' ? 'rgba(234,179,8,0.15)' :
-                              stepLog.step === 'fix' ? 'rgba(239,68,68,0.15)' :
-                              'rgba(148,163,184,0.15)',
-                            color: stepLog.step === 'plan' ? 'var(--color-accent)' :
-                              stepLog.step === 'generate' ? 'rgb(34,197,94)' :
-                              stepLog.step === 'verify' ? 'rgb(234,179,8)' :
-                              stepLog.step === 'fix' ? 'rgb(239,68,68)' :
-                              'rgb(148,163,184)',
-                          }}
+                          className={`text-[9px] font-medium px-1.5 py-0.5 rounded-[5px] ${DEBUG_STEP_CLASS[stepLog.step] ?? DEBUG_STEP_OTHER}`}
                         >
                           {stepLog.label}
                         </span>
                         {stepLog.durationMs > 0 && (
-                          <span className="text-[9px] text-text-dim">{stepLog.durationMs}ms</span>
+                          <span className="font-mono text-[9px] text-text-dim">{stepLog.durationMs}ms</span>
                         )}
                       </div>
                       <pre
-                        className="text-[11px] text-text-secondary bg-app-base rounded-[6px] p-3 whitespace-pre-wrap break-words overflow-x-auto"
+                        className="text-[11px] text-text-secondary bg-app-deep rounded-[10px] p-3 whitespace-pre-wrap break-words overflow-x-auto"
                         style={{ border: '0.5px solid var(--color-border)' }}
                       >
                         {stepLog.output}
@@ -437,7 +437,7 @@ export function MotionPreviewPanel({
                         </div>
                       )}
                       <pre
-                        className="text-[11px] text-text-secondary bg-app-base rounded-[6px] p-3 whitespace-pre-wrap break-words overflow-x-auto"
+                        className="text-[11px] text-text-secondary bg-app-deep rounded-[10px] p-3 whitespace-pre-wrap break-words overflow-x-auto"
                         style={{ border: '0.5px solid var(--color-border)' }}
                       >
                         {turnText}
@@ -495,13 +495,12 @@ export function MotionPreviewPanel({
             Cancel
           </Button>
           <Button
-            variant="primary"
+            variant="danger"
             onClick={() => {
               setShowOverwriteConfirm(false);
               codeEditor.cancelPendingSave();
               onOverwrite(codeEditor.content);
             }}
-            className="!bg-accent-amber hover:!opacity-90"
           >
             Overwrite
           </Button>

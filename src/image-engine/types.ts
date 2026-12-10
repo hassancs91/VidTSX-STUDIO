@@ -1,3 +1,4 @@
+import type { AutoMemoryMove } from '@shared/model-library/auto-memory-moves';
 import type { ProviderKeyId } from '../shared/providers/registry';
 import type { ImageModelParams, ImageParamSchema } from '../shared/presets/image-model-params';
 
@@ -45,6 +46,8 @@ export interface ImageGenerationResponse {
   model: string;
   provider: ImageProviderId;
   durationMs: number;
+  /** Local models only (X60): the memory-saving moves the request preparer switched on. */
+  autoMemoryMoves?: AutoMemoryMove[];
 }
 
 /** Metadata about a supported model */
@@ -59,6 +62,8 @@ export interface ImageModelInfo {
   paramSchema?: ImageParamSchema;
   /** The model's own defaults for those parameters (placeholders in the forms). */
   paramDefaults?: ImageModelParams;
+  /** T85: time per step grows with the prompt (local MOSS-Image); Image Studio warns on a long prompt. */
+  slowWithLongPrompt?: boolean;
 }
 
 /** Provider configuration stored in user settings */

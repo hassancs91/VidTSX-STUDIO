@@ -1,7 +1,6 @@
 import { app } from 'electron';
 import fs from 'fs/promises';
 import path from 'path';
-import { spawn } from 'child_process';
 import { OpenRouterClient, OpenRouterHttpError } from '../../shared/providers/openrouter';
 import { findSttEntry } from '../../shared/presets/stt-models';
 import type { SttModelFeatures } from '../../shared/presets/stt-models';
@@ -14,6 +13,7 @@ import type {
 import { TranscriptionEngineError } from '../types';
 import { round3 } from './map-stt-segments';
 import { logEngine } from '../../logging/log-engine';
+import { convertToPcmWav, splitPcmWav } from './wav-chunks';
 
 const log = logEngine.createLogger('OpenRouterStt');
 
@@ -22,8 +22,6 @@ const log = logEngine.createLogger('OpenRouterStt');
 // 16kHz PCM is ~3.8 MB (~5 MB base64) — safely inside JSON body limits while
 // keeping the per-chunk transcription time well under the timeout.
 const CHUNK_SECONDS = 120;
-// PCM s16le mono 16kHz: bytes per second of audio (excludes the ~44B header).
-const PCM_BYTES_PER_SECOND = 16000 * 2;
 
 const NO_FEATURES: SttModelFeatures = {
   wordTimestamps: false,
@@ -51,16 +49,20 @@ export class OpenRouterSttProvider implements TranscriptionProvider {
   }
 
   async transcribe(req: ProviderTranscribeRequest): Promise<SttRichResult> {
-    req.onProgress(2, 'Splitting audio into chunks…');
-    const chunkDir = path.join(
+    req.onProgress(2, 'Preparing audio…');
+    const workDir = path.join(
       app.getPath('temp'),
       'vidtsx-transcription',
       `openrouter-chunks-${Date.now()}`,
     );
-    await fs.mkdir(chunkDir, { recursive: true });
+    await fs.mkdir(workDir, { recursive: true });
 
     try {
-      const chunks = await segmentToWavChunks(req.audioPath, chunkDir, req.signal);
+      // One mono 16 kHz WAV, cut into chunks in memory: the bundled ffmpeg has
+      // no `segment` muxer (O1).
+      const wavPath = path.join(workDir, 'audio.wav');
+      await convertToPcmWav(await getFfmpegExe(), req.audioPath, wavPath, req.signal);
+      const chunks = splitPcmWav(await fs.readFile(wavPath), CHUNK_SECONDS);
       if (chunks.length === 0) {
         throw new TranscriptionEngineError('Audio produced no chunks to transcribe', this.id);
       }
@@ -77,8 +79,9 @@ export class OpenRouterSttProvider implements TranscriptionProvider {
           `Transcribing chunk ${i + 1} of ${chunks.length}…`,
         );
 
-        const data = await fs.readFile(chunks[i]);
-        const chunkSeconds = Math.max(0, data.length - 44) / PCM_BYTES_PER_SECOND;
+        const chunk = chunks[i];
+        const chunkSeconds = chunk.durationSeconds;
+        const data = chunk.toWav();
 
         let text: string;
         try {
@@ -124,65 +127,20 @@ export class OpenRouterSttProvider implements TranscriptionProvider {
         },
       };
     } finally {
-      fs.rm(chunkDir, { recursive: true, force: true }).catch(() => {
+      fs.rm(workDir, { recursive: true, force: true }).catch(() => {
         /* best-effort temp cleanup */
       });
     }
   }
 }
 
-/** Split any audio file into sequential mono 16kHz PCM WAV chunks via ffmpeg. */
-async function segmentToWavChunks(
-  inputPath: string,
-  outDir: string,
-  signal: AbortSignal,
-): Promise<string[]> {
+/** The ffmpeg the app ships (Remotion's build; see wav-chunks.ts for what it lacks). */
+async function getFfmpegExe(): Promise<string> {
   const { RenderInternals } = await import('@remotion/renderer');
-  const ffmpegExe = RenderInternals.getExecutablePath({
+  return RenderInternals.getExecutablePath({
     type: 'ffmpeg',
     indent: false,
     logLevel: 'error',
     binariesDirectory: getRemotionBinariesDir(),
   });
-
-  const pattern = path.join(outDir, 'chunk-%04d.wav');
-
-  await new Promise<void>((resolve, reject) => {
-    const proc = spawn(
-      ffmpegExe,
-      [
-        '-i', inputPath,
-        '-ar', '16000',
-        '-ac', '1',
-        '-c:a', 'pcm_s16le',
-        '-f', 'segment',
-        '-segment_time', String(CHUNK_SECONDS),
-        '-y', pattern,
-      ],
-      { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true },
-    );
-
-    const onAbort = () => {
-      proc.kill('SIGTERM');
-      reject(new Error('aborted'));
-    };
-    signal.addEventListener('abort', onAbort, { once: true });
-
-    let stderr = '';
-    proc.stderr?.on('data', (d: Buffer) => {
-      stderr += d.toString();
-    });
-    proc.on('close', (code) => {
-      signal.removeEventListener('abort', onAbort);
-      if (code === 0) resolve();
-      else reject(new Error(`FFmpeg segmentation failed with code ${code}: ${stderr.slice(-500)}`));
-    });
-    proc.on('error', (err) => reject(new Error(`Failed to start FFmpeg: ${err.message}`)));
-  });
-
-  const files = await fs.readdir(outDir);
-  return files
-    .filter((f) => f.startsWith('chunk-') && f.endsWith('.wav'))
-    .sort()
-    .map((f) => path.join(outDir, f));
 }

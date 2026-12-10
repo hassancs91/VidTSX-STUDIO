@@ -1,12 +1,12 @@
 // `render_composition` — enqueue a render and RETURN AT ONCE (agents plan §1.5,
 // "Long jobs never block a tool call", decided 2026-09-06).
 //
-// Rendering is one flow for the whole app: the render queue owned by the
-// renderer, which starts jobs, persists them, shows them on the Queue screen
-// and owns cancel. So this tool does not render. It mints a `job` artifact with
-// a fresh job id and hands the runner a `job-request`; the workspace hook
-// enqueues it, and the finished video comes back as a separate `video` artifact
-// whose id is written into the job artifact's `resultArtifactId`.
+// Rendering is one flow for the whole app: the main-process render queue. So
+// this tool does not render. It mints a `job` artifact with a fresh job id and
+// hands the runner a `job-request`; the agent service submits it to the queue
+// and follows it there, and the finished video comes back as a separate
+// `video` artifact whose id is written into the job artifact's
+// `resultArtifactId`.
 
 import { randomUUID } from 'crypto';
 import { z } from 'zod';
@@ -68,7 +68,7 @@ export const renderCompositionTool: AgentToolDef<RenderCompositionArgs> = {
       artifact: {
         kind: 'job',
         title: `Render — ${composition.title}`,
-        payload: { jobId, job: 'render', status: 'pending' },
+        payload: { jobId, job: 'render', status: 'pending', compositionArtifactId: composition.id },
       },
       jobRequest: {
         jobId,

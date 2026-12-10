@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Button, ProgressBar } from '@shared/components';
+import { requestUpdateInstall } from '../../services/update-install-request';
 import { useUpdater } from '../../hooks/useUpdater';
 
 function formatBytes(bytes: number): string {
@@ -35,27 +36,23 @@ export function UpdateSection() {
     check,
     download,
     cancel,
-    install,
     setAutoDownload,
     setChannel,
   } = useUpdater();
   const [notesOpen, setNotesOpen] = useState(false);
-  const [installMessage, setInstallMessage] = useState<string | null>(null);
 
   if (!state) {
     return (
-      <div className="bg-app-surface rounded-lg p-3 border border-border">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border">
         <div className="text-[12px] text-text-secondary">Loading update status…</div>
       </div>
     );
   }
 
-  const handleInstall = async () => {
-    setInstallMessage(null);
-    const response = await install();
-    if (response && !response.success && response.reason === 'busy') {
-      setInstallMessage(`Can't restart yet — ${response.blockers?.join(', ') ?? 'work in progress'}.`);
-    }
+  // UpdateInstallConfirm warns that the app closes for a few minutes, then
+  // installs (and answers a "busy" gate with the reason).
+  const handleInstall = () => {
+    requestUpdateInstall(state.availableVersion ?? null);
   };
 
   const openReleases = () => {
@@ -66,7 +63,7 @@ export function UpdateSection() {
   // path cannot work, so point at the manual one instead of failing quietly.
   if (state.status === 'unsupported') {
     return (
-      <div className="bg-app-surface rounded-lg p-3 border border-border flex flex-col gap-2">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border flex flex-col gap-2">
         <div className="text-[12px] text-text-secondary">
           VidTSX Studio v{state.currentVersion}
         </div>
@@ -84,7 +81,7 @@ export function UpdateSection() {
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="bg-app-surface rounded-lg p-3 border border-border flex flex-col gap-2">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border flex flex-col gap-2">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[12px] text-text-secondary">
@@ -175,7 +172,7 @@ export function UpdateSection() {
                   <div className="flex items-center gap-2">
                     <Button
                       variant="primary"
-                      onClick={() => { void handleInstall(); }}
+                      onClick={handleInstall}
                       disabled={blocked || state.installing}
                     >
                       {state.installing ? 'Preparing…' : 'Restart & install'}
@@ -189,16 +186,13 @@ export function UpdateSection() {
                       Waiting on: {state.blockers.join(', ')}
                     </div>
                   )}
-                  {installMessage && (
-                    <div className="text-[10px] text-accent-red">{installMessage}</div>
-                  )}
                 </div>
               )}
             </div>
           )}
       </div>
 
-      <div className="bg-app-surface rounded-lg p-3 border border-border">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[11px] text-text-muted mb-1">Download updates automatically</div>
@@ -209,13 +203,14 @@ export function UpdateSection() {
           <input
             type="checkbox"
             className="w-4 h-4 accent-accent cursor-pointer shrink-0"
+            aria-label="Download updates automatically"
             checked={state.autoDownload}
             onChange={(e) => void setAutoDownload(e.target.checked)}
           />
         </div>
       </div>
 
-      <div className="bg-app-surface rounded-lg p-3 border border-border">
+      <div className="bg-app-base rounded-[10px] p-3 border border-border">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[11px] text-text-muted mb-1">Receive beta releases</div>
@@ -226,6 +221,7 @@ export function UpdateSection() {
           <input
             type="checkbox"
             className="w-4 h-4 accent-accent cursor-pointer shrink-0"
+            aria-label="Receive beta releases"
             checked={state.channel === 'beta'}
             onChange={(e) => void setChannel(e.target.checked ? 'beta' : 'stable')}
           />

@@ -1,0 +1,10 @@
+{
+  "about": "Render commands the VidTSX hook stops a Claude Code session from running directly. Edit this list freely: 'tool' entries name a program and the words after it, 'script' entries name a script file run by node, python, tsx, bun or deno (any folder), 'npmScript' entries name a package.json script run with npm/pnpm/yarn/bun run.",
+  "tool": [
+    ["remotion", "render"],
+    ["remotion", "benchmark"],
+    ["remotion", "lambda", "render"]
+  ],
+  "script": ["render-all.mjs", "render-all.js", "render-all.ts", "render.mjs", "bake.py"],
+  "npmScript": ["render", "render-all", "render:all", "bake"]
+}

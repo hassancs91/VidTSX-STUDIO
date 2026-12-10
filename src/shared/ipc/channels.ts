@@ -3,6 +3,7 @@ export const IPC = {
   APP_GET_INFO: 'app:get-info',
   APP_OPEN_EXTERNAL: 'app:open-external',
   APP_GET_IS_DEV: 'app:get-is-dev',
+  APP_PENDING_PACKAGE_KIND: 'app:package:pending-kind',
 
   // Auto-update operations
   UPDATER_GET_STATE: 'updater:get-state',
@@ -13,6 +14,8 @@ export const IPC = {
   UPDATER_SET_PREFS: 'updater:set-prefs',
   /** Push: full UpdaterState on every transition. */
   UPDATER_STATE: 'updater:state',
+  /** Push: open the "Restart to update" confirm (the tray's update entry, T26). */
+  UPDATER_OPEN_CONFIRM: 'updater:open-confirm',
 
   // File operations
   FILE_READ: 'file:read',
@@ -55,19 +58,51 @@ export const IPC = {
   TSX_VALIDATE: 'tsx:validate',
 
   // Render operations
-  RENDER_START: 'render:start',
-  RENDER_CANCEL: 'render:cancel',
   RENDER_PROGRESS: 'render:progress',
   RENDER_COMPLETE: 'render:complete',
-  RENDER_ENCODER_RESOLVED: 'render:encoder:resolved',
   RENDER_QUEUE_GET: 'render:queue:get',
-  RENDER_QUEUE_SAVE: 'render:queue:save',
-  RENDER_QUEUE_LOAD: 'render:queue:load',
+  RENDER_QUEUE_SUBMIT: 'render:queue:submit',
+  RENDER_QUEUE_LIST: 'render:queue:list',
+  RENDER_QUEUE_CANCEL: 'render:queue:cancel',
+  RENDER_QUEUE_RETRY: 'render:queue:retry',
+  RENDER_QUEUE_CLEAR_FINISHED: 'render:queue:clear-finished',
+  RENDER_QUEUE_MOVE: 'render:queue:move',
+  RENDER_QUEUE_SET_PRIORITY: 'render:queue:set-priority',
+  RENDER_QUEUE_SET_PAUSED: 'render:queue:set-paused',
+  /** Start now (T19): in-app only; the door and agents have no such call. */
+  RENDER_QUEUE_START_NOW: 'render:queue:start-now',
+  /** Pause / resume one running render (T20): in-app only. */
+  RENDER_QUEUE_PAUSE_JOB: 'render:queue:pause-job',
+  RENDER_QUEUE_RESUME_JOB: 'render:queue:resume-job',
+  RENDER_QUEUE_CHANGED: 'render:queue:changed',
+  RENDER_QUEUE_LIMITS_GET: 'render:queue:limits:get',
+  RENDER_QUEUE_LIMITS_SET: 'render:queue:limits:set',
+  /** Settings > Background (T24/T25): close to the tray, start with Windows. */
+  BACKGROUND_SETTINGS_GET: 'background:settings:get',
+  BACKGROUND_SETTINGS_SET: 'background:settings:set',
+  /** The page asks to close its window (window.close(), T143): main runs the same close as the X. */
+  BACKGROUND_WINDOW_CLOSE: 'background:window:close',
+  /** Settings > Outside access (T28): the door's state, on/off + port, Show and Regenerate token. */
+  DOOR_STATE_GET: 'door:state:get',
+  DOOR_SET: 'door:set',
+  DOOR_TOKEN_SHOW: 'door:token:show',
+  DOOR_TOKEN_REGENERATE: 'door:token:regenerate',
+  /** T34: copy the Claude Code setup command (main writes the clipboard). */
+  DOOR_SETUP_COPY: 'door:setup:copy',
+  /** T36: own-command jobs - on/off, the allowed folders, a folder picker, a job's log. */
+  OWN_COMMANDS_GET: 'own-commands:get',
+  OWN_COMMANDS_SET: 'own-commands:set',
+  OWN_COMMANDS_PICK_FOLDER: 'own-commands:pick-folder',
+  OWN_COMMANDS_ASKS: 'own-commands:asks',
+  OWN_COMMANDS_APPROVE: 'own-commands:approve',
+  OWN_COMMANDS_DENY: 'own-commands:deny',
+  OWN_COMMANDS_REMOVE_APPROVAL: 'own-commands:approval:remove',
+  OWN_COMMANDS_OPEN_ASK: 'own-commands:open-ask',
+  RENDER_QUEUE_OPEN_LOG: 'render:queue:open-log',
   RENDER_OPEN_FILE: 'render:open:file',
   RENDER_OPEN_FOLDER: 'render:open:folder',
   RENDER_GET_VIDEOS_DIR: 'render:get:videos:dir',
   RENDER_HISTORY_LOAD: 'render:history:load',
-  RENDER_HISTORY_APPEND: 'render:history:append',
 
   // Shared provider API keys (BYOK: fal / openrouter / assemblyai)
   PROVIDER_KEYS_GET: 'provider-keys:get',
@@ -149,6 +184,7 @@ export const IPC = {
   LLM_GENERATE: 'llm:generate',
   LLM_CHAT_GENERATE: 'llm:chat:generate',
   LLM_CANCEL: 'llm:cancel',
+  LLM_CLAUDE_SIGN_IN: 'llm:claude:sign-in',
 
   // Skills registry
   SKILLS_LIST: 'skills:list',
@@ -291,6 +327,7 @@ export const IPC = {
   // Local video models (Wan/LTX/LingBot via sd-cli) — the library uses the generic MODELS_* channels;
   // generation goes through the video engine's local provider (VIDEO_GENERATE), not a channel of its own.
   SDVIDEO_MODEL_DOWNLOAD: 'sdvideo:model:download',
+  SDVIDEO_DOWNLOAD_COMPANIONS: 'sdvideo:download:companions',
 
   // Generic model-library operations (category-agnostic; image implemented in v1)
   MODELS_SCAN: 'models:scan',
@@ -523,6 +560,8 @@ export const IPC = {
   STUDIO_PACK_PACKAGE_INSTALL: 'studio:pack-package:install',
   STUDIO_PACK_PACKAGE_PENDING: 'studio:pack-package:pending',
   STUDIO_PACK_PACKAGE_OPEN_FILE: 'studio:pack-package:open-file',
+  // Removing ONE installed transition or filter (B-inv-9); a built-in is refused.
+  STUDIO_PACK_ITEM_REMOVE: 'studio:pack-item:remove',
   // Studio — project notes (notes/*.md, video-10 import gap 7)
   STUDIO_NOTES_LIST: 'studio:notes:list',
   STUDIO_NOTE_READ: 'studio:note:read',
@@ -600,6 +639,19 @@ export const IPC = {
   // the trigger (capture or cancel).
   LIBRARY_CAPTURE_TRIGGER: 'library:capture:trigger',
   LIBRARY_CAPTURE_EVENT: 'library:capture:event',
+
+  // Library search (LIBRARY_SEARCH_DESIGN.md §10) — one shared search (Basic / Smart / Smart + AI rerank);
+  // LIBRARY_SEARCH_EVENT is push-only (vector build progress, status changes).
+  LIBRARY_SEARCH: 'library:search',
+  LIBRARY_SEARCH_STATUS: 'library:search:status',
+  LIBRARY_SEARCH_SETTINGS_SET: 'library:search:settings:set',
+  LIBRARY_SEARCH_EVENT: 'library:search:event',
+  // Decisions (DECISION_MODELS_DESIGN.md §12) — the shared decision engine; no key crosses (has-key booleans only).
+  // DECISIONS_EVENT is push-only (a rung became available / unavailable after a key or settings change).
+  DECISIONS_DECIDE: 'decisions:decide',
+  DECISIONS_STATUS: 'decisions:status',
+  DECISIONS_SETTINGS_SET: 'decisions:settings:set',
+  DECISIONS_EVENT: 'decisions:event',
   // Agents (docs/agents-plan.md) — installed declarative agents, their saved
   // sessions, and one run stream. AGENT_RUN_EVENT is push-only (deltas, tool
   // chips, artifacts, interaction requests, render job requests).
@@ -623,10 +675,6 @@ export const IPC = {
   // module url for a composition (the module store is in-memory, §1.5), the
   // markdown for a document, asset urls for library media. Paths stay in main.
   AGENT_ARTIFACT_RESOLVE: 'agents:artifact:resolve',
-  // The renderer owns the render queue (§1.5), so it is the only place that
-  // knows a queued agent render moved on. It reports back here and main files
-  // the output and appends the `video` artifact.
-  AGENT_JOB_UPDATE: 'agents:job:update',
   // `propose_memory` cards (§1.10). The proposal itself rides AGENT_RUN_EVENT;
   // GET re-fetches after navigation, RESOLVE is the user's accept/reject and
   // carries the SCOPE they chose — this agent, or every agent.
@@ -642,6 +690,11 @@ export const IPC = {
   // stores — recent Studio / Motion projects, agent sessions, the status
   // strip. Reads only; nothing here spawns a process or calls a provider.
   HOME_SUMMARY: 'home:summary',
+
+  // Model licence acknowledgements (release 2.0, L1 / L2): the ids of the
+  // licences the user accepted, stored with the app settings.
+  LICENCE_ACKS_GET: 'licences:acks:get',
+  LICENCE_ACKS_ADD: 'licences:acks:add',
 } as const;
 
 export type IpcChannel = (typeof IPC)[keyof typeof IPC];

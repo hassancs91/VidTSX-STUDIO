@@ -27,7 +27,7 @@ export function DescribeProgress({
   return (
     <div
       data-describe-progress
-      className="flex items-center gap-3 px-3 py-2 rounded bg-app-surface"
+      className="flex items-center gap-3 px-3 py-2 rounded-[10px] bg-app-surface"
       style={{ border: '0.5px solid var(--color-border)' }}
     >
       {running ? (
@@ -35,9 +35,9 @@ export function DescribeProgress({
           <span className="text-[11px] text-text-secondary shrink-0">
             Describing {done}/{total}
           </span>
-          <div className="flex-1 h-1 rounded-full bg-app-base overflow-hidden">
+          <div className="flex-1 h-1 rounded-full bg-border-input overflow-hidden">
             <div
-              className="h-full bg-accent transition-[width] duration-200"
+              className="h-full bg-spectrum transition-[width] duration-200"
               style={{ width: `${percent}%` }}
             />
           </div>

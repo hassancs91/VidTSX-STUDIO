@@ -23,10 +23,13 @@ function plural(count: number, singular: string): string {
 
 async function countActiveRenders(): Promise<number> {
   const { getActiveJobs } = await import('../remotion-renderer');
+  const { peekRunningJobs } = await import('../render-queue');
   // The active-render map is emptied when a render settles, so its size *is* the
   // in-flight count. A just-cancelled render may linger for a tick — counting it
-  // errs toward blocking, which is the safe direction.
-  return getActiveJobs().length;
+  // errs toward blocking, which is the safe direction. Studio exports and a
+  // feature's own queued work run outside that map, so the queue's running
+  // count is taken too (T26); the larger of the two is the count.
+  return Math.max(getActiveJobs().length, peekRunningJobs());
 }
 
 async function countActiveTsxJobs(): Promise<number> {

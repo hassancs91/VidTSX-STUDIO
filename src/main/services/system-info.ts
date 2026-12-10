@@ -2,6 +2,8 @@ import os from 'os';
 import { statfsSync } from 'fs';
 import { execFile } from 'child_process';
 import { app } from 'electron';
+import { parseCudaVersion } from './nvidia-smi-cuda';
+import { parseFakeHardware } from './hardware-test-override';
 import type { SystemInfoGetResponse } from '../../shared/ipc/types';
 
 // ─── GPU / CUDA detection via nvidia-smi ──────────────────────────
@@ -37,13 +39,7 @@ function detectGpu(): Promise<GpuResult | null> {
 
       // Second query: parse CUDA version from nvidia-smi header
       execFile(bin, [], { timeout: 5000, windowsHide: true }, (err2, stdout2) => {
-        let cudaVersion: string | null = null;
-        if (!err2 && stdout2) {
-          const match = stdout2.match(/CUDA Version:\s*([\d.]+)/);
-          if (match) {
-            cudaVersion = match[1];
-          }
-        }
+        const cudaVersion = !err2 && stdout2 ? parseCudaVersion(stdout2) : null;
         resolve({ name, vramTotalMB, vramFreeMB, cudaVersion });
       });
     });
@@ -67,6 +63,11 @@ let preflightCache: PreflightHardware | null = null;
  */
 export async function getPreflightHardware(): Promise<PreflightHardware> {
   if (preflightCache) return preflightCache;
+  const fake = parseFakeHardware(process.env.VIDTSX_FAKE_HARDWARE, app.isPackaged);
+  if (fake) {
+    preflightCache = { vramGB: fake.vramGB, ramGB: fake.ramGB ?? os.totalmem() / (1024 * 1024 * 1024) };
+    return preflightCache;
+  }
   const gpu = await detectGpu();
   const vramGB = gpu && gpu.vramTotalMB > 0 ? gpu.vramTotalMB / 1024 : null;
   const ramGB = os.totalmem() / (1024 * 1024 * 1024);

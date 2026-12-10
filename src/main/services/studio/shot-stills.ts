@@ -7,7 +7,9 @@
 
 import path from 'path';
 import fs from 'fs/promises';
-import { renderStill, selectComposition } from '@remotion/renderer';
+import { makeCancelSignal, renderStill, selectComposition } from '@remotion/renderer';
+import { runQueued } from '../render-queue/queue-door';
+import { renderSourceOr } from '../render-queue/render-source';
 import { logEngine } from '../../../logging/log-engine';
 import { getAppRoot, getRemotionBinariesDir } from '../../utils/paths';
 import type { StudioProject, StudioShot, StudioTimeline } from '../../../shared/types/studio';
@@ -130,23 +132,34 @@ export async function renderShotStills(
   await fs.mkdir(outDir, { recursive: true });
 
   const frames = pickStillFrames(entry.durationInFrames, count);
-  const paths: string[] = [];
-  for (const frame of frames) {
-    const output = path.join(outDir, `${shot.id}-v${shot.activeVersion}-f${frame}.jpg`);
-    await renderStill({
-      composition,
-      serveUrl: bundle.serveUrl,
-      output,
-      frame,
-      imageFormat: 'jpeg',
-      jpegQuality: 85,
-      inputProps: {},
-      chromiumOptions: { disableWebSecurity: true },
-      timeoutInMilliseconds: STILL_TIMEOUT_MS,
-      binariesDirectory,
-    });
-    paths.push(output);
-  }
+  // A light job in the app's one render queue (T23).
+  const paths = await runQueued(
+    { kind: 'still', label: `Shot stills: ${shot.name}`, compositionId: entry.compositionId, outputPath: outDir, width: entry.width, height: entry.height },
+    async (slot) => {
+      const { cancel, cancelSignal } = makeCancelSignal();
+      slot.signal.addEventListener('abort', cancel, { once: true });
+      const done: string[] = [];
+      for (const frame of frames) {
+        const output = path.join(outDir, `${shot.id}-v${shot.activeVersion}-f${frame}.jpg`);
+        await renderStill({
+          composition,
+          serveUrl: bundle.serveUrl as string,
+          output,
+          frame,
+          imageFormat: 'jpeg',
+          jpegQuality: 85,
+          inputProps: {},
+          chromiumOptions: { disableWebSecurity: true },
+          timeoutInMilliseconds: STILL_TIMEOUT_MS,
+          binariesDirectory,
+          cancelSignal,
+        });
+        done.push(output);
+      }
+      return done;
+    },
+    { source: renderSourceOr({ source: 'studio' }) },
+  );
   log.debug('Rendered shot stills', { shotId, frames, outDir });
 
   return {

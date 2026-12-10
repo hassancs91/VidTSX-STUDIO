@@ -20,7 +20,7 @@ export function EnabledToggle({ on, onToggle, showLabel = true, title }: Enabled
         style={{ border: '0.5px solid var(--color-border)' }}
       >
         <span
-          className={`absolute top-[2px] h-[10px] w-[10px] rounded-full bg-white transition-all duration-150 ${on ? 'left-[18px]' : 'left-[3px]'}`}
+          className={`absolute top-[2px] h-[10px] w-[10px] rounded-full transition-all duration-150 ${on ? 'left-[18px] bg-on-accent' : 'left-[3px] bg-text-muted'}`}
         />
       </button>
     </span>

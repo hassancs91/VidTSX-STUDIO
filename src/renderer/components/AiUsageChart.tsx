@@ -26,16 +26,19 @@ const METRIC_TITLES: Record<AiUsageMetric, string> = {
   cost: 'Estimated Cost Over Time',
 };
 
-// Distinct colors for provider lines on dark background
+// The Prism line palette: token variables (they work in SVG `stroke` / `fill`
+// and in inline styles), so the series follow the theme. Ordered so neighbours
+// differ in hue; the eighth series falls back to a neutral ink because there
+// are seven accent tokens.
 const LINE_COLORS = [
-  '#7F77DD', // purple (accent)
-  '#5DCAA5', // green
-  '#EF9F27', // amber
-  '#E06C75', // red
-  '#61AFEF', // blue
-  '#C678DD', // magenta
-  '#56B6C2', // cyan
-  '#D19A66', // orange
+  'var(--color-accent)', // cyan
+  'var(--color-accent-lilac)',
+  'var(--color-accent-amber)',
+  'var(--color-accent-pink)',
+  'var(--color-accent-green)',
+  'var(--color-accent-red)',
+  'var(--color-accent-blue)',
+  'var(--color-text-secondary)',
 ];
 
 const CHART_HEIGHT = 160;
@@ -94,7 +97,7 @@ export function AiUsageChart({ chartData, period, onPeriodChange, metric, onMetr
   }
 
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border">
+    <div className="bg-app-surface rounded-[12px] p-3 border border-border">
       {/* Header: title + metric + period selectors */}
       <div className="flex items-center justify-between mb-3">
         <span className="text-[11px] text-text-muted font-medium">{METRIC_TITLES[metric]}</span>
@@ -105,10 +108,10 @@ export function AiUsageChart({ chartData, period, onPeriodChange, metric, onMetr
                 key={m.id}
                 onClick={() => onMetricChange(m.id)}
                 className={`
-                  px-2 h-[22px] rounded text-[10px] font-medium transition-colors duration-150
+                  px-2 h-[22px] rounded-[7px] text-[10px] transition-colors duration-150
                   ${metric === m.id
-                    ? 'bg-app-active text-accent-light'
-                    : 'text-text-dim hover:bg-app-hover hover:text-text-muted'
+                    ? 'bg-app-active font-semibold text-text-primary'
+                    : 'font-medium text-text-dim hover:bg-app-hover hover:text-text-muted'
                   }
                 `}
               >
@@ -123,10 +126,10 @@ export function AiUsageChart({ chartData, period, onPeriodChange, metric, onMetr
                 key={p.id}
                 onClick={() => onPeriodChange(p.id)}
                 className={`
-                  px-2 h-[22px] rounded text-[10px] font-medium transition-colors duration-150
+                  px-2 h-[22px] rounded-[7px] text-[10px] transition-colors duration-150
                   ${period === p.id
-                    ? 'bg-app-active text-accent-light'
-                    : 'text-text-dim hover:bg-app-hover hover:text-text-muted'
+                    ? 'bg-app-active font-semibold text-text-primary'
+                    : 'font-medium text-text-dim hover:bg-app-hover hover:text-text-muted'
                   }
                 `}
               >

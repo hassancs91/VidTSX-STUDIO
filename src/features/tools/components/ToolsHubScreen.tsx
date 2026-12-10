@@ -221,30 +221,30 @@ export function ToolsHubScreen() {
         className="flex items-center h-[40px] px-3 bg-app-surface shrink-0"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
-        <span className="text-[13px] font-medium text-text-secondary">
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">
           Tools
         </span>
       </div>
 
       {/* Tool Grid */}
       <div className="flex-1 overflow-auto p-4">
-        <h2 className="text-[11px] font-medium text-text-muted mb-2">Screens</h2>
+        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted mb-2">Screens</h2>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
           {tools.map((tool) => (
             <button
               key={tool.id}
               onClick={() => setActiveTool(tool.id)}
-              className="flex flex-col items-start gap-3 p-4 rounded-[8px] bg-app-surface hover:bg-app-hover transition-colors text-left group"
+              className="flex flex-col items-start gap-3 p-4 rounded-[12px] bg-app-surface hover:bg-app-raise hover:!border-border-hover transition-colors text-left group"
               style={{ border: '0.5px solid var(--color-border)' }}
             >
-              <div className="flex items-center justify-center w-10 h-10 rounded-[8px] bg-app-base text-text-muted group-hover:text-accent transition-colors">
+              <div className="flex items-center justify-center w-10 h-10 rounded-[10px] bg-app-base text-text-secondary group-hover:text-accent transition-colors">
                 {tool.icon}
               </div>
               <div className="flex flex-col gap-1">
-                <p className="text-[12px] text-text-primary font-medium">
+                <p className="text-[12px] text-text-primary font-semibold">
                   {tool.name}
                 </p>
-                <p className="text-[10px] text-text-dim leading-relaxed">
+                <p className="text-[10px] text-text-muted leading-relaxed">
                   {tool.description}
                 </p>
               </div>
@@ -253,7 +253,7 @@ export function ToolsHubScreen() {
         </div>
 
         {/* Flows — the built-ins, each opening its run form on the Flows screen (§1.8). */}
-        <h2 className="text-[11px] font-medium text-text-muted mt-6 mb-2" data-tools-flows-group>
+        <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-text-muted mt-6 mb-2" data-tools-flows-group>
           Flows
           <span className="text-text-dim"> · {flowTools.length}</span>
         </h2>
@@ -265,21 +265,21 @@ export function ToolsHubScreen() {
               <button
                 key={flow.flowId}
                 onClick={() => openFlowRunForm({ flowId: flow.flowId })}
-                className="flex flex-col items-start gap-3 p-4 rounded-[8px] bg-app-surface hover:bg-app-hover transition-colors text-left group"
+                className="flex flex-col items-start gap-3 p-4 rounded-[12px] bg-app-surface hover:bg-app-raise hover:!border-border-hover transition-colors text-left group"
                 style={{ border: '0.5px solid var(--color-border)' }}
                 data-tools-flow={flow.flowId}
               >
-                <div className="flex items-center justify-center w-10 h-10 rounded-[8px] bg-app-base text-text-muted group-hover:text-accent transition-colors">
+                <div className="flex items-center justify-center w-10 h-10 rounded-[10px] bg-app-base text-text-secondary group-hover:text-accent transition-colors">
                   <Workflow size={24} strokeWidth={1.5} />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <p className="text-[12px] text-text-primary font-medium">
+                  <p className="text-[12px] text-text-primary font-semibold">
                     {flow.name}
-                    <span className="ml-1.5 text-[9px] px-1.5 py-[1px] rounded align-middle" style={{ background: '#085041', color: '#5DCAA5' }}>flow</span>
+                    <span className="ml-1.5 text-[9px] px-[5px] py-[1px] rounded-[5px] border border-accent-green/35 font-mono font-medium text-accent-green align-middle">flow</span>
                   </p>
-                  <p className="text-[10px] text-text-dim leading-relaxed">{flow.description}</p>
+                  <p className="text-[10px] text-text-muted leading-relaxed">{flow.description}</p>
                   {flow.besides ? (
-                    <p className="text-[10px] text-text-dim">
+                    <p className="text-[10px] text-text-muted">
                       Beside the {flow.besides === 'thumbnail-generator' ? 'Thumbnail Generator' : 'Frame Extractor'} screen
                     </p>
                   ) : null}

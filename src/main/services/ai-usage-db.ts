@@ -11,6 +11,7 @@ import type {
   AiRequestType,
 } from '../../shared/types/ai-usage';
 import { logEngine } from '../../logging/log-engine';
+import { BILLED_COST_SQL } from '../../shared/ai-usage/plan-providers';
 
 const log = logEngine.createLogger('ai-usage-db');
 
@@ -292,7 +293,7 @@ export function getChartRows(filter: AiUsageFilter): {
   const where = buildWhere(filter);
   return database
     .prepare(
-      `SELECT timestamp, provider, (input_tokens + output_tokens) AS tokens, cost_usd AS costUsd
+      `SELECT timestamp, provider, (input_tokens + output_tokens) AS tokens, ${BILLED_COST_SQL} AS costUsd
        FROM ai_usage_entries${where.sql}`
     )
     .all(...where.params) as { timestamp: string; provider: string; tokens: number; costUsd: number }[];
@@ -348,7 +349,8 @@ export function getAgentTotals(filter: AiUsageFilter): AiUsageAgentTotal[] {
          COALESCE(SUM(input_tokens), 0) AS inputTokens,
          COALESCE(SUM(output_tokens), 0) AS outputTokens,
          COALESCE(SUM(cache_read_input_tokens), 0) AS cacheReadInputTokens,
-         COALESCE(SUM(cost_usd), 0) AS costUsd
+         COALESCE(SUM(${BILLED_COST_SQL}), 0) AS costUsd,
+         COALESCE(SUM(CASE WHEN (${BILLED_COST_SQL}) > 0 THEN 1 ELSE 0 END), 0) AS billedRequests
        FROM ai_usage_entries${clause}
        GROUP BY agent_id
        ORDER BY costUsd DESC, requests DESC`

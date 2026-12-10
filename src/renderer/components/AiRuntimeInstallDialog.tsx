@@ -55,7 +55,7 @@ export function AiRuntimeInstallDialog({ title, preflight, note, onConfirm, onCa
         <div className="flex items-center justify-end gap-2 pt-1">
           <Button variant="secondary" onClick={onCancel}>Not now</Button>
           {action && (
-            <Button variant="primary" onClick={() => onConfirm(action.variant)}>
+            <Button variant="hero" onClick={() => onConfirm(action.variant)}>
               {action.label}
             </Button>
           )}

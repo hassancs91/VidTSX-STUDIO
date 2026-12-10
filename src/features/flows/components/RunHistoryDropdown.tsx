@@ -18,7 +18,7 @@ const STATUS_LABEL: Record<FlowRunStatus, string> = {
 };
 
 function StatusIcon({ status }: { status: FlowRunStatus }) {
-  if (status === 'success') return <CheckCircle2 size={11} strokeWidth={1.8} className="text-emerald-400" />;
+  if (status === 'success') return <CheckCircle2 size={11} strokeWidth={1.8} className="text-accent-green" />;
   if (status === 'error') return <AlertCircle size={11} strokeWidth={1.8} className="text-accent-red" />;
   if (status === 'cancelled') return <Square size={11} strokeWidth={1.8} className="text-text-muted" />;
   return <Loader2 size={11} strokeWidth={1.8} className="animate-spin text-accent" />;
@@ -63,11 +63,10 @@ export function RunHistoryDropdown({ runs, activeRunId, onSelect, onClear, disab
         onClick={() => !disabled && setOpen((v) => !v)}
         disabled={disabled}
         className="
-          flex items-center gap-1.5 px-2 py-1 rounded-md
-          bg-app-surface text-text-secondary hover:bg-app-hover
+          flex items-center gap-1.5 px-2 py-1 rounded-[8px]
+          text-text-secondary hover:bg-app-hover hover:text-text-primary
           text-[11px] font-medium disabled:opacity-50
         "
-        style={{ border: '0.5px solid var(--color-border)' }}
         title="Run history"
       >
         <History size={11} strokeWidth={2} />
@@ -79,8 +78,8 @@ export function RunHistoryDropdown({ runs, activeRunId, onSelect, onClear, disab
 
       {open && (
         <div
-          className="absolute right-0 top-full mt-1 w-[260px] max-h-[320px] overflow-y-auto bg-app-surface rounded-md shadow-lg z-50"
-          style={{ border: '0.5px solid var(--color-border)' }}
+          className="absolute right-0 top-full mt-1 w-[260px] max-h-[320px] overflow-y-auto bg-app-raise/85 backdrop-blur-[14px] rounded-[10px] shadow-float z-50"
+          style={{ border: '0.5px solid var(--color-border-hover)' }}
         >
           {runs.length === 0 ? (
             <div className="px-3 py-4 text-[11px] text-text-muted text-center">
@@ -100,8 +99,8 @@ export function RunHistoryDropdown({ runs, activeRunId, onSelect, onClear, disab
                       }}
                       className={`
                         w-full text-left px-3 py-2 flex items-center gap-2
-                        text-[11px] hover:bg-app-hover
-                        ${isActive ? 'bg-app-hover' : ''}
+                        text-[11px] hover:bg-app-hover focus-visible:-outline-offset-2
+                        ${isActive ? 'bg-app-active' : ''}
                       `}
                     >
                       <StatusIcon status={r.status} />
@@ -109,7 +108,7 @@ export function RunHistoryDropdown({ runs, activeRunId, onSelect, onClear, disab
                         <span className="block text-text-secondary truncate">
                           {formatTime(r.startedAt)}
                         </span>
-                        <span className="block text-text-muted text-[10px]">
+                        <span className="block font-mono text-text-muted text-[10px]">
                           {STATUS_LABEL[r.status]}
                           {duration ? ` · ${duration}` : ''}
                         </span>
@@ -127,7 +126,7 @@ export function RunHistoryDropdown({ runs, activeRunId, onSelect, onClear, disab
                   onClear();
                   setOpen(false);
                 }}
-                className="w-full text-left px-3 py-2 text-[11px] text-text-muted hover:bg-app-hover hover:text-text-secondary"
+                className="w-full text-left px-3 py-2 text-[11px] text-text-muted hover:bg-app-hover hover:text-text-secondary focus-visible:-outline-offset-2"
               >
                 Clear selection
               </button>

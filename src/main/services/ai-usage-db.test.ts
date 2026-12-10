@@ -150,9 +150,9 @@ describe('agent attribution', () => {
   });
 
   it('groups totals by agent, biggest spender first', () => {
-    db.insertEntry(entry({ agentId: 'vidtsx/assistant', costUsd: 0.1 }));
-    db.insertEntry(entry({ agentId: 'vidtsx/motion-post', costUsd: 0.7 }));
-    db.insertEntry(entry({ agentId: 'vidtsx/motion-post', costUsd: 0.3, inputTokens: 5 }));
+    db.insertEntry(entry({ provider: 'claude-api', agentId: 'vidtsx/assistant', costUsd: 0.1 }));
+    db.insertEntry(entry({ provider: 'claude-api', agentId: 'vidtsx/motion-post', costUsd: 0.7 }));
+    db.insertEntry(entry({ provider: 'claude-api', agentId: 'vidtsx/motion-post', costUsd: 0.3, inputTokens: 5 }));
     // Not an agent's, and must not appear as an "unknown" bucket: everything
     // the app does outside an agent looks exactly like this row.
     db.insertEntry(entry({ featureSource: 'ai-chat', costUsd: 99 }));
@@ -171,6 +171,27 @@ describe('agent attribution', () => {
     const totals = db.getAgentTotals({ startDate: '2026-09-05T00:00:00.000Z' });
     expect(totals).toHaveLength(1);
     expect(totals[0].requests).toBe(1);
+  });
+
+  it('counts subscription rows as $0, even with a stored notional price (RT-1)', () => {
+    db.insertEntry(entry({ agentId: 'vidtsx/web-designer', costUsd: 0.45 }));
+    db.insertEntry(entry({ agentId: 'vidtsx/assistant', provider: 'claude-api', costUsd: 0.2 }));
+    db.insertEntry(entry({ agentId: 'vidtsx/assistant', costUsd: 0.04 }));
+    const totals = db.getAgentTotals({});
+    const designer = totals.find((t) => t.agentId === 'vidtsx/web-designer');
+    const assistant = totals.find((t) => t.agentId === 'vidtsx/assistant');
+    expect(designer?.costUsd).toBe(0);
+    expect(designer?.billedRequests).toBe(0);
+    expect(assistant?.costUsd).toBeCloseTo(0.2, 10);
+    expect(assistant?.billedRequests).toBe(1);
+  });
+
+  it('gives the cost chart billed dollars only', () => {
+    db.insertEntry(entry({ costUsd: 0.5 }));
+    db.insertEntry(entry({ provider: 'gemini-cli', costUsd: 0.3 }));
+    db.insertEntry(entry({ provider: 'fal', costUsd: 0.15 }));
+    const byProvider = Object.fromEntries(db.getChartRows({}).map((r) => [r.provider, r.costUsd]));
+    expect(byProvider).toEqual({ 'claude-subscription': 0, 'gemini-cli': 0, fal: 0.15 });
   });
 
   it('returns nothing when no agent has run', () => {

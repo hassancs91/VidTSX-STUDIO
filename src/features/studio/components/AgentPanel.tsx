@@ -1,17 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AlertTriangle,
-  Brain,
-  Check,
-  Download,
-  RotateCcw,
-  Scissors,
-  Send,
-  Sparkles,
-  Square,
-  Wrench,
-} from 'lucide-react';
-import type { AgentChatMessage, UseStudioAgentResult } from '../hooks/useStudioAgent';
+import { AlertTriangle, Brain, Check, Download, RotateCcw, Send, Square } from 'lucide-react';
+import type { UseStudioAgentResult } from '../hooks/useStudioAgent';
 import { useMemoryProposals } from '../hooks/useMemoryProposals';
 import { useStylePromotions } from '../hooks/useStylePromotions';
 import { useVocabularyProposals } from '../hooks/useVocabularyProposals';
@@ -25,6 +14,8 @@ import { MemoryProposalCard } from './MemoryProposalCard';
 import { StylePromotionCard } from './StylePromotionCard';
 import { VocabularyProposalCard } from './VocabularyProposalCard';
 import { PresetUpdateCard } from './PresetUpdateCard';
+import { AgentMessageRow, type ReviewActions } from './AgentMessageRow';
+import { AgentEmptyState, AgentIconAction } from './AgentPanelParts';
 import { FloatingMenu } from './timeline/FloatingMenu';
 import { agentChatExportFileName, formatAgentChatMarkdown } from '../services/agent-chat-export';
 import { useAgentDraft } from '../hooks/useAgentDraft';
@@ -35,40 +26,6 @@ const CONTEXT_WARN_RATIO = 0.4;
 
 /** Width the export menu lays out at with its four labels (right-anchored). */
 const EXPORT_MENU_WIDTH = 210;
-
-/** Friendly labels for agent tool events; unknown tools show their raw name. */
-const TOOL_LABELS: Record<string, string> = {
-  get_transcript: 'Reading transcript',
-  list_shots: 'Checking the shot pool',
-  propose_cuts: 'Proposing cuts',
-  generate_tsx_shot: 'Generating shot',
-  propose_shots: 'Proposing shots',
-  generate_image: 'Generating image',
-  remove_background: 'Removing background',
-  capture_webpage: 'Capturing webpage',
-  capture_scripted: 'Capturing webpage states',
-  propose_memory: 'Proposing a memory',
-  propose_style_promotion: 'Proposing a brand promotion',
-  // W3: the end-to-end steps.
-  transcribe_asset: 'Transcribing',
-  run_auto_cut: 'Running Auto Cut',
-  generate_video: 'Generating video',
-  insert_asset: 'Proposing an insert',
-  list_assets: 'Listing assets',
-  get_brand: 'Reading the brand',
-  set_captions: 'Setting captions',
-  accept_proposal: 'Applying the proposal',
-  export_project: 'Queuing the export',
-  // W4: script and vocabulary.
-  get_script: 'Reading the script',
-  propose_vocabulary: 'Proposing vocabulary',
-  // W5: editing presets.
-  get_preset: 'Reading the preset',
-  propose_preset_update: 'Learning from this video',
-  // W2b: sound effects and music.
-  generate_sfx: 'Generating a sound effect',
-  generate_music: 'Generating music',
-};
 
 interface Props {
   projectId: string;
@@ -81,11 +38,14 @@ interface Props {
   onSettingsChange: (patch: Partial<StudioAgentSettings>) => void;
   /** The project's media — names the joins on the learn card's cut block. */
   assets?: StudioMediaAsset[];
+  /** Review cards inside the chat (1.5 sitting): the project's proposals and
+   *  the same apply / reject the Inspector's review sections dispatch. */
+  review?: ReviewActions;
 }
 
 /** The Assistant tab: chat with the editing agent. Cut proposals it creates
  *  land on the timeline + Inspector review flow — never applied directly. */
-export function AgentPanel({ projectId, projectName, agent, settings, onSettingsChange, assets }: Props) {
+export function AgentPanel({ projectId, projectName, agent, settings, onSettingsChange, assets, review }: Props) {
   // The draft outlives this panel (item 4): the right panel unmounts it on
   // every tab switch, so the text is kept per project in sessionStorage.
   const { draft, setDraft, clear: clearDraft } = useAgentDraft(projectId);
@@ -157,9 +117,9 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
         stylePromotions.proposals.length === 0 &&
         vocabulary.proposals.length === 0 &&
         presetUpdates.proposals.length === 0 ? (
-          <EmptyState />
+          <AgentEmptyState />
         ) : (
-          messages.map((m) => <MessageRow key={m.id} message={m} />)
+          messages.map((m) => <AgentMessageRow key={m.id} message={m} review={review} />)
         )}
         {memoryProposals.proposals.map((p) => (
           <MemoryProposalCard
@@ -226,7 +186,7 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
 
       <div className="p-2.5 shrink-0" style={{ borderTop: '0.5px solid var(--color-border)' }}>
         {contextUsage.ratio >= CONTEXT_WARN_RATIO && (
-          <div className="flex items-start gap-1.5 rounded-[6px] bg-amber-500/10 px-2 py-1.5 mb-1.5 text-[10px] text-amber-400 leading-snug">
+          <div className="flex items-start gap-1.5 rounded-[8px] bg-accent-amber/10 px-2 py-1.5 mb-1.5 text-[10px] text-accent-amber leading-snug">
             <AlertTriangle size={11} strokeWidth={1.75} className="shrink-0 mt-[1px]" />
             <span>
               Long session — the next turn carries roughly {Math.min(999, Math.round(contextUsage.ratio * 100))}%
@@ -236,8 +196,7 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
           </div>
         )}
         <div
-          className="rounded-[8px] bg-app-base px-2 py-1.5 focus-within:ring-1 focus-within:ring-accent-blue/40"
-          style={{ border: '0.5px solid var(--color-border)' }}
+          className="rounded-[12px] border border-border-input bg-app-surface px-2 py-1.5 focus-within:border-accent/50"
         >
           <textarea
             value={draft}
@@ -250,7 +209,7 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
             }}
             rows={2}
             placeholder="Describe an edit… e.g. “do an editorial pass — cut retakes and fillers”"
-            className="w-full resize-none bg-transparent text-[11px] text-text-primary placeholder:text-text-ghost outline-none leading-snug"
+            className="w-full resize-none bg-transparent text-[11px] text-text-primary placeholder:text-text-dim outline-none leading-snug"
           />
           <div className="flex items-center gap-1 pt-1">
             <ModelPickerChip
@@ -269,12 +228,12 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
               disabled={busy}
             />
             <div className="flex-1" />
-            <IconAction title="Memory — rules, names, and profile the assistant follows" onClick={() => setMemoryOpen(true)}>
+            <AgentIconAction title="Memory — rules, names, and profile the assistant follows" onClick={() => setMemoryOpen(true)}>
               <Brain size={12} strokeWidth={1.75} />
-            </IconAction>
+            </AgentIconAction>
             {messages.length > 0 && (
               <span data-agent-export>
-                <IconAction
+                <AgentIconAction
                   title={copied ? 'Copied' : 'Export chat — copy or save the conversation as Markdown'}
                   onClick={(event) => {
                     // Anchor the menu's right edge to the button — the composer sits
@@ -284,31 +243,31 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
                   }}
                 >
                   {copied ? (
-                    <Check size={12} strokeWidth={2} className="text-accent-blue" />
+                    <Check size={12} strokeWidth={2} className="text-accent-green" />
                   ) : (
                     <Download size={12} strokeWidth={1.75} />
                   )}
-                </IconAction>
+                </AgentIconAction>
               </span>
             )}
             {messages.length > 0 && !busy && (
-              <IconAction title="New conversation — the current one is kept on disk" onClick={clear}>
+              <AgentIconAction title="New conversation — the current one is kept on disk" onClick={clear}>
                 <RotateCcw size={12} strokeWidth={1.75} />
-              </IconAction>
+              </AgentIconAction>
             )}
             {busy ? (
-              <IconAction title="Stop the assistant" onClick={cancel} accent>
+              <AgentIconAction title="Stop the assistant" onClick={cancel} tone="stop">
                 <Square size={12} strokeWidth={1.75} />
-              </IconAction>
+              </AgentIconAction>
             ) : (
-              <IconAction title="Send (Enter)" onClick={submit} accent disabled={draft.trim().length === 0}>
+              <AgentIconAction title="Send (Enter)" onClick={submit} tone="send" disabled={draft.trim().length === 0}>
                 <Send size={12} strokeWidth={1.75} />
-              </IconAction>
+              </AgentIconAction>
             )}
           </div>
         </div>
         {exportError && (
-          <div className="pt-1 text-[10px] text-red-400" data-agent-export-error>
+          <div className="pt-1 text-[10px] text-accent-red" data-agent-export-error>
             {exportError}
           </div>
         )}
@@ -335,91 +294,5 @@ export function AgentPanel({ projectId, projectName, agent, settings, onSettings
         {...(toolsAvailable !== undefined ? { canPropose: toolsAvailable } : {})}
       />
     </div>
-  );
-}
-
-function EmptyState() {
-  return (
-    <div className="flex flex-col items-center justify-center h-full gap-2.5 text-center px-3">
-      <Sparkles size={26} strokeWidth={1.25} className="text-text-ghost" />
-      <div className="text-[12px] font-medium text-text-secondary">Editing assistant</div>
-      <div className="text-[11px] text-text-dim leading-snug max-w-[220px]">
-        Ask for an editorial pass over a transcribed clip — retakes, false starts, and filler words
-        come back as a cut proposal you review on the timeline before anything applies.
-      </div>
-    </div>
-  );
-}
-
-function MessageRow({ message }: { message: AgentChatMessage }) {
-  if (message.role === 'user') {
-    return (
-      <div className="flex justify-end">
-        <div
-          className="max-w-[85%] rounded-[8px] bg-app-active px-2 py-1.5 text-[11px] text-text-primary whitespace-pre-wrap leading-snug"
-          style={{ border: '0.5px solid var(--color-border)' }}
-        >
-          {message.text}
-        </div>
-      </div>
-    );
-  }
-  return (
-    <div className="space-y-1">
-      {message.toolCalls?.map((call, i) => (
-        <div key={i} className="flex items-center gap-1 text-[10px] text-text-muted">
-          <Wrench size={10} strokeWidth={1.75} className="shrink-0" />
-          <span className="truncate">
-            {TOOL_LABELS[call.tool] ?? call.tool}
-            {call.detail ? ` — ${call.detail}` : ''}
-          </span>
-        </div>
-      ))}
-      {message.proposalNote && (
-        <div className="flex items-center gap-1.5 rounded-[6px] bg-accent-blue/10 px-2 py-1 text-[10px] text-accent-blue">
-          <Scissors size={11} strokeWidth={1.75} className="shrink-0" />
-          <span>{message.proposalNote}</span>
-        </div>
-      )}
-      {(message.text || message.pending) && (
-        <div
-          className={`text-[11px] whitespace-pre-wrap leading-snug ${
-            message.error ? 'text-red-400' : 'text-text-secondary'
-          }`}
-        >
-          {message.text || <span className="text-text-ghost">Thinking…</span>}
-          {message.pending && message.text ? <span className="animate-pulse"> ▍</span> : null}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function IconAction({
-  title,
-  onClick,
-  children,
-  accent,
-  disabled,
-}: {
-  title: string;
-  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  children: React.ReactNode;
-  accent?: boolean;
-  disabled?: boolean;
-}) {
-  return (
-    <button
-      title={title}
-      onClick={onClick}
-      disabled={disabled}
-      className={`flex items-center justify-center w-[22px] h-[22px] rounded-[5px] transition-colors disabled:opacity-40 ${
-        accent
-          ? 'text-accent-blue hover:bg-accent-blue/15'
-          : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
-      }`}
-    >
-      {children}
-    </button>
   );
 }

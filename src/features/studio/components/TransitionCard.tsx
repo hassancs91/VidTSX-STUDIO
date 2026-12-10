@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Player, type PlayerRef } from '@remotion/player';
 import type { TransitionComponent } from '../hooks/useTransitions';
 import { CARD_FPS, TransitionCardComposition, cardLoopFrames, cardPosterFrame } from './transition-demo-scenes';
+import { LOOK } from './prism-look';
 
 interface Props {
   kind: string;
@@ -102,12 +103,9 @@ export function TransitionCard({
       aria-disabled={blockedReason !== null}
       aria-pressed={active}
       data-transition-card={kind}
-      className={`flex flex-col rounded-[6px] overflow-hidden text-left transition-colors ${
-        active ? 'bg-app-active' : 'bg-app-surface hover:bg-app-hover'
+      className={`flex flex-col rounded-[8px] overflow-hidden border text-left transition-colors ${
+        active ? `bg-app-hover ${LOOK.cardChosen}` : 'bg-app-surface border-border hover:border-border-hover hover:bg-app-raise'
       } ${blockedReason ? 'cursor-default' : ''}`}
-      style={{
-        border: active ? '0.5px solid var(--color-accent)' : '0.5px solid var(--color-border)',
-      }}
     >
       <div className="relative w-full bg-black" style={{ aspectRatio: '16 / 9' }}>
         {inView && inputProps ? (
@@ -131,8 +129,7 @@ export function TransitionCard({
         )}
         {heavy && (
           <span
-            className="absolute top-1 right-1 text-[9px] leading-none px-[5px] py-[2px] rounded-[4px]"
-            style={{ background: 'rgba(0,0,0,0.6)', color: 'var(--color-accent-amber)' }}
+            className="absolute top-1 right-1 text-[9px] leading-none px-[5px] py-[2px] rounded-[4px] bg-black/60 text-accent-amber"
             data-heavy-badge
           >
             heavy

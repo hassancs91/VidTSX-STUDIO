@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { LOOK } from './prism-look';
 
 const FILTERS: Record<'video' | 'audio', { name: string; extensions: string[] }> = {
   video: { name: 'Video', extensions: ['mp4', 'mov', 'webm', 'mkv', 'avi'] },
@@ -57,7 +58,8 @@ export function ReferenceMediaPicker({
       e.stopPropagation();
       if (disabled || full) return;
       const dropped = Array.from(e.dataTransfer.files)
-        .map((f) => (f as File & { path?: string }).path)
+        // X180: the path comes from the preload (Electron took `File.path` away in version 32).
+        .map((f) => window.api.pathForDroppedFile(f))
         .filter((p): p is string => Boolean(p));
       if (dropped.length === 0) return;
       const merged = [...paths];
@@ -74,7 +76,7 @@ export function ReferenceMediaPicker({
 
   return (
     <div>
-      <div className="text-[10px] text-text-dim mb-1">
+      <div className={`text-[10px] mb-1 ${LOOK.label}`}>
         {label} ({paths.length}/{limit})
       </div>
 
@@ -83,7 +85,7 @@ export function ReferenceMediaPicker({
           {paths.map((p, i) => (
             <div
               key={p}
-              className="flex items-center gap-1.5 bg-app-base border border-border rounded px-2 py-1"
+              className="flex items-center gap-1.5 bg-app-deep border border-border-input rounded-[8px] px-2 py-1"
             >
               <span className="text-[10px] text-text-dim shrink-0">
                 @{kind === 'video' ? 'Video' : 'Audio'}
@@ -106,10 +108,8 @@ export function ReferenceMediaPicker({
       )}
 
       <div
-        className={`flex flex-col items-center justify-center border border-dashed rounded-lg py-2 px-3 transition-colors ${
-          full || disabled
-            ? 'border-border opacity-40'
-            : 'border-border cursor-pointer hover:border-text-dim hover:bg-app-base/50'
+        className={`flex flex-col items-center justify-center py-2 px-3 ${LOOK.dropZone} ${
+          full || disabled ? 'opacity-40' : LOOK.dropZoneHover
         }`}
         onClick={() => {
           if (!full && !disabled) void handleAdd();

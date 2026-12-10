@@ -1,16 +1,23 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Button } from '@shared/components';
 import { useToast } from '@renderer/contexts/ToastContext';
+import { NativeSelect } from '@renderer/components/NativeSelect';
+import { shouldAnnounceModelSwitch } from '../services/model-switch';
+import { modelsForMode, noModelsLabel } from '../services/models-for-mode';
+import { imageCostHint } from '../services/cost-hint';
 import type { GenerationSettings, AspectRatioPreset, ImageMode } from '../types';
 import { ASPECT_RATIO_KEYS } from '../services/aspect-ratios';
 import { STYLE_PRESETS as DEFAULT_STYLE_PRESETS, CONTENT_PRESETS as DEFAULT_CONTENT_PRESETS } from '../services/style-presets';
 import { ImageInput } from './ImageInput';
 import { ReferenceImageLibrary } from '@shared/components/ReferenceImageLibrary';
+import { LocalReferenceGuard } from './LocalReferenceGuard';
 import { BulkControlPanel } from './BulkControlPanel';
 import { AdvancedParamsSection } from './AdvancedParamsSection';
+import { LOOK } from './prism-look';
 import type { ImageModelParams } from '../../../shared/presets/image-model-params';
 import type { ImageModelInfoIpc, ContentPresetSetting, StylePresetSetting } from '../../../shared/ipc/types';
 import type { ImageStudioEntry } from '../../../shared/ipc/types';
+import { longPromptHint } from '../services/long-prompt-hint';
 
 const NUM_OPTIONS = [1, 2, 3, 4] as const;
 
@@ -31,6 +38,8 @@ interface ControlPanelProps {
   modelsLoading: boolean;
   isGenerating: boolean;
   error: string | null;
+  /** Says main changed the last run to fit the graphics card; null when it did not. */
+  notice?: string | null;
   inputImages: string[];
   onGenerate: (settings: GenerationSettings) => void;
   onInputImagesChange: (images: string[]) => void;
@@ -50,6 +59,7 @@ export function ControlPanel({
   modelsLoading,
   isGenerating,
   error,
+  notice,
   inputImages,
   onGenerate,
   onInputImagesChange,
@@ -65,6 +75,8 @@ export function ControlPanel({
 }: ControlPanelProps) {
   const { showToast } = useToast();
   const [mode, setMode] = useState<ImageMode>('generate');
+  // T82: Edit lists only image-to-image models; the other modes keep the full list.
+  const modeModels = useMemo(() => modelsForMode(models, mode), [models, mode]);
   const [pendingBulkImport, setPendingBulkImport] = useState<{ prompts: string[]; aspectRatio?: AspectRatioPreset } | null>(null);
 
   // Listen for bulk-import events from other screens (e.g. Thumbnail Generator)
@@ -99,13 +111,29 @@ export function ControlPanel({
     setParams({});
   };
 
+  // X43: every visited screen stays mounted, and the list also reloads when
+  // another screen changes the providers. The picked model always moves to a
+  // valid one; the toast is only for a provider change made in this panel.
+  const userSwitchedProviderAt = useRef<number | null>(null);
+  const changeProvider = (providerId: string) => {
+    userSwitchedProviderAt.current = Date.now();
+    onProviderChange?.(providerId);
+  };
+
   // Reset model when models list changes (e.g., after provider switch)
   useEffect(() => {
-    if (models.length > 0 && !models.find((m) => m.id === model)) {
-      setModel(models[0].id);
-      showToast(`Model switched to ${models[0].name}`, 'info');
+    if (modeModels.length > 0 && !modeModels.find((m) => m.id === model)) {
+      setModel(modeModels[0].id);
+      const announce = shouldAnnounceModelSwitch({
+        modelIds: modeModels.map((m) => m.id),
+        pickedId: model,
+        userSwitchedAt: userSwitchedProviderAt.current,
+        now: Date.now(),
+      });
+      userSwitchedProviderAt.current = null;
+      if (announce) showToast(`Model switched to ${modeModels[0].name}`, 'info');
     }
-  }, [models]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [modeModels]); // eslint-disable-line react-hooks/exhaustive-deps
   const [numImages, setNumImages] = useState(1);
   const [contentPreset, setContentPreset] = useState<string | undefined>();
   const [stylePreset, setStylePreset] = useState<string | undefined>();
@@ -184,7 +212,9 @@ export function ControlPanel({
     if (newMode === 'generate') onInputImagesChange([]);
   };
 
-  const canGenerate = prompt.trim() && !isGenerating && (
+  // T85: a long prompt makes some local models (MOSS-Image) much slower; say so before Generate.
+  const promptHint = longPromptHint(prompt, modeModels.find((m) => m.id === model)?.slowWithLongPrompt);
+  const canGenerate = prompt.trim() && !isGenerating && (mode !== 'edit' || modeModels.length > 0) && (
     mode === 'generate' ||
     (mode === 'edit' && inputImages.length > 0) ||
     (mode === 'reference' && inputImages.length > 0)
@@ -192,20 +222,18 @@ export function ControlPanel({
 
   return (
     <div
-      className="flex flex-col h-full shrink-0 bg-app-surface overflow-auto"
+      className={`h-full shrink-0 bg-app-surface ${LOOK.pinRoot}`}
       style={{ borderRight: '0.5px solid var(--color-border)' }}
     >
-      <div className="p-3 flex flex-col gap-3 flex-1">
+      <div className={`p-3 flex flex-col gap-3 ${mode === 'bulk' ? LOOK.bulkHost : LOOK.pinScroll}`}>
         {/* Mode tabs — always visible */}
         <div className="flex gap-1">
           {MODES.map((m) => (
             <button
               key={m.id}
               type="button"
-              className={`flex-1 py-1.5 rounded text-[11px] font-medium transition-colors ${
-                mode === m.id
-                  ? 'bg-accent/20 text-accent-light border border-accent'
-                  : 'bg-app-base text-text-muted border border-border hover:border-text-dim'
+              className={`flex-1 py-1.5 text-[11px] ${LOOK.modeTab} ${
+                mode === m.id ? LOOK.modeTabOn : LOOK.modeTabOff
               }`}
               onClick={() => handleModeChange(m.id)}
             >
@@ -225,7 +253,7 @@ export function ControlPanel({
             activeFolderId={activeFolderId}
             providers={providers}
             activeProvider={activeProvider}
-            onProviderChange={onProviderChange}
+            onProviderChange={onProviderChange && changeProvider}
             pendingImport={pendingBulkImport}
             onImportConsumed={() => setPendingBulkImport(null)}
           />
@@ -233,12 +261,12 @@ export function ControlPanel({
           <>
             {/* Content presets */}
             <div>
-              <div className="text-[10px] text-text-dim mb-1">Preset</div>
+              <div className={`text-[10px] mb-1 ${LOOK.label}`}>Preset</div>
               <div className="flex flex-wrap gap-1">
                 <button
                   type="button"
-                  className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
-                    !contentPreset ? 'bg-accent/20 text-accent-light border border-accent' : 'bg-app-base text-text-muted border border-border hover:border-text-dim'
+                  className={`px-2 py-0.5 text-[10px] ${LOOK.chip} ${
+                    !contentPreset ? LOOK.chipOn : LOOK.chipOff
                   }`}
                   onClick={() => applyContentPreset(undefined)}
                 >
@@ -248,8 +276,8 @@ export function ControlPanel({
                   <button
                     key={preset.id}
                     type="button"
-                    className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
-                      contentPreset === preset.id ? 'bg-accent/20 text-accent-light border border-accent' : 'bg-app-base text-text-muted border border-border hover:border-text-dim'
+                    className={`px-2 py-0.5 text-[10px] ${LOOK.chip} ${
+                      contentPreset === preset.id ? LOOK.chipOn : LOOK.chipOff
                     }`}
                     onClick={() => applyContentPreset(preset.id)}
                   >
@@ -261,9 +289,9 @@ export function ControlPanel({
 
             {/* Prompt */}
             <div>
-              <div className="text-[10px] text-text-dim mb-1">Prompt</div>
+              <div className={`text-[10px] mb-1 ${LOOK.label}`}>Prompt</div>
               <textarea
-                className="w-full h-[100px] bg-app-base border border-border rounded-lg px-2.5 py-2 text-[12px] text-text-primary outline-none focus:border-accent resize-none placeholder:text-text-dim"
+                className={`w-full h-[100px] px-2.5 py-2 text-[12px] resize-none ${LOOK.textarea}`}
                 placeholder={
                   mode === 'edit'
                     ? 'Describe how to transform the image...'
@@ -275,16 +303,19 @@ export function ControlPanel({
                 onChange={(e) => setPrompt(e.target.value)}
                 onKeyDown={handleKeyDown}
               />
+              {promptHint && (
+                <div role="status" data-long-prompt-hint className="mt-1 text-[10px] text-accent-amber">{promptHint}</div>
+              )}
             </div>
 
             {/* Style presets */}
             <div>
-              <div className="text-[10px] text-text-dim mb-1">Style</div>
+              <div className={`text-[10px] mb-1 ${LOOK.label}`}>Style</div>
               <div className="flex flex-wrap gap-1">
                 <button
                   type="button"
-                  className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
-                    !stylePreset ? 'bg-accent/20 text-accent-light border border-accent' : 'bg-app-base text-text-muted border border-border hover:border-text-dim'
+                  className={`px-2 py-0.5 text-[10px] ${LOOK.chip} ${
+                    !stylePreset ? LOOK.chipOn : LOOK.chipOff
                   }`}
                   onClick={() => applyStylePreset(undefined)}
                 >
@@ -294,8 +325,8 @@ export function ControlPanel({
                   <button
                     key={preset.id}
                     type="button"
-                    className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors ${
-                      stylePreset === preset.id ? 'bg-accent/20 text-accent-light border border-accent' : 'bg-app-base text-text-muted border border-border hover:border-text-dim'
+                    className={`px-2 py-0.5 text-[10px] ${LOOK.chip} ${
+                      stylePreset === preset.id ? LOOK.chipOn : LOOK.chipOff
                     }`}
                     onClick={() => applyStylePreset(preset.id)}
                   >
@@ -318,59 +349,63 @@ export function ControlPanel({
 
             {/* Reference image library (reference mode) */}
             {mode === 'reference' && (
-              <ReferenceImageLibrary
-                onEnabledImagesChange={onInputImagesChange}
-                pendingEnable={pendingUseAsInput}
-                onConsumePendingEnable={onConsumePendingUseAsInput}
-              />
+              <LocalReferenceGuard activeProvider={activeProvider} activeReferenceCount={inputImages.length}>
+                <ReferenceImageLibrary
+                  onEnabledImagesChange={onInputImagesChange}
+                  pendingEnable={pendingUseAsInput}
+                  onConsumePendingEnable={onConsumePendingUseAsInput}
+                />
+              </LocalReferenceGuard>
             )}
 
             {/* Provider */}
             {providers.length > 1 && (
               <div>
-                <div className="text-[10px] text-text-dim mb-1">Provider</div>
-                <select
-                  className="w-full bg-app-base border border-border rounded px-2 py-1.5 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+                <div className={`text-[10px] mb-1 ${LOOK.label}`}>Provider</div>
+                <NativeSelect
+                  className="text-[12px]"
+                  wrapperClassName="w-full"
                   value={activeProvider || ''}
-                  onChange={(e) => onProviderChange?.(e.target.value)}
+                  onChange={(e) => changeProvider(e.target.value)}
                   disabled={isGenerating}
                 >
                   {providers.map((p) => (
                     <option key={p.id} value={p.id}>{p.name}</option>
                   ))}
-                </select>
+                </NativeSelect>
               </div>
             )}
 
             {/* Model */}
             <div>
-              <div className="text-[10px] text-text-dim mb-1">Model</div>
-              <select
-                className="w-full bg-app-base border border-border rounded px-2 py-1.5 text-[12px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+              <div className={`text-[10px] mb-1 ${LOOK.label}`}>Model</div>
+              <NativeSelect
+                className="text-[12px]"
+                wrapperClassName="w-full"
                 value={model}
                 onChange={(e) => selectModel(e.target.value)}
                 disabled={modelsLoading}
               >
-                {models.length > 0 ? models.map((m) => (
+                {modeModels.length > 0 ? modeModels.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.credits ? `${m.name} · ${m.credits} cr` : m.name}
                   </option>
                 )) : (
-                  <option value="" disabled>No models available</option>
+                  <option value="" disabled>{noModelsLabel(mode)}</option>
                 )}
-              </select>
+              </NativeSelect>
             </div>
 
             {/* Aspect Ratio */}
             <div>
-              <div className="text-[10px] text-text-dim mb-1">Aspect Ratio</div>
-              <div className="flex gap-1">
+              <div className={`text-[10px] mb-1 ${LOOK.label}`}>Aspect Ratio</div>
+              <div className={LOOK.seg}>
                 {ASPECT_RATIO_KEYS.map((key) => (
                   <button
                     key={key}
                     type="button"
-                    className={`flex-1 py-1 rounded text-[11px] font-medium transition-colors ${
-                      aspectRatio === key ? 'bg-accent/20 text-accent-light border border-accent' : 'bg-app-base text-text-muted border border-border hover:border-text-dim'
+                    className={`flex-1 py-1 text-[11px] ${LOOK.segItem} ${
+                      aspectRatio === key ? LOOK.segOn : LOOK.segOff
                     }`}
                     onClick={() => handleAspectRatioChange(key)}
                   >
@@ -382,14 +417,14 @@ export function ControlPanel({
 
             {/* Number of Images */}
             <div>
-              <div className="text-[10px] text-text-dim mb-1">Images</div>
-              <div className="flex gap-1">
+              <div className={`text-[10px] mb-1 ${LOOK.label}`}>Images</div>
+              <div className={LOOK.seg}>
                 {NUM_OPTIONS.map((n) => (
                   <button
                     key={n}
                     type="button"
-                    className={`flex-1 py-1 rounded text-[11px] font-medium transition-colors ${
-                      numImages === n ? 'bg-accent/20 text-accent-light border border-accent' : 'bg-app-base text-text-muted border border-border hover:border-text-dim'
+                    className={`flex-1 py-1 text-[11px] ${LOOK.segItem} ${
+                      numImages === n ? LOOK.segOn : LOOK.segOff
                     }`}
                     onClick={() => setNumImages(n)}
                   >
@@ -401,35 +436,44 @@ export function ControlPanel({
 
             {/* Advanced (schema-driven per-model parameters) */}
             <AdvancedParamsSection
-              model={models.find((m) => m.id === model)}
+              model={modeModels.find((m) => m.id === model)}
               values={params}
               onChange={setParams}
               disabled={isGenerating}
             />
 
-            {/* Error */}
-            {error && (
-              <div className="text-[11px] text-accent-red bg-accent-red/10 rounded px-2 py-1.5">
-                {error}
-              </div>
-            )}
           </>
         )}
       </div>
 
       {/* Generate button — hidden in bulk mode, BulkControlPanel has its own */}
       {mode !== 'bulk' && (
-        <div className="p-3 border-t border-border">
+        <div className={`p-3 ${LOOK.panelFoot}`}>
+          {/* Error: beside the button it answers, so it stays in view now the button is pinned */}
+          {error && (
+            <div className={`text-[11px] px-2 py-1.5 mb-2 max-h-[96px] overflow-auto ${LOOK.noteError}`}>
+              {error}
+            </div>
+          )}
+          {/* Main changed the run to fit the graphics card: a quiet line, not an error */}
+          {notice && (
+            <div
+              className="text-[11px] px-2 py-1.5 mb-2 rounded-[6px] border border-border-input bg-app-deep text-text-muted"
+              data-auto-memory-notice
+            >
+              {notice}
+            </div>
+          )}
           <Button
-            variant="primary"
+            variant="hero"
             onClick={handleGenerate}
             disabled={!canGenerate}
             className="w-full"
           >
             {isGenerating ? 'Generating...' : mode === 'edit' ? 'Edit Image' : mode === 'reference' ? 'Generate from References' : 'Generate'}
           </Button>
-          <div className="text-[9px] text-text-dim mt-1.5 text-center">
-            Ctrl+Enter to generate
+          <div className={`text-[9px] mt-1.5 ${LOOK.footHint}`} data-image-cost-hint>
+            {imageCostHint(activeProvider, model, numImages)}
           </div>
         </div>
       )}

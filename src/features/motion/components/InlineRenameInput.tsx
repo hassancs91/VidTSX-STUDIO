@@ -34,7 +34,7 @@ export function InlineRenameInput({
   return (
     <input
       ref={inputRef}
-      className="bg-app-base text-text-primary rounded-[4px] px-1 py-0.5 text-[10px] outline-none w-full"
+      className="bg-app-deep text-text-primary rounded-[5px] px-1 py-0.5 text-[10px] outline-none w-full"
       style={{ border: '0.5px solid var(--color-accent)' }}
       value={value}
       onChange={(e) => setValue(e.target.value)}

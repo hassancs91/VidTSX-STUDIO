@@ -13,16 +13,12 @@ Advisories:
 Dependency scanning
 
 ## Done when
-- [x] `npm run check:deps` no longer reports the ids above for `postcss`
-- [x] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
-- [x] `npm run check` passes, including the smoke test that starts the app
+- [ ] `npm run check:deps` no longer reports the ids above for `postcss`
+- [ ] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
+- [ ] `npm run check` passes, including the smoke test that starts the app
 
 ## How to test
 - Run `npm run check` in the worktree. If the bump touches what the app does with `postcss`, exercise that path in the running app as well.
 
 ## Needs from you
 None
-
-## Result (worker 9, 2026-12-05)
-- lockfile postcss 8.5.8 -> 8.5.34 (also lifted source-map-js to 1.3.0). Commit f2d963cb. Ids removed from scripts/check/audit-allowlist.json and CLAUDE.md.
-- `npm run check` at ade9c4db (after T61-T70): PASS - types 24/8 (baseline), 7197 tests passed, dependency scan 0 serious / 22 allowlisted, secrets 0, smoke PASS. Log: .work/check-w9-a.log.

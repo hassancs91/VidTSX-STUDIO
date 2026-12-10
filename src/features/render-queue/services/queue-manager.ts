@@ -1,42 +1,14 @@
 import type { RenderCodec, RenderQueueJob } from '@shared/ipc/types';
+import { defaultRenderOutputPath, extensionForCodec } from '@shared/render-output-path';
 
-/**
- * Generate output path for a render job
- */
-export function generateOutputPath(
-  compositionId: string,
-  videosDir: string,
-  codec: RenderCodec
-): string {
-  const timestamp = new Date()
-    .toISOString()
-    .replace(/[:.]/g, '-')
-    .slice(0, 19);
-  const ext = getExtensionForCodec(codec);
-  // Use forward slashes for path joining (works on Windows too)
-  return `${videosDir}/${compositionId}_${timestamp}.${ext}`;
+/** Output path for a render job (the main-process queue picks it; kept for callers that show it). */
+export function generateOutputPath(compositionId: string, videosDir: string, codec: RenderCodec): string {
+  return defaultRenderOutputPath(compositionId, videosDir, codec);
 }
 
-/**
- * Get file extension for a codec
- */
+/** File extension for a codec. */
 export function getExtensionForCodec(codec: RenderCodec): string {
-  switch (codec) {
-    case 'h264':
-    case 'h265':
-      return 'mp4';
-    case 'vp8':
-    case 'vp9':
-      return 'webm';
-    case 'prores':
-      return 'mov';
-    case 'gif':
-      return 'gif';
-    case 'webp':
-      return 'webp';
-    default:
-      return 'mp4';
-  }
+  return extensionForCodec(codec);
 }
 
 /**

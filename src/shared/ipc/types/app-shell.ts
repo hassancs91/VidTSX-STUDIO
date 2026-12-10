@@ -18,6 +18,11 @@ export interface AppGetIsDevResponse {
   isDev: boolean;
 }
 
+/** Which kind of double-clicked package is waiting in main, if any (not claimed). */
+export interface AppPendingPackageKindResponse {
+  kind: 'project' | 'agent' | 'flow' | 'pack' | 'template' | null;
+}
+
 // ─── Dialog operations ───
 // Dialog operations
 export interface DialogOpenRequest {

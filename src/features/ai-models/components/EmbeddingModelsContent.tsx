@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { ProgressBar } from '@shared/components';
+import { ROW_BUTTON } from './row-button';
+import { LicenceLine } from './LicenceLine';
+import { LicencePrompt } from './LicencePrompt';
 import { useEmbeddingModels } from '../hooks/use-embedding-models';
+import { useLicenceGate } from '../hooks/useLicenceGate';
+import { profileLicences } from '../services/licence-gate';
 
 // ─── Icons ────────────────────────────────────────────────────────
 
@@ -85,6 +90,10 @@ export function EmbeddingModelsContent() {
     clearError,
   } = useEmbeddingModels();
 
+  // Licence first (plan L2): an entry whose licence needs acceptance asks before its download starts.
+  const gate = useLicenceGate();
+  const guardedDownload = gate.guard((id) => profileLicences(models, id), downloadModel);
+
   const MAX_CONCURRENT = 3;
   const [filter, setFilter] = useState<'all' | 'small' | 'medium'>('all');
   const [search, setSearch] = useState('');
@@ -99,7 +108,7 @@ export function EmbeddingModelsContent() {
   return (
     <>
       {/* Status banner */}
-      <div className="bg-app-surface rounded-lg p-3 border border-border mb-4">
+      <div className="bg-app-surface rounded-[12px] p-3 border border-border mb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-[11px] text-text-dim">
@@ -114,10 +123,10 @@ export function EmbeddingModelsContent() {
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
-                  className={`px-2 h-[22px] rounded text-[11px] font-medium transition-colors ${
+                  className={`px-2 h-[22px] rounded-[7px] text-[11px] transition-colors ${
                     filter === f
-                      ? 'bg-app-active text-accent-light'
-                      : 'text-text-dim hover:bg-app-hover hover:text-text-secondary'
+                      ? 'bg-app-active font-semibold text-text-primary'
+                      : 'font-medium text-text-dim hover:bg-app-hover hover:text-text-secondary'
                   }`}
                 >
                   {f === 'all' ? 'All' : f.charAt(0).toUpperCase() + f.slice(1)}
@@ -131,14 +140,14 @@ export function EmbeddingModelsContent() {
               placeholder="Search models..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="bg-app-base border border-border rounded px-2 py-1 text-[11px] text-text-secondary placeholder:text-text-dim outline-none focus:border-accent w-[180px]"
+              className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[11px] text-text-primary placeholder:text-text-dim outline-none focus:border-accent w-[180px]"
             />
           </div>
         </div>
       </div>
 
       {/* Models table */}
-      <div className="bg-app-surface rounded-lg border border-border overflow-hidden">
+      <div className="bg-app-surface rounded-[12px] border border-border overflow-hidden">
         {/* Header row */}
         <div
           className="grid items-center px-3 h-[32px] text-[10px] font-medium text-text-dim uppercase tracking-wider"
@@ -170,6 +179,7 @@ export function EmbeddingModelsContent() {
               {/* Name */}
               <div className="min-w-0">
                 <div className="text-[12px] text-text-secondary truncate">{model.name}</div>
+                <LicenceLine licence={model.licence} onOpenExternal={gate.openExternal} />
               </div>
 
               {/* Language */}
@@ -254,12 +264,12 @@ export function EmbeddingModelsContent() {
                   </div>
                 ) : (
                   <button
-                    onClick={() => downloadModel(model.id)}
+                    onClick={() => guardedDownload(model.id)}
                     disabled={activeCount >= MAX_CONCURRENT}
-                    className={`flex items-center gap-1 px-2 h-[24px] rounded text-[10px] font-medium transition-colors ${
+                    className={`flex items-center gap-1 px-2 h-[24px] text-[10px] ${
                       activeCount >= MAX_CONCURRENT
-                        ? 'text-text-dim cursor-not-allowed'
-                        : 'text-accent-light hover:bg-app-hover'
+                        ? ROW_BUTTON.disabled
+                        : ROW_BUTTON.main
                     }`}
                     title={activeCount >= MAX_CONCURRENT ? `Max ${MAX_CONCURRENT} downloads at once` : 'Download model'}
                   >
@@ -281,6 +291,7 @@ export function EmbeddingModelsContent() {
           </div>
         )}
       </div>
+      <LicencePrompt step={gate.step} onAccept={gate.accept} onCancel={gate.cancel} onOpenExternal={gate.openExternal} />
     </>
   );
 }

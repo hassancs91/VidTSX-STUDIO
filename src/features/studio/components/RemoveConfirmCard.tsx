@@ -21,8 +21,7 @@ export function RemoveConfirmCard({ name, usage, onConfirm, onCancel, testId }: 
   return (
     <div
       data-remove-confirm={testId}
-      className="flex flex-col gap-1.5 px-2 py-2 rounded-[6px] bg-app-surface"
-      style={{ border: '0.5px solid var(--color-accent-amber, #f5a524)' }}
+      className="flex flex-col gap-1.5 px-2 py-2 rounded-[10px] border border-accent-amber/30 bg-accent-amber/[0.05]"
       onClick={(e) => e.stopPropagation()}
     >
       <div className="flex items-center gap-1.5 min-w-0">
@@ -39,9 +38,8 @@ export function RemoveConfirmCard({ name, usage, onConfirm, onCancel, testId }: 
           Cancel
         </Button>
         <Button
-          variant="secondary"
+          variant="danger"
           size="sm"
-          className="text-accent-red hover:text-accent-red"
           onClick={onConfirm}
           data-remove-confirm-accept={testId}
         >

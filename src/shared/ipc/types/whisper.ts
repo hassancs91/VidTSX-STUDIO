@@ -1,3 +1,5 @@
+import type { ModelLicence } from '../../model-library/licence';
+
 // ─── Whisper binary operations ───
 // Whisper binary operations
 export interface WhisperBinaryStatusResponse {
@@ -26,6 +28,8 @@ export interface WhisperModel {
   size: string;
   sizeBytes: number;
   downloaded: boolean;
+  /** The model's licence (L1). */
+  licence?: ModelLicence;
 }
 
 export interface WhisperModelsListResponse {

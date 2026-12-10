@@ -1,5 +1,6 @@
 import { createReadStream } from 'fs';
 import { createGunzip } from 'zlib';
+import { pipeline } from 'stream/promises';
 import fs from 'fs/promises';
 // @ts-expect-error — unbzip2-stream has no type declarations
 import unbzip2 from 'unbzip2-stream';
@@ -63,24 +64,14 @@ async function extractTar(archivePath: string, destDir: string): Promise<void> {
   await tar.extract({ file: archivePath, cwd: destDir });
 }
 
+// pipeline(), not .pipe(): an error in the decompressor (a corrupt or cut-off
+// download) must fail the extraction instead of leaving it waiting forever (T48).
 async function extractTarGz(archivePath: string, destDir: string): Promise<void> {
   const tar = await import('tar');
-  return new Promise((resolve, reject) => {
-    createReadStream(archivePath)
-      .pipe(createGunzip())
-      .pipe(tar.extract({ cwd: destDir }))
-      .on('close', resolve)
-      .on('error', reject);
-  });
+  await pipeline(createReadStream(archivePath), createGunzip(), tar.extract({ cwd: destDir }));
 }
 
 async function extractTarBz2(archivePath: string, destDir: string): Promise<void> {
   const tar = await import('tar');
-  return new Promise((resolve, reject) => {
-    createReadStream(archivePath)
-      .pipe(unbzip2())
-      .pipe(tar.extract({ cwd: destDir }))
-      .on('close', resolve)
-      .on('error', reject);
-  });
+  await pipeline(createReadStream(archivePath), unbzip2(), tar.extract({ cwd: destDir }));
 }

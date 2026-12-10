@@ -208,7 +208,15 @@ export async function planPackPackage(
   const installed = await readInstalledPack(installedRoot, opened.packId);
   if (opened.parsed.format === 'pack') {
     const installedVersion = installed?.version ?? null;
-    return { action: versionAction(opened.parsed.manifest.version, installedVersion), installedVersion };
+    const action = versionAction(opened.parsed.manifest.version, installedVersion);
+    // A pack that lost an item to a single removal (pack-item-remove.ts) is not
+    // "the same" as its package: the same version puts the item back.
+    const incomplete =
+      action === 'same' &&
+      opened.items.some(
+        (item) => item.source !== undefined && !installedEntries(installed?.raw, item.spec).some((t) => t.id === item.entry.id),
+      );
+    return { action: incomplete ? 'update' : action, installedVersion };
   }
   const { spec, entry } = opened.parsed;
   const existing = installedEntries(installed?.raw, spec).find((t) => t.id === entry.id);

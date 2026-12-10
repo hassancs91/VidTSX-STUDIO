@@ -60,7 +60,7 @@ export function NewFlowDialog({ isOpen, onClose, onCreate }: Props) {
     <Modal isOpen={isOpen} onClose={handleClose} title="New Flow">
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 w-[560px]">
         <div className="flex flex-col gap-2">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted">Start from</span>
+          <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">Start from</span>
           <div className="grid grid-cols-2 gap-2">
             <BlankTile
               isSelected={selectedId === BLANK_TILE_ID}
@@ -79,7 +79,7 @@ export function NewFlowDialog({ isOpen, onClose, onCreate }: Props) {
 
         <div className="flex flex-col gap-2">
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-wider text-text-muted">Name</span>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">Name</span>
             <TextInput
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -89,7 +89,7 @@ export function NewFlowDialog({ isOpen, onClose, onCreate }: Props) {
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase tracking-wider text-text-muted">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted">
               Description (optional)
             </span>
             <TextInput
@@ -104,7 +104,7 @@ export function NewFlowDialog({ isOpen, onClose, onCreate }: Props) {
           <Button type="button" variant="secondary" onClick={handleClose} disabled={submitting}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" disabled={!name.trim() || submitting}>
+          <Button type="submit" variant="hero" disabled={!name.trim() || submitting}>
             {submitting ? 'Creating…' : 'Create'}
           </Button>
         </div>
@@ -115,14 +115,15 @@ export function NewFlowDialog({ isOpen, onClose, onCreate }: Props) {
 
 function tileClass(isSelected: boolean): string {
   return [
-    'flex flex-col gap-1.5 p-2 rounded-md text-left transition-colors',
-    isSelected ? 'bg-accent/10 ring-1 ring-accent' : 'bg-app-deep hover:bg-app-hover',
+    'flex flex-col gap-1.5 p-2 rounded-[10px] text-left transition-colors',
+    // The chosen tile is the selected thing of this dialog: lighter surface and the fringe.
+    isSelected ? 'bg-app-active shadow-fringe' : 'bg-app-deep hover:bg-app-hover',
   ].join(' ');
 }
 
 function tileBorderStyle(isSelected: boolean): React.CSSProperties {
   return {
-    border: isSelected ? '0.5px solid transparent' : '0.5px solid var(--color-border)',
+    border: isSelected ? '0.5px solid var(--color-border-hover)' : '0.5px solid var(--color-border)',
   };
 }
 
@@ -140,13 +141,13 @@ function BlankTile({ isSelected, onSelect }: BlankTileProps) {
       style={tileBorderStyle(isSelected)}
     >
       <div
-        className="rounded bg-app-surface flex items-center justify-center"
+        className="rounded-[6px] bg-app-surface flex items-center justify-center"
         style={{ height: TILE_H, border: '0.5px solid var(--color-border)' }}
       >
         <FilePlus2 size={28} strokeWidth={1.2} className="text-text-dim" />
       </div>
       <div className="px-1 pt-1 pb-0.5">
-        <div className="text-[12px] font-medium text-text-primary">Blank</div>
+        <div className="text-[12px] font-semibold text-text-primary">Blank</div>
         <div className="text-[11px] text-text-muted leading-snug">Start with an empty canvas.</div>
       </div>
     </button>
@@ -172,13 +173,13 @@ function TemplateTile({ template, isSelected, onSelect }: TemplateTileProps) {
       style={tileBorderStyle(isSelected)}
     >
       <div
-        className="rounded overflow-hidden"
+        className="rounded-[6px] overflow-hidden"
         style={{ height: TILE_H, border: '0.5px solid var(--color-border)' }}
       >
         <img src={thumb} alt={template.name} className="w-full h-full object-cover" />
       </div>
       <div className="px-1 pt-1 pb-0.5">
-        <div className="text-[12px] font-medium text-text-primary">{template.name}</div>
+        <div className="text-[12px] font-semibold text-text-primary">{template.name}</div>
         <div className="text-[11px] text-text-muted leading-snug">{template.description}</div>
       </div>
     </button>

@@ -5,6 +5,7 @@ import path from 'path';
 import { LLM_MODEL_CATALOG } from '../../llm-engine/model-registry';
 import { enqueueDownload } from './download-manager';
 import type { DownloadProgress } from './download-manager';
+import { assertLicencesAccepted } from './licence-guard';
 
 type ProgressCallback = (progress: DownloadProgress) => void;
 
@@ -43,6 +44,8 @@ export async function downloadLlmModel(
   if (!model) {
     throw new Error(`Unknown LLM model: ${modelId}`);
   }
+  // The licence guard (L2): a conditional or non-commercial licence is accepted first.
+  await assertLicencesAccepted(model);
 
   const modelsDir = getLlmLocalModelsDir();
   await fs.mkdir(modelsDir, { recursive: true });

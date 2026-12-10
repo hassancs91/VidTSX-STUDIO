@@ -3,6 +3,7 @@ import { Button } from '@shared/components';
 import type { GalleryModel } from '../types';
 import { GlbViewer } from './GlbViewer';
 import { formatSeconds } from './ModelCard';
+import { LOOK } from './prism-look';
 
 interface ModelLightboxProps {
   models: GalleryModel[];
@@ -45,7 +46,7 @@ export function ModelLightbox({ models, currentIndex, onNavigate, onClose, onSav
   if (!model) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+    <div className={`fixed inset-0 z-50 flex items-center justify-center ${LOOK.lightboxScrim}`} onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       {hasMultiple && (
         <button type="button" className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/70 hover:text-white z-10" onClick={goPrev} title="Previous (Shift+←)">
           <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
@@ -59,7 +60,7 @@ export function ModelLightbox({ models, currentIndex, onNavigate, onClose, onSav
 
       <div className="flex flex-col items-center max-w-[90vw] max-h-[92vh] gap-3">
         <div className="flex gap-3 items-stretch">
-          <GlbViewer key={model.id} url={model.meshUrl} controls className="w-[min(70vw,760px)] h-[min(62vh,560px)] rounded-lg overflow-hidden" />
+          <GlbViewer key={model.id} url={model.meshUrl} controls className="w-[min(70vw,760px)] h-[min(62vh,560px)] rounded-[10px] overflow-hidden" />
           {model.inputUrl && (
             <div className="flex flex-col gap-1 w-[140px] shrink-0">
               <img src={model.inputUrl} alt="Input" className="w-[140px] h-[140px] object-contain rounded bg-black/40 border border-white/10" />
@@ -91,7 +92,7 @@ export function ModelLightbox({ models, currentIndex, onNavigate, onClose, onSav
           <Button variant="secondary" onClick={() => onOpenFolder(model.id)}>Open folder</Button>
           <Button variant="secondary" onClick={() => onRegenerate(model, false)} disabled={busy} title="Same image, same seed and settings">Regenerate</Button>
           <Button variant="secondary" onClick={() => onRegenerate(model, true)} disabled={busy} title="Same image, new seed">New seed</Button>
-          <Button variant="secondary" onClick={() => onDelete(model.id)}>Delete</Button>
+          <Button variant="danger" onClick={() => onDelete(model.id)}>Delete</Button>
           <Button variant="secondary" onClick={onClose}>Close</Button>
         </div>
       </div>

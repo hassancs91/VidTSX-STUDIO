@@ -1,5 +1,10 @@
 import { useState } from 'react';
 import { ProgressBar } from '@shared/components';
+import { ROW_BUTTON } from './row-button';
+import { LicenceLine } from './LicenceLine';
+import { LicencePrompt } from './LicencePrompt';
+import { useLicenceGate } from '../hooks/useLicenceGate';
+import { profileLicences } from '../services/licence-gate';
 import { useLocalLlm } from '../../../renderer/hooks/useLocalLlm';
 
 // ─── Icons ────────────────────────────────────────────────────────
@@ -83,7 +88,7 @@ export function LlmModelsContent() {
     activeDownloadCount,
     downloadError,
     modelLoading,
-    downloadModel,
+    downloadModel: startDownload,
     pauseDownload,
     resumeDownload,
     cancelDownload,
@@ -92,6 +97,14 @@ export function LlmModelsContent() {
     unloadModel,
     clearDownloadError,
   } = useLocalLlm();
+
+  // The licence gate (plan L2): main refuses a model whose licence is
+  // conditional or non-commercial until its id is stored, so Download asks first.
+  const gate = useLicenceGate();
+  const downloadModel = gate.guard(
+    (id) => profileLicences(models, id),
+    (id) => startDownload(id),
+  );
 
   const [search, setSearch] = useState('');
   const downloadedCount = models.filter((m) => m.downloaded).length;
@@ -103,7 +116,7 @@ export function LlmModelsContent() {
   return (
     <>
       {/* Status banner */}
-      <div className="bg-app-surface rounded-lg p-3 border border-border mb-4">
+      <div className="bg-app-surface rounded-[12px] p-3 border border-border mb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
@@ -138,14 +151,14 @@ export function LlmModelsContent() {
               placeholder="Search models..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="bg-app-base border border-border rounded px-2 py-1 text-[11px] text-text-secondary placeholder:text-text-dim outline-none focus:border-accent w-[180px]"
+              className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[11px] text-text-primary placeholder:text-text-dim outline-none focus:border-accent w-[180px]"
             />
           </div>
         </div>
       </div>
 
       {/* Models table */}
-      <div className="bg-app-surface rounded-lg border border-border overflow-hidden">
+      <div className="bg-app-surface rounded-[12px] border border-border overflow-hidden">
         {/* Header row */}
         <div
           className="grid items-center px-3 h-[32px] text-[10px] font-medium text-text-dim uppercase tracking-wider"
@@ -174,16 +187,19 @@ export function LlmModelsContent() {
               style={{ gridTemplateColumns: GRID_COLUMNS }}
             >
               {/* Name + ID */}
-              <div className="min-w-0">
+              <div className="min-w-0 pr-2">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[12px] text-text-secondary truncate">{model.name}</span>
                   {activeModelId === model.id && (
-                    <span className="inline-block px-1.5 py-0.5 rounded text-[8px] font-medium bg-accent/15 text-accent-light">
+                    <span className="inline-block px-[5px] py-[1px] rounded-[5px] border border-accent/35 font-mono text-[8px] font-medium text-accent">
                       LOADED
                     </span>
                   )}
                 </div>
-                <div className="text-[9px] text-text-dim font-mono truncate">{model.id}</div>
+                <div className="flex min-w-0 items-center gap-2 overflow-hidden">
+                  <span className="shrink-0 text-[9px] text-text-dim font-mono">{model.id}</span>
+                  <LicenceLine licence={model.licence} onOpenExternal={gate.openExternal} />
+                </div>
               </div>
 
               {/* Params */}
@@ -191,7 +207,7 @@ export function LlmModelsContent() {
 
               {/* Quantization badge */}
               <span>
-                <span className="inline-block px-1.5 py-0.5 rounded text-[9px] font-medium bg-emerald-500/15 text-emerald-400">
+                <span className="inline-block px-[5px] py-[1px] rounded-[5px] border border-border-hover font-mono text-[9px] font-medium text-text-secondary">
                   {model.quantization}
                 </span>
               </span>
@@ -207,7 +223,7 @@ export function LlmModelsContent() {
                       <button
                         onClick={() => unloadModel()}
                         disabled={modelLoading}
-                        className="px-1.5 h-[22px] rounded text-[9px] font-medium text-text-dim hover:bg-app-hover transition-colors"
+                        className={`px-1.5 h-[22px] text-[9px] ${ROW_BUTTON.outline}`}
                         title="Unload model from memory"
                       >
                         Unload
@@ -216,11 +232,7 @@ export function LlmModelsContent() {
                       <button
                         onClick={() => loadModel(model.id)}
                         disabled={modelLoading}
-                        className={`px-1.5 h-[22px] rounded text-[9px] font-medium transition-colors ${
-                          modelLoading
-                            ? 'text-text-dim cursor-not-allowed'
-                            : 'text-accent-light hover:bg-app-hover'
-                        }`}
+                        className={`px-1.5 h-[22px] text-[9px] ${modelLoading ? ROW_BUTTON.disabled : ROW_BUTTON.main}`}
                         title="Load model into memory"
                       >
                         {modelLoading ? 'Loading...' : 'Load'}
@@ -290,10 +302,8 @@ export function LlmModelsContent() {
                   <button
                     onClick={() => downloadModel(model.id)}
                     disabled={activeDownloadCount >= MAX_CONCURRENT || !available}
-                    className={`flex items-center gap-1 px-2 h-[24px] rounded text-[10px] font-medium transition-colors ${
-                      activeDownloadCount >= MAX_CONCURRENT || !available
-                        ? 'text-text-dim cursor-not-allowed'
-                        : 'text-accent-light hover:bg-app-hover'
+                    className={`flex items-center gap-1 px-2 h-[24px] text-[10px] ${
+                      activeDownloadCount >= MAX_CONCURRENT || !available ? ROW_BUTTON.disabled : ROW_BUTTON.main
                     }`}
                     title={
                       !available
@@ -321,6 +331,7 @@ export function LlmModelsContent() {
           </div>
         )}
       </div>
+      <LicencePrompt step={gate.step} onAccept={gate.accept} onCancel={gate.cancel} onOpenExternal={gate.openExternal} />
     </>
   );
 }

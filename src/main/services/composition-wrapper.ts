@@ -16,6 +16,8 @@ export type { CompositionConfig };
 
 export interface WrapperResult {
   wrapperPath: string;
+  /** The file the wrapper imports: the user file or its normalized copy. */
+  importedPath: string;
   config: CompositionConfig;
 }
 
@@ -314,6 +316,7 @@ export async function generateWrapper(
 
   return {
     wrapperPath,
+    importedPath: path.join(userDir, `${importedFileName}.tsx`),
     config,
   };
 }

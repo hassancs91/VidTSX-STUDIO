@@ -164,6 +164,182 @@ export interface RenderQueueJob {
   // time and avg FPS can be computed from actual render-start.
   startedAt?: number;
   completedAt?: number;
+  /** Who asked for it (PLAN step 2's source label). */
+  source?: RenderJobSource;
+  /** An outside caller's own name for itself (unverified: 1.6.0 has one token),
+   *  or the name of the flow that asked (T22). */
+  callerName?: string;
+  /** What inside the source the job belongs to, e.g. a flow run's id (T22). */
+  sourceRef?: string;
+  /** Work an in-app feature runs inside a queue slot (a flow's render, the
+   *  builder's stills, T22/T23). It cannot run again once its caller is gone,
+   *  so it has no Retry and fails if the app closed before it finished. */
+  attached?: boolean;
+  /** 0 low, 1 normal, 2 high (PLAN step 2). */
+  priority?: number;
+  /** How many times the app closed while this job was rendering (PLAN step 1). */
+  restarts?: number;
+  /** A waiting job: why it has not started yet (worked out by main, never stored). */
+  waitReason?: RenderWaitReason;
+  /** waitReason 'disk': the nearly full drive the job writes to ('D:'). */
+  waitDrive?: string;
+  /** 'render' (heavy) unless a still or a builder probe (light lane, T15). */
+  kind?: RenderJobKind;
+  /** A still: the frame it shows. */
+  stillFrame?: number;
+  /** A rendering job that is paused (T20; worked out by main, never stored). */
+  runPaused?: boolean;
+  /** kind 'command' (T36): the project's own command and the folder it runs in. */
+  command?: OwnCommandSpec;
+  /** kind 'command': the command's full log, kept beside the queue's data (T36). */
+  logPath?: string;
+  /** kind 'command': set while the job waits for the user's yes to a new
+   *  command (T37, D9); when the app asked. A job with it never starts. */
+  approvalAskedAt?: number;
+}
+
+/** A project's own render command (T36): run with no shell, in its folder. */
+export interface OwnCommandSpec {
+  /** The folder it runs in (an allowed folder or one below it). */
+  folder: string;
+  /** The program as the caller wrote it (`node`, `python`, a path to an .exe). */
+  program: string;
+  /** Every argument after the program, each passed as plain text. */
+  args: string[];
+  /** The file the caller says the command writes (absent: the newest video
+   *  written in the folder while it ran is reported). */
+  output?: string;
+}
+
+/** What a job makes: a video (heavy), or a still / builder probe (light, T15),
+ *  or a project's own render command (heavy, T36). */
+export type RenderJobKind = 'render' | 'still' | 'probe' | 'command';
+
+/** Where a job came from: the screen that submitted it, an agent or an outside caller. */
+export type RenderJobSource = 'tsx-creator' | 'studio' | 'flow' | 'agent' | 'outside';
+
+/** Why a waiting job waits: the limit is full, the queue is paused, the output
+ *  drive is nearly full, or its command needs the user's approval. */
+export type RenderWaitReason = 'limit' | 'paused' | 'disk' | 'approval';
+
+/** Job priority: 0 low, 1 normal, 2 high. */
+export type RenderJobPriority = 0 | 1 | 2;
+
+/** What a window asks the main-process queue to render. Main picks the id
+ *  (unless an agent supplies its artifact's job id) and the default output path. */
+export interface RenderQueueSubmitRequest {
+  id?: string;
+  outputPath?: string;
+  filePath: string;
+  fileName: string;
+  bundleUrl?: string;
+  compositionId: string;
+  codec: RenderCodec;
+  width: number;
+  height: number;
+  fps: number;
+  crf?: number;
+  muted?: boolean;
+  scale?: number;
+  everyNthFrame?: number;
+  numberOfGifLoops?: number | null;
+  inputProps?: Record<string, unknown>;
+  transparent?: boolean;
+  cpuUsage?: string | null;
+  gpuBackend?: RenderGpuBackend;
+  hardwareAcceleration?: RenderHardwareAcceleration;
+  exportEngine?: ExportEngineId;
+  verifyAgainstEngine?: ExportEngineId;
+  exportSource?: import('../../studio/export-source').ExportSource;
+  /** 'app' (older callers) is read as Studio when an export engine is set, else TSX Creator. */
+  source?: RenderJobSource | 'app';
+  /** 'still' renders one frame as a PNG in the light lane (T15). */
+  kind?: 'render' | 'still';
+  /** A still's frame (default 0; past the end means the last frame). */
+  stillFrame?: number;
+}
+
+export interface RenderQueueSubmitResponse {
+  success: boolean;
+  job?: RenderQueueJob;
+  error?: string;
+}
+
+/** One page of the queue in screen order (running, waiting in start order,
+ *  then finished, newest first). */
+export interface RenderQueueListRequest {
+  offset?: number;
+  /** Rows on this page (default 50, at most 100). */
+  limit?: number;
+}
+
+export interface RenderQueueListResponse {
+  jobs: RenderQueueJob[];
+  /** Rows in the whole queue. */
+  total: number;
+  offset: number;
+  /** The whole queue is paused (T18). */
+  paused?: boolean;
+  error?: string;
+}
+
+export interface RenderQueueMoveRequest {
+  id: string;
+  direction: 'up' | 'down';
+}
+
+export interface RenderQueuePriorityRequest {
+  id: string;
+  priority: RenderJobPriority;
+}
+
+/** Pause or resume the whole queue (T18). */
+export interface RenderQueuePausedRequest {
+  paused: boolean;
+}
+
+export interface RenderQueueJobRequest {
+  id: string;
+}
+
+export interface RenderQueueActionResponse {
+  success: boolean;
+  error?: string;
+}
+
+/** Settings › Render queue (T14). */
+export interface RenderQueueLimits {
+  /** Heavy renders running at once. */
+  heavyAtOnce: number;
+  /** Cores no render may use. */
+  coresFree: number;
+  /** Stills and builder probes running at once beside the renders (T15). */
+  lightAtOnce: number;
+  /** Free space (GB) an output drive must keep before a job on it starts (T16). */
+  diskFloorGb: number;
+  /** Cores on this PC (read only). */
+  totalCores: number;
+}
+
+export interface RenderQueueLimitsResponse {
+  success: boolean;
+  limits?: RenderQueueLimits;
+  error?: string;
+}
+
+export interface RenderQueueLimitsSetRequest {
+  heavyAtOnce?: number;
+  coresFree?: number;
+  lightAtOnce?: number;
+  diskFloorGb?: number;
+}
+
+/** Pushed to every window whenever a job is added, starts, ends, moves or is
+ *  cleared. It carries no rows: each window reads the pages it shows. */
+export interface RenderQueueChangedEvent {
+  total: number;
+  /** The whole queue is paused (T18). */
+  paused: boolean;
 }
 
 export interface RenderQueueSaveRequest {

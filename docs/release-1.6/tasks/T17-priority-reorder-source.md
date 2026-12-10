@@ -9,13 +9,13 @@ On the Queue screen the user gives a waiting job a priority (high, normal, low) 
 Transactions, Pagination
 
 ## Done when
-- [ ] A high job starts before a normal one that was added earlier; inside a level the order on screen is the order of starting
-- [ ] Move up and move down change the order, and the order is still there after a restart
-- [ ] (Transactions) When a save with several steps fails partway, none of its steps stay saved. A test forces the failure.
-- [ ] Every row shows its source; a waiting row shows its reason (limit, paused, disk space, needs approval)
-- [ ] Moving the top job up, or a job that has already started, does nothing and shows no error
-- [ ] (Pagination) Long lists load a page at a time. No request returns every row.
-- [ ] With no jobs, the screen shows an empty state
+- [x] A high job starts before a normal one that was added earlier; inside a level the order on screen is the order of starting
+- [x] Move up and move down change the order, and the order is still there after a restart
+- [x] (Transactions) When a save with several steps fails partway, none of its steps stay saved. A test forces the failure.
+- [x] Every row shows its source; a waiting row shows its reason (limit, paused, disk space, needs approval)
+- [x] Moving the top job up, or a job that has already started, does nothing and shows no error
+- [x] (Pagination) Long lists load a page at a time. No request returns every row.
+- [x] With no jobs, the screen shows an empty state
 
 ## How to test
 - Code tests: ordering by priority then position, reorder edges, a forced failure in the reorder save, paging of the job list.

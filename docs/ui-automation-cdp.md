@@ -249,6 +249,12 @@ the request carries no path of its own:
   image and audio fields, among others): it answers with the first path the
   requested filters accept, so one list can serve an image field and an audio
   field in the same run.
+- `VIDTSX_SAVE_PICK=<path>` — Save dialogs opened through `showSaveDialogForSender`
+  (`src/main/utils/save-dialog.ts`; today 3D, Images and Videos › Save As, and the
+  screenshot Save): that path, as if chosen.
+- `VIDTSX_FAKE_HARDWARE=<vramGB>,<ramGB>` — dev (unpackaged) app only: the model
+  fit checks grade a machine of that size (`src/main/services/hardware-test-override.ts`),
+  e.g. `4,8` to open AI Models as a machine under MOSS-Image's floors. `null` for an unknown GPU.
 
 A double-click on a package is driven by a SECOND `electron.exe .` on the same
 `--user-data-dir` with the package path on argv: it hits the single-instance

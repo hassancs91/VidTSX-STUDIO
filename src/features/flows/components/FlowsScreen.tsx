@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Workflow } from 'lucide-react';
+import type { FlowImportPreview } from '@shared/ipc/types';
 import { isFeatureEnabled } from '@shared/feature-flags';
+import { PACKAGE_DROP_OVER_STYLE } from '@shared/hooks/usePackageDropZone';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { useFlowProjects } from '../hooks/useFlowProjects';
+import { useFlowDropImport } from '../hooks/useFlowDropImport';
 import { FREEZE_EVENT, pendingFreezeFromEvent, takePendingFreeze, type PendingFreeze } from '../services/pending-freeze';
 import { FLOWS_OPEN_EVENT, handoffFromEvent, takePendingHandoff, type FlowHandoff } from '../services/pending-handoff';
 import { FlowProjectList } from './FlowProjectList';
 import { NewFlowDialog } from './NewFlowDialog';
 import { FlowDetailsDialog } from './FlowDetailsDialog';
+import { ImportFlowDialog } from './ImportFlowDialog';
 import { FlowWorkspace, type FlowView } from './FlowWorkspace';
 import type { FlowCardAction } from './FlowCardMenu';
 
@@ -15,13 +19,13 @@ function FlowsComingSoon() {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center h-[40px] px-3 bg-app-surface shrink-0" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
-        <span className="text-[13px] font-medium text-text-secondary">Flows</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">Flows</span>
       </div>
       <div className="flex-1 flex flex-col items-center justify-center gap-3 text-center px-8">
         <span className="text-text-dim">
           <Workflow size={40} strokeWidth={1.25} />
         </span>
-        <div className="text-[15px] font-medium text-text-secondary">Flows — Coming soon</div>
+        <div className="font-display text-[15px] font-medium text-text-secondary">Flows — Coming soon</div>
         <div className="text-[12px] text-text-dim max-w-[380px]">
           Chain prompts, image generation, and video steps into automated node-based workflows. This feature is under active
           development and will arrive in an upcoming release.
@@ -51,6 +55,9 @@ function FlowsScreenInner() {
   const [showNew, setShowNew] = useState(false);
   const [details, setDetails] = useState<string | null>(null);
   const [active, setActive] = useState<OpenFlow | null>(null);
+  // F2: a package main has read but not installed — the Install / Cancel step.
+  const [consent, setConsent] = useState<{ filePath: string; preview: FlowImportPreview } | null>(null);
+  const [installing, setInstalling] = useState(false);
 
   // W8 Stage 5: a session frozen from the agent stage. Main holds the
   // proposal; an EMPTY row is created for it (source `frozen`, the session
@@ -128,12 +135,21 @@ function FlowsScreenInner() {
     [create, showToast],
   );
 
-  // W8 Stage 6: a `.vidtsxflow` installs under Installed (the unsigned /
-  // unverified notice is the toast); a bare flow.json becomes one of My flows;
-  // an older version than the installed one asks first.
+  // W8 Stage 6: a `.vidtsxflow` installs under Installed; a bare flow.json
+  // becomes one of My flows; an older version than the installed one asks
+  // first. F2: a package is only READ by the first call — main answers
+  // `needsConfirm: 'install'` and the dialog's Install sends `confirmInstall`.
   const importFlow = useCallback(
-    async (path?: string, confirmDowngrade?: boolean) => {
-      const res = await window.api.flowsImport({ ...(path ? { path } : {}), ...(confirmDowngrade ? { confirmDowngrade: true } : {}) });
+    async (path?: string, confirmDowngrade?: boolean, confirmInstall?: boolean): Promise<void> => {
+      const res = await window.api.flowsImport({
+        ...(path ? { path } : {}),
+        ...(confirmDowngrade ? { confirmDowngrade: true } : {}),
+        ...(confirmInstall ? { confirmInstall: true } : {}),
+      });
+      if (res.needsConfirm === 'install' && res.preview) {
+        setConsent({ filePath: res.filePath ?? path ?? '', preview: res.preview });
+        return;
+      }
       if (res.success) {
         for (const warning of res.warnings ?? []) showToast(warning, 'info');
         showToast(`Imported "${res.project?.name ?? 'flow'}"`, 'success');
@@ -142,7 +158,7 @@ function FlowsScreenInner() {
       }
       if (res.needsConfirm === 'downgrade') {
         if (window.confirm(`Version ${res.installedVersion ?? '?'} of this flow is installed. Replace it with the older one in this file?`)) {
-          await importFlow(path, true);
+          await importFlow(path, true, confirmInstall);
         }
         return;
       }
@@ -150,6 +166,11 @@ function FlowsScreenInner() {
     },
     [refresh, showToast],
   );
+
+  // B-inv-8 / X-F2a: a .vidtsxflow dropped on the gallery takes the same route
+  // as Import: the path alone, so main asks and only the dialog's Install confirms.
+  const onDropMessage = useCallback((message: string) => showToast(message, 'error'), [showToast]);
+  const drop = useFlowDropImport(importFlow, consent !== null, onDropMessage);
 
   // A double-clicked `.vidtsxflow` parks in main until this screen claims it
   // — on mount, and again whenever the screen becomes active.
@@ -229,10 +250,10 @@ function FlowsScreenInner() {
   return (
     <div className="flex flex-col h-full">
       <div className="flex items-center justify-between h-[40px] px-3 bg-app-surface shrink-0" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
-        <span className="text-[13px] font-medium text-text-secondary">Flows</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">Flows</span>
         {error && <span className="text-[11px] text-accent-red">{error}</span>}
       </div>
-      <div className="flex-1 min-h-0">
+      <div className="flex-1 min-h-0" style={drop.over ? PACKAGE_DROP_OVER_STYLE : undefined} {...drop.zoneProps}>
         {status === 'loading' ? (
           <div className="flex items-center justify-center h-full text-text-muted text-sm">Loading…</div>
         ) : (
@@ -255,6 +276,22 @@ function FlowsScreenInner() {
         }}
       />
       <FlowDetailsDialog flowId={details} onClose={() => setDetails(null)} />
+      {consent ? (
+        <ImportFlowDialog
+          preview={consent.preview}
+          installing={installing}
+          onCancel={() => setConsent(null)}
+          onInstall={() => {
+            const { filePath } = consent;
+            setInstalling(true);
+            void (async () => {
+              await importFlow(filePath, false, true);
+              setInstalling(false);
+              setConsent(null);
+            })();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

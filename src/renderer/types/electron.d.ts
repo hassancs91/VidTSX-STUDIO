@@ -29,25 +29,15 @@ import type {
   ScreenshotSaveResponse,
   ScreenshotSaveToPathRequest,
   ScreenshotSaveToPathResponse,
-  RenderStartRequest,
-  RenderStartResponse,
-  RenderCancelRequest,
-  RenderCancelResponse,
   RenderQueueGetResponse,
   RenderProgressEvent,
   RenderCompleteEvent,
-  RenderEncoderResolvedEvent,
-  RenderQueueSaveRequest,
-  RenderQueueSaveResponse,
-  RenderQueueLoadResponse,
   RenderOpenFileRequest,
   RenderOpenFileResponse,
   RenderOpenFolderRequest,
   RenderOpenFolderResponse,
   RenderGetVideosDirResponse,
   RenderHistoryLoadResponse,
-  RenderHistoryAppendRequest,
-  RenderHistoryAppendResponse,
   SettingsGetResponse,
   SettingsSetOutputFolderRequest,
   SettingsSetOutputFolderResponse,
@@ -65,6 +55,7 @@ import type {
   LlmChatGenerateResponse,
   LlmCancelRequest,
   LlmCancelResponse,
+  LlmClaudeSignInResponse,
   SkillsListResponse,
   ImageStudioFolderCreateRequest,
   ImageStudioFolderCreateResponse,
@@ -146,22 +137,48 @@ export interface ElectronAPI {
   screenshotSaveToPath: (data: ScreenshotSaveToPathRequest) => Promise<ScreenshotSaveToPathResponse>;
 
   // Render operations
-  renderStart: (data: RenderStartRequest) => Promise<RenderStartResponse>;
-  renderCancel: (data: RenderCancelRequest) => Promise<RenderCancelResponse>;
   renderQueueGet: () => Promise<RenderQueueGetResponse>;
-  renderQueueSave: (data: RenderQueueSaveRequest) => Promise<RenderQueueSaveResponse>;
-  renderQueueLoad: () => Promise<RenderQueueLoadResponse>;
   renderOpenFile: (data: RenderOpenFileRequest) => Promise<RenderOpenFileResponse>;
   renderOpenFolder: (data: RenderOpenFolderRequest) => Promise<RenderOpenFolderResponse>;
   renderGetVideosDir: () => Promise<RenderGetVideosDirResponse>;
   renderHistoryLoad: () => Promise<RenderHistoryLoadResponse>;
-  renderHistoryAppend: (data: RenderHistoryAppendRequest) => Promise<RenderHistoryAppendResponse>;
   onRenderProgress: (callback: (data: RenderProgressEvent) => void) => () => void;
   onRenderComplete: (callback: (data: RenderCompleteEvent) => void) => () => void;
-  onRenderEncoderResolved: (callback: (data: RenderEncoderResolvedEvent) => void) => () => void;
+  renderQueueSubmit: (data: import('../../shared/ipc/types').RenderQueueSubmitRequest) => Promise<import('../../shared/ipc/types').RenderQueueSubmitResponse>;
+  renderQueueList: (data?: import('../../shared/ipc/types').RenderQueueListRequest) => Promise<import('../../shared/ipc/types').RenderQueueListResponse>;
+  renderQueueStartNow: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueuePauseJob: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueResumeJob: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueSetPaused: (data: import('../../shared/ipc/types').RenderQueuePausedRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueMove: (data: import('../../shared/ipc/types').RenderQueueMoveRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueSetPriority: (data: import('../../shared/ipc/types').RenderQueuePriorityRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueCancel: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueRetry: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueClearFinished: () => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  renderQueueLimitsGet: () => Promise<import('../../shared/ipc/types').RenderQueueLimitsResponse>;
+  renderQueueLimitsSet: (data: import('../../shared/ipc/types').RenderQueueLimitsSetRequest) => Promise<import('../../shared/ipc/types').RenderQueueLimitsResponse>;
+  onRenderQueueChanged: (callback: (data: import('../../shared/ipc/types').RenderQueueChangedEvent) => void) => () => void;
+  backgroundSettingsGet: () => Promise<import('../../shared/ipc/types').BackgroundSettingsResponse>;
+  backgroundSettingsSet: (data: import('../../shared/ipc/types').BackgroundSettingsSetRequest) => Promise<import('../../shared/ipc/types').BackgroundSettingsResponse>;
+  backgroundWindowClose: () => Promise<import('../../shared/ipc/types').BackgroundWindowCloseResponse>;
+  doorStateGet: () => Promise<import('../../shared/ipc/types').DoorStateResponse>;
+  doorSet: (data: import('../../shared/ipc/types').DoorSetRequest) => Promise<import('../../shared/ipc/types').DoorStateResponse>;
+  doorTokenShow: () => Promise<import('../../shared/ipc/types').DoorTokenResponse>;
+  doorTokenRegenerate: () => Promise<import('../../shared/ipc/types').DoorTokenResponse>;
+  doorSetupCopy: () => Promise<import('../../shared/ipc/types').DoorSetupCopyResponse>;
+  ownCommandsGet: () => Promise<import('../../shared/ipc/types').OwnCommandsResponse>;
+  ownCommandsSet: (data: import('../../shared/ipc/types').OwnCommandsSetRequest) => Promise<import('../../shared/ipc/types').OwnCommandsResponse>;
+  ownCommandsPickFolder: () => Promise<import('../../shared/ipc/types').OwnCommandsPickResponse>;
+  ownCommandsAsks: () => Promise<import('../../shared/ipc/types').OwnCommandAsksResponse>;
+  ownCommandsApprove: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  ownCommandsDeny: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
+  ownCommandsRemoveApproval: (data: import('../../shared/ipc/types').OwnCommandApprovalRemoveRequest) => Promise<import('../../shared/ipc/types').OwnCommandsResponse>;
+  onOwnCommandsOpenAsk: (callback: (event: import('../../shared/ipc/types').OwnCommandOpenAskEvent) => void) => () => void;
+  renderQueueOpenLog: (data: import('../../shared/ipc/types').RenderQueueJobRequest) => Promise<import('../../shared/ipc/types').RenderQueueActionResponse>;
 
   // App shell
   appGetInfo: () => Promise<import('../../shared/ipc/types').AppGetInfoResponse>;
+  appPendingPackageKind: () => Promise<import('../../shared/ipc/types').AppPendingPackageKindResponse>;
   appOpenExternal: (data: import('../../shared/ipc/types').AppOpenExternalRequest) => Promise<import('../../shared/ipc/types').AppOpenExternalResponse>;
 
   // Shared provider API keys (BYOK)
@@ -203,6 +220,13 @@ export interface ElectronAPI {
   videoStudioFolderRename: (data: import('../../shared/ipc/types').VideoStudioFolderRenameRequest) => Promise<import('../../shared/ipc/types').VideoStudioFolderRenameResponse>;
   videoStudioFolderDelete: (data: import('../../shared/ipc/types').VideoStudioFolderDeleteRequest) => Promise<import('../../shared/ipc/types').VideoStudioFolderDeleteResponse>;
   videoStudioMoveToFolder: (data: import('../../shared/ipc/types').VideoStudioMoveToFolderRequest) => Promise<import('../../shared/ipc/types').VideoStudioMoveToFolderResponse>;
+
+  // Model licence acknowledgements (L2)
+  licenceAcksGet: () => Promise<import('../../shared/ipc/types').LicenceAcksGetResponse>;
+  licenceAcksAdd: (data: import('../../shared/ipc/types').LicenceAcksAddRequest) => Promise<import('../../shared/ipc/types').LicenceAcksAddResponse>;
+
+  // A dropped file's absolute path (webUtils.getPathForFile, called in the preload; '' when it has none)
+  pathForDroppedFile: (file: File) => string;
 
   // Settings operations
   settingsGet: () => Promise<SettingsGetResponse>;
@@ -280,6 +304,7 @@ export interface ElectronAPI {
   llmGenerate: (data: LlmGenerateRequest) => Promise<LlmGenerateResponse>;
   llmChatGenerate: (data: LlmChatGenerateRequest) => Promise<LlmChatGenerateResponse>;
   llmCancel: (data?: LlmCancelRequest) => Promise<LlmCancelResponse>;
+  llmClaudeSignIn: () => Promise<LlmClaudeSignInResponse>;
 
   skillsList: () => Promise<SkillsListResponse>;
 
@@ -443,8 +468,10 @@ export interface ElectronAPI {
   sdImageSetActiveModel: (data: import('../../shared/ipc/types').SdImageSetActiveModelRequest) => Promise<import('../../shared/ipc/types').SdImageSetActiveModelResponse>;
   sdImageModelDownload: (data: import('../../shared/ipc/types').SdImageModelDownloadRequest) => Promise<import('../../shared/ipc/types').SdImageModelDownloadResponse>;
   sdImageDownloadCompanions: (data: import('../../shared/ipc/types').SdImageDownloadCompanionsRequest) => Promise<import('../../shared/ipc/types').SdImageDownloadCompanionsResponse>;
-  sdImageCliInstall: () => Promise<import('../../shared/ipc/types').SdImageCliInstallResponse>;
+  sdImageCliStatus: () => Promise<import('../../shared/ipc/types').SdImageCliStatusResponse>;
+  sdImageCliInstall: (req?: import('../../shared/ipc/types').SdImageCliInstallRequest) => Promise<import('../../shared/ipc/types').SdImageCliInstallResponse>;
   sdVideoModelDownload: (data: import('../../shared/ipc/types').SdVideoModelDownloadRequest) => Promise<import('../../shared/ipc/types').SdVideoModelDownloadResponse>;
+  sdVideoDownloadCompanions: (data: import('../../shared/ipc/types').SdVideoDownloadCompanionsRequest) => Promise<import('../../shared/ipc/types').SdVideoDownloadCompanionsResponse>;
   appOpenExternal: (data: import('../../shared/ipc/types').AppOpenExternalRequest) => Promise<import('../../shared/ipc/types').AppOpenExternalResponse>;
   tsxJobStart: (data: import('../../shared/ipc/types').TsxJobStartRequest) => Promise<import('../../shared/ipc/types').TsxJobStartResponse>;
   tsxJobCancel: (data: import('../../shared/ipc/types').TsxJobCancelRequest) => Promise<import('../../shared/ipc/types').TsxJobCancelResponse>;
@@ -529,6 +556,7 @@ export interface ElectronAPI {
   studioFilterModule: (data: import('../../shared/ipc/types').StudioFilterModuleRequest) => Promise<import('../../shared/ipc/types').StudioFilterModuleResponse>;
   studioPackPackageInspect: (data: import('../../shared/ipc/types').StudioPackPackageInspectRequest) => Promise<import('../../shared/ipc/types').StudioPackPackageInspectResponse>;
   studioPackPackageInstall: (data: import('../../shared/ipc/types').StudioPackPackageInstallRequest) => Promise<import('../../shared/ipc/types').StudioPackPackageInstallResponse>;
+  studioPackItemRemove: (data: import('../../shared/ipc/types').StudioPackItemRemoveRequest) => Promise<import('../../shared/ipc/types').StudioPackItemRemoveResponse>;
   studioPackPackagePending: () => Promise<import('../../shared/ipc/types').StudioPackPackagePendingResponse>;
   onStudioPackPackageOpenFile: (callback: () => void) => () => void;
   studioPackagePlan: (data: import('../../shared/ipc/types').StudioPackagePlanRequest) => Promise<import('../../shared/ipc/types').StudioPackagePlanResponse>;
@@ -579,9 +607,10 @@ export interface ElectronAPI {
   updaterCheck: (data?: import('../../shared/ipc/types').UpdaterCheckRequest) => Promise<import('../../shared/ipc/types').UpdaterCheckResponse>;
   updaterDownload: () => Promise<import('../../shared/ipc/types').UpdaterDownloadResponse>;
   updaterCancel: () => Promise<import('../../shared/ipc/types').UpdaterCancelResponse>;
-  updaterInstall: () => Promise<import('../../shared/ipc/types').UpdaterInstallResponse>;
+  updaterInstall: (data?: import('../../shared/ipc/types').UpdaterInstallRequest) => Promise<import('../../shared/ipc/types').UpdaterInstallResponse>;
   updaterSetPrefs: (data: import('../../shared/ipc/types').UpdaterSetPrefsRequest) => Promise<import('../../shared/ipc/types').UpdaterSetPrefsResponse>;
   onUpdaterState: (callback: (data: import('../../shared/ipc/types').UpdaterStateEvent) => void) => () => void;
+  onUpdaterOpenConfirm: (callback: (data: import('../../shared/ipc/types').UpdaterOpenConfirmEvent) => void) => () => void;
 
   // Asset library — index overlay, sizes, root override
   libraryIndexGet: () => Promise<import('../../shared/ipc/types').LibraryIndexGetResponse>;
@@ -636,9 +665,21 @@ export interface ElectronAPI {
   onAgentRunEvent: (callback: (event: import('../../shared/types/agents').AgentRunEvent) => void) => () => void;
   agentArtifactResolve: (data: import('../../shared/ipc/types').AgentArtifactResolveRequest) => Promise<import('../../shared/ipc/types').AgentArtifactResolveResponse>;
   agentArtifactAction: (data: import('../../shared/ipc/types').AgentArtifactActionRequest) => Promise<import('../../shared/ipc/types').AgentArtifactActionResponse>;
-  agentJobUpdate: (data: import('../../shared/ipc/types').AgentJobUpdateRequest) => Promise<import('../../shared/ipc/types').AgentJobUpdateResponse>;
   agentMemoryProposalsGet: (data: import('../../shared/ipc/types').AgentMemoryProposalsGetRequest) => Promise<import('../../shared/ipc/types').AgentMemoryProposalsGetResponse>;
   agentMemoryProposalResolve: (data: import('../../shared/ipc/types').AgentMemoryProposalResolveRequest) => Promise<import('../../shared/ipc/types').AgentMemoryProposalResolveResponse>;
+  // Library search (LIBRARY_SEARCH_DESIGN.md §10) — preload `api/library-search.ts`
+  librarySearch: (data: import('../../shared/ipc/types').LibrarySearchQueryRequest) => Promise<import('../../shared/ipc/types').LibrarySearchResponse>;
+  librarySearchStatus: () => Promise<import('../../shared/ipc/types').LibrarySearchStatusResponse>;
+  librarySearchSettingsSet: (data: import('../../shared/ipc/types').LibrarySearchSettingsSetRequest) => Promise<import('../../shared/ipc/types').LibrarySearchSettingsSetResponse>;
+  onLibrarySearchEvent: (callback: (event: import('../../shared/ipc/types').LibrarySearchEvent) => void) => () => void;
+  // Decisions (DECISION_MODELS_DESIGN.md §12) — preload `api/decisions.ts`; exactly these four, has-key booleans only (no key crosses)
+  decisionsDecide: (data: import('../../shared/ipc/types').DecisionsDecideRequest) => Promise<import('../../shared/ipc/types').DecisionsDecideResponse>;
+  decisionsStatus: () => Promise<import('../../shared/ipc/types').DecisionsStatusResponse>;
+  decisionsSettingsSet: (data: import('../../shared/ipc/types').DecisionsSettingsSetRequest) => Promise<import('../../shared/ipc/types').DecisionsSettingsSetResponse>;
+  onDecisionsEvent: (callback: (event: import('../../shared/ipc/types').DecisionsEvent) => void) => () => void;
+  // The embedding model download the Library search row reuses — preload `api/embedding.ts`
+  embeddingModelDownload: (data: import('../../shared/ipc/types').EmbeddingModelDownloadRequest) => Promise<import('../../shared/ipc/types').EmbeddingModelDownloadResponse>;
+  onEmbeddingDownloadProgress: (callback: (data: import('../../shared/ipc/types').EmbeddingDownloadProgressEvent) => void) => () => void;
 }
 
 declare global {

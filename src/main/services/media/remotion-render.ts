@@ -8,13 +8,21 @@
 // backend and hardware-acceleration defaults exactly as the handler does.
 // The active render is registered in `getActiveJobs()` under its job id, so
 // a cancel goes through `cancelRender` like every other render in the app.
+//
+// Since release 1.6 (T22/T23) every such render is a heavy job in the app's
+// one render queue: it waits for the limit, shows on the Queue screen under
+// the source it was started from (a flow, else the agent) and can be
+// cancelled there.
 
 import fs from 'fs/promises';
+import path from 'path';
 import { randomUUID } from 'crypto';
 import { bundleComposition } from '../remotion-bundler';
 import { cancelRender, renderComposition } from '../remotion-renderer';
 import { getRenderDefaultGpuBackend, getRenderDefaultHardwareAcceleration, getRenderTimeoutSeconds } from '../settings';
 import { withVersionAssets } from '../tsx-builder/version-assets';
+import { renderSourceOr, type RenderSource } from '../render-queue/render-source';
+import { eitherSignal, runQueued } from '../render-queue/queue-door';
 
 export type RenderPhase = 'bundling' | 'rendering';
 
@@ -34,6 +42,8 @@ export interface RenderTsxOptions {
   onProgress?: (phase: RenderPhase, percent: number) => void;
   /** Fixed job id, so a caller can name the render before it starts. */
   jobId?: string;
+  /** Who the Queue screen names when no flow wrapped the call (default: agent). */
+  queueSource?: RenderSource;
 }
 
 export interface RenderTsxResult {
@@ -49,7 +59,7 @@ export interface RemotionRenderDeps {
   render(opts: RenderTsxOptions): Promise<RenderTsxResult>;
 }
 
-async function renderReal(opts: RenderTsxOptions): Promise<RenderTsxResult> {
+async function renderReal(opts: RenderTsxOptions, concurrency?: number): Promise<RenderTsxResult> {
   if (opts.signal?.aborted) throw new Error('Cancelled.');
   const bundle = await bundleComposition(opts.entryPath, {
     ...(opts.skipWrapper ? { skipWrapper: true } : {}),
@@ -97,6 +107,7 @@ async function renderReal(opts: RenderTsxOptions): Promise<RenderTsxResult> {
         gpuBackend,
         hardwareAcceleration,
         timeoutInMilliseconds: timeoutSeconds * 1000,
+        ...(concurrency !== undefined ? { cpuUsage: concurrency } : {}),
       },
       (progress) => opts.onProgress?.('rendering', progress.percent),
       (complete) => {
@@ -115,11 +126,41 @@ async function renderReal(opts: RenderTsxOptions): Promise<RenderTsxResult> {
   return { outputPath: opts.outputPath, fileSize: stat.size, width, height, fps, durationInFrames: durationInFrames ?? 0 };
 }
 
-let deps: RemotionRenderDeps = { render: renderReal };
+/** The render as a heavy job in the queue; the queue's cancel aborts it. */
+async function renderQueued(opts: RenderTsxOptions): Promise<RenderTsxResult> {
+  return runQueued(
+    {
+      kind: 'render',
+      label: path.basename(opts.outputPath),
+      filePath: opts.entryPath,
+      ...(opts.compositionId ? { compositionId: opts.compositionId } : {}),
+      outputPath: opts.outputPath,
+      ...(opts.width ? { width: opts.width } : {}),
+      ...(opts.height ? { height: opts.height } : {}),
+      ...(opts.fps ? { fps: opts.fps } : {}),
+      ...(opts.jobId ? { id: opts.jobId } : {}),
+    },
+    (slot) =>
+      renderReal(
+        {
+          ...opts,
+          signal: eitherSignal(opts.signal, slot.signal),
+          onProgress: (phase, percent) => {
+            if (phase === 'rendering') slot.progress(percent);
+            opts.onProgress?.(phase, percent);
+          },
+        },
+        slot.concurrency,
+      ),
+    { source: renderSourceOr(opts.queueSource ?? { source: 'agent' }), ...(opts.signal ? { signal: opts.signal } : {}) },
+  );
+}
+
+let deps: RemotionRenderDeps = { render: renderQueued };
 
 /** Test seam: replace the bundle + render pair with a fake that writes the file. */
 export function setRemotionRenderDepsForTests(next: RemotionRenderDeps | null): void {
-  deps = next ?? { render: renderReal };
+  deps = next ?? { render: renderQueued };
 }
 
 /** Bundle and render one TSX entry to an MP4 at `outputPath`. */

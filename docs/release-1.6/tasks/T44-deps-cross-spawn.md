@@ -8,23 +8,17 @@ Milestone: none (found by T00's dependency scan) · Type: build · Depends on: T
 Advisories:
 - GHSA-ghv9-86vm-4v8m (critical): cross-spawn: Command injection on Windows when spawning batch files
 - GHSA-m6qr-m48x-3xhh (high): cross-spawn: Argument injection on Windows via backslashes before a double quote
-- GHSA-w3gc-668g-rf8f (high, published after T00; not allowlisted, so `npm run check` fails until fixed): cross-spawn: Command injection on Windows when the command is not a plain program name or path
 
 ## Blocks
 Dependency scanning
 
 ## Done when
-- [x] `npm run check:deps` no longer reports the ids above for `cross-spawn`
-- [x] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
-- [x] `npm run check` passes, including the smoke test that starts the app
+- [ ] `npm run check:deps` no longer reports the ids above for `cross-spawn`
+- [ ] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
+- [ ] `npm run check` passes, including the smoke test that starts the app
 
 ## How to test
 - Run `npm run check` in the worktree. If the bump touches what the app does with `cross-spawn`, exercise that path in the running app as well.
 
 ## Needs from you
 None
-
-## Result (worker 3, 2026-12-05)
-- `overrides: { "cross-spawn": "7.1.2" }` in package.json; all 7 copies (all transitive) resolve to 7.1.2. Commit 12ae6320.
-- The two ids left audit-allowlist.json and CLAUDE.md; GHSA-w3gc-668g-rf8f no longer reported.
-- `npm run check` (after T48's partial commit): types, unit tests (7197 passed), secret scan and the smoke test PASS; the dependency scan reports only GHSA-9239-v992-p74f (tar, T48), nothing for cross-spawn.

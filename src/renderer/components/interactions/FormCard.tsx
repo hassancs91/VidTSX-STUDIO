@@ -7,6 +7,7 @@
 import { useMemo, useState } from 'react';
 import type { InteractionFormField } from '../../../shared/types/agents';
 import { InteractionShell } from './InteractionShell';
+import { NativeSelect } from '../NativeSelect';
 import { formValues, missingRequiredFields } from './values';
 import type { InteractionCardProps, InteractionValues } from './types';
 
@@ -62,12 +63,12 @@ export function FormCard({
               {field.required ? <span className="text-accent-red"> *</span> : null}
             </span>
             {field.kind === 'select' ? (
-              <select
+              <NativeSelect
                 value={draft[field.id] ?? ''}
                 disabled={busy}
                 onChange={(e) => setDraft((d) => ({ ...d, [field.id]: e.target.value }))}
-                className="w-full h-[26px] rounded-[6px] bg-app-base px-2 text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
-                style={{ border: '0.5px solid var(--color-border-input)' }}
+                className="text-[11px]"
+                wrapperClassName="w-full"
               >
                 <option value="">Choose…</option>
                 {(field.options ?? []).map((option) => (
@@ -75,7 +76,7 @@ export function FormCard({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             ) : field.kind === 'multiline' ? (
               <textarea
                 value={draft[field.id] ?? ''}
@@ -83,8 +84,7 @@ export function FormCard({
                 rows={3}
                 placeholder={field.placeholder ?? ''}
                 onChange={(e) => setDraft((d) => ({ ...d, [field.id]: e.target.value }))}
-                className="w-full resize-none rounded-[6px] bg-app-base px-2 py-1.5 text-[11px] text-text-secondary placeholder:text-text-ghost outline-none focus:border-accent leading-snug"
-                style={{ border: '0.5px solid var(--color-border-input)' }}
+                className="w-full resize-none rounded-[8px] bg-app-deep px-2 py-1.5 text-[11px] text-text-primary placeholder:text-text-dim outline-none border-[0.5px] border-border-input focus:border-accent leading-snug"
               />
             ) : (
               <input
@@ -93,8 +93,7 @@ export function FormCard({
                 disabled={busy}
                 placeholder={field.placeholder ?? ''}
                 onChange={(e) => setDraft((d) => ({ ...d, [field.id]: e.target.value }))}
-                className="w-full h-[26px] rounded-[6px] bg-app-base px-2 text-[11px] text-text-secondary placeholder:text-text-ghost outline-none focus:border-accent"
-                style={{ border: '0.5px solid var(--color-border-input)' }}
+                className="w-full h-[26px] rounded-[8px] bg-app-deep px-2 text-[11px] text-text-primary placeholder:text-text-dim outline-none border-[0.5px] border-border-input focus:border-accent"
               />
             )}
           </label>

@@ -38,6 +38,22 @@ export function useInstalledAgents() {
     void refresh();
   }, [refresh]);
 
+  // RFA-2: each card says whether its providers are set up. Screens stay
+  // mounted, so a provider added in AI → Providers would not show until a
+  // re-list: read the list again, quietly, whenever Agents becomes active.
+  useEffect(() => {
+    const onActive = (event: Event) => {
+      if ((event as CustomEvent<{ screen?: string }>).detail?.screen !== 'agents') return;
+      const relist = async () => {
+        const result = await window.api.agentsList();
+        if (result.success && result.agents) setAgents(result.agents);
+      };
+      void relist();
+    };
+    window.addEventListener('vidtsx:screen-active', onActive);
+    return () => window.removeEventListener('vidtsx:screen-active', onActive);
+  }, []);
+
   const install = useCallback(
     async (filePath: string, confirmed: InstallConfirmations = {}): Promise<InstallOutcome> => {
       const result = await window.api.agentsInstall({

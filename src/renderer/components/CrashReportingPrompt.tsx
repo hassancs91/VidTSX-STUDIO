@@ -49,8 +49,8 @@ export function CrashReportingPrompt() {
 
   return (
     <div
-      className="fixed bottom-10 right-4 z-50 w-[360px] rounded-[8px] bg-app-active p-3 shadow-lg"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="fixed bottom-10 right-4 z-50 w-[360px] rounded-[10px] bg-app-surface p-3 shadow-float"
+      style={{ border: '0.5px solid var(--color-border-hover)' }}
       role="dialog"
       aria-label="Crash reports"
       data-testid="crash-reporting-prompt"
@@ -69,7 +69,7 @@ export function CrashReportingPrompt() {
               type="button"
               disabled={busy}
               onClick={() => void answer(true)}
-              className="rounded-[6px] bg-accent px-2.5 py-1 text-[11px] font-medium text-white hover:opacity-90 disabled:opacity-60"
+              className="rounded-[8px] bg-app-hover px-2.5 py-1 text-[11px] font-medium text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active disabled:opacity-60"
             >
               Enable
             </button>
@@ -77,7 +77,7 @@ export function CrashReportingPrompt() {
               type="button"
               disabled={busy}
               onClick={() => void answer(false)}
-              className="rounded-[6px] px-2.5 py-1 text-[11px] text-text-muted hover:text-text-primary disabled:opacity-60"
+              className="rounded-[8px] px-2.5 py-1 text-[11px] text-text-muted hover:text-text-primary disabled:opacity-60"
             >
               Not now
             </button>

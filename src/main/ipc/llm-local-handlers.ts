@@ -33,6 +33,17 @@ import {
 } from '../services/llm-local-models';
 import { getLocalLlmSettings, saveLocalLlmSettings } from '../services/settings';
 import { aiUsageService } from '../services/ai-usage';
+import { LOCAL_MODEL_MESSAGES, engineDetail, isEngineMissing, validModelId } from '../services/local-model-messages';
+import { logEngine } from '../../logging/log-engine';
+
+const log = logEngine.createLogger('LocalLlmHandlers');
+
+/** A generate/chat failure: logged with the engine's text; "No model loaded" stays as it is plain. */
+function generationFailure(what: string, err: unknown): { success: false; error: string } {
+  const detail = engineDetail(err);
+  log.warn(`Local LLM ${what} failed`, { modelId: llmLocalEngine.getActiveModelId?.() ?? null, error: detail });
+  return { success: false, error: detail === 'No model loaded' ? 'No model is loaded. Load a model first.' : LOCAL_MODEL_MESSAGES.generateFailed };
+}
 
 export async function handleLocalLlmStatus(
   _event: IpcMainInvokeEvent,
@@ -61,6 +72,7 @@ export async function handleLocalLlmModelsList(
     capabilities: m.capabilities,
     releaseDate: m.releaseDate,
     downloaded: isModelDownloaded(m.id),
+    licence: m.licence,
   }));
   return { models: result };
 }
@@ -104,16 +116,24 @@ export async function handleLocalLlmLoadModel(
   _event: IpcMainInvokeEvent,
   data: LocalLlmLoadModelRequest,
 ): Promise<LocalLlmLoadModelResponse> {
+  // T88: checked before the engine unloads anything, so a refused load keeps the current model.
+  if (!validModelId(data?.modelId)) {
+    log.warn('Local LLM load refused: bad model id');
+    return { success: false, error: LOCAL_MODEL_MESSAGES.unknownModel };
+  }
+  if (!isModelDownloaded(data.modelId)) {
+    log.warn('Local LLM load refused: model not downloaded', { modelId: data.modelId });
+    return { success: false, error: LOCAL_MODEL_MESSAGES.notDownloaded };
+  }
   try {
     const modelFilePath = getModelFilePath(data.modelId);
     await llmLocalEngine.loadModel(data.modelId, modelFilePath);
     await saveLocalLlmSettings(data.modelId);
+    log.info('Local LLM model loaded', { modelId: data.modelId });
     return { success: true };
   } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Failed to load model',
-    };
+    log.warn('Local LLM load failed', { modelId: data.modelId, error: engineDetail(err) });
+    return { success: false, error: isEngineMissing(err) ? LOCAL_MODEL_MESSAGES.llmEngineMissing : LOCAL_MODEL_MESSAGES.loadFailed };
   }
 }
 
@@ -211,10 +231,7 @@ export async function handleLocalLlmGenerate(
 
     return { success: true, result };
   } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Generation failed',
-    };
+    return generationFailure('generation', err);
   }
 }
 
@@ -297,10 +314,7 @@ export async function handleLocalLlmChat(
 
     return { success: true, result, sessionId: result.sessionId };
   } catch (err) {
-    return {
-      success: false,
-      error: err instanceof Error ? err.message : 'Chat failed',
-    };
+    return generationFailure('chat', err);
   }
 }
 

@@ -7,12 +7,10 @@ import type { TranscriptResult } from '../../shared/ipc/types';
 import { getRemotionBinariesDir } from '../utils/paths';
 import { enqueueDownload } from './download-manager';
 import { parseWhisperJson } from './whisper-output';
+import { WHISPER_MODEL_DEFINITIONS } from './whisper-models';
+import type { WhisperModelDefinition } from './whisper-models';
 
-export interface WhisperModel {
-  id: string;
-  name: string;
-  size: string;
-  sizeBytes: number;
+export interface WhisperModel extends WhisperModelDefinition {
   downloaded: boolean;
 }
 
@@ -24,14 +22,7 @@ export interface DownloadProgress {
 
 type ProgressCallback = (progress: DownloadProgress) => void;
 
-// Model definitions — exact byte counts from the ggerganov/whisper.cpp LFS pointers (2026-09-05).
-const MODEL_DEFINITIONS: Omit<WhisperModel, 'downloaded'>[] = [
-  { id: 'tiny', name: 'Tiny', size: '75 MB', sizeBytes: 77_691_713 },
-  { id: 'base', name: 'Base', size: '142 MB', sizeBytes: 147_951_465 },
-  { id: 'small', name: 'Small', size: '466 MB', sizeBytes: 487_601_967 },
-  { id: 'medium', name: 'Medium', size: '1.5 GB', sizeBytes: 1_533_763_059 },
-  { id: 'large-v3', name: 'Large-v3', size: '3.1 GB', sizeBytes: 3_095_033_483 },
-];
+// The model list (ids, sizes, licence) is plain data in ./whisper-models.ts.
 
 /**
  * sha256 of each ggml model file (from the Hugging Face LFS pointers of
@@ -86,7 +77,7 @@ export async function getAvailableModels(): Promise<WhisperModel[]> {
   // Ensure models directory exists
   await fs.mkdir(getModelsDir(), { recursive: true });
 
-  return MODEL_DEFINITIONS.map((model) => ({
+  return WHISPER_MODEL_DEFINITIONS.map((model) => ({
     ...model,
     downloaded: isModelDownloaded(model.id),
   }));

@@ -39,7 +39,7 @@ export function CutLearnBlock({ lines, report, assetNames }: Props) {
   const joins = report?.joinsList ?? [];
 
   return (
-    <div className="space-y-1 rounded bg-app-surface p-1.5" data-preset-update-cut>
+    <div className="space-y-1 rounded-[7px] bg-app-deep p-1.5" data-preset-update-cut>
       {lines.map((line, i) => (
         <div key={i} className="text-[10px] text-text-dim leading-snug" data-preset-update-cut-line>
           {line}

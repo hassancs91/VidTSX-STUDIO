@@ -3,6 +3,7 @@ import { Button } from '@shared/components';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { copyTextToClipboard } from '@shared/hooks/useCopyToClipboard';
 import type { GalleryImage } from '../types';
+import { LOOK } from './prism-look';
 
 const CopyIcon = () => (
   <svg width={12} height={12} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -66,7 +67,7 @@ export function ImageLightbox({ images, currentIndex, onNavigate, onClose, onSav
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm"
+      className={`fixed inset-0 z-50 flex items-center justify-center ${LOOK.lightboxScrim}`}
       onClick={handleBackdropClick}
     >
       {/* Prev arrow */}
@@ -100,7 +101,7 @@ export function ImageLightbox({ images, currentIndex, onNavigate, onClose, onSav
         <img
           src={image.thumbnailUrl}
           alt={image.prompt}
-          className="max-w-full max-h-[70vh] rounded-lg object-contain"
+          className={`max-w-full max-h-[70vh] object-contain ${LOOK.tile}`}
         />
 
         {/* Info */}
@@ -138,7 +139,7 @@ export function ImageLightbox({ images, currentIndex, onNavigate, onClose, onSav
           <Button variant="secondary" onClick={() => onCopy(image.id)}>
             Copy
           </Button>
-          <Button variant="secondary" onClick={handleDelete}>
+          <Button variant="danger" onClick={handleDelete}>
             Delete
           </Button>
           <Button variant="secondary" onClick={onClose}>

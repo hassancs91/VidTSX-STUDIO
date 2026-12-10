@@ -47,14 +47,14 @@ export function AssetContextMenu({
     <div
       ref={ref}
       className="
-        fixed z-50 min-w-[180px] py-1 rounded-md
-        bg-app-surface text-text-secondary text-[12px]
-        shadow-lg
+        fixed z-50 min-w-[180px] py-1 rounded-[10px]
+        bg-app-raise/90 backdrop-blur-[14px] text-text-secondary text-[12px]
+        shadow-float
       "
       style={{
         left: position.x,
         top: position.y,
-        border: '0.5px solid var(--color-border)',
+        border: '1px solid var(--color-border-hover)',
       }}
     >
       {!isFolder && (
@@ -94,7 +94,7 @@ function MenuItem({
       className={`
         w-full flex items-center gap-2 px-3 py-1.5 text-left
         hover:bg-app-hover
-        ${destructive ? 'text-accent-red' : ''}
+        ${destructive ? 'text-accent-red' : 'hover:text-text-primary'}
       `}
     >
       <span className="opacity-70">{icon}</span>

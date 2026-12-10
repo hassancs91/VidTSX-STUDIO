@@ -3,6 +3,28 @@
 
 export type AiRuntimeVariant = 'cu126' | 'cpu';
 
+/**
+ * Every runtime build main can install. `cu130` is the CUDA 13.0 build that RTX 50 cards
+ * need; on those machines it fills the GPU slot (`cu126`), so the renderer keeps its two
+ * variants. In 2.0 as shipped the catalogue holds no `cu130` entry: see `AiRuntimeFallback`.
+ */
+export type AiRuntimeBuild = AiRuntimeVariant | 'cu130';
+
+/**
+ * - `build-not-available`: the card needs a build the catalogue does not hold yet.
+ * - `build-unsupported-card`: the installed build cannot run on the card (its self-test's
+ *   GPU operation failed).
+ */
+export type AiRuntimeFallbackCode = 'build-not-available' | 'build-unsupported-card';
+
+/** Why the CPU runtime is used although the machine has an NVIDIA card. `message` is ready to show. */
+export interface AiRuntimeFallback {
+  /** The build the card needs. */
+  wanted: AiRuntimeBuild;
+  code: AiRuntimeFallbackCode;
+  message: string;
+}
+
 export type AiRuntimeState = 'installed' | 'update-available' | 'missing' | 'installing' | 'broken';
 
 /** Phases after the download engine hands over (the engine's own statuses cover download/extract). */
@@ -74,6 +96,12 @@ export interface AiRuntimeStatus {
   rootBudgetChars: number;
   longPathsEnabled: boolean;
   diskFreeBytes: number;
+  /**
+   * Set when the card needs a runtime build that cannot be used here, so the CPU runtime
+   * is recommended instead (`recommendationReason` carries the same message). Absent or
+   * null on every other machine.
+   */
+  fallback?: AiRuntimeFallback | null;
 }
 
 export interface AiRuntimeStatusResponse {

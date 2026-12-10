@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/hassancs91/VidTSX-STUDIO/blob/main/SECURITY.md
+    about: Please report vulnerabilities privately, not as a public issue.
+  - name: Ask a question or share feedback
+    url: https://discord.gg/7Pbt6mWSyD
+    about: Chat with other VidTSX Studio users on the Discord server.

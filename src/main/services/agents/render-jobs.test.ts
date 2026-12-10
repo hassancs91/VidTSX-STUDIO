@@ -39,10 +39,11 @@ import { AgentArtifactStore } from './artifact-store';
 import type { AgentSessionContext } from './session-context';
 import {
   applyRenderJobUpdate,
-  reconcileSessionRenderJobs,
   buildQueueRequest,
   type RenderJobDeps,
 } from './render-jobs';
+import { createBrand } from '../library/brand-store';
+import { loadIndex } from '../library/library-store';
 
 const OUT_REL = 'agents/motion-post/session/render.mp4';
 
@@ -127,33 +128,27 @@ describe('applyRenderJobUpdate', () => {
     expect(store.list().filter((a) => a.kind === 'video')).toHaveLength(0);
   });
 
+  it('files the video with the session brand as its tag', async () => {
+    const brand = await createBrand(libraryRoot, {
+      name: 'Acme',
+      palette: { primary: '#112233', secondary: '#445566', background: '#000000', text: '#ffffff', accent: '#ff0000' },
+      fonts: { display: 'Inter' },
+    });
+    const job = await seedJob(OUT_REL);
+    await writeOutput();
+    await applyRenderJobUpdate({ ...deps, filing: { brandId: brand.id } }, { artifactId: job.id, status: 'completed' });
+
+    const entry = (await loadIndex(libraryRoot)).entries.find((e) => e.relPath === OUT_REL);
+    expect(entry?.brandId).toBe(brand.id);
+    expect(entry?.origin).toBe('generated');
+  });
+
   it('reports a failure with its reason', async () => {
     const job = await seedJob(OUT_REL);
     await applyRenderJobUpdate(deps, { artifactId: job.id, status: 'failed', error: 'out of memory' });
 
     expect(notes[0]).toContain('out of memory');
     expect(events.some((e) => e.kind === 'artifact-updated')).toBe(true);
-  });
-});
-
-describe('reconcileSessionRenderJobs', () => {
-  it('files a render that finished while the session was closed', async () => {
-    const job = await seedJob(OUT_REL);
-    await writeOutput();
-    await reconcileSessionRenderJobs(deps);
-
-    const updated = store.get(job.id);
-    expect(updated?.kind === 'job' && updated.payload.status).toBe('completed');
-  });
-
-  it('leaves a job alone when its file is not there yet', async () => {
-    // The queue persists across restarts, so "no file" means "still queued" —
-    // only the renderer can tell that from "gone", and it reports that itself.
-    const job = await seedJob(OUT_REL);
-    await reconcileSessionRenderJobs(deps);
-
-    const updated = store.get(job.id);
-    expect(updated?.kind === 'job' && updated.payload.status).toBe('pending');
   });
 });
 
@@ -226,9 +221,21 @@ describe('buildQueueRequest', () => {
 
     expect(request?.tsxPath).toBe(path.join(sessionDir, 'work', 'compositions/teaser.tsx'));
     expect(request?.outputPath).toBe(path.join(libraryRoot, OUT_REL));
-    // Stamped so a restart can reconcile without asking the renderer.
+    // Stamped so a session can reconcile even when the queue row is gone.
     const updated = store.get(job.id);
     expect(updated?.kind === 'job' && updated.payload.outputRelPath).toBe(OUT_REL);
+    expect(updated?.kind === 'job' && updated.payload.compositionArtifactId).toBe(composition.id);
+
+    // A second render of the same composition never overwrites the first file.
+    await writeOutput();
+    const second = await buildQueueRequest(ctx, {
+      artifactId: job.id,
+      jobId: 'job-2',
+      job: 'render',
+      compositionArtifactId: composition.id,
+      outputName: 'render',
+    });
+    expect(second?.outputPath).toBe(path.join(libraryRoot, 'agents/motion-post/session/render-2.mp4'));
   });
 
   it('refuses a request that does not name a composition', async () => {

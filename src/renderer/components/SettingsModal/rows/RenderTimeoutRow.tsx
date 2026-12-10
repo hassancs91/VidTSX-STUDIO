@@ -34,7 +34,7 @@ export function RenderTimeoutRow({
   };
 
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border">
+    <div className="bg-app-base rounded-[10px] p-3 border border-border">
       <div className="flex items-center justify-between">
         <div>
           <div className="text-[11px] text-text-muted mb-1">
@@ -61,6 +61,7 @@ export function RenderTimeoutRow({
             }}
             disabled={settingsLoading}
             className="w-[80px] text-right"
+            aria-label="Per-frame render timeout in seconds"
           />
           <span className="text-[11px] text-text-muted">s</span>
         </div>

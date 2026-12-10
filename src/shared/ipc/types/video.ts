@@ -73,6 +73,8 @@ export interface VideoModelInfoIpc {
   pricePerSecondUsd?: number;
   /** Per-resolution rates, where the provider publishes them. */
   pricePerSecondByResolutionUsd?: Partial<Record<string, number>>;
+  /** The rate with audio on, where audio is billed extra (Kling 3). */
+  pricePerSecondWithAudioUsd?: number;
 }
 
 export interface VideoProvidersGetResponse {
@@ -120,7 +122,7 @@ export interface VideoJobData {
   status: VideoJobStatus;
   providerId?: string;
   /** Step progress while running, where the provider reports one (local sd-cli models). */
-  progress?: { step: number; totalSteps: number; percent: number };
+  progress?: { step: number; totalSteps: number; percent: number; note?: string };
   /**
    * `file://` URL of the finished clip in Video Studio — the engine downloads
    * and gates every clip before it completes, so callers never hold a remote

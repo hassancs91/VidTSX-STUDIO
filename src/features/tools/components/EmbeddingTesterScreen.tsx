@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { Button } from '@shared/components';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useEmbeddingTester, type EmbedResultEntry } from '../hooks/useEmbeddingTester';
 
 // ─── Icons ────────────────────────────────────────────────────────────
@@ -48,7 +49,7 @@ function cosineSimilarity(a: number[], b: number[]): number {
 
 function similarityColor(score: number): string {
   if (score >= 0.8) return 'text-accent-green';
-  if (score >= 0.5) return 'text-yellow-400';
+  if (score >= 0.5) return 'text-accent-amber';
   return 'text-text-dim';
 }
 
@@ -179,7 +180,7 @@ export function EmbeddingTesterScreen({ onBack }: { onBack: () => void }) {
           Tools
         </button>
         <div className="w-px h-4 bg-border" />
-        <span className="text-[13px] font-medium text-text-secondary">Embedding Tester</span>
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">Embedding Tester</span>
 
         {/* Model loaded indicator */}
         <div className="ml-auto flex items-center gap-1.5">
@@ -212,8 +213,9 @@ export function EmbeddingTesterScreen({ onBack }: { onBack: () => void }) {
               {/* Model selection */}
               <div>
                 <div className="text-[10px] text-text-dim mb-1">Model</div>
-                <select
-                  className="w-full bg-app-base border border-border rounded-[6px] px-2 h-[28px] text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer"
+                <NativeSelect
+                  className="text-[11px]"
+                  wrapperClassName="w-full"
                   value={hook.selectedModelId ?? ''}
                   onChange={(e) => hook.setSelectedModelId(e.target.value)}
                 >
@@ -222,7 +224,7 @@ export function EmbeddingTesterScreen({ onBack }: { onBack: () => void }) {
                       {m.name} ({m.dimensions}d, {m.sizeLabel})
                     </option>
                   ))}
-                </select>
+                </NativeSelect>
                 {hook.selectedModelId && hook.activeModelId !== hook.selectedModelId && (
                   <div className="text-[9px] text-text-dim mt-1">
                     Model will be auto-loaded on embed
@@ -275,7 +277,7 @@ export function EmbeddingTesterScreen({ onBack }: { onBack: () => void }) {
               {/* Embed button */}
               <div className="flex items-center gap-3">
                 <Button
-                  variant="primary"
+                  variant="hero"
                   onClick={handleEmbed}
                   disabled={nonEmptyCount === 0 || !hook.selectedModelId || hook.embedding || hook.modelLoading}
                 >

@@ -1,4 +1,5 @@
 import { useRef, useCallback } from 'react';
+import { LOOK } from './prism-look';
 
 interface ImageInputProps {
   mode: 'single' | 'multi';
@@ -69,7 +70,7 @@ export function ImageInput({ mode, images, onAdd, onRemove, maxImages = 10, labe
 
   return (
     <div>
-      {label && <div className="text-[10px] text-text-dim mb-1">{label}</div>}
+      {label && <div className={`text-[10px] mb-1 ${LOOK.label}`}>{label}</div>}
 
       {/* Thumbnails */}
       {images.length > 0 && (
@@ -83,7 +84,7 @@ export function ImageInput({ mode, images, onAdd, onRemove, maxImages = 10, labe
               />
               <button
                 type="button"
-                className="absolute -top-1 -right-1 w-[16px] h-[16px] rounded-full bg-accent-red text-white flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute -top-1 -right-1 w-[16px] h-[16px] rounded-full bg-accent-red text-on-accent flex items-center justify-center text-[10px] opacity-0 group-hover:opacity-100 transition-opacity"
                 onClick={() => onRemove(idx)}
               >
                 ×
@@ -96,7 +97,7 @@ export function ImageInput({ mode, images, onAdd, onRemove, maxImages = 10, labe
       {/* Drop zone */}
       {canAdd && (
         <div
-          className="flex flex-col items-center justify-center border border-dashed border-border rounded-lg py-4 px-3 cursor-pointer hover:border-text-dim hover:bg-app-base/50 transition-colors"
+          className={`flex flex-col items-center justify-center py-4 px-3 ${LOOK.dropZone} ${LOOK.dropZoneHover}`}
           onClick={handleClick}
           onDrop={handleDrop}
           onDragOver={handleDragOver}

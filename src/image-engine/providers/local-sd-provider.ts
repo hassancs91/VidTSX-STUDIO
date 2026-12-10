@@ -14,7 +14,9 @@ import type {
 import { ImageEngineError } from '../types';
 import type { SdGenerationRequest } from '../../local-image-engine';
 import { FAMILY_PARAM_SCHEMAS, imageLocalEngine } from '../../local-image-engine';
+import { sdCliFailureLogFields } from '../../local-image-engine/sd-cli-failure';
 import { logEngine } from '../../logging/log-engine';
+import { autoMemoryMoves, type AutoMemoryMove } from '@shared/model-library/auto-memory-moves';
 
 const log = logEngine.createLogger('LocalSdProvider');
 
@@ -28,6 +30,24 @@ export type SdRequestPreparer = (request: SdGenerationRequest) => Promise<SdGene
 /** sd.cpp requires dimensions that are multiples of 64. */
 function snap64(value: number): number {
   return Math.max(64, Math.round(value / 64) * 64);
+}
+
+/**
+ * The asked size, brought down to the model's own pixel budget (RL-2). The
+ * Images screen asks every provider for 1024-based sizes; an SD 1.5 model is
+ * trained at 512², and at four times its pixels it draws repeated, broken
+ * pictures and needs four times the memory. Same shape, never enlarged: a
+ * model whose own size is 1024² gets exactly what was asked.
+ */
+export function fitToNativeSize(
+  width: number,
+  height: number,
+  native?: { width: number; height: number },
+): { width: number; height: number } {
+  if (!native) return { width: snap64(width), height: snap64(height) };
+  const scale = Math.sqrt((native.width * native.height) / (width * height));
+  if (!(scale < 1)) return { width: snap64(width), height: snap64(height) };
+  return { width: snap64(width * scale), height: snap64(height * scale) };
 }
 
 /** Strip an optional data-URI prefix, leaving raw base64. */
@@ -49,15 +69,20 @@ export function toSdRequest(
   modelId: string,
   index: number,
   sourceImagePath?: string,
+  native?: { width: number; height: number },
 ): SdGenerationRequest {
   const p = request.params ?? {};
+  const size =
+    request.width !== undefined && request.height !== undefined
+      ? fitToNativeSize(request.width, request.height, native)
+      : undefined;
   return {
     operation: request.operation === 'image-to-image' ? 'img2img' : 'txt2img',
     prompt: request.prompt,
     negativePrompt: p.negativePrompt,
     modelId,
-    width: request.width !== undefined ? snap64(request.width) : undefined,
-    height: request.height !== undefined ? snap64(request.height) : undefined,
+    width: size?.width ?? (request.width !== undefined ? snap64(request.width) : undefined),
+    height: size?.height ?? (request.height !== undefined ? snap64(request.height) : undefined),
     steps: p.steps,
     cfgScale: p.cfgScale,
     sampler: p.sampler,
@@ -79,14 +104,38 @@ export function toSdRequest(
 const SD_CLI_MISSING = 'sd-cli is not installed. Set it up in AI Models → Image first.';
 const NO_LOCAL_MODEL = 'No local image model is ready. Download one in AI Models → Image first.';
 
+export interface LocalSdImageProviderOptions {
+  prepare?: SdRequestPreparer;
+  /**
+   * Initialise the local engine on demand (models-folder scan + sd-cli path).
+   * Main injects its memoized `ensureSdImageEngine`, so a flow, agent or
+   * assistant call finds sd-cli without the Images screen having opened first
+   * (bug F1). Called before every sd-cli check; the memo makes repeats free.
+   */
+  ensure?: () => Promise<void>;
+}
+
 export class LocalSdImageProvider implements ImageProvider {
   readonly id: string;
 
   private readonly prepare?: SdRequestPreparer;
+  private readonly ensure?: () => Promise<void>;
 
-  constructor(id: string, options?: { prepare?: SdRequestPreparer }) {
+  constructor(id: string, options?: LocalSdImageProviderOptions) {
     this.id = id;
     this.prepare = options?.prepare;
+    this.ensure = options?.ensure;
+  }
+
+  /** Run the injected engine init; a failure surfaces as this provider's error. */
+  private async ensureEngine(): Promise<void> {
+    if (!this.ensure) return;
+    try {
+      await this.ensure();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      throw new ImageEngineError(`The local image engine could not start: ${message}`, this.id, undefined, err);
+    }
   }
 
   /** The active local model, else the first ready one — what a model-less request runs on. */
@@ -95,6 +144,8 @@ export class LocalSdImageProvider implements ImageProvider {
   }
 
   getSupportedModels(): ImageModelInfo[] {
+    // The engine init is lazy: kick it so the next listing is complete.
+    if (this.ensure) void this.ensure().catch(() => {});
     if (!imageLocalEngine.isSdCliAvailable()) return [];
     return imageLocalEngine
       .getAvailableModels()
@@ -110,18 +161,21 @@ export class LocalSdImageProvider implements ImageProvider {
           endpoints: {},
           paramSchema: FAMILY_PARAM_SCHEMAS[m.meta.family],
           paramDefaults: { ...m.meta.defaults },
+          ...(m.meta.family === 'moss' ? { slowWithLongPrompt: true } : {}),
         };
       });
   }
 
   /** sd-cli installed and a local model ready: what a request without `model` needs. */
   async readiness(): Promise<ImageProviderReadiness> {
+    await this.ensureEngine();
     if (!imageLocalEngine.isSdCliAvailable()) return { ready: false, reason: SD_CLI_MISSING };
     if (!this.defaultModel) return { ready: false, reason: NO_LOCAL_MODEL };
     return { ready: true };
   }
 
   async generate(request: ImageGenerationRequest): Promise<ImageGenerationResponse> {
+    await this.ensureEngine();
     if (!imageLocalEngine.isSdCliAvailable()) {
       throw new ImageEngineError(SD_CLI_MISSING, this.id);
     }
@@ -160,6 +214,7 @@ export class LocalSdImageProvider implements ImageProvider {
 
     const numImages = Math.max(1, request.numImages ?? 1);
     const images: GeneratedImage[] = [];
+    const memoryMoves: AutoMemoryMove[] = [];
     const startTime = Date.now();
 
     try {
@@ -168,9 +223,12 @@ export class LocalSdImageProvider implements ImageProvider {
           throw new ImageEngineError('Image generation cancelled', this.id);
         }
 
-        let sdRequest = toSdRequest(request, modelId, i, sourceImagePath);
-        if (this.prepare) {
-          sdRequest = await this.prepare(sdRequest);
+        const native = imageLocalEngine.tryResolve(modelId)?.defaults;
+        const asked = toSdRequest(request, modelId, i, sourceImagePath, native);
+        const sdRequest = this.prepare ? await this.prepare(asked) : asked;
+        // X60: what the preparer switched on, named once for the caller's notice.
+        for (const move of autoMemoryMoves(asked, sdRequest)) {
+          if (!memoryMoves.includes(move)) memoryMoves.push(move);
         }
 
         const { requestId, promise } = imageLocalEngine.enqueueAwait(sdRequest);
@@ -192,7 +250,8 @@ export class LocalSdImageProvider implements ImageProvider {
     } catch (err) {
       if (err instanceof ImageEngineError) throw err;
       const message = err instanceof Error ? err.message : 'Local image generation failed';
-      log.warn('Generation failed', { modelId, error: message });
+      // T84: the log keeps sd-cli's own output tail; the screen gets only the plain message.
+      log.warn('Generation failed', { modelId, error: message, ...sdCliFailureLogFields(err) });
       throw new ImageEngineError(message, this.id, undefined, err);
     } finally {
       if (sourceImagePath) {
@@ -205,6 +264,7 @@ export class LocalSdImageProvider implements ImageProvider {
       model: modelId,
       provider: this.id,
       durationMs: Date.now() - startTime,
+      ...(memoryMoves.length > 0 ? { autoMemoryMoves: memoryMoves } : {}),
     };
   }
 }

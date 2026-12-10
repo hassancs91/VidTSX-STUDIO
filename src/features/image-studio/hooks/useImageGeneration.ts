@@ -2,6 +2,7 @@ import { useState, useCallback } from 'react';
 import type { ImageStudioEntry, ImageOperationType } from '../../../shared/ipc/types';
 import type { GenerationSettings, PendingGeneration } from '../types';
 import { ASPECT_RATIOS } from '../services/aspect-ratios';
+import { autoMemoryNotice } from '../services/auto-memory-notice';
 
 interface UseImageGenerationOptions {
   onImageSaved: (entry: ImageStudioEntry) => void;
@@ -18,6 +19,8 @@ export function useImageGeneration({ onImageSaved, activeFolderId }: UseImageGen
   const [pending, setPending] = useState<PendingGeneration[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Says main changed the last run to fit the graphics card; null when it did not.
+  const [notice, setNotice] = useState<string | null>(null);
 
   const generate = useCallback(async (settings: GenerationSettings) => {
     const { width, height } = ASPECT_RATIOS[settings.aspectRatio];
@@ -46,6 +49,7 @@ export function useImageGeneration({ onImageSaved, activeFolderId }: UseImageGen
     setPending(pendingItems);
     setIsGenerating(true);
     setError(null);
+    setNotice(null);
 
     try {
       const result = await window.api.imageGenerate({
@@ -63,6 +67,7 @@ export function useImageGeneration({ onImageSaved, activeFolderId }: UseImageGen
       if (!result.success || !result.images) {
         throw new Error(result.error || 'Generation failed');
       }
+      setNotice(autoMemoryNotice(result));
 
       // Save each image and notify gallery
       for (let i = 0; i < result.images.length; i++) {
@@ -100,6 +105,7 @@ export function useImageGeneration({ onImageSaved, activeFolderId }: UseImageGen
     pending,
     isGenerating,
     error,
+    notice,
     generate,
     clearError: () => setError(null),
   };

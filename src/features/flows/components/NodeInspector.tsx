@@ -126,16 +126,16 @@ export function NodeInspector({ nodeId, toolId, config, doc, onPatchConfig, onEx
 
   return (
     <div className="flex flex-col gap-3 p-3 overflow-y-auto h-full" data-node-inspector={nodeId}>
-      <div>
-        <h3 className="text-[13px] font-semibold text-text-primary">{spec.label}</h3>
-        <p className="text-[11px] text-text-dim mt-0.5">{spec.description}</p>
+      <div className="pb-2.5" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
+        <h3 className="font-display text-[13px] font-semibold tracking-[-0.01em] text-text-primary">{spec.label}</h3>
+        <p className="text-[11px] text-text-muted mt-0.5">{spec.description}</p>
         {unmet.length > 0 && (
           <p className="text-[11px] text-accent-amber mt-1 flex items-center gap-1">
             <AlertTriangle size={11} strokeWidth={2} />
             Needs {unmet.map(needLabel).join(', ')} — add one in AI → Providers.
           </p>
         )}
-        {spec.priced && <p className="text-[11px] text-text-dim mt-1">Priced step{spec.priceHint ? `: ${spec.priceHint}` : ''}.</p>}
+        {spec.priced && <p className="text-[11px] text-accent-amber mt-1">Priced step{spec.priceHint ? `: ${spec.priceHint}` : ''}.</p>}
       </div>
 
       <PauseToggle pause={pause} onChange={onSetPause} />

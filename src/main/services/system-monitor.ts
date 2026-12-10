@@ -2,6 +2,7 @@ import os from 'os';
 import { execFile } from 'child_process';
 import type { BrowserWindow } from 'electron';
 import { IPC } from '../../shared/ipc/channels';
+import { getMainWindow, onMainWindowChange, sendToMainWindow } from './main-window';
 
 export interface SystemMonitorData {
   cpuPercent: number;
@@ -22,6 +23,7 @@ let prevCpuTimes: { idle: number; total: number } | null = null;
 let gpuAvailable: boolean | null = null;
 let gpuName: string | undefined;
 let monitoredWin: BrowserWindow | null = null;
+let stopFollowing: (() => void) | null = null;
 let isPaused = false;
 let tickCount = 0;
 let lastGpu: SystemMonitorData['gpu'] = { available: false };
@@ -119,29 +121,48 @@ async function collectMetrics(): Promise<SystemMonitorData> {
   return { cpuPercent, ramUsedBytes: ramTotal - ramFree, ramTotalBytes: ramTotal, appRamBytes: appRam, gpu };
 }
 
-/**
- * Start the system monitor. Called once from main/index.ts after window creation.
- * Sends SYSTEM_MONITOR_DATA push events every 2 seconds.
- */
-export function initSystemMonitor(win: BrowserWindow): void {
-  if (intervalId) return;
-
-  prevCpuTimes = getCpuTimes();
+/** Follow a new main window (T143): leave the old one's events, listen to the
+ *  new one's, and pause while it is hidden. No window: nothing is sent. */
+function watchWindow(win: BrowserWindow | null): void {
+  if (monitoredWin && monitoredWin !== win && !monitoredWin.isDestroyed()) {
+    monitoredWin.off('hide', handleHide);
+    monitoredWin.off('minimize', handleHide);
+    monitoredWin.off('show', handleShow);
+    monitoredWin.off('restore', handleShow);
+    monitoredWin.off('focus', handleShow);
+  }
   monitoredWin = win;
+  if (!win || win.isDestroyed()) {
+    isPaused = true;
+    return;
+  }
+  prevCpuTimes = getCpuTimes();
   isPaused = win.isMinimized() || !win.isVisible();
-
   win.on('hide', handleHide);
   win.on('minimize', handleHide);
   win.on('show', handleShow);
   win.on('restore', handleShow);
   win.on('focus', handleShow);
+}
+
+/**
+ * Start the system monitor. Called once from app-main after the main window is
+ * made. Sends SYSTEM_MONITOR_DATA push events every 2 seconds to whichever
+ * window is the main window now (a window made again after its page closed
+ * it gets them too, T143).
+ */
+export function initSystemMonitor(): void {
+  if (intervalId) return;
+
+  stopFollowing = onMainWindowChange(watchWindow);
+  watchWindow(getMainWindow());
 
   intervalId = setInterval(async () => {
-    if (win.isDestroyed()) { stopSystemMonitor(); return; }
-    if (isPaused) return;
+    if (isPaused || !getMainWindow()) return;
     try {
       const data = await collectMetrics();
-      win.webContents.send(IPC.SYSTEM_MONITOR_DATA, data);
+      // The window may have closed during the GPU query: the send then drops it.
+      sendToMainWindow(IPC.SYSTEM_MONITOR_DATA, data);
     } catch {
       // ignore
     }
@@ -153,14 +174,9 @@ export function stopSystemMonitor(): void {
     clearInterval(intervalId);
     intervalId = null;
   }
-  if (monitoredWin && !monitoredWin.isDestroyed()) {
-    monitoredWin.off('hide', handleHide);
-    monitoredWin.off('minimize', handleHide);
-    monitoredWin.off('show', handleShow);
-    monitoredWin.off('restore', handleShow);
-    monitoredWin.off('focus', handleShow);
-  }
-  monitoredWin = null;
+  stopFollowing?.();
+  stopFollowing = null;
+  watchWindow(null);
   isPaused = false;
   tickCount = 0;
   lastGpu = { available: false };

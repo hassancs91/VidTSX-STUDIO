@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Check, Eye, EyeOff, Loader2, X } from 'lucide-react';
 import { Button, StatusBadge, TextInput } from '@shared/components';
 import type { LlmProviderConfig } from '@shared/ipc/types';
+import { llmKeyIntent } from '@shared/services/llm-key-intent';
 import { CapabilityBadge } from './CapabilityBadge';
 import { EnabledToggle } from './EnabledToggle';
 import type { LlmProviderTestState } from './LlmProviderRow';
@@ -25,7 +26,19 @@ interface LlmKeyRowProps {
 export function LlmKeyRow({ provider, legacy, testState, onUpdate, onTest }: LlmKeyRowProps) {
   const [showKey, setShowKey] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const hasKey = !!provider.apiKey;
+  // Main never sends a saved key (S1); `apiKey` is only what the user types here,
+  // and "Remove" only sends an intent (X1).
+  const hasKey = llmKeyIntent.hasKey(provider);
+  const removing = llmKeyIntent.isRemoving(provider);
+  const status = removing ? (
+    <StatusBadge tone="warn">Removing on save</StatusBadge>
+  ) : llmKeyIntent.hasDraft(provider) ? (
+    <StatusBadge tone="accent">Unsaved</StatusBadge>
+  ) : hasKey ? (
+    <StatusBadge tone="success">Key saved</StatusBadge>
+  ) : (
+    <StatusBadge tone="neutral">No key</StatusBadge>
+  );
 
   return (
     <ProviderGridRow
@@ -52,14 +65,16 @@ export function LlmKeyRow({ provider, legacy, testState, onUpdate, onTest }: Llm
           )}
         </>
       }
-      status={hasKey ? <StatusBadge tone="success">Key saved</StatusBadge> : <StatusBadge tone="neutral">No key</StatusBadge>}
+      status={status}
       detail={
         <div className="flex items-center gap-1">
           <TextInput
             type={showKey ? 'text' : 'password'}
             value={provider.apiKey || ''}
-            onChange={(e) => onUpdate(provider.id, { apiKey: e.target.value })}
-            placeholder="Enter API key…"
+            onChange={(e) => onUpdate(provider.id, llmKeyIntent.type(e.target.value))}
+            placeholder={
+              removing ? 'Key will be removed on save' : provider.hasApiKey ? 'Enter a new key to replace…' : 'Enter API key…'
+            }
             className="flex-1"
             aria-label={`${provider.name} API key`}
           />
@@ -74,13 +89,26 @@ export function LlmKeyRow({ provider, legacy, testState, onUpdate, onTest }: Llm
         </div>
       }
       actions={
-        <button
-          type="button"
-          onClick={() => setExpanded((v) => !v)}
-          className="cursor-pointer text-[10px] text-text-dim transition-colors hover:text-text-secondary"
-        >
-          {expanded ? 'Hide' : 'Configure'}
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="cursor-pointer text-[10px] text-text-dim transition-colors hover:text-text-secondary"
+          >
+            {expanded ? 'Hide' : 'Configure'}
+          </button>
+          {provider.hasApiKey && !provider.removeApiKey && (
+            <button
+              type="button"
+              onClick={() => onUpdate(provider.id, llmKeyIntent.remove())}
+              className="cursor-pointer text-[10px] text-text-dim transition-colors hover:text-accent-red"
+              title="Remove this key on save"
+              data-llm-key-remove={provider.id}
+            >
+              Remove
+            </button>
+          )}
+        </>
       }
       below={
         expanded ? (

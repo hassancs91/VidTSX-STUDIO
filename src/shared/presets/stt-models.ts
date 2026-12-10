@@ -110,7 +110,7 @@ const ELEVENLABS_FEATURES: SttModelFeatures = {
 };
 
 export const STT_CATALOG: readonly SttCatalogEntry[] = [
-  // ── Local whisper.cpp (free, offline) — ids match whisper.ts MODEL_DEFINITIONS ──
+  // ── Local whisper.cpp (free, offline) — ids match whisper-models.ts WHISPER_MODEL_DEFINITIONS ──
   { id: 'local-whisper/tiny', provider: 'local-whisper', model: 'tiny', name: 'Whisper Tiny (75 MB)', priceText: 'Free — runs locally', requiresDownload: true, features: WHISPER_FEATURES },
   { id: 'local-whisper/base', provider: 'local-whisper', model: 'base', name: 'Whisper Base (142 MB)', priceText: 'Free — runs locally', requiresDownload: true, features: WHISPER_FEATURES },
   { id: 'local-whisper/small', provider: 'local-whisper', model: 'small', name: 'Whisper Small (466 MB)', priceText: 'Free — runs locally', requiresDownload: true, features: WHISPER_FEATURES },

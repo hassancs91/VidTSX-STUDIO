@@ -1,3 +1,5 @@
+import type { ModelLicence } from '../../model-library/licence';
+
 // ─── Embedding Engine types ───
 export interface EmbeddingModelIpc {
   id: string;
@@ -8,6 +10,8 @@ export interface EmbeddingModelIpc {
   maxTokens: number;
   sizeLabel: string;
   sizeBytes: number;
+  /** The model's licence (L1). */
+  licence?: ModelLicence;
   downloaded: boolean;
   /** Absolute path to model directory (only set when downloaded) */
   modelPath?: string;

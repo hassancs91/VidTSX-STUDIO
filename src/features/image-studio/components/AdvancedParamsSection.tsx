@@ -32,7 +32,7 @@ export function AdvancedParamsSection({ model, values, onChange, disabled }: Adv
     <div>
       <button
         type="button"
-        className="flex items-center gap-1 text-[10px] text-text-dim hover:text-text-secondary transition-colors"
+        className="flex items-center gap-1 text-[10px] text-text-muted hover:text-text-primary transition-colors"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >

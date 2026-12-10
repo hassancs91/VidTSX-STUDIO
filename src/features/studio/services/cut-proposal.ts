@@ -9,9 +9,10 @@
 // that play the asset (sourceIn/duration).
 
 import { masterLane } from '@shared/studio';
+import { mapSourceSpanToTimeline } from '@shared/studio/source-span-map';
 import type { CutQaItem, CutQaReport } from '@shared/types/studio-cut-plan';
 import type { StudioProposal, StudioProposalItem, StudioTimeline } from '../types';
-import { clipEndTime } from './timeline-ops';
+import { clipEndTime, clipRate } from './timeline-ops';
 
 export {
   DEAD_AIR_MIN,
@@ -39,31 +40,16 @@ export interface CutTimelineRegion {
 /**
  * Where a cut item lands on the CURRENT timeline: the intersection of its
  * source span with every clip that plays the same asset. A span outside all
- * clips (already trimmed away) yields no regions.
+ * clips (already trimmed away) yields no regions. The mapping itself is the
+ * shared `mapSourceSpanToTimeline` (the cut anchor checks against it too).
  */
 export function mapCutItemToTimeline(
   timeline: StudioTimeline,
   item: StudioProposalItem,
 ): CutTimelineRegion[] {
   if (!item.assetId || item.sourceStart === undefined || item.sourceEnd === undefined) return [];
-  const regions: CutTimelineRegion[] = [];
-  for (const track of timeline.tracks) {
-    for (const clip of track.clips) {
-      if (clip.assetId !== item.assetId) continue;
-      const sourceIn = clip.sourceIn ?? 0;
-      const from = Math.max(item.sourceStart, sourceIn);
-      const to = Math.min(item.sourceEnd, sourceIn + clip.duration);
-      if (to - from < 1e-6) continue;
-      regions.push({
-        itemId: item.id,
-        trackId: track.id,
-        clipId: clip.id,
-        start: clip.timelineStart + (from - sourceIn),
-        end: clip.timelineStart + (to - sourceIn),
-      });
-    }
-  }
-  return regions.sort((a, b) => a.start - b.start || a.trackId.localeCompare(b.trackId));
+  const span = { assetId: item.assetId, sourceStart: item.sourceStart, sourceEnd: item.sourceEnd };
+  return mapSourceSpanToTimeline(timeline, span).map((region) => ({ itemId: item.id, ...region }));
 }
 
 /** All regions of a proposal, flattened — the overlay layer's data. */
@@ -105,13 +91,25 @@ export function cutItemDragBounds(
   };
 }
 
-/** Total seconds removed by the accepted items of a proposal. */
-export function acceptedRemovedSeconds(proposal: StudioProposal): number {
-  return proposal.items.reduce((sum, item) => {
-    if (item.status !== 'accepted') return sum;
-    if (item.sourceStart === undefined || item.sourceEnd === undefined) return sum;
-    return sum + (item.sourceEnd - item.sourceStart);
-  }, 0);
+/**
+ * Total TIMELINE seconds the accepted items of a proposal remove — the same unit as the
+ * "before → after" readout. Each item's source span goes through the clips that play it (a 2×
+ * clip plays 4 source seconds in 2); a stretch that several tracks play counts once; a span no
+ * clip plays removes nothing.
+ */
+export function acceptedRemovedSeconds(timeline: StudioTimeline, proposal: StudioProposal): number {
+  const regions = proposal.items
+    .filter((item) => item.status === 'accepted')
+    .flatMap((item) => mapCutItemToTimeline(timeline, item))
+    .sort((a, b) => a.start - b.start);
+  let total = 0;
+  let coveredTo = Number.NEGATIVE_INFINITY;
+  for (const region of regions) {
+    const from = Math.max(region.start, coveredTo);
+    if (region.end > from) total += region.end - from;
+    coveredTo = Math.max(coveredTo, region.end);
+  }
+  return total;
 }
 
 /** Timeline end time — used for the "0:39.4 → 0:31.9" readout. */
@@ -154,8 +152,8 @@ export interface QaSpot {
  * inside a span the proposal removes (an editorial tail can land past its
  * cut's start; a dragged edge can swallow a join) plays at that cut's join —
  * the kept edge, what the user will hear. Null when no clip plays it (trimmed
- * away) or the item names no asset. Clip speed is not applied, like
- * `mapCutItemToTimeline` and the cut apply.
+ * away) or the item names no asset. Source offsets go through the clip's
+ * speed, like `mapCutItemToTimeline` and the cut apply (D1).
  */
 export function mapQaItemToTimeline(
   result: StudioTimeline,
@@ -208,8 +206,10 @@ function sourceTimeOnTimeline(
       .sort((a, b) => a.timelineStart - b.timelineStart);
     for (const clip of clips) {
       const sourceIn = clip.sourceIn ?? 0;
-      if (t < sourceIn - QA_EDGE_SLACK_S || t > sourceIn + clip.duration + QA_EDGE_SLACK_S) continue;
-      return clip.timelineStart + Math.min(Math.max(t - sourceIn, 0), clip.duration);
+      const rate = clipRate(clip);
+      const sourceEnd = sourceIn + clip.duration * rate;
+      if (t < sourceIn - QA_EDGE_SLACK_S || t > sourceEnd + QA_EDGE_SLACK_S) continue;
+      return clip.timelineStart + Math.min(Math.max((t - sourceIn) / rate, 0), clip.duration);
     }
   }
   return null;

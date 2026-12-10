@@ -38,6 +38,10 @@ export function ClipWaveform({
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, widthPx, heightPx);
+    // White at 42 %, the value the Prism mockup draws: the waveform sits on
+    // top of every clip color and of thumbnails, so it stays white on purpose
+    // (an overlay on media). A literal, not a token read: this runs once per
+    // clip redraw and must cost nothing.
     ctx.fillStyle = 'rgba(255,255,255,0.42)';
 
     const mid = heightPx / 2;

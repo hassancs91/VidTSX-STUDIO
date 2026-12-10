@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BookOpenCheck } from 'lucide-react';
 import type { StudioPresetKnobChange, StudioPresetUpdateProposal } from '@shared/types/studio-preset';
 import { CutLearnBlock } from './CutLearnBlock';
+import { LOOK } from './prism-look';
 
 interface Props {
   proposal: StudioPresetUpdateProposal;
@@ -44,8 +45,7 @@ export function PresetUpdateCard({ proposal, error, resolving, onAccept, onRejec
 
   return (
     <div
-      className="rounded-[8px] bg-app-base p-2.5 space-y-1.5"
-      style={{ border: '0.5px solid var(--color-accent-blue, #4f8cff)' }}
+      className="rounded-[10px] border border-accent-blue/30 bg-accent-blue/[0.05] p-2.5 space-y-1.5"
       data-preset-update-proposal={proposal.id}
     >
       <div className="flex items-center gap-1.5 text-[10px] text-accent-blue">
@@ -106,7 +106,7 @@ export function PresetUpdateCard({ proposal, error, resolving, onAccept, onRejec
       </button>
       {showSection && (
         <pre
-          className="text-[10px] text-text-dim whitespace-pre-wrap leading-snug max-h-[180px] overflow-y-auto rounded bg-app-surface p-1.5"
+          className="text-[10px] text-text-dim whitespace-pre-wrap leading-snug max-h-[180px] overflow-y-auto rounded-[7px] bg-app-deep p-1.5"
           data-preset-update-section
         >
           {proposal.learnedSection}
@@ -125,7 +125,7 @@ export function PresetUpdateCard({ proposal, error, resolving, onAccept, onRejec
           onClick={onReject}
           disabled={resolving}
           data-preset-update-reject
-          className="px-2 py-1 rounded-[5px] text-[10px] transition-colors disabled:opacity-40 text-text-muted hover:bg-app-hover hover:text-text-secondary"
+          className={`px-2 py-1 text-[10px] disabled:opacity-40 ${LOOK.btnText}`}
         >
           No thanks
         </button>
@@ -134,7 +134,7 @@ export function PresetUpdateCard({ proposal, error, resolving, onAccept, onRejec
           onClick={onAccept}
           disabled={resolving}
           data-preset-update-accept
-          className="px-2 py-1 rounded-[5px] text-[10px] font-medium transition-colors disabled:opacity-40 bg-accent-blue/15 text-accent-blue hover:bg-accent-blue/25"
+          className={`px-2 py-1 text-[10px] disabled:opacity-40 ${LOOK.btnQuiet}`}
         >
           Update preset
         </button>

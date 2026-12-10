@@ -4,6 +4,7 @@ import type {
   SdImageCancelAllResponse,
   SdImageCancelRequest,
   SdImageCancelResponse,
+  SdImageCliInstallRequest,
   SdImageCliInstallResponse,
   SdImageCliStatusResponse,
   SdImageDownloadProgressEvent,
@@ -48,8 +49,8 @@ export const sdImageApi = {
   },
   sdImageCliStatus: (): Promise<SdImageCliStatusResponse> =>
     ipcRenderer.invoke(IPC.SDIMAGE_CLI_STATUS),
-  sdImageCliInstall: (): Promise<SdImageCliInstallResponse> =>
-    ipcRenderer.invoke(IPC.SDIMAGE_CLI_INSTALL),
+  sdImageCliInstall: (req?: SdImageCliInstallRequest): Promise<SdImageCliInstallResponse> =>
+    ipcRenderer.invoke(IPC.SDIMAGE_CLI_INSTALL, req?.build ? { build: req.build } : undefined),
   sdImageSetActiveModel: (data: SdImageSetActiveModelRequest): Promise<SdImageSetActiveModelResponse> =>
     ipcRenderer.invoke(IPC.SDIMAGE_SET_ACTIVE_MODEL, data),
   sdImageGenerate: (data: SdImageGenerateRequest): Promise<SdImageGenerateResponse> =>

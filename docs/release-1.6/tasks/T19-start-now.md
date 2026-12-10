@@ -9,12 +9,12 @@ When the user is in a hurry, Start now makes a waiting job begin at once, over t
 None
 
 ## Done when
-- [ ] Start now on a waiting job starts it while another render is running
-- [ ] It works on a job whose source is outside, and on a paused queue
-- [ ] The cores are shared again across everything that is now running
-- [ ] Start now on a job that is already running or finished does nothing
-- [ ] No IPC channel reachable from outside the app and no door call can force a job; a test lists the door's calls and finds none
-- [ ] A job waiting for approval (step 6) cannot be forced; the button is not offered
+- [x] Start now on a waiting job starts it while another render is running
+- [x] It works on a job whose source is outside, and on a paused queue
+- [x] The cores are shared again across everything that is now running
+- [x] Start now on a job that is already running or finished does nothing
+- [x] No IPC channel reachable from outside the app and no door call can force a job; a test lists the door's calls and finds none
+- [x] A job waiting for approval (step 6) cannot be forced; the button is not offered
 
 ## How to test
 - Code tests: the over-limit start, core sharing after it, the paused-queue case, the refused states.

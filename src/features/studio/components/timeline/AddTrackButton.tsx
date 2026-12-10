@@ -22,7 +22,7 @@ export function AddTrackButton({ onAdd }: Props) {
           const rect = buttonRef.current?.getBoundingClientRect();
           setMenuAt(rect ? { x: rect.left, y: rect.bottom + 2 } : { x: 8, y: 8 });
         }}
-        className="flex items-center gap-0.5 px-1 h-[16px] rounded-[4px] text-[9px] text-text-ghost hover:bg-app-hover hover:text-text-secondary transition-colors"
+        className="flex items-center gap-0.5 px-1 h-[16px] rounded-[4px] text-[9px] text-text-dim hover:bg-app-hover hover:text-text-secondary transition-colors focus-visible:-outline-offset-2"
       >
         <Plus size={10} strokeWidth={1.75} />
         Track

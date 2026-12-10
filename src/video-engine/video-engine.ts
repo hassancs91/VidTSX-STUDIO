@@ -260,8 +260,11 @@ class VideoEngine {
       // BytePlus bills on the tokens it reports, which ride along untouched.
       // A model that publishes a rate for the requested resolution is billed
       // at that rate — the headline figure is the 720p one, so without it a
-      // 480p clip logged high.
-      costUsd: modelRatePerSecond(model, record.request.resolution) * record.request.durationSeconds,
+      // 480p clip logged high. Audio on is billed at the audio rate where
+      // the model has one (Kling 3, bug P1).
+      costUsd:
+        modelRatePerSecond(model, record.request.resolution, record.request.generateAudio) *
+        record.request.durationSeconds,
       durationMs: Date.now() - record.submittedAt,
       ...(completed.usage?.completionTokens !== undefined
         ? { outputTokens: completed.usage.completionTokens }

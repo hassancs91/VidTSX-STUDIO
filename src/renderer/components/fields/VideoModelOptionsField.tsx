@@ -107,7 +107,7 @@ export function VideoModelOptionsField({ providerId, model, config, onPatch }: P
     );
   }
 
-  const cost = estimatedCostUsd(info, resolution || undefined, durationSeconds);
+  const cost = estimatedCostUsd(info, resolution || undefined, durationSeconds, generateAudio);
   const costApprox = isCostRateApproximate(info, resolution || undefined);
 
   return (
@@ -126,7 +126,7 @@ export function VideoModelOptionsField({ providerId, model, config, onPatch }: P
 
       {info.supports.seed && (
         <label className="flex flex-col gap-1">
-          <span className="text-[10px] uppercase tracking-wider text-text-muted">
+          <span className="text-[10px] text-text-muted">
             Seed (optional)
           </span>
           <TextInput

@@ -24,16 +24,16 @@ export const KNOWN_PACKAGE_VERSIONS: Record<string, string> = {
   '@lottiefiles/react-lottie-player': '3.5.4',
 
   // Remotion extras
-  '@remotion/animated-emoji': '4.0.435',
-  '@remotion/paths': '4.0.435',
-  '@remotion/shapes': '4.0.435',
-  '@remotion/noise': '4.0.435',
-  '@remotion/lottie': '4.0.435',
-  '@remotion/gif': '4.0.435',
-  '@remotion/three': '4.0.435',
-  '@remotion/transitions': '4.0.435',
-  '@remotion/google-fonts': '4.0.435',
-  '@remotion/media-utils': '4.0.435',
+  '@remotion/animated-emoji': '4.0.548',
+  '@remotion/paths': '4.0.548',
+  '@remotion/shapes': '4.0.548',
+  '@remotion/noise': '4.0.548',
+  '@remotion/lottie': '4.0.548',
+  '@remotion/gif': '4.0.548',
+  '@remotion/three': '4.0.548',
+  '@remotion/transitions': '4.0.548',
+  '@remotion/google-fonts': '4.0.548',
+  '@remotion/media-utils': '4.0.548',
 
   // Utilities
   'lodash': '4.17.21',

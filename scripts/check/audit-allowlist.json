@@ -1,0 +1,130 @@
+{
+  "ignore": [
+    {
+      "id": "GHSA-23hp-3jrh-7fpw",
+      "package": "tar",
+      "severity": "critical",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-343g-5v7x-x325",
+      "package": "tar",
+      "severity": "high",
+      "reason": "published after 1.5.3 (async extract linkpath getDirs out-of-memory DoS); fixed only in tar 8. Accepted by Hasan 2026-12-09 until T75 (port to tar 8); remove this entry when T75 lands (task T93, option a)"
+    },
+    {
+      "id": "GHSA-3wwj-8j6r-q339",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-4pf9-5fpx-xmr6",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-5qxq-cgm8-6j7r",
+      "package": "tar",
+      "severity": "high",
+      "reason": "published after 1.5.3 (async extract linkpath getDirs out-of-memory DoS); fixed only in tar 8. Accepted by Hasan 2026-12-09 until T75 (port to tar 8); remove this entry when T75 lands (task T93, option a)"
+    },
+    {
+      "id": "GHSA-7c32-79xj-j3jp",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-8x88-c5mf-7j5w",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-9239-v992-p74f",
+      "package": "tar",
+      "severity": "high",
+      "reason": "kept on tar 7.5.13 for 1.5.3 by Hasan (2026-12-05): fixed only in tar 8, an API rewrite that breaks the extractor and the build tools (node-gyp, electron-builder declare tar ^7); port tracked in T75"
+    },
+    {
+      "id": "GHSA-9hmx-4f52-v64x",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-ffhw-4r4q-5cwv",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-gvrf-jx37-rjv5",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-hqgx-p3r3-2cfg",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-jmj2-9c5q-vw73",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-mhqm-9wj8-w7r4",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-mpg7-vg3p-wc3m",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-ph3c-p786-j4rp",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-qv2w-fc3h-pm27",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-r292-9mhp-454m",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-rgjp-p5j7-w36x",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-wpwg-r92p-fjjh",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    },
+    {
+      "id": "GHSA-xm6h-2993-3ch9",
+      "package": "tar",
+      "severity": "high",
+      "reason": "pre-existing on main 33dcc9d7 (tar, direct); fixed only in tar 8, kept on 7.5.13 for 1.5.3 by Hasan (2026-12-05); port tracked in T75"
+    }
+  ]
+}

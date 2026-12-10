@@ -15,6 +15,7 @@ import {
   isGenerateImageDone,
   findAgentResponse,
   pickHarvestedImage,
+  pickNamedImage,
 } from './agy-cli-protocol';
 import { logEngine } from '../../logging/log-engine';
 
@@ -150,28 +151,37 @@ class AgyCliService implements AgyCliBridge {
       );
     }
 
-    // Exit code 0 lies: headless mode soft-denies tools and still exits 0.
-    if (!isGenerateImageDone(events)) {
+    // Harvest NON-recursively — .tempmediaStorage holds copies of the input
+    // references and must not be searched.
+    const convDir = path.join(this.getBrainDir(), conversationId);
+    const candidates: Array<{ name: string; mtimeMs: number }> = [];
+    try {
+      for (const entry of await fs.readdir(convDir, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const stat = await fs.stat(path.join(convDir, entry.name));
+        candidates.push({ name: entry.name, mtimeMs: stat.mtimeMs });
+      }
+    } catch {
+      // No conversation folder: nothing was written.
+    }
+
+    // Exit code 0 lies: headless mode soft-denies tools and still exits 0, so
+    // a DONE generate_image step is the success signal. Since agy 1.5.22 the
+    // call can be delegated to an `image-generator` subagent whose steps are
+    // not in this stream (RFA-1): then the proof is the file itself, which
+    // carries the unique name this request pinned.
+    const stepDone = isGenerateImageDone(events);
+    const picked = stepDone ? pickHarvestedImage(candidates) : pickNamedImage(candidates, imageName);
+    if (!stepDone && !picked) {
       const said = findAgentResponse(events);
       throw new Error(
         `The image was not generated (the agent denied, refused, or rejected the request).${said ? ` Agent said: ${said}` : ''}`,
       );
     }
-
-    // Harvest the newest image NON-recursively — .tempmediaStorage\ holds
-    // copies of the input references and must not be searched.
-    const convDir = path.join(this.getBrainDir(), conversationId);
-    const entries = await fs.readdir(convDir, { withFileTypes: true });
-    const candidates: Array<{ name: string; mtimeMs: number }> = [];
-    for (const entry of entries) {
-      if (!entry.isFile()) continue;
-      const stat = await fs.stat(path.join(convDir, entry.name));
-      candidates.push({ name: entry.name, mtimeMs: stat.mtimeMs });
-    }
-    const picked = pickHarvestedImage(candidates);
     if (!picked) {
       throw new Error(`agy reported success but no image was found in ${convDir}`);
     }
+    if (!stepDone) log.info('No generate_image step in the stream; accepted the image by its pinned name', { file: picked });
 
     const image = await fs.readFile(path.join(convDir, picked));
     log.info('Image harvested', { conversationId, file: picked, bytes: image.length });

@@ -39,6 +39,7 @@ export function RuntimesTable() {
           key={runtime.id}
           runtime={runtime}
           progress={rt.installs[runtime.id]}
+          engine={rt.engine}
           onInstall={() => void rt.install(runtime.id)}
           onRemove={() => void rt.remove(runtime.id)}
         />

@@ -1,3 +1,5 @@
+import type { ModelLicence } from '../shared/model-library/licence';
+
 // ─── Model Definitions ─────────────────────────────────────────────
 
 export type LlmQuantization = 'Q4_0' | 'Q4_K_M' | 'Q5_K_M' | 'Q6_K' | 'Q8_0' | 'F16';
@@ -23,6 +25,11 @@ export interface LlmModelDefinition {
   capabilities: LlmCapability[];
   /** Release date in YYYY-MM format */
   releaseDate: string;
+  /**
+   * The licence the download repo states, or its origin for a re-pack with no
+   * licence tag (L1). Required: a new entry without one does not compile.
+   */
+  licence: ModelLicence;
   /** If true, model is excluded from the UI */
   hidden?: boolean;
 }

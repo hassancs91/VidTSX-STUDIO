@@ -59,7 +59,14 @@ export function FlowDetailsDialog({ flowId, onClose }: Props) {
               <>
                 <Row label="Trust">
                   <span
-                    className={trustTagForFlow(project).tone === 'accent' ? 'text-accent-light' : 'text-accent-amber'}
+                    className={
+                      // The trust colors of the agents gallery: mint built-in, plain verified, amber unverified.
+                      trustTagForFlow(project).id === 'builtin'
+                        ? 'text-accent-green'
+                        : trustTagForFlow(project).tone === 'accent'
+                          ? 'text-text-primary'
+                          : 'text-accent-amber'
+                    }
                     data-flow-trust={trustTagForFlow(project).id}
                   >
                     {trustTagForFlow(project).label}

@@ -20,6 +20,7 @@ import {
   requiresExplicitThinkingDisplay,
   resolveEffort,
 } from "./claude-capabilities";
+import { BUNDLED_CLAUDE_EXE_SEGMENTS } from "./claude-bundled-path";
 
 const log = logEngine.createLogger('ClaudeProvider');
 
@@ -31,14 +32,7 @@ const log = logEngine.createLogger('ClaudeProvider');
 function getBundledClaudeCodePath(): string | undefined {
   if (process.defaultApp) return undefined;
   if (process.platform !== "win32") return undefined;
-  return path.join(
-    process.resourcesPath,
-    "app.asar.unpacked",
-    "node_modules",
-    "@anthropic-ai",
-    "claude-agent-sdk-win32-x64",
-    "claude.exe",
-  );
+  return path.join(process.resourcesPath, "app.asar.unpacked", ...BUNDLED_CLAUDE_EXE_SEGMENTS);
 }
 
 const SESSION_IDLE_TIMEOUT_MS = 120_000;

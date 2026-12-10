@@ -1,4 +1,5 @@
 import type { LlmProviderConfig } from '../../shared/ipc/types';
+import { NativeSelect } from './NativeSelect';
 
 interface ProviderSelectProps {
   providers: LlmProviderConfig[];
@@ -11,8 +12,8 @@ interface ProviderSelectProps {
  *  supplies the usable-provider list and selection fallback logic. */
 export function ProviderSelect({ providers, value, onChange, disabled }: ProviderSelectProps) {
   return (
-    <select
-      className="bg-app-base border border-border rounded-[6px] px-2 py-1.5 text-[11px] text-text-secondary outline-none focus:border-accent cursor-pointer w-full"
+    <NativeSelect
+      wrapperClassName="w-full"
       value={value}
       onChange={(e) => onChange(e.target.value)}
       disabled={disabled}
@@ -24,6 +25,6 @@ export function ProviderSelect({ providers, value, onChange, disabled }: Provide
           <option key={p.id} value={p.id}>{p.name}</option>
         ))
       )}
-    </select>
+    </NativeSelect>
   );
 }

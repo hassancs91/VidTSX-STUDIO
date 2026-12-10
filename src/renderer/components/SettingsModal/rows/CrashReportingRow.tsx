@@ -10,7 +10,7 @@ export function CrashReportingRow({
   settingsLoading: boolean;
 }) {
   return (
-    <div className="bg-app-surface rounded-lg p-3 border border-border">
+    <div className="bg-app-base rounded-[10px] p-3 border border-border">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] text-text-muted mb-1">
@@ -32,6 +32,7 @@ export function CrashReportingRow({
         <input
           type="checkbox"
           className="w-4 h-4 accent-accent cursor-pointer shrink-0 disabled:cursor-not-allowed"
+          aria-label="Send crash reports"
           checked={crashReportingEnabled}
           onChange={(e) => void setCrashReportingEnabled(e.target.checked)}
           disabled={settingsLoading || !crashReportingAvailable}

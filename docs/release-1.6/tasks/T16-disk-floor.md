@@ -9,11 +9,11 @@ Before a job starts, the box checks the free space on the drive it writes to. Un
 None
 
 ## Done when
-- [ ] With the floor above the free space, the job stays waiting and its row says it waits for disk space and on which drive
-- [ ] A job writing to another drive with enough space starts while the first one waits
-- [ ] When space is freed, the waiting job starts without a click
-- [ ] If the free space cannot be read, the job starts and the failure is logged
-- [ ] A floor below 0 or not a number is refused with a plain message
+- [x] With the floor above the free space, the job stays waiting and its row says it waits for disk space and on which drive
+- [x] A job writing to another drive with enough space starts while the first one waits
+- [x] When space is freed, the waiting job starts without a click
+- [x] If the free space cannot be read, the job starts and the failure is logged
+- [x] A floor below 0 or not a number is refused with a plain message
 
 ## How to test
 - Code tests: the check with a fake free-space reader, per-drive behaviour, the unreadable-drive case.

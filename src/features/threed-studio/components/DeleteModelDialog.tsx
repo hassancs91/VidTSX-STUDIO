@@ -15,7 +15,7 @@ export function DeleteModelDialog({ name, onConfirm, onCancel }: DeleteModelDial
         </p>
         <div className="flex items-center justify-end gap-2">
           <Button variant="secondary" onClick={onCancel}>Cancel</Button>
-          <Button variant="primary" onClick={onConfirm}>Delete</Button>
+          <Button variant="danger" onClick={onConfirm}>Delete</Button>
         </div>
       </div>
     </Modal>

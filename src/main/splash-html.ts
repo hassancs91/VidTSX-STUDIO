@@ -2,7 +2,11 @@
  * The startup splash page as one self-contained HTML string: inline CSS, one
  * inline script for status updates, the app icon as a data URL. Nothing is
  * read from disk by the page itself, so it paints as soon as its process is up.
- * Colours are the UI_SPEC tokens (app-bg-deep, accent-purple, text-*).
+ * The look is Prism (docs/ui-v2/mockups/batch-5…, "Splash window"): the app's
+ * own near-black ground, no glow, the spectrum on the bar. The page cannot read
+ * the app's CSS, so every colour is a COPY of a token value from
+ * src/renderer/styles/global.css, named beside it: change both together. The
+ * Prism fonts are not loaded here (no file, no network), so system stacks.
  */
 export function buildSplashHtml(opts: { version: string; iconDataUrl: string | null }): string {
   const icon = opts.iconDataUrl
@@ -18,8 +22,8 @@ export function buildSplashHtml(opts: { version: string; iconDataUrl: string | n
 <style>
   html, body { margin: 0; height: 100%; }
   body {
-    background: #131316;
-    color: #e0e0e0;
+    background: #08090c; /* --color-app-deep */
+    color: #eceef6; /* --color-text-primary */
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     overflow: hidden;
     user-select: none;
@@ -28,10 +32,8 @@ export function buildSplashHtml(opts: { version: string; iconDataUrl: string | n
   .frame {
     position: absolute;
     inset: 0;
-    box-shadow: inset 0 0 0 1px #2a2a2e;
-    background:
-      radial-gradient(420px 260px at 50% 38%, rgba(127, 119, 221, 0.16), transparent 70%),
-      #131316;
+    box-shadow: inset 0 0 0 1px #262a38; /* --color-border-input */
+    background: #08090c; /* --color-app-deep */
   }
   .center {
     position: absolute;
@@ -42,19 +44,27 @@ export function buildSplashHtml(opts: { version: string; iconDataUrl: string | n
   }
   .icon { width: 96px; height: 96px; }
   .icon-fallback { border-radius: 22px; background: linear-gradient(135deg, #d6a8f6, #7a8ff0); }
-  .name { margin-top: 14px; font-size: 22px; font-weight: 600; letter-spacing: 0.3px; color: #c8b4ff; }
-  .version { margin-top: 4px; font-size: 11px; color: #666666; }
+  /* --color-text-primary */
+  .name { margin-top: 14px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; color: #eceef6; }
+  /* --color-text-dim, on the system part of --font-mono */
+  .version {
+    margin-top: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+    font-size: 11px;
+    color: #596074;
+  }
   .footer { position: absolute; left: 24px; right: 24px; bottom: 22px; }
-  .track { height: 2px; border-radius: 1px; background: #2a2a2e; overflow: hidden; }
+  .track { height: 2px; border-radius: 1px; background: #1b1e29; overflow: hidden; } /* --color-border */
   .bar {
     width: 34%;
     height: 100%;
     border-radius: 1px;
-    background: linear-gradient(90deg, rgba(127, 119, 221, 0), #7F77DD 40%, #c8b4ff);
+    background: linear-gradient(100deg, #7df0ff, #b79cff 55%, #ff7ad9); /* --gradient-spectrum */
     animation: slide 1.15s cubic-bezier(0.45, 0, 0.55, 1) infinite;
   }
   @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
-  .status { margin-top: 10px; font-size: 11px; color: #999999; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* --color-text-muted */
+  .status { margin-top: 10px; font-size: 11px; color: #7e8499; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
 </head>
 <body>

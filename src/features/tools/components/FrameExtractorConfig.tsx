@@ -96,9 +96,9 @@ export function FrameExtractorConfig({
             <button
               key={opt.value}
               onClick={() => onPresetChange(opt.value)}
-              className={`flex-1 px-[8px] py-[6px] text-[10px] font-medium transition-colors ${
+              className={`flex-1 px-[8px] py-[6px] text-[10px] font-medium transition-colors focus-visible:-outline-offset-2 ${
                 preset === opt.value
-                  ? 'bg-accent text-white'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-base text-text-muted hover:bg-app-hover'
               }`}
               style={{ borderRight: '0.5px solid var(--color-border)' }}
@@ -167,9 +167,9 @@ export function FrameExtractorConfig({
             <button
               key={fmt}
               onClick={() => onOutputFormatChange(fmt)}
-              className={`flex-1 px-[8px] py-[5px] text-[10px] font-medium uppercase transition-colors ${
+              className={`flex-1 px-[8px] py-[5px] text-[10px] font-medium uppercase transition-colors focus-visible:-outline-offset-2 ${
                 outputFormat === fmt
-                  ? 'bg-accent text-white'
+                  ? 'bg-app-active text-text-primary font-semibold'
                   : 'bg-app-base text-text-muted hover:bg-app-hover'
               }`}
               style={{ borderRight: fmt === 'png' ? '0.5px solid var(--color-border)' : undefined }}
@@ -194,7 +194,7 @@ export function FrameExtractorConfig({
       {/* Extract Button */}
       <button
         onClick={onExtract}
-        className="w-full py-2.5 rounded-[6px] bg-accent text-white text-[12px] font-medium hover:brightness-110 transition-all"
+        className="w-full py-2.5 rounded-[8px] bg-spectrum text-on-accent text-[12px] font-bold hover:brightness-110 transition-[filter]"
       >
         Extract Frames
       </button>

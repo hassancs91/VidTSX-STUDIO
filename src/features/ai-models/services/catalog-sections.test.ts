@@ -79,5 +79,11 @@ describe('profileToCatalogRow', () => {
       verifiedOn: '2026-09-17',
     });
     expect('fit' in row).toBe(false);
+    expect('hint' in row).toBe(false);
+  });
+
+  it('carries a measured hint to the second line (T04)', () => {
+    const row = profileToCatalogRow(profile({ id: 'x', hint: '~5 min per image on a 6 GB laptop' }));
+    expect(row.hint).toBe('~5 min per image on a 6 GB laptop');
   });
 });

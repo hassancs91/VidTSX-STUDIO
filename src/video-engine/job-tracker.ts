@@ -143,7 +143,7 @@ export class VideoJobTracker {
         const status = poll.status === 'completed' ? 'running' : poll.status;
         const progress = poll.status === 'pending' || poll.status === 'running' ? poll.progress : undefined;
         const current = this.jobs.get(jobId);
-        if (current?.status !== status || (progress && current?.progress?.percent !== progress.percent)) {
+        if (current?.status !== status || (progress && (current?.progress?.percent !== progress.percent || current?.progress?.note !== progress.note))) {
           this.update(jobId, { status, ...(progress ? { progress } : {}) });
         }
         if (poll.status !== 'completed') continue;

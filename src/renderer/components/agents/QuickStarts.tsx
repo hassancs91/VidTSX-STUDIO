@@ -21,7 +21,7 @@ export function QuickStarts({ prompts, disabled, onPick }: Props) {
           onClick={() => onPick(prompt)}
           disabled={disabled}
           data-quick-start
-          className="rounded-[6px] bg-app-base px-2 py-1.5 text-left text-[11px] text-text-secondary leading-snug hover:bg-app-hover disabled:opacity-40"
+          className="rounded-[8px] bg-app-surface px-2 py-1.5 text-left text-[11px] text-text-secondary leading-snug hover:bg-app-hover hover:text-text-primary disabled:opacity-40"
           style={{ border: '0.5px solid var(--color-border)' }}
         >
           {prompt}

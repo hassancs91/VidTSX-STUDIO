@@ -1,4 +1,5 @@
 // ─── Local SD Image Engine types ───
+import type { AutoMemoryMove } from '@shared/model-library/auto-memory-moves';
 import type { ContentSafetyBlockInfo } from '../../content-safety/types';
 
 export interface SdImageStatusResponse {
@@ -67,18 +68,49 @@ export interface SdImageDownloadProgressEvent {
   totalBytes: number;
 }
 
+/** The engine builds the app installs on Windows: CUDA 12 for NVIDIA cards, Vulkan for the rest. */
+export type SdCliBuildIdIpc = 'cuda12' | 'vulkan';
+
+export interface SdCliBuildInfoIpc {
+  id: SdCliBuildIdIpc;
+  label: string;
+  /** Bytes an install of this build downloads. */
+  downloadBytes: number;
+}
+
 export interface SdImageCliStatusResponse {
   installed: boolean;
   version?: string;
   path?: string;
   /** True while the in-app engine download/extract is running. */
   installing?: boolean;
+  /** An in-app engine from an older release is on disk. `installed` is then false and an install replaces it. */
+  outdated?: boolean;
+  /** The build an install fetches on this machine when none is chosen by hand. */
+  build?: SdCliBuildIdIpc;
+  /** Bytes an install of `build` downloads. */
+  downloadBytes?: number;
+  /** The engine release the app installs. */
+  releaseTag?: string;
+  /** The build on disk, when the in-app engine is current. It can differ from `build`. */
+  installedBuild?: SdCliBuildIdIpc;
+  /** Every build with its download size, for a choice by hand. */
+  builds?: SdCliBuildInfoIpc[];
+}
+
+/** Optional. `build` is a build chosen by hand; it also replaces a current engine of the other build. */
+export interface SdImageCliInstallRequest {
+  build?: SdCliBuildIdIpc;
 }
 
 /**
  * One-click sd-cli engine install (pinned upstream release → userData/sd-cli).
  * Resolves when the download + extraction finished; progress arrives through
  * the global DOWNLOAD_PROGRESS broadcast (metadata.type === 'sdcli-binary').
+ * The CUDA build is two downloads in a row: id `sdcli-binary` (metadata.part '1'),
+ * then id `sdcli-runtime` (metadata.part '2'); metadata.parts is the count and
+ * metadata.build the build. A CUDA build that finds no CUDA device is replaced by
+ * the Vulkan build inside the same install (one more `sdcli-binary` download).
  */
 export interface SdImageCliInstallResponse {
   success: boolean;
@@ -127,6 +159,11 @@ export interface SdImageGenerateResponse {
   blocked?: ContentSafetyBlockInfo;
   /** Set when the preflight auto-enabled CPU offload because the model is over VRAM. */
   autoOffloadEnabled?: boolean;
+  /**
+   * The memory-saving moves the preflight switched on for this run (X48), in a
+   * fixed order. Absent when it changed nothing; set whenever `autoOffloadEnabled` is.
+   */
+  autoMemoryMoves?: AutoMemoryMove[];
 }
 
 export interface SdImageGenerateProgressEvent {
@@ -139,7 +176,6 @@ export interface SdImageGenerateProgressEvent {
 export interface SdImageGenerateCompleteEvent {
   requestId: string;
   result: {
-    outputPath: string;
     imageBase64: string;
     width: number;
     height: number;

@@ -35,6 +35,8 @@ import type { FlowDoc } from '../../../shared/types/flows';
 import { slugifyName } from '../agents/tools/workspace-files';
 import type { FlowPackageDeps } from './flow-package';
 import { installFlowPackage, type FlowStoreRoots, type InstalledFlow } from './flow-store';
+import { previewFlowPackage } from './flow-import-preview';
+import type { FlowImportPreview } from '../../../shared/ipc/types';
 
 export interface ExportContext {
   appVersion: string;
@@ -96,7 +98,9 @@ export const UNVERIFIED_WARNING = 'This flow is signed by an unverified publishe
 export type ImportOutcome =
   | { kind: 'installed'; flow: InstalledFlow; warnings: string[] }
   | { kind: 'document'; doc: FlowDoc; warnings: string[] }
-  | { kind: 'needs-confirm'; needsConfirm: 'downgrade'; installedVersion: string };
+  | { kind: 'needs-confirm'; needsConfirm: 'downgrade'; installedVersion: string }
+  /** F2: a package read but not installed — the user has not pressed Install yet. */
+  | { kind: 'needs-consent'; filePath: string; preview: FlowImportPreview };
 
 export function warningsFor(signature: InstalledFlow['signature']): string[] {
   if (signature === 'unsigned') return [UNSIGNED_WARNING];
@@ -110,6 +114,8 @@ export interface ImportDeps {
   hasTool(toolId: string): boolean;
   roots?: FlowStoreRoots;
   confirmDowngrade?: boolean;
+  /** F2: the user pressed Install. Without it a package is only previewed. */
+  confirmInstall?: boolean;
 }
 
 function problems(err: unknown): string {
@@ -150,10 +156,17 @@ export function importFlowJson(text: string, deps: ImportDeps): ImportOutcome {
   return { kind: 'document', doc, warnings: [] };
 }
 
-/** A file on disk: `.vidtsxflow` installs, `.json` becomes a document. */
+/**
+ * A file on disk: `.vidtsxflow` installs, `.json` becomes a document. A
+ * package installs only with `confirmInstall` (F2) — however it arrived
+ * (double-click, picker, drop), the first call reads it and asks.
+ */
 export async function importFlowFile(filePath: string, deps: ImportDeps): Promise<ImportOutcome> {
   const ext = path.extname(filePath).toLowerCase();
   if (ext === FLOW_PACKAGE_EXT) {
+    if (!deps.confirmInstall) {
+      return { kind: 'needs-consent', filePath, preview: await previewFlowPackage(filePath, deps.packageDeps) };
+    }
     const result = await installFlowPackage(
       filePath,
       deps.packageDeps,

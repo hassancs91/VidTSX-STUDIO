@@ -5,7 +5,9 @@ import type {
   VideoGenerationRequest,
 } from './types';
 import { adaptPrompt } from './prompt-adapter';
+import { planLoras, withLoraTags } from '../local-image-engine/lora-args';
 import { classifySdCliFailure, SdCliError } from '../local-image-engine/sd-cli-failure';
+import { parseSdCliStep } from '../local-image-engine/sd-cli-progress';
 
 export interface VideoCliRunOptions {
   sdCliBinaryPath: string;
@@ -36,11 +38,12 @@ export function buildVideoArgs(
 ): string[] {
   const { defaults, family } = resolved;
   const adapted = adaptPrompt(family, request.prompt, request.negativePrompt);
+  const loras = planLoras(resolved.loras);
 
   const args: string[] = [
     '-M', 'vid_gen',
     '--diffusion-model', resolved.modelFilePath,
-    '-p', adapted.prompt,
+    '-p', withLoraTags(adapted.prompt, loras?.uses ?? []),
     '-W', String(request.width ?? defaults.width),
     '-H', String(request.height ?? defaults.height),
     '--steps', String(request.steps ?? defaults.steps),
@@ -66,10 +69,16 @@ export function buildVideoArgs(
   }
 
   if (request.offloadToCpu) {
-    args.push('--offload-to-cpu');
+    // E2: the pair the plan states. A negative --max-vram keeps that many GiB of VRAM free.
+    args.push('--offload-to-cpu', '--max-vram', '-1');
   }
   if (request.clipOnCpu) {
     args.push('--clip-on-cpu');
+  }
+  if (request.vaeTiling) {
+    // Spatial tiles AND groups of frames (E2): the second is what keeps a Wan
+    // decode off a 20 GB spike. master-1106: "for supported video VAE decode".
+    args.push('--vae-tiling', '--temporal-tiling');
   }
   if (request.vaeOnCpu) {
     args.push('--vae-on-cpu');
@@ -87,6 +96,8 @@ export function buildVideoArgs(
   if (companionPaths.audioVae) args.push('--audio-vae', companionPaths.audioVae);
   if (companionPaths.embeddings) args.push('--embeddings-connectors', companionPaths.embeddings);
   if (companionPaths.clipVision) args.push('--clip_vision', companionPaths.clipVision);
+  // The model's own LoRAs (e.g. a few-step LoRA): one folder here, one tag each in the prompt.
+  if (loras) args.push('--lora-model-dir', loras.dir);
 
   return args;
 }
@@ -98,13 +109,8 @@ export function buildVideoArgs(
  * fill with — the rate unit decides. Pure; exported for unit tests.
  */
 export function parseProgress(line: string, requestId: string): VideoGenerationProgress | null {
-  const stepMatch =
-    line.match(/(\d+)\s*\/\s*(\d+)\s*-\s*[\d.]+\s*(?:s\/it|it\/s)/i) ?? line.match(/\bstep\s+(\d+)\s*\/\s*(\d+)/i);
-  if (!stepMatch) return null;
-  const step = parseInt(stepMatch[1], 10);
-  const totalSteps = parseInt(stepMatch[2], 10);
-  if (totalSteps <= 0) return null;
-  return { requestId, step, totalSteps, percent: Math.round((step / totalSteps) * 100) };
+  const step = parseSdCliStep(line);
+  return step ? { requestId, ...step } : null;
 }
 
 function parseSeed(output: string): number {

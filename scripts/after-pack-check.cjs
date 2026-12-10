@@ -40,4 +40,52 @@ module.exports = async function afterPackCheck(context) {
     throw new Error(`after-pack-check: ${problems.length} builder-library problem(s): ${problems.join('; ')}`);
   }
   console.log(`after-pack-check: ok, ${packages.length} builder-library packages unpacked`);
+  await checkEmbeddingRuntime(context);
+  checkEsbuildPair(context);
 };
+
+function filesUnder(dir, base = dir) {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    return entry.isDirectory() ? filesUnder(full, base) : [path.relative(base, full).replace(/\\/g, '/')];
+  });
+}
+
+// Library search's Smart mode (bug L2): transformers.js + onnxruntime-node + sharp must ship,
+// their .node bindings unpacked, and onnxruntime-web (never loaded) left out.
+async function checkEmbeddingRuntime(context) {
+  const { embeddingRuntimeProblems } = await import('./embedding-runtime-check.mjs');
+  const { listPackage } = require('@electron/asar');
+  const resources = resourcesDir(context);
+  const asarFiles = listPackage(path.join(resources, 'app.asar'), { isPack: false });
+  const unpackedFiles = filesUnder(path.join(resources, 'app.asar.unpacked'));
+  const arch = { 0: 'ia32', 1: 'x64', 2: 'armv7l', 3: 'arm64', 4: 'universal' }[context.arch] ?? String(context.arch);
+  const problems = embeddingRuntimeProblems({ asarFiles, unpackedFiles, platform: context.electronPlatformName, arch });
+  if (problems.length > 0) {
+    throw new Error(`after-pack-check: ${problems.length} embedding-runtime problem(s): ${problems.join('; ')}`);
+  }
+  console.log('after-pack-check: ok, library-search embedding runtime ships (transformers + onnxruntime-node + sharp)');
+}
+
+// T140: the main bundle points ESBUILD_BINARY_PATH at the unpacked
+// @esbuild/<platform>-<arch> binary by name, so the esbuild JS main loads and
+// that binary must be one version ("Host version ... does not match binary").
+function checkEsbuildPair(context) {
+  if (context.electronPlatformName !== 'win32') return;
+  const arch = { 0: 'ia32', 1: 'x64', 3: 'arm64' }[context.arch] ?? String(context.arch);
+  const modules = path.join(resourcesDir(context), 'app.asar.unpacked', 'node_modules');
+  const versionOf = (dir) => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(modules, dir, 'package.json'), 'utf8')).version;
+    } catch {
+      return undefined;
+    }
+  };
+  const host = versionOf('esbuild');
+  const binary = versionOf(path.join('@esbuild', `win32-${arch}`));
+  if (!host || host !== binary) {
+    throw new Error(`after-pack-check: esbuild ${host ?? 'missing'} ships with @esbuild/win32-${arch} ${binary ?? 'missing'}; they must be one version (T140)`);
+  }
+  console.log(`after-pack-check: ok, esbuild ${host} ships with its own win32-${arch} binary`);
+}

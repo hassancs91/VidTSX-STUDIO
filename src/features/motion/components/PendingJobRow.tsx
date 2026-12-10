@@ -21,12 +21,12 @@ export function PendingJobRow({ job, selected, onOpen }: Props) {
       role={clickable ? 'button' : undefined}
       onClick={clickable ? () => onOpen?.(job) : undefined}
       title={clickable ? 'Show this build' : undefined}
-      className={`rounded-[6px] px-2 py-1.5 flex items-center gap-2 ${clickable ? 'cursor-pointer hover:bg-app-hover' : ''}`}
-      style={{ border: `0.5px dashed ${selected ? 'var(--color-accent)' : 'var(--color-border)'}` }}
+      className={`rounded-[9px] px-2 py-1.5 flex items-center gap-2 ${selected ? 'bg-app-active' : `bg-app-raise ${clickable ? 'hover:bg-app-hover' : ''}`} ${clickable ? 'cursor-pointer' : ''}`}
+      style={{ border: `0.5px solid ${selected ? 'var(--color-border-hover)' : 'var(--color-border-input)'}` }}
       data-pending-job={job.id}
     >
       {still ? (
-        <img src={stillUrl(still.path)} alt="" className="w-7 h-7 rounded object-cover shrink-0 bg-app-base" />
+        <img src={stillUrl(still.path)} alt="" className="w-7 h-7 rounded-[4px] object-cover shrink-0 bg-app-player" />
       ) : (
         <div
           className="w-3 h-3 border-2 border-accent border-t-transparent rounded-full animate-spin shrink-0"
@@ -34,10 +34,10 @@ export function PendingJobRow({ job, selected, onOpen }: Props) {
         />
       )}
       <div className="flex flex-col min-w-0">
-        <span className="text-[11px] text-text-secondary truncate" title={job.prompt}>
+        <span className="text-[11px] text-text-primary truncate" title={job.prompt}>
           {job.projectName ?? job.prompt}
         </span>
-        <span className="text-[9px] text-text-dim truncate">
+        <span className="font-mono text-[9px] text-text-dim truncate">
           {job.status === 'queued'
             ? 'Queued'
             : `${job.progress.label} ${job.progress.percent}%`}

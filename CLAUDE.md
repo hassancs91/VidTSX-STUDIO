@@ -41,7 +41,7 @@ This is VidTSX Studio, an Electron desktop app for rendering TSX video compositi
 - **All file paths go through `src/main/utils/paths.ts`.** Never hardcode paths. Use `app.getPath()` for user data, temp dirs, etc.
 - **ffmpeg and whisper.cpp are external binaries**, not npm packages. They live in `resources/binaries/` and get bundled via electron-builder's `extraResources`.
 - **Use electron-vite 5.0** as the build tooling. It handles separate Vite configs for main, preload, and renderer processes via `electron.vite.config.ts`. Do NOT set up raw Vite + Electron manually.
-- **Remotion packages must ALL be the same exact version** (currently 4.0.435). Never use `^` prefix for Remotion. If one package is 4.0.435, all must be 4.0.435.
+- **Remotion packages must ALL be the same exact version** (currently 4.0.548). Never use `^` prefix for Remotion. If one package is 4.0.548, all must be 4.0.548.
 - **Use `ipcMain.handle`** for request/response. Use `webContents.send` only for push events (progress updates, file watchers).
 
 ### What NOT to do
@@ -156,3 +156,11 @@ For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (ta
 - (Modularity) Each file has one job that can be said in one line, and no file has become a catch-all.
 - (Separation) Screen code, business rules and data access live in separate places, and the rules can be tested without the screen.
 - (Structured logs) The app logs errors and key events with a time, a level and a message, and never logs a secret or a password.
+
+### Known scan findings (ignored by name)
+
+The two scans in `npm run check` ignore only what is listed here; nothing else is ignored.
+
+- **Secret scan** (`scripts/check/secret-allowlist.json`): no findings in the tracked files or HEAD's history on 2026-12-04 (main 33dcc9d7), so nothing is ignored.
+- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 21 high/critical advisories, all in `tar` (every other package from T00's scan was fixed by T44 to T74 in `docs/release-1.6/tasks/`). All but GHSA-9239-v992-p74f and the two T93 ids were already on main 33dcc9d7; remove the ids here and in the allowlist when the tar 8 port (T75) lands. GHSA-343g-5v7x-x325 and GHSA-5qxq-cgm8-6j7r (published after 1.5.3) were accepted by Hasan 2026-12-09 until T75 (port to tar 8), task T93 option a.
+  - `tar` (21 incl. critical): GHSA-23hp-3jrh-7fpw, GHSA-343g-5v7x-x325, GHSA-3wwj-8j6r-q339, GHSA-4pf9-5fpx-xmr6, GHSA-5qxq-cgm8-6j7r, GHSA-7c32-79xj-j3jp, GHSA-8x88-c5mf-7j5w, GHSA-9239-v992-p74f, GHSA-9hmx-4f52-v64x, GHSA-ffhw-4r4q-5cwv, GHSA-gvrf-jx37-rjv5, GHSA-hqgx-p3r3-2cfg, GHSA-jmj2-9c5q-vw73, GHSA-mhqm-9wj8-w7r4, GHSA-mpg7-vg3p-wc3m, GHSA-ph3c-p786-j4rp, GHSA-qv2w-fc3h-pm27, GHSA-r292-9mhp-454m, GHSA-rgjp-p5j7-w36x, GHSA-wpwg-r92p-fjjh, GHSA-xm6h-2993-3ch9. Reason: pre-existing on main 33dcc9d7 (tar, direct), plus GHSA-9239-v992-p74f published after T00 and the two T93 ids published after 1.5.3. Every one is fixed only in tar 8, an API rewrite that breaks the archive extractor and the build tools; Hasan kept tar on 7.5.13 for 1.5.3 (2026-12-05). Port tracked in T75.

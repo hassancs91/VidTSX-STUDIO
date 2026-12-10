@@ -82,8 +82,8 @@ export function ModelPickerChip({
         onClick={() => setOpen((v) => !v)}
         disabled={disabled}
         title="Provider, model and thinking for the next turn"
-        className="flex items-center gap-1 max-w-[220px] h-[20px] rounded-[10px] bg-app-active px-2 text-[10px] text-text-muted hover:text-text-secondary hover:bg-app-hover disabled:opacity-40"
-        style={{ border: '0.5px solid var(--color-border)' }}
+        className="flex items-center gap-1 max-w-[220px] h-[20px] rounded-[10px] bg-app-surface px-2 text-[10px] text-text-muted hover:text-text-secondary hover:bg-app-hover disabled:opacity-40"
+        style={{ border: '0.5px solid var(--color-border-hover)' }}
       >
         <Cpu size={10} strokeWidth={1.75} className="shrink-0" />
         <span className="truncate">{label}</span>
@@ -92,8 +92,8 @@ export function ModelPickerChip({
 
       {open && (
         <div
-          className="absolute bottom-[24px] left-0 z-30 w-[260px] flex flex-col gap-2 rounded-[8px] bg-app-surface p-2.5 shadow-lg"
-          style={{ border: '0.5px solid var(--color-border)' }}
+          className="absolute bottom-[24px] left-0 z-30 w-[260px] flex flex-col gap-2 rounded-[10px] bg-app-surface p-2.5 shadow-float"
+          style={{ border: '0.5px solid var(--color-border-hover)' }}
           data-model-picker-popover
         >
           <Field label="Provider">
@@ -116,15 +116,15 @@ export function ModelPickerChip({
           </Field>
           {showThinking && (
             <Field label="Thinking">
-              <div className="flex rounded-[6px] overflow-hidden" style={{ border: '0.5px solid var(--color-border)' }}>
+              <div className="flex rounded-[8px] overflow-hidden bg-app-base" style={{ border: '0.5px solid var(--color-border-input)' }}>
                 {THINKING_UI_OPTIONS.map((o) => (
                   <button
                     key={o.value}
                     type="button"
                     onClick={() => onThinkingChange?.(o.value)}
-                    className={`flex-1 px-[6px] py-[4px] text-[10px] transition-colors ${
+                    className={`flex-1 px-[6px] py-[4px] text-[10px] transition-colors focus-visible:-outline-offset-2 ${
                       (thinking ?? 'off') === o.value
-                        ? 'bg-app-active text-text-primary'
+                        ? 'bg-app-active font-semibold text-text-primary'
                         : 'text-text-dim hover:text-text-secondary hover:bg-app-hover'
                     }`}
                   >

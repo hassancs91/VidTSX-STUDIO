@@ -8,11 +8,13 @@ export interface PosterPalette {
   accent: string;
 }
 
-/** UI_SPEC accent tones — the placeholder when a project has no brand. */
+/** The placeholder when a project has no brand: a quiet, flat tile from the
+ *  app tokens (calm Prism: no gradient tiles behind content). A project WITH a
+ *  brand still paints its own palette. */
 export const DEFAULT_POSTER_PALETTE: PosterPalette = {
-  primary: '#7F77DD',
-  secondary: '#1e1030',
-  accent: '#c8b4ff',
+  primary: 'var(--color-app-raise)',
+  secondary: 'var(--color-app-raise)',
+  accent: 'var(--color-text-muted)',
 };
 
 interface Props {
@@ -22,10 +24,14 @@ interface Props {
   width: number;
   height: number;
   name: string;
-  /** Brand palette for the placeholder; absent = the UI_SPEC accent. */
+  /** Brand palette for the placeholder; absent = the quiet token tile. */
   palette?: PosterPalette | null;
   /** Rendered height in px; width follows the aspect ratio. */
   boxHeight?: number;
+  /** Fill the parent instead of keeping the project's shape: the box is
+   *  100 % × 100 % with no border and no radius, and the image covers it
+   *  (cropped). `boxHeight` then only sizes the placeholder's initials. */
+  fill?: boolean;
   className?: string;
 }
 
@@ -47,25 +53,37 @@ export function posterInitials(name: string): string {
  * when the project has no video. The box keeps the project's orientation, so
  * a 9:16 project shows a portrait poster inside a landscape card.
  */
-export function ProjectPoster({ src, width, height, name, palette, boxHeight = 94, className = '' }: Props) {
+export function ProjectPoster({
+  src,
+  width,
+  height,
+  name,
+  palette,
+  boxHeight = 94,
+  fill = false,
+  className = '',
+}: Props) {
   const colors = palette ?? DEFAULT_POSTER_PALETTE;
   const aspect = width > 0 && height > 0 ? `${width} / ${height}` : '16 / 9';
-  const box: CSSProperties = {
-    height: boxHeight,
-    aspectRatio: aspect,
-    maxWidth: '100%',
-    border: '0.5px solid var(--color-border-hover)',
-  };
+  const box: CSSProperties = fill
+    ? { width: '100%', height: '100%' }
+    : {
+        height: boxHeight,
+        aspectRatio: aspect,
+        maxWidth: '100%',
+        border: '0.5px solid var(--color-border-hover)',
+      };
+  const frame = fill ? 'overflow-hidden' : 'rounded-[3px] overflow-hidden';
   if (src) {
     return (
-      <div className={`rounded-[3px] overflow-hidden bg-app-player ${className}`} style={box} data-poster="image">
+      <div className={`${frame} bg-app-player ${className}`} style={box} data-poster="image">
         <img src={src} alt="" className="block w-full h-full object-cover" draggable={false} />
       </div>
     );
   }
   return (
     <div
-      className={`rounded-[3px] overflow-hidden flex items-center justify-center ${className}`}
+      className={`${frame} flex items-center justify-center ${className}`}
       style={{
         ...box,
         background: `linear-gradient(135deg, ${colors.primary} 0%, ${colors.secondary} 100%)`,

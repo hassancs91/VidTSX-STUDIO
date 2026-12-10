@@ -9,10 +9,10 @@ The Studio's media renders run as heavy jobs in the queue, and the TSX builder's
 None
 
 ## Done when
-- [ ] A Studio media render appears on the Queue screen and obeys the heavy limit
-- [ ] Builder stills appear as light jobs and run beside a heavy render
-- [ ] A search of the main process finds no direct call to the render engine outside the queue service and the engine itself
-- [ ] A media render or still that fails reports its error to the feature that asked for it
+- [x] A Studio media render appears on the Queue screen and obeys the heavy limit
+- [x] Builder stills appear as light jobs and run beside a heavy render
+- [x] A search of the main process finds no direct call to the render engine outside the queue service and the engine itself
+- [x] A media render or still that fails reports its error to the feature that asked for it
 
 ## How to test
 - Code tests: both callers against a fake queue; a test that fails if a new direct caller of the engine appears.

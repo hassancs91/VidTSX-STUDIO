@@ -1,3 +1,5 @@
+import type { ModelLicence } from './licence';
+
 /**
  * Category-agnostic model-library core types.
  *
@@ -86,12 +88,22 @@ export interface ModelProfileEnvelope<TMeta> {
    */
   recommended?: boolean;
   /**
+   * Licence of the model (plan track L). A catalogue declares its entries as
+   * `LicensedProfile`, which makes it required; a custom (imported) model has none.
+   */
+  licence?: ModelLicence;
+  /**
    * ISO date of the release pass in which a real output was generated from
    * this entry on a supported machine (docs/ai-models-redesign.md §3.5:
    * "Verified is earned, not declared"). The catalog shows a "Tested" chip
    * only when set.
    */
   verifiedOn?: string;
+  /**
+   * Second-line copy on the catalogue card, after the size: a MEASURED fact
+   * such as the time one image took on named hardware (T04). Never a guess.
+   */
+  hint?: string;
   /** Category-specific payload (e.g. SdModelMeta, SherpaModelMeta, LlmModelMeta). */
   meta: TMeta;
 }
@@ -148,7 +160,8 @@ export type ModelIssueCode =
   | 'missing-runtime'
   | 'unrecognized'
   | 'missing-file'
-  | 'unreadable-sidecar';
+  | 'unreadable-sidecar'
+  | 'incomplete-file';
 
 /** A problem found with an installed model; surfaced in the UI, never thrown. */
 export type ModelIssue =
@@ -162,7 +175,19 @@ export type ModelIssue =
   | { code: 'missing-runtime'; runtime: RuntimeId }
   | { code: 'unrecognized' }
   | { code: 'missing-file'; filePath: string }
-  | { code: 'unreadable-sidecar'; filePath: string; reason?: string };
+  | { code: 'unreadable-sidecar'; filePath: string; reason?: string }
+  /**
+   * A catalogue file shorter than its known size (a cut-off download, T84).
+   * `kind` is `model` for the model file itself, else the companion kind.
+   */
+  | {
+      code: 'incomplete-file';
+      kind: string;
+      fileName: string;
+      filePath: string;
+      expectedBytes: number;
+      actualBytes: number;
+    };
 
 /** Error codes for operations that legitimately fail (thrown as ModelLibraryError). */
 export type ModelLibraryErrorCode =
@@ -235,3 +260,6 @@ export interface ModelCategoryDescriptor<TMeta, TResolved = unknown> {
   /** Turns an installed model into engine-consumable invocation data. */
   resolve(installed: InstalledModel<TMeta>): TResolved;
 }
+
+/** A catalogue entry: a profile that must carry its licence (L1). */
+export type LicensedProfile<TMeta> = ModelProfileEnvelope<TMeta> & { licence: ModelLicence };

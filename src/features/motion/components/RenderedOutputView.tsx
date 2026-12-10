@@ -1,6 +1,7 @@
 import { Button } from '@shared/components';
 import { useRenderQueue, getFormatLabel, formatResolution, formatFileSize } from '@features/render-queue';
 import type { RenderHistoryEntry } from '@shared/ipc/types';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import type { RenderedOutputs } from '../hooks/useRenderedOutputs';
 import { GifPlayer } from './GifPlayer';
 
@@ -28,7 +29,7 @@ export function RenderedOutputView({ outputs, emptyText }: RenderedOutputViewPro
   if (!src || !selected) {
     return (
       <div className="flex-1 min-h-0 flex flex-col m-2">
-        <div className="flex-1 flex items-center justify-center bg-app-player rounded-lg">
+        <div className="flex-1 flex items-center justify-center bg-app-player rounded-[12px]" style={{ border: '0.5px solid var(--color-border)' }}>
           <span className="text-[12px] text-text-dim">{emptyText}</span>
         </div>
       </div>
@@ -39,20 +40,20 @@ export function RenderedOutputView({ outputs, emptyText }: RenderedOutputViewPro
     <div className="flex-1 min-h-0 flex flex-col m-2">
       {/* Info bar with dropdown + open folder */}
       <div
-        className="shrink-0 flex items-center gap-2 px-2 py-1.5 rounded-t-lg bg-app-surface"
+        className="shrink-0 flex items-center gap-2 px-2 py-1.5 rounded-t-[12px] bg-app-surface"
         style={{ borderBottom: '0.5px solid var(--color-border)' }}
       >
         {jobs.length > 1 ? (
-          <select
+          <NativeSelect
             value={selectedIndex}
             onChange={(e) => setSelectedIndex(Number(e.target.value))}
-            className="bg-app-base text-text-secondary text-[10px] rounded px-2 py-1 border-none outline-none cursor-pointer"
-            style={{ border: '0.5px solid var(--color-border)' }}
+            className="text-[10px]"
+            wrapperClassName="[&>select]:h-[24px]"
           >
             {jobs.map((job, i) => (
               <option key={i} value={i}>{describeRenderedEntry(job)}</option>
             ))}
-          </select>
+          </NativeSelect>
         ) : (
           <span className="text-[10px] text-text-muted">
             {describeRenderedEntry(selected)}
@@ -69,7 +70,7 @@ export function RenderedOutputView({ outputs, emptyText }: RenderedOutputViewPro
         </button>
       </div>
       {/* Player area */}
-      <div className="flex-1 min-h-0 flex items-center justify-center bg-app-player rounded-b-lg overflow-hidden">
+      <div className="flex-1 min-h-0 flex items-center justify-center bg-app-player rounded-b-[12px] overflow-hidden">
         {selected.codec === 'gif' ? (
           <GifPlayer
             key={src}

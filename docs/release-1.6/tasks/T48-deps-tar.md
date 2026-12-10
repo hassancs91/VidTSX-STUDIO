@@ -6,7 +6,6 @@ Milestone: none (found by T00's dependency scan) · Type: build · Depends on: T
 `npm audit` reports 18 serious advisories in `tar` (a direct dependency), already present on main 33dcc9d7. Audit lists a non-breaking fix (`npm audit fix`). Move `tar` to a version without these advisories (a direct bump, a parent bump, or an `overrides` entry), keeping every other rule in CLAUDE.md (Remotion packages stay on one exact version; pin exact versions). If no safe version exists yet, say so in the report and leave the allowlist entries in place.
 
 Advisories:
-- GHSA-9239-v992-p74f (high, published after T00; not allowlisted, so `npm run check` fails until fixed): node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio
 - GHSA-23hp-3jrh-7fpw (critical): node-tar: Decompression/parse DoS via unlimited input
 - GHSA-3wwj-8j6r-q339 (high): node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)
 - GHSA-4pf9-5fpx-xmr6 (high): node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain
@@ -39,12 +38,3 @@ Dependency scanning
 
 ## Needs from you
 None
-
-## Status (worker 3, 2026-12-05): not done, needs a decision
-- Every listed advisory is fixed only in tar >= 8.0.0; no 7.x patch exists. tar 8 (8.0.0 late Nov 2026, 8.1.3 published 2026-12-05) is an API rewrite: `extract()` no longer returns a writable stream ("extract needs input or file"), so download-extract.ts's tar.gz/bz2 code and every build-tool consumer (node-gyp, cacache, @electron/rebuild, app-builder-lib, cmake-js; all declare tar ^7) break under an override. On this Windows machine tar 8.1.3's `create({ file, cwd }, [file])` also wrote an empty 1024-byte archive.
-- tar 7.5.24 (newest 7) clears 4 allowlisted ids (23hp, 8x88, ph3c, r292) but brings 4 new highs (GHSA-25mm-r35j-6hgm, GHSA-6wwr-g865-f46r, GHSA-72fp-85cc-g945, GHSA-98v3-7xjr-fg83), so the lock stays on 7.5.13.
-- Landed anyway (commit after 12ae6320): tar.gz/bz2 extraction uses stream pipeline() (a corrupt .tar.gz hung forever before) + src/main/services/download-manager/download-extract.test.ts (tar, tar.gz, corrupt archive, path climbing out).
-- Options for the user: (a) allowlist GHSA-9239-v992-p74f with the other tar ids until node-gyp/electron-builder move to tar 8; (b) port the app's own extractor to tar 8 once it settles and keep build tools on 7 (the scan still flags their copies). Logged in .work/DECISIONS.md.
-
-## Result (worker 6, 2026-12-05): done per Hasan's decision
-- Hasan (2026-12-05): tar stays on 7.5.13 for 1.5.3 and every tar id stays allowlisted, GHSA-9239-v992-p74f included; the port to tar 8 is T75. So the done boxes above are replaced by: the 19 tar ids are allowlisted with that reason (commit b35fba16, allowlist + CLAUDE.md tar line) and `npm run check` passes. Verified by worker 6: check:deps 0 serious / 47 allowlisted, `npm run check` all passed. The boxes are left unticked on purpose: the ids are still reported by `npm audit`, only ignored.

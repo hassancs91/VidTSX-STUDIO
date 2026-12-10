@@ -10,6 +10,7 @@
 
 import type { FlowDoc, FlowNode, FlowParam } from '../../../../shared/types/flows';
 import { estimateVideoClipCost, formatUsd } from '../../../../shared/presets/video-model-prices';
+import { nodePrice } from '../../../../shared/flows/node-price';
 import { getNode } from './registry-core';
 import { listFlowDocs } from '../../flows/flow-service';
 
@@ -35,7 +36,10 @@ export function pricedNodeLine(node: FlowNode): PricedNodeLine | null {
     const model = typeof node.config.model === 'string' && node.config.model ? node.config.model : undefined;
     const seconds = asNumber(node.config.durationSeconds) ?? 5;
     const resolution = typeof node.config.resolution === 'string' ? node.config.resolution : '';
-    const usd = model ? estimateVideoClipCost(model, seconds, resolution as '' | '480p' | '720p' | '1080p' | '4k') : undefined;
+    const audio = node.config.generateAudio === 'on';
+    const usd = model
+      ? estimateVideoClipCost(model, seconds, resolution as '' | '480p' | '720p' | '1080p' | '4k', audio)
+      : undefined;
     const cost = usd !== undefined ? `≈ $${formatUsd(usd)}` : 'per-second price, model unknown';
     return {
       nodeId: node.id,
@@ -43,6 +47,20 @@ export function pricedNodeLine(node: FlowNode): PricedNodeLine | null {
       text: `${node.toolId} (${model ?? 'default model'}, ${seconds} s ${cost})`,
       ...(usd !== undefined ? { usd } : {}),
     };
+  }
+  if (node.toolId === 'generate_image') {
+    // R1: a node pinned to a provider (+ model) is priced from it; blank = the
+    // active provider, which the cached listing can't know → the spec's hint.
+    const price = nodePrice(node);
+    if (price?.free) return null;
+    if (price) {
+      return {
+        nodeId: node.id,
+        toolId: node.toolId,
+        text: `${node.toolId} (${price.hint})`,
+        ...(price.usd !== undefined ? { usd: price.usd } : {}),
+      };
+    }
   }
   const hint = def.ports.priceHint?.();
   return { nodeId: node.id, toolId: node.toolId, text: hint ? `${node.toolId} (${hint})` : node.toolId };

@@ -1,3 +1,5 @@
+import type { ModelLicence } from '../../model-library/licence';
+
 // ─── Local LLM Engine types ───
 export interface LocalLlmStatusResponse {
   available: boolean;
@@ -18,6 +20,8 @@ export interface LocalLlmModelIpc {
   capabilities: string[];
   releaseDate: string;
   downloaded: boolean;
+  /** The model's licence (L1). Main sets it on every catalogue model. */
+  licence?: ModelLicence;
 }
 
 export interface LocalLlmModelsListResponse {

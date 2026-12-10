@@ -1,5 +1,6 @@
 import { RENDER_QUALITY_OPTIONS, type RenderQualityLevel, type ResolutionOption, type ResolutionPresetId } from '@shared/render-presets';
 import type { ExportSource } from '@shared/studio/export-source';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import type { HeavyFootage } from '../services/export-estimate';
 
 interface Props {
@@ -21,8 +22,6 @@ interface Props {
   estimateText: string | null;
 }
 
-const SELECT = 'flex-1 min-w-0 bg-app-base border border-border rounded px-2 py-1 text-[11px] text-text-secondary outline-none';
-
 /**
  * The Export dialog's Output section (docs/studio/EXPORT_OUTPUT_OPTIONS_PLAN.md):
  * resolution (never above the project size), quality, the proxy-source
@@ -40,9 +39,10 @@ export function ExportOutputSection({
       <div className="text-[11px] text-text-muted">Output</div>
       <div className="flex gap-2">
         <label className="flex-1 min-w-0 flex flex-col gap-1">
-          <span className="text-[10px] text-text-dim">Resolution</span>
-          <select
-            className={SELECT}
+          <span className="text-[10px] text-text-muted">Resolution</span>
+          <NativeSelect
+            className="text-[11px]"
+            wrapperClassName="flex-1 min-w-0"
             value={resolution}
             disabled={disabled}
             onChange={(e) => onResolution(e.target.value as ResolutionPresetId)}
@@ -53,12 +53,13 @@ export function ExportOutputSection({
                 {o.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         <label className="flex-1 min-w-0 flex flex-col gap-1">
-          <span className="text-[10px] text-text-dim">Quality</span>
-          <select
-            className={SELECT}
+          <span className="text-[10px] text-text-muted">Quality</span>
+          <NativeSelect
+            className="text-[11px]"
+            wrapperClassName="flex-1 min-w-0"
             value={quality}
             disabled={disabled}
             onChange={(e) => onQuality(e.target.value as RenderQualityLevel)}
@@ -69,7 +70,7 @@ export function ExportOutputSection({
                 {q.label}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </label>
       </div>
       <div className="text-[10px] text-text-ghost">
@@ -81,7 +82,7 @@ export function ExportOutputSection({
         <label className="flex items-start gap-2 text-[11px] text-text-muted cursor-pointer" data-export-source>
           <input
             type="checkbox"
-            className="mt-0.5"
+            className="mt-0.5 accent-accent"
             checked={source === 'proxy'}
             disabled={disabled}
             onChange={(e) => onSource(e.target.checked ? 'proxy' : 'original')}
@@ -101,7 +102,7 @@ export function ExportOutputSection({
       ) : null}
 
       {heavy.length > 0 && (
-        <div className="flex flex-col gap-0.5 p-2 rounded-[6px] bg-app-base" style={{ border: '0.5px solid var(--color-border)' }} data-export-heavy>
+        <div className="flex flex-col gap-0.5 p-2 rounded-[8px] border border-border-input bg-app-base" data-export-heavy>
           <div className="text-[10px] text-text-muted">
             Heavy footage on the timeline:{' '}
             {heavy.map((h) => `${h.fileName} (${h.reasons.join(' · ')})`).join(', ')}.

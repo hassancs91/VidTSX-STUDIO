@@ -10,18 +10,15 @@
 // every webContents, the same shape `studioAgent.onEvent` uses, so nothing here
 // imports a window.
 
-import { randomUUID } from 'crypto';
 import type {
   AgentArtifact,
   AgentChatMessage,
-  AgentJobRequest,
   AgentRunEvent,
   AgentSession,
   InstalledAgent,
   InteractionReply,
 } from '../../../shared/types/agents';
 import { getDefaultBrandId } from '../library/brand-default';
-import { slugify } from '../library/library-filing';
 import type { AgentArtifactStore } from './artifact-store';
 import { AgentRunner } from './agent-runner';
 import { buildAgentPackageDeps } from './agent-package-context';
@@ -35,18 +32,13 @@ import {
   setPendingInteraction,
   type CreateAgentSessionInput,
 } from './agent-sessions';
-import {
-  applyRenderJobUpdate,
-  buildQueueRequest,
-  reconcileSessionRenderJobs,
-  type RenderJobUpdate,
-} from './render-jobs';
+import { AgentRenders } from './agent-renders';
+import { appRenderQueuePort, type RenderQueuePort } from './render-queue-port';
 import { reconcileSessionVideoJobs, watchVideoJobs } from './video-jobs';
 import { appendInteractionReply, appendToolCall } from './tool-call-log';
 import {
   buildRunContext,
   openSessionContext,
-  renderJobDeps,
   sessionKey,
   videoJobDeps,
   type AgentSessionContext,
@@ -56,9 +48,6 @@ import { JobNoteQueue } from './job-notes';
 import { logEngine } from '../../../logging/log-engine';
 
 const log = logEngine.createLogger('AgentService');
-
-/** MP4 is the only codec an agent render asks for; the queue agrees (§1.5). */
-const RENDER_EXTENSION = '.mp4';
 
 export interface OpenedAgentSession {
   session: AgentSession;
@@ -88,6 +77,18 @@ let nextChatSeq = 0;
 const chatId = (): string => `m-${Date.now().toString(36)}-${(nextChatSeq += 1)}`;
 
 export class AgentService {
+  /** Agent renders, followed in the main-process queue (release 1.6). */
+  private readonly renders: AgentRenders;
+
+  constructor(renderQueue: RenderQueuePort = appRenderQueuePort) {
+    this.renders = new AgentRenders({
+      port: renderQueue,
+      context: (agentId, sessionId) => this.context(agentId, sessionId),
+      reporting: () => this.reporting,
+      emit: (event) => this.emit(event),
+    });
+  }
+
   private readonly listeners = new Set<(event: AgentRunEvent) => void>();
   private readonly stores = new Map<string, AgentArtifactStore>();
   private readonly videoWatchers = new Map<string, () => void>();
@@ -112,7 +113,8 @@ export class AgentService {
       await setPendingInteraction(agentId, sessionId, request ?? null);
     },
     requestJob: (sessionId, request) => {
-      void this.completeJobRequest(sessionId, request);
+      const agentId = this.runningAgents.get(sessionId);
+      if (agentId) void this.renders.submit(agentId, sessionId, request);
     },
     // W8 Stage 5: the lineage record a freeze walks (`tool-call-log.ts`).
     recordToolCall: (sessionId, record) => {
@@ -197,7 +199,7 @@ export class AgentService {
       })) ?? ctx.session;
 
     await reconcileSessionVideoJobs(videoJobDeps(ctx, this.reporting));
-    await reconcileSessionRenderJobs(renderJobDeps(ctx, this.reporting));
+    await this.renders.reconcile(ctx);
     this.watchVideo(ctx);
 
     return {
@@ -336,57 +338,10 @@ export class AgentService {
 
   // ─── Jobs ───
 
-  /** The renderer's queue reported a state change for one render (§1.5). */
-  async applyJobUpdate(agentId: string, sessionId: string, update: RenderJobUpdate): Promise<void> {
-    const ctx = await this.context(agentId, sessionId);
-    await applyRenderJobUpdate(renderJobDeps(ctx, this.reporting), update);
-  }
-
-  /**
-   * Hand a submitted render to the renderer's queue. The runner cannot emit
-   * this itself: only the session knows the library folder the output belongs
-   * in, so `buildQueueRequest` completes it here and the event carries paths
-   * the queue can act on directly.
-   */
-  private async completeJobRequest(sessionId: string, request: AgentJobRequest): Promise<void> {
-    const agentId = this.runningAgents.get(sessionId);
-    if (!agentId) return;
-    const ctx = await this.context(agentId, sessionId);
-    const completed = await buildQueueRequest(ctx, request);
-    if (!completed) return;
-    this.emit({ sessionId, kind: 'job-request', request: completed });
-  }
-
-  /**
-   * "Send to render queue" from the action bar — the same flow the tool takes,
-   * so a user-started render and an agent-started one produce the same
-   * artifacts and the same follow-up note.
-   */
+  /** "Send to render queue" from the action bar (`agent-renders.ts`). */
   async enqueueRender(agentId: string, sessionId: string, artifactId: string): Promise<void> {
-    const ctx = await this.context(agentId, sessionId);
-    const composition = ctx.store.get(artifactId);
-    if (!composition || composition.kind !== 'composition') {
-      throw new Error('Only a composition can be sent to the render queue.');
-    }
     this.runningAgents.set(sessionId, agentId);
-    const jobId = randomUUID();
-    const job = await ctx.store.add(
-      {
-        kind: 'job',
-        title: `Render — ${composition.title}`,
-        payload: { jobId, job: 'render', status: 'pending' },
-      },
-      { tool: 'render_composition', callId: 'action-bar' },
-    );
-    this.emit({ sessionId, kind: 'artifact', artifact: job });
-    await this.completeJobRequest(sessionId, {
-      artifactId: job.id,
-      jobId,
-      job: 'render',
-      compositionArtifactId: composition.id,
-      config: composition.payload.config,
-      outputName: slugify(composition.title, 'render'),
-    });
+    await this.renders.enqueue(agentId, sessionId, artifactId);
   }
 
   // ─── Internals ───

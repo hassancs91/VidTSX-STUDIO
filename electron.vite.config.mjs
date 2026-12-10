@@ -34,6 +34,7 @@ export default defineConfig({
           'app-main': resolve('src/main/app-main.ts'),
           'embedding-worker': resolve('src/embedding-engine/worker.ts'),
           'content-safety-worker': resolve('src/content-safety-engine/worker.ts'),
+          'library-search-worker': resolve('src/library-search-engine/worker.ts'),
           'analysis-worker': resolve('src/analysis-engine/worker.ts'),
           'bundle-worker': resolve('src/main/services/bundle-worker.ts'),
         },
@@ -90,11 +91,15 @@ export default defineConfig({
     ...(devProdReact ? { cacheDir: resolve('node_modules/.vite-prod-react') } : {}),
     plugins: [tailwindcss()],
     resolve: {
-      alias: {
-        '@shared': resolve('src/shared'),
-        '@renderer': resolve('src/renderer'),
-        '@features': resolve('src/features')
-      }
+      alias: [
+        { find: '@shared', replacement: resolve('src/shared') },
+        { find: '@renderer', replacement: resolve('src/renderer') },
+        { find: '@features', replacement: resolve('src/features') },
+        // monaco-editor vendors its own DOMPurify copy (3.2.7, with known
+        // advisories). Point that one import at the patched npm package
+        // (pinned via package.json overrides) so the shipped editor uses it.
+        { find: /^\.\/dompurify\/dompurify\.js$/, replacement: 'dompurify' }
+      ]
     },
     optimizeDeps: {
       exclude: [],

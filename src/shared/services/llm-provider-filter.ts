@@ -25,6 +25,6 @@ export function filterUsableLlmProviders(providers: LlmProviderConfig[]): LlmPro
     if (p.type === 'local') return false;
     if (p.authMode === 'subscription') return true;
     if (SHARED_CREDENTIAL_IDS.has(p.id)) return true;
-    return Boolean(p.apiKey);
+    return Boolean(p.hasApiKey || p.apiKey);
   });
 }

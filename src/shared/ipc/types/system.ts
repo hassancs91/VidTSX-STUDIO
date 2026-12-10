@@ -48,7 +48,7 @@ export interface SystemRuntimeIpc {
   installing: boolean;
   /** The pinned release this app installs. */
   release: string;
-  /** Download size for the Install button ("~36 MB"); empty when unknown. */
+  /** Download size for the Install button ("~30 MB"); empty when unknown. */
   downloadLabel: string;
   /** Bytes under the runtime's folder (models are never inside it). */
   sizeOnDiskBytes: number;

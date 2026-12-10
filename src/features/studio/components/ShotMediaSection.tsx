@@ -45,7 +45,7 @@ export function ShotMediaSection({ shot, assets, disabled, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-1.5" data-shot-media={shot.id}>
-      <span className="text-[10px] text-text-dim">Media (the shot&apos;s `assets` prop)</span>
+      <span className="text-[10px] text-text-muted">Media (the shot&apos;s `assets` prop)</span>
       {entries.length === 0 && (
         <div className="text-[10px] text-text-muted">No media attached to this shot.</div>
       )}

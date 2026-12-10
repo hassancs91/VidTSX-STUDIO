@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import { useThumbnailGenerator } from '../hooks/useThumbnailGenerator';
 
 const IDEA_OPTIONS = [3, 4, 5, 6, 8, 10, 12, 15, 20] as const;
@@ -30,7 +31,7 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
           Tools
         </button>
         <div className="w-px h-4 bg-border" />
-        <span className="text-[13px] font-medium text-text-secondary">
+        <span className="font-display text-[13px] font-medium tracking-[-0.01em] text-text-primary">
           YouTube Thumbnail Generator
         </span>
       </div>
@@ -42,16 +43,15 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
           {gen.providers.length > 0 && (
             <div className="flex flex-col gap-1">
               <label className="text-[11px] text-text-muted font-medium">AI Provider</label>
-              <select
+              <NativeSelect
                 value={gen.selectedProvider}
                 onChange={(e) => gen.setSelectedProvider(e.target.value)}
-                className="h-[30px] px-2 rounded-[6px] bg-app-surface text-[11px] text-text-primary outline-none"
-                style={{ border: '0.5px solid var(--color-border)' }}
+                className="text-[11px]"
               >
                 {gen.providers.map((p) => (
                   <option key={p.id} value={p.id}>{p.name}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
           )}
 
@@ -78,16 +78,15 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
             {/* Number of ideas */}
             <div className="flex flex-col gap-1">
               <label className="text-[11px] text-text-muted font-medium">Number of Ideas</label>
-              <select
+              <NativeSelect
                 value={gen.numberOfIdeas}
                 onChange={(e) => gen.setNumberOfIdeas(Number(e.target.value))}
-                className="h-[30px] px-2 rounded-[6px] bg-app-surface text-[11px] text-text-primary outline-none"
-                style={{ border: '0.5px solid var(--color-border)' }}
+                className="text-[11px]"
               >
                 {IDEA_OPTIONS.map((n) => (
                   <option key={n} value={n}>{n}</option>
                 ))}
-              </select>
+              </NativeSelect>
             </div>
 
             {/* Orientation */}
@@ -98,9 +97,9 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
                   <button
                     key={o}
                     onClick={() => gen.setOrientation(o)}
-                    className={`px-3 h-[30px] text-[11px] transition-colors ${
+                    className={`px-3 h-[30px] text-[11px] transition-colors focus-visible:-outline-offset-2 ${
                       gen.orientation === o
-                        ? 'bg-accent text-white'
+                        ? 'bg-app-active text-text-primary font-semibold'
                         : 'bg-app-surface text-text-muted hover:text-text-primary'
                     }`}
                   >
@@ -117,7 +116,7 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
                 onClick={() => gen.setIncludeText(!gen.includeText)}
                 className={`h-[30px] px-3 rounded-[6px] text-[11px] transition-colors ${
                   gen.includeText
-                    ? 'bg-accent text-white'
+                    ? 'bg-app-active text-text-primary font-semibold'
                     : 'bg-app-surface text-text-muted hover:text-text-primary'
                 }`}
                 style={{ border: '0.5px solid var(--color-border)' }}
@@ -131,14 +130,14 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
           <button
             onClick={gen.generate}
             disabled={!canGenerate}
-            className="h-[34px] px-4 rounded-[6px] bg-accent text-white text-[12px] font-medium hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed"
+            className="h-[34px] px-4 rounded-[8px] bg-spectrum text-on-accent text-[12px] font-bold hover:brightness-110 transition-[filter] disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {gen.loading ? 'Generating...' : 'Generate Thumbnail Ideas'}
           </button>
 
           {/* Error */}
           {gen.error && (
-            <div className="px-3 py-2 rounded-[6px] bg-red-500/10 text-red-400 text-[11px]">
+            <div className="px-3 py-2 rounded-[8px] border border-accent-red/25 bg-accent-red/[0.07] text-accent-red text-[11px]">
               {gen.error}
             </div>
           )}
@@ -160,7 +159,7 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
                   </button>
                   <button
                     onClick={gen.sendToImageStudio}
-                    className="h-[28px] px-3 rounded-[6px] bg-accent text-white text-[11px] font-medium hover:opacity-90 transition-opacity"
+                    className="h-[28px] px-3 rounded-[6px] bg-app-hover text-text-primary ring-1 ring-inset ring-border-hover text-[11px] font-medium hover:bg-app-active transition-opacity"
                   >
                     Send to Image Studio
                   </button>
@@ -189,7 +188,7 @@ export function ThumbnailGeneratorScreen({ onBack }: ThumbnailGeneratorScreenPro
                       </button>
                       <button
                         onClick={() => gen.removePrompt(index)}
-                        className="p-1 rounded text-text-dim hover:text-red-400 transition-colors"
+                        className="p-1 rounded text-text-dim hover:text-accent-red transition-colors"
                         title="Remove"
                       >
                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">

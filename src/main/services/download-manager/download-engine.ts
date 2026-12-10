@@ -541,6 +541,15 @@ function handleDownloadError(task: DownloadTask, err: Error): void {
   const code = (err as NodeJS.ErrnoException).code;
   const isTransient = (code && TRANSIENT_ERRORS.has(code)) || err.message.startsWith('HTTP 5');
 
+  // RDL-1: retries are for a stuck link, not a slow one. An attempt that got
+  // further than any before it earns a fresh set. The high-water mark (not
+  // "this attempt wrote bytes") keeps a server without Range support, which
+  // restarts from zero each time, from retrying forever.
+  if (task.state.downloadedBytes > (task.bestBytes ?? 0)) {
+    task.bestBytes = task.state.downloadedBytes;
+    task.state.retryCount = 0;
+  }
+
   if (isTransient && task.state.retryCount < config.maxRetries) {
     task.state.retryCount++;
     const delay = Math.min(

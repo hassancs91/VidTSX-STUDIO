@@ -18,6 +18,7 @@ import type { TimelineAction } from '../hooks/useTimeline';
 import type { ShotJobProgress } from '../hooks/useShotJobs';
 import type { ShotFootage } from '../services/shot-footage';
 import { ShotMediaSection } from './ShotMediaSection';
+import { LOOK } from './prism-look';
 
 interface Props {
   projectId: string;
@@ -150,11 +151,11 @@ export function ShotClipSection({ projectId, clip, shot, assets, dispatch, progr
       <div className="flex items-center gap-[6px]">
         <span className="text-[11px] text-text-primary truncate">{shot.name}</span>
         <CopyButton value={shot.id} title="Copy shot id (what the assistant's tools take)" size={20} />
-        <span className="text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full bg-accent/20 text-accent-light">
+        <span className={`text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full ${LOOK.chipLilac}`}>
           {shot.kind}
         </span>
         {shot.status === 'error' && (
-          <span className="text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full bg-accent-red/15 text-accent-red">
+          <span className={`text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full ${LOOK.chipRed}`}>
             error
           </span>
         )}
@@ -177,7 +178,7 @@ export function ShotClipSection({ projectId, clip, shot, assets, dispatch, progr
       )}
 
       <label className="flex flex-col gap-1">
-        <span className="text-[10px] text-text-dim">Version</span>
+        <span className="text-[10px] text-text-muted">Version</span>
         <Select
           value={String(shot.activeVersion)}
           onChange={(v) => {
@@ -194,7 +195,7 @@ export function ShotClipSection({ projectId, clip, shot, assets, dispatch, progr
       </label>
 
       <label className="flex flex-col gap-1">
-        <span className="text-[10px] text-text-dim">Edit the shot</span>
+        <span className="text-[10px] text-text-muted">Edit the shot</span>
         <TextInput
           value={instruction}
           placeholder="e.g. make the accent amber, slow the reveal"
@@ -207,7 +208,7 @@ export function ShotClipSection({ projectId, clip, shot, assets, dispatch, progr
       </label>
 
       <label className="flex items-center gap-2" title={budgetHint(budget, cost)}>
-        <span className="text-[10px] text-text-dim shrink-0">Budget</span>
+        <span className="text-[10px] text-text-muted shrink-0">Budget</span>
         <div className="w-[124px] shrink-0" data-shot-inspector-budget>
           <Select value={budget} disabled={busy} onChange={(v) => setBudget(v as BuildBudget)} options={BUDGET_CHOICES} />
         </div>

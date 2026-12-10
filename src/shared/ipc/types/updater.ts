@@ -83,6 +83,16 @@ export interface UpdaterCancelResponse {
 
 export type UpdaterInstallBlockedReason = 'busy' | 'not-ready' | 'unsupported';
 
+export interface UpdaterInstallRequest {
+  /** "Install now" over running work (T26): a running render goes back to the queue. */
+  force?: boolean;
+}
+
+/** Push event — the tray asks the window to show the install confirm (T26). */
+export interface UpdaterOpenConfirmEvent {
+  version: string | null;
+}
+
 export interface UpdaterInstallResponse {
   success: boolean;
   reason?: UpdaterInstallBlockedReason;

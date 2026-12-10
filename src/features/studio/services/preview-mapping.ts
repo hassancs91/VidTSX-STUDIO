@@ -8,6 +8,7 @@
 // result clip is a linear segment source-aligned with its original clip.
 
 import type { StudioTimeline } from '../types';
+import { clipRate } from './timeline-ops';
 
 interface Segment {
   resultStart: number;
@@ -39,16 +40,17 @@ export function buildPreviewTimeMap(
     for (const clip of [...after.clips].sort((a, b) => a.timelineStart - b.timelineStart)) {
       if (!clip.assetId) continue;
       const sourceIn = clip.sourceIn ?? 0;
+      // D1: a clip plays duration × speed of source, so source offsets ÷ speed.
       const origin = before.clips.find(
         (c) =>
           c.assetId === clip.assetId &&
           sourceIn >= (c.sourceIn ?? 0) - 1e-6 &&
-          sourceIn < (c.sourceIn ?? 0) + c.duration,
+          sourceIn < (c.sourceIn ?? 0) + c.duration * clipRate(c),
       );
       if (!origin) continue;
       segments.push({
         resultStart: clip.timelineStart,
-        originalStart: origin.timelineStart + (sourceIn - (origin.sourceIn ?? 0)),
+        originalStart: origin.timelineStart + (sourceIn - (origin.sourceIn ?? 0)) / clipRate(origin),
         duration: clip.duration,
       });
     }

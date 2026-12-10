@@ -8,6 +8,12 @@ import { withBt709FilterTags } from './remotion-color-args';
 import { describeRenderError, offthreadRenderOptions, shouldRetryAfterStarvation } from './remotion-offthread-retry';
 import { resolveGpuBackend } from './gl-backend-probe';
 import { createStallGuard, stallAfterMsFor } from './render-stall-guard';
+import { currentJobId, isJobHeld } from './render-queue/job-context';
+import { x264PresetFor } from './render-encoder-preset';
+import { confinedBundleId, confinedDownloadGate, guardSameAsAssets } from './confined-bundle';
+
+// Every render in this process: a page-made `same-as` media path is never read as a file (T127).
+guardSameAsAssets();
 import type {
   RenderCodec,
   RenderGpuBackend,
@@ -36,7 +42,7 @@ export interface RenderOptions {
   transparent?: boolean;
   // Caps how many Chromium tabs Remotion spawns to render frames in parallel.
   // Passed verbatim to renderMedia({ concurrency }) — null/undefined = Remotion default (all cores).
-  cpuUsage?: string | null;
+  cpuUsage?: string | number | null;
   // Chromium GL backend — passed to renderMedia's chromiumOptions.gl. Software
   // backends (swangle, swiftshader) work everywhere; GPU backends (angle,
   // angle-egl, egl, vulkan) need compatible drivers and may crash on some
@@ -159,6 +165,8 @@ export async function renderComposition(
     // seconds per frame and spike on first compilation. User-configurable via
     // Settings > General; defaults to 600s.
     const PER_FRAME_TIMEOUT_MS = options.timeoutInMilliseconds ?? DEFAULT_RENDER_TIMEOUT_MS;
+    // TSX sent through the door (T127).
+    const confined = confinedBundleId(options.bundleUrl) !== null;
 
     if (options.durationInFrames !== undefined) {
       totalFrames = options.durationInFrames;
@@ -167,7 +175,7 @@ export async function renderComposition(
         serveUrl: options.bundleUrl,
         id: options.compositionId,
         inputProps: options.inputProps ?? {},
-        chromiumOptions: { disableWebSecurity: true },
+        chromiumOptions: { disableWebSecurity: !confined },
         timeoutInMilliseconds: PER_FRAME_TIMEOUT_MS,
         binariesDirectory: getRemotionBinariesDir() ?? undefined,
       });
@@ -283,9 +291,13 @@ export async function renderComposition(
 
     // A dead encoder can leave renderMedia() unsettled forever (A4): no new
     // frame for the per-frame timeout + 2 min → cancel and fail the job.
+    // The queue job this render belongs to (a Studio export's inner renders
+    // carry their own ids): while it is paused, the guard's clock stops (T20).
+    const queueJobId = currentJobId();
     const stallGuard = createStallGuard({
       stallAfterMs: stallAfterMsFor(PER_FRAME_TIMEOUT_MS),
       cancel,
+      isHeld: () => isJobHeld(queueJobId),
       totalFrames: options.frameRange ? options.frameRange[1] - options.frameRange[0] + 1 : totalFrames,
     });
 
@@ -324,8 +336,11 @@ export async function renderComposition(
       ...(wantsAlpha ? { pixelFormat: alphaPixelFormat, imageFormat: 'png' as const } : {}),
       ...(options.cpuUsage ? { concurrency: options.cpuUsage } : {}),
       ...offthreadRenderOptions(attempt),
+      // Door source keeps the browser's own fence, and every file Remotion
+      // fetches for it in Node must be one of the bundle's own (T127).
+      ...(confined ? { onDownload: confinedDownloadGate(options.bundleUrl) } : {}),
       chromiumOptions: {
-        disableWebSecurity: true,
+        disableWebSecurity: !confined,
         // Only inject `gl` when a backend was given ('auto' resolved above),
         // so omitting it keeps Remotion's default. selectComposition above
         // intentionally does NOT pass `gl` — it only extracts metadata, so
@@ -334,9 +349,9 @@ export async function renderComposition(
       },
       hardwareAcceleration: options.hardwareAcceleration ?? 'disable',
       // Faster CPU encode preset than Remotion's default ('medium'): ~2× faster
-      // at ~10–15% larger files for the same CRF. Remotion strict-validates this
-      // option and rejects any codec other than h264, so spread it conditionally.
-      ...(options.codec === 'h264' ? { x264Preset: 'veryfast' as const } : {}),
+      // at ~10–15% larger files for the same CRF. Only for a CPU encode: a
+      // hardware encoder rejects it (render-encoder-preset.ts).
+      ...x264PresetFor(options.codec, options.hardwareAcceleration, options.crf),
       ...(options.colorSpace ? { colorSpace: options.colorSpace } : {}),
       ...(options.audioCodec ? { audioCodec: options.audioCodec } : {}),
       ...(options.frameRange ? { frameRange: options.frameRange } : {}),

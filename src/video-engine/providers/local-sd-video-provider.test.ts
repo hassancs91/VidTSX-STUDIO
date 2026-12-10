@@ -197,53 +197,72 @@ describe('LocalSdVideoProvider job timeout', () => {
   });
 });
 
-describe('LocalSdVideoProvider out-of-memory retry ladder', () => {
-  it('climbs the ladder under the same job: encoder + weights on the CPU, then the VAE too, then fails for good', async () => {
+describe('LocalSdVideoProvider out-of-memory retry ladder (V1)', () => {
+  const OOM = 'Ran out of GPU memory.';
+
+  it('an out-of-memory while sampling skips the tiling-only rung, offloads, then fails for good', async () => {
     const engine = fakeEngine([installed('wan')]);
     const provider = new LocalSdVideoProvider('local', engine);
     const { providerJobId } = await provider.submit(request());
     expect(engine.enqueued[0].offloadToCpu).toBeUndefined();
 
-    engine.onError?.(providerJobId, 'Ran out of GPU memory.', 'out-of-memory');
+    engine.onError?.(providerJobId, OOM, 'out-of-memory');
     expect(engine.enqueued).toHaveLength(2);
-    expect(engine.enqueued[1]).toEqual({ ...engine.enqueued[0], offloadToCpu: true, clipOnCpu: true });
-    expect(await provider.poll(providerJobId)).toEqual({ status: 'pending' });
+    expect(engine.enqueued[1]).toEqual({ ...engine.enqueued[0], offloadToCpu: true, clipOnCpu: true, vaeTiling: true });
+    const pending = await provider.poll(providerJobId);
+    expect(pending.status).toBe('pending');
+    expect(pending.status === 'pending' && pending.progress?.note).toMatch(/Out of GPU memory in sampling\. Retry 2 of 2/);
 
-    // Progress on the retry's engine id reaches the original job.
+    // Progress on the retry's engine id reaches the original job and keeps the note.
     engine.onProgress?.({ requestId: 'req-2', step: 2, totalSteps: 20, percent: 10 });
-    expect(await provider.poll(providerJobId)).toEqual({ status: 'running', progress: { step: 2, totalSteps: 20, percent: 10 } });
+    const running = await provider.poll(providerJobId);
+    expect(running.status === 'running' && running.progress).toMatchObject({ step: 2, totalSteps: 20, percent: 10 });
+    expect(running.status === 'running' && running.progress?.note).toMatch(/sampling runs again/);
 
-    engine.onError?.('req-2', 'Ran out of GPU memory.', 'out-of-memory');
-    expect(engine.enqueued).toHaveLength(3);
-    expect(engine.enqueued[2]).toEqual({ ...engine.enqueued[0], offloadToCpu: true, clipOnCpu: true, vaeOnCpu: true });
-    expect(await provider.poll(providerJobId)).toEqual({ status: 'pending' });
-
-    engine.onError?.('req-3', 'Ran out of GPU memory.', 'out-of-memory');
-    expect(await provider.poll(providerJobId)).toEqual({ status: 'failed', error: 'Ran out of GPU memory.' });
-    expect(engine.enqueued).toHaveLength(3);
+    engine.onError?.('req-2', OOM, 'out-of-memory');
+    expect(await provider.poll(providerJobId)).toEqual({ status: 'failed', error: OOM });
+    expect(engine.enqueued).toHaveLength(2);
   });
 
-  it('jumps to the VAE rung when the out-of-memory comes after the last sampling step (the decode)', async () => {
+  it('a decode out-of-memory retries with --vae-tiling first, visibly, and never moves the VAE to the CPU', async () => {
     const engine = fakeEngine([installed('wan')]);
     const provider = new LocalSdVideoProvider('local', engine);
     const { providerJobId } = await provider.submit(request());
     engine.onProgress?.({ requestId: providerJobId, step: 20, totalSteps: 20, percent: 100 });
-    engine.onError?.(providerJobId, 'Ran out of GPU memory.', 'out-of-memory');
+    const decoding = await provider.poll(providerJobId);
+    expect(decoding.status === 'running' && decoding.progress?.note).toMatch(/decoding the frames/);
+
+    engine.onError?.(providerJobId, OOM, 'out-of-memory');
     expect(engine.enqueued).toHaveLength(2);
-    expect(engine.enqueued[1]).toEqual({ ...engine.enqueued[0], offloadToCpu: true, clipOnCpu: true, vaeOnCpu: true });
-    expect(await provider.poll(providerJobId)).toEqual({ status: 'pending' });
+    expect(engine.enqueued[1]).toEqual({ ...engine.enqueued[0], vaeTiling: true });
+    const pending = await provider.poll(providerJobId);
+    expect(pending.status === 'pending' && pending.progress?.note).toMatch(
+      /Out of GPU memory in the decode\. Retry 1 of 2: decoding in tiles on the GPU/,
+    );
+
+    engine.onProgress?.({ requestId: 'req-2', step: 20, totalSteps: 20, percent: 100 });
+    engine.onError?.('req-2', OOM, 'out-of-memory');
+    expect(engine.enqueued[2]).toEqual({ ...engine.enqueued[0], offloadToCpu: true, clipOnCpu: true, vaeTiling: true });
+
+    engine.onProgress?.({ requestId: 'req-3', step: 20, totalSteps: 20, percent: 100 });
+    engine.onError?.('req-3', OOM, 'out-of-memory');
+    expect(engine.enqueued).toHaveLength(3);
+    expect(engine.enqueued.some((r) => r.vaeOnCpu)).toBe(false);
+    const failed = await provider.poll(providerJobId);
+    expect(failed.status === 'failed' && failed.error).toMatch(/even in tiles.*Decoding on the CPU instead needs tens of GB of RAM/);
   });
 
   it('skips rungs the request already satisfies, and never retries another failure', async () => {
     const engine = fakeEngine([installed('wan')]);
     const provider = new LocalSdVideoProvider('local', engine, {
-      prepare: async (r) => ({ ...r, offloadToCpu: true, clipOnCpu: true }),
+      prepare: async (r) => ({ ...r, vaeTiling: true }),
     });
     const { providerJobId } = await provider.submit(request());
-    engine.onError?.(providerJobId, 'Ran out of GPU memory.', 'out-of-memory');
+    engine.onProgress?.({ requestId: providerJobId, step: 20, totalSteps: 20, percent: 100 });
+    engine.onError?.(providerJobId, OOM, 'out-of-memory');
     expect(engine.enqueued).toHaveLength(2);
-    expect(engine.enqueued[1].vaeOnCpu).toBe(true);
-    engine.onError?.('req-2', 'Ran out of GPU memory.', 'out-of-memory');
+    expect(engine.enqueued[1]).toMatchObject({ offloadToCpu: true, clipOnCpu: true, vaeTiling: true });
+    engine.onError?.('req-2', OOM, 'out-of-memory');
     expect((await provider.poll(providerJobId)).status).toBe('failed');
     expect(engine.enqueued).toHaveLength(2);
 
@@ -253,5 +272,49 @@ describe('LocalSdVideoProvider out-of-memory retry ladder', () => {
     other.onError?.(second.providerJobId, 'corrupt model', 'corrupt-model');
     expect(other.enqueued).toHaveLength(1);
     expect((await p2.poll(second.providerJobId)).status).toBe('failed');
+  });
+});
+
+describe('the resolution choice of a local model (X85)', () => {
+  const SIZES: NonNullable<VideoModelMeta['sizes']> = [
+    { label: '480p', width: 832, height: 480 },
+    { label: '720p', width: 1280, height: 704 },
+  ];
+
+  it('a model whose entry states two sizes publishes both labels, default first', () => {
+    expect(toLocalVideoModelInfo(installed('wan', { sizes: SIZES })).resolutions).toEqual(['480p', '720p']);
+  });
+
+  it('a model with no stated sizes, or one, publishes no resolutions', () => {
+    expect('resolutions' in toLocalVideoModelInfo(installed('wan'))).toBe(false);
+    expect('resolutions' in toLocalVideoModelInfo(installed('wan', { sizes: SIZES.slice(0, 1) }))).toBe(false);
+  });
+
+  it('the chosen resolution reaches the preflight and the engine as the request size', async () => {
+    const engine = fakeEngine([installed('wan', { sizes: SIZES })]);
+    const prepare = vi.fn(async (r: LocalVideoRequest) => r);
+    const provider = new LocalSdVideoProvider('local', engine, { prepare });
+
+    await provider.submit(request({ resolution: '720p', aspectRatio: '16:9' }));
+    await provider.submit(request({ resolution: '720p', aspectRatio: '9:16' }));
+
+    expect(prepare.mock.calls[0][0]).toMatchObject({ width: 1280, height: 704 });
+    expect(engine.enqueued.map((r) => [r.width, r.height])).toEqual([
+      [1280, 704],
+      [704, 1280],
+    ]);
+  });
+
+  it('no resolution, or one the model does not list, keeps the default size', async () => {
+    const engine = fakeEngine([installed('wan', { sizes: SIZES })]);
+    const provider = new LocalSdVideoProvider('local', engine, {});
+
+    await provider.submit(request({ aspectRatio: '16:9' }));
+    await provider.submit(request({ resolution: '1080p', aspectRatio: '16:9' }));
+
+    expect(engine.enqueued.map((r) => [r.width, r.height])).toEqual([
+      [832, 480],
+      [832, 480],
+    ]);
   });
 });

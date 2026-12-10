@@ -9,15 +9,23 @@ import { useCallback, useEffect, useMemo, useState, type Dispatch, type ReactNod
 import { Download, Trash2, TriangleAlert } from 'lucide-react';
 import { Button } from '@shared/components/Button';
 import { useToast } from '@renderer/contexts/ToastContext';
+import { PACKAGE_DROP_OVER_STYLE, usePackageDropZone } from '@shared/hooks/usePackageDropZone';
+import { PACK_DROP_ACCEPT } from '@shared/package-drop';
 import type { StudioFilterInfo } from '@shared/ipc/types';
 import type { FilterCategory, StudioClip, StudioTimeline } from '../types';
 import type { TimelineAction } from '../hooks/useTimeline';
 import { useFilterDefinitions, type FilterList } from '../hooks/useFilters';
+import { usePackImportQueue } from '../hooks/usePackImport';
+import { usePackItemRemove } from '../hooks/usePackItemRemove';
 import { isEffectClipKind } from '../services/effect-ops';
 import { EFFECT_WARNING_TEXT } from '../services/filter-status';
+import { showsRemove } from '../services/pack-item-remove';
 import { findClip } from '../services/timeline-ops';
 import { FilterCard } from './FilterCard';
 import { ImportPackDialog } from './ImportPackDialog';
+import { RemovableCard } from './RemovableCard';
+import { RemovePackItemDialog } from './RemovePackItemDialog';
+import { LOOK } from './prism-look';
 
 interface Props {
   category: FilterCategory;
@@ -85,12 +93,21 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
   // `.vidtsxfilter` singles — so the first inspect only picks; the dialog then
   // reads the file itself (and shows why when it can't).
   const { showToast } = useToast();
-  const [importPath, setImportPath] = useState<string | null>(null);
+  const { current: importPath, open: openImport, close: closeImport } = usePackImportQueue();
+  // Remove one installed item from this computer (not `remove` below, which
+  // takes the slot off the selected clips). The pack kind is 'filter' on both tabs.
+  const itemRemove = usePackItemRemove('filter', timeline, importPath !== null);
   const pickPackage = useCallback(async () => {
     const result = await window.api.studioPackPackageInspect({ pick: ['filter'] });
-    if (result.filePath) setImportPath(result.filePath);
+    if (result.filePath) openImport([result.filePath]);
     else if (!result.canceled) showToast(result.error ?? 'That file is not a filter package.', 'error');
-  }, [showToast]);
+  }, [openImport, showToast]);
+
+  // A pack or a single filter dropped on the panel goes to the same dialog
+  // (X181: what the picker offers); any other file is named where an import
+  // error shows.
+  const onDropMessage = useCallback((message: string) => showToast(message, 'error'), [showToast]);
+  const drop = usePackageDropZone('pack', openImport, onDropMessage, PACK_DROP_ACCEPT.filter);
 
   const apply = (kind: string) => dispatch({ type: 'clip-effect-set', clipIds: eligibleIds, kind, category, categories });
   const remove = () => {
@@ -104,7 +121,12 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
   };
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto" data-filters-panel={category}>
+    <div
+      className="flex flex-col h-full overflow-y-auto"
+      style={drop.over ? PACKAGE_DROP_OVER_STYLE : undefined}
+      data-filters-panel={category}
+      {...drop.zoneProps}
+    >
       <Section title="Selected clips">
         {eligible.length === 0 ? (
           <div className="text-[10px] text-text-dim leading-relaxed" data-filter-target="">
@@ -181,22 +203,31 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
         groups.map((group) => (
           <Section key={group.packId} title={group.name}>
             <div className="grid grid-cols-2 gap-1.5" data-filter-pack={group.packId}>
-              {group.items.map((item) => (
-                <FilterCard
-                  key={item.kind}
-                  kind={item.kind}
-                  name={item.name}
-                  {...(item.tagline ? { tagline: item.tagline } : {})}
-                  {...(item.description ? { description: item.description } : {})}
-                  animated={item.animated}
-                  heavy={item.heavy}
-                  definition={definitions?.[item.kind]}
-                  active={currentKind === item.kind}
-                  blockedReason={blockedReason}
-                  onVisible={onVisible}
-                  onPick={apply}
-                />
-              ))}
+              {group.items.map((item) => {
+                const card = (
+                  <FilterCard
+                    key={item.kind}
+                    kind={item.kind}
+                    name={item.name}
+                    {...(item.tagline ? { tagline: item.tagline } : {})}
+                    {...(item.description ? { description: item.description } : {})}
+                    animated={item.animated}
+                    heavy={item.heavy}
+                    definition={definitions?.[item.kind]}
+                    active={currentKind === item.kind}
+                    blockedReason={blockedReason}
+                    onVisible={onVisible}
+                    onPick={apply}
+                  />
+                );
+                return showsRemove(item) ? (
+                  <RemovableCard key={item.kind} kind={item.kind} name={item.name} onRemove={() => itemRemove.ask(item)}>
+                    {card}
+                  </RemovableCard>
+                ) : (
+                  card
+                );
+              })}
             </div>
           </Section>
         ))
@@ -204,7 +235,7 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
 
       <Section title={`More ${words.many.toLowerCase()}`}>
         <div className="text-[10px] text-text-dim leading-relaxed">
-          Import a pack (.vidtsxpack) or a single {words.one} (.vidtsxfilter). Double-clicking one does the same.
+          Import a pack (.vidtsxpack) or a single {words.one} (.vidtsxfilter). Double-clicking one does the same, and either can be dropped on this panel.
         </div>
         <div>
           <Button variant="secondary" size="sm" className="flex items-center gap-1" onClick={() => void pickPackage()} data-filter-import>
@@ -214,7 +245,16 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
         </div>
       </Section>
 
-      {importPath && <ImportPackDialog filePath={importPath} onClose={() => setImportPath(null)} />}
+      {importPath && <ImportPackDialog key={importPath} filePath={importPath} onClose={closeImport} />}
+      {itemRemove.pending && (
+        <RemovePackItemDialog
+          kind={itemRemove.pending.row.kind}
+          confirm={itemRemove.pending.confirm}
+          busy={itemRemove.busy}
+          onConfirm={() => void itemRemove.confirm()}
+          onCancel={itemRemove.cancel}
+        />
+      )}
     </div>
   );
 }
@@ -222,7 +262,7 @@ export function FiltersPanel({ category, list, timeline, selectedClipIds, dispat
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2 p-2.5" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
-      <span className="text-[11px] font-medium text-text-muted">{title}</span>
+      <span className={`text-[11px] ${LOOK.sectionLabel}`}>{title}</span>
       {children}
     </div>
   );

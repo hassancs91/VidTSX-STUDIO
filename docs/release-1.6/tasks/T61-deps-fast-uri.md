@@ -19,16 +19,12 @@ Advisories:
 Dependency scanning
 
 ## Done when
-- [x] `npm run check:deps` no longer reports the ids above for `fast-uri`
-- [x] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
-- [x] `npm run check` passes, including the smoke test that starts the app
+- [ ] `npm run check:deps` no longer reports the ids above for `fast-uri`
+- [ ] Their entries are removed from `scripts/check/audit-allowlist.json` and from the list in CLAUDE.md
+- [ ] `npm run check` passes, including the smoke test that starts the app
 
 ## How to test
 - Run `npm run check` in the worktree. If the bump touches what the app does with `fast-uri`, exercise that path in the running app as well.
 
 ## Needs from you
 None
-
-## Result (worker 9, 2026-12-05)
-- lockfile fast-uri 3.1.0 -> 3.1.9 (npm update, all parents ask ^3.0.1). Commit 7f1bbec0. Ids removed from scripts/check/audit-allowlist.json and CLAUDE.md.
-- `npm run check` at ade9c4db (after T61-T70): PASS - types 24/8 (baseline), 7197 tests passed, dependency scan 0 serious / 22 allowlisted, secrets 0, smoke PASS. Log: .work/check-w9-a.log.

@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Bot } from 'lucide-react';
-import type { AgentJobRequest, InstalledAgent } from '@shared/types/agents';
+import type { InstalledAgent } from '@shared/types/agents';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { getInteractionCard } from '@renderer/components/interactions/registry';
 import { MemoryDialog } from '@renderer/components/memory/MemoryDialog';
@@ -26,6 +26,7 @@ import { AgentChat } from '@renderer/components/agents/AgentChat';
 import { BrandSelect } from '@renderer/components/agents/BrandSelect';
 import { MemoryProposalCard } from '@renderer/components/agents/MemoryProposalCard';
 import { SessionList } from './SessionList';
+import { AgentNeeds } from './AgentNeeds';
 import { StarterFlow } from './StarterFlow';
 import { ArtifactStage } from './stage/ArtifactStage';
 import { deepLinkToApply } from '../services/deep-link';
@@ -39,7 +40,6 @@ interface Props {
 
 export function AgentWorkspace({ agent, onBack, openSession }: Props) {
   const agentId = agent.manifest.id;
-  const enqueueRef = useRef<((request: AgentJobRequest) => Promise<void>) | null>(null);
   const { showToast } = useToast();
   const sessionStore = useAgentSessions(agentId);
   const { sessions, remove, rename, refresh } = sessionStore;
@@ -94,7 +94,6 @@ export function AgentWorkspace({ agent, onBack, openSession }: Props) {
     sessionId,
     ...(providers.providerId ? { providerId: providers.providerId } : {}),
     model: providers.model,
-    onJobRequest: (request) => void enqueueRef.current?.(request),
   });
 
   // W1: the choice sticks with the session — opening one restores the
@@ -107,10 +106,8 @@ export function AgentWorkspace({ agent, onBack, openSession }: Props) {
     if (openedSession.providerId) setProviderId(openedSession.providerId);
     setModel(openedSession.model ?? '');
   }, [openedSession?.id, openedSession?.providerId, openedSession?.model, setProviderId, setModel]);
-  // The bridge reads the run's artifacts and the run hands the bridge its job
-  // requests, so one of the two directions has to be late-bound.
-  const render = useAgentRenderBridge(agentId, sessionId, run.artifacts);
-  enqueueRef.current = render.enqueue;
+  // A viewer only: main submits and follows agent renders (release 1.6).
+  const render = useAgentRenderBridge();
   const viewer = useArtifactViewerData(agentId, sessionId, run.selected);
   const actions = useArtifactActions(agentId, sessionId);
   const previews = useInteractionPreviews(agentId, sessionId, run.pendingInteraction, run.artifacts);
@@ -207,13 +204,16 @@ export function AgentWorkspace({ agent, onBack, openSession }: Props) {
         <button
           onClick={onBack}
           title="All agents"
-          className="flex items-center justify-center w-[22px] h-[22px] rounded-[5px] text-text-muted hover:bg-app-hover"
+          className="flex items-center justify-center w-[22px] h-[22px] rounded-[6px] text-text-muted hover:bg-app-hover hover:text-text-primary"
         >
           <ArrowLeft size={14} strokeWidth={1.75} />
         </button>
-        <Bot size={14} strokeWidth={1.5} className="text-accent-light" />
-        <span className="text-[13px] font-medium text-text-secondary">{agent.manifest.name}</span>
-        <span className="text-[10px] text-text-dim">{agent.manifest.version}</span>
+        <Bot size={14} strokeWidth={1.5} className="text-text-secondary" />
+        <span className="text-[13px] font-semibold text-text-primary">{agent.manifest.name}</span>
+        <span className="font-mono text-[10px] text-text-dim">{agent.manifest.version}</span>
+        <span className="ml-2 min-w-0">
+          <AgentNeeds needs={agent.needs} variant="header" />
+        </span>
       </div>
 
       {!providers.loaded ? (
@@ -338,7 +338,7 @@ function NoProviderState() {
   return (
     <div className="flex-1 flex flex-col items-center justify-center gap-2.5 text-center px-6">
       <Bot size={48} strokeWidth={1} className="text-text-ghost" />
-      <div className="text-[14px] text-text-muted">Configure an AI provider to use agents</div>
+      <div className="font-display text-[14px] font-semibold text-text-secondary">Configure an AI provider to use agents</div>
       <div className="text-[12px] text-text-dim max-w-[340px] leading-snug">
         Agents run on your own provider key. Add one on the AI page, then come back.
       </div>
@@ -348,7 +348,7 @@ function NoProviderState() {
             new CustomEvent('vidtsx:navigate', { detail: { screen: 'ai-models', section: 'providers' } }),
           )
         }
-        className="mt-1 rounded-[6px] bg-accent px-2.5 py-1 text-[11px] text-white"
+        className="mt-1 rounded-[8px] bg-app-hover px-2.5 py-1 text-[11px] font-semibold text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active"
       >
         Open the AI page
       </button>

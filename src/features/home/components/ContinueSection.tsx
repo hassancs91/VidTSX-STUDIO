@@ -60,7 +60,7 @@ export function ContinueSection({ summary }: Props) {
             key={s.screen}
             onClick={() => goToScreen(s.screen)}
             data-home-see-all={s.screen}
-            className="px-2 h-[22px] rounded-[6px] text-[11px] text-text-muted hover:bg-app-hover hover:text-text-secondary transition-colors"
+            className="px-2 h-[22px] rounded-[7px] text-[11px] text-text-muted hover:bg-app-hover hover:text-text-primary transition-colors"
           >
             {s.label}
           </button>

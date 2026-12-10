@@ -9,11 +9,11 @@ Waiting jobs start again when the app opens. A job that was rendering when the a
 None
 
 ## Done when
-- [ ] Quit with two jobs waiting, relaunch: both run without a click
-- [ ] Kill the app mid-render, relaunch: that job runs again from the start
-- [ ] Kill the app twice on the same job: the third launch shows it failed with "the app closed twice during this render" and the next job starts
-- [ ] Finished rows are still listed after a restart; Clear finished removes them and they stay removed
-- [ ] Clearing a finished row does not delete its output file
+- [x] Quit with two jobs waiting, relaunch: both run without a click
+- [x] Kill the app mid-render, relaunch: that job runs again from the start
+- [x] Kill the app twice on the same job: the third launch shows it failed with "the app closed twice during this render" and the next job starts
+- [x] Finished rows are still listed after a restart; Clear finished removes them and they stay removed
+- [x] Clearing a finished row does not delete its output file
 
 ## How to test
 - Code tests: recovery of waiting and rendering rows, the restart counter and the two-restart rule.

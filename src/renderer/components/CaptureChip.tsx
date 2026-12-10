@@ -24,8 +24,8 @@ export function CaptureChip() {
 
   return (
     <div
-      className="fixed bottom-10 right-4 z-50 flex items-center gap-2 rounded-[8px] bg-app-active px-3 py-2 shadow-lg"
-      style={{ border: '0.5px solid var(--color-border)' }}
+      className="fixed bottom-10 right-4 z-50 flex items-center gap-2 rounded-[10px] bg-app-surface px-3 py-2 shadow-float"
+      style={{ border: '0.5px solid var(--color-border-hover)' }}
       data-testid="capture-chip"
     >
       <Camera size={13} strokeWidth={1.75} className="shrink-0 text-accent" />
@@ -40,7 +40,7 @@ export function CaptureChip() {
       <button
         type="button"
         onClick={() => trigger('capture')}
-        className="shrink-0 rounded-[6px] bg-accent px-2 py-1 text-[11px] font-medium text-white hover:opacity-90"
+        className="shrink-0 rounded-[8px] bg-app-hover px-2 py-1 text-[11px] font-medium text-text-primary ring-1 ring-inset ring-border-hover hover:bg-app-active"
       >
         Capture now
       </button>

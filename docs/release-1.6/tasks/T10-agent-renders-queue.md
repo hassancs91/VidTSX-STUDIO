@@ -9,11 +9,11 @@ A render started by the in-app assistant is followed inside the main process. Wh
 Idempotency
 
 ## Done when
-- [ ] An agent render finishes, the file is in the library with the brand tag, and the chat shows it
-- [ ] The window no longer reports render state for agent jobs; reloading the window mid-render changes nothing
-- [ ] (Idempotency) The same request sent twice, by a double click or a retry, has the effect of one.
-- [ ] A render that finished while its session was closed is filed when the session opens
-- [ ] A failed or cancelled agent render marks the job artifact failed or cancelled with its reason
+- [x] An agent render finishes, the file is in the library with the brand tag, and the chat shows it
+- [x] The window no longer reports render state for agent jobs; reloading the window mid-render changes nothing
+- [x] (Idempotency) The same request sent twice, by a double click or a retry, has the effect of one.
+- [x] A render that finished while its session was closed is filed when the session opens
+- [x] A failed or cancelled agent render marks the job artifact failed or cancelled with its reason
 
 ## How to test
 - Code tests: filing once on done, no second library entry on a repeated event, the failed and cancelled paths, reconcile on open.

@@ -9,6 +9,7 @@
  */
 import { spawn, execFile } from 'child_process';
 import path from 'path';
+import { parseSelftestLine } from './selftest-outcome';
 
 export type AiRuntimePipeline = 'triposr' | 'rembg';
 
@@ -23,6 +24,8 @@ export interface ReadyEvent {
   importSeconds?: number;
   onnxruntime?: string;
   providers?: string[];
+  /** triposr `--selftest` only: true = one operation ran on the GPU and matched the CPU result (false: CPU build, or no usable GPU). */
+  gpuOp?: boolean;
 }
 
 export interface SelftestResult {
@@ -93,13 +96,9 @@ export function runPipelineSelftest(
     }, opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
 
     const consume = (line: string) => {
-      const t = line.trim();
-      if (!t.startsWith('{')) return;
-      try {
-        const evt = JSON.parse(t) as { type?: string; code?: string; message?: string };
-        if (evt.type === 'ready' && !ready) ready = evt as unknown as ReadyEvent;
-        if (evt.type === 'error') protocolError = { code: evt.code ?? 'unknown', message: evt.message ?? 'unknown error' };
-      } catch { /* not a protocol line */ }
+      const evt = parseSelftestLine(line);
+      if (evt?.type === 'ready' && !ready) ready = evt;
+      if (evt?.type === 'error') protocolError = { code: evt.code, message: evt.message };
     };
 
     child.stdout.on('data', (chunk: Buffer) => {

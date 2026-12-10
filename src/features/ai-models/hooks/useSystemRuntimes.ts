@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { DownloadProgressEvent, SystemRuntimeId, SystemRuntimeIpc, WhisperProgressEvent } from '@shared/ipc/types';
+import type { EngineInstallStatus } from '../services/engine-install';
+import type { EngineRowStatus } from '../services/engine-row';
+import { stepEngineTableInstall, type RuntimeInstallProgress } from '../services/runtime-table';
+
+export type { RuntimeInstallProgress } from '../services/runtime-table';
 
 /** Download metadata.type per runtime on the global broadcast (whisper reports on its own channel). */
 const DOWNLOAD_TYPE_BY_ID: Partial<Record<SystemRuntimeId, string>> = {
@@ -7,14 +12,10 @@ const DOWNLOAD_TYPE_BY_ID: Partial<Record<SystemRuntimeId, string>> = {
   'ffmpeg-full': 'ffmpeg-full',
 };
 
-export interface RuntimeInstallProgress {
-  /** 0–100; null while queued or extracting. */
-  percent: number | null;
-  label: string;
-}
-
 export interface SystemRuntimesState {
   runtimes: SystemRuntimeIpc[] | null;
+  /** The image / video engine's own status (an older release on disk reads as an update); null until read. */
+  engine: EngineRowStatus | null;
   loading: boolean;
   error: string | null;
   /** In-flight installs, keyed by runtime id. */
@@ -32,24 +33,41 @@ function runtimeIdForDownload(type: string | undefined): SystemRuntimeId | null 
   return null;
 }
 
+/** The engine's own status; null when it cannot be read (the row then keeps the plain wording). */
+async function readEngineStatus(): Promise<EngineRowStatus | null> {
+  try {
+    return await window.api.sdImageCliStatus();
+  } catch {
+    return null;
+  }
+}
+
 /**
  * State for the Overview's Runtimes table (docs/ai-models-redesign.md §3.1):
  * the three single-binary runtimes from main, one-click Install through each
  * runtime's own install IPC, progress from the global download broadcast
- * (sd-cli, ffmpeg) or whisper's own progress channel, and Remove. The AI
- * runtime keeps `useAiRuntime`.
+ * (sd-cli, ffmpeg) or whisper's own progress channel, and Remove. The engine
+ * (sd-cli) can be several downloads in a row: its bar follows the engine
+ * chip's rules (`stepEngineTableInstall`). The AI runtime keeps `useAiRuntime`.
  */
 export function useSystemRuntimes(): SystemRuntimesState {
   const [runtimes, setRuntimes] = useState<SystemRuntimeIpc[] | null>(null);
+  const [engine, setEngine] = useState<EngineRowStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [installs, setInstalls] = useState<Partial<Record<SystemRuntimeId, RuntimeInstallProgress>>>({});
   const mounted = useRef(true);
+  const engineRef = useRef<EngineRowStatus | null>(null);
+  /** The engine install across its downloads, and whether this window waits for its own install call. */
+  const engineInstall = useRef<EngineInstallStatus | null>(null);
+  const enginePending = useRef(false);
 
   const refresh = useCallback(async () => {
     try {
-      const res = await window.api.systemRuntimesGet();
+      const [res, cli] = await Promise.all([window.api.systemRuntimesGet(), readEngineStatus()]);
       if (!mounted.current) return;
+      engineRef.current = cli;
+      setEngine(cli);
       if (res.success) setRuntimes(res.runtimes);
       else setError(res.error ?? 'Failed to read runtimes');
     } catch (err) {
@@ -74,6 +92,17 @@ export function useSystemRuntimes(): SystemRuntimesState {
     const unsubDownload = window.api.onDownloadProgress((event: DownloadProgressEvent) => {
       const id = runtimeIdForDownload(event.metadata?.type);
       if (!id) return;
+      if (id === 'sd-cli') {
+        const step = stepEngineTableInstall(engineInstall.current, event, {
+          status: engineRef.current,
+          pending: enginePending.current,
+        });
+        engineInstall.current = step.install;
+        if (step.error) setError(step.error);
+        setProgress(id, step.progress);
+        if (step.refresh) void refresh();
+        return;
+      }
       if (event.status === 'completed' || event.status === 'failed' || event.status === 'cancelled') {
         if (event.status === 'failed') setError(event.error || 'Download failed');
         setProgress(id, null);
@@ -99,6 +128,7 @@ export function useSystemRuntimes(): SystemRuntimesState {
     async (id: SystemRuntimeId) => {
       setError(null);
       setProgress(id, { percent: null, label: 'Starting…' });
+      if (id === 'sd-cli') enginePending.current = true;
       try {
         const res =
           id === 'whisper-cpp'
@@ -110,6 +140,10 @@ export function useSystemRuntimes(): SystemRuntimesState {
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Install failed');
       } finally {
+        if (id === 'sd-cli') {
+          enginePending.current = false;
+          engineInstall.current = null;
+        }
         setProgress(id, null);
         await refresh();
       }
@@ -127,5 +161,5 @@ export function useSystemRuntimes(): SystemRuntimesState {
     [refresh],
   );
 
-  return { runtimes, loading, error, installs, install, remove, refresh, clearError: () => setError(null) };
+  return { runtimes, engine, loading, error, installs, install, remove, refresh, clearError: () => setError(null) };
 }

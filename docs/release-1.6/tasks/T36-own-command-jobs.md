@@ -9,15 +9,15 @@ For a project with its own Remotion version and packages, a caller submits a fol
 Secure defaults, Path & upload safety
 
 ## Done when
-- [ ] With the setting off, a command submit gets 403
-- [ ] (Secure defaults) With a setting missing, the app takes the safe path: debug mode off, new things private, access refused.
-- [ ] A folder that is not on the list, or a path that climbs out of a listed folder with `..`, gets 403 and nothing runs
-- [ ] An approved command runs in its folder, appears on the Queue screen with its command line, and obeys the heavy limit
-- [ ] The command is started without a shell: `&&`, `|`, `;` and backticks in the arguments reach the program as plain text
-- [ ] The command and every process it starts run at low priority and inside the core limit
-- [ ] Cancel ends the whole process tree
-- [ ] On success the job reports the output file, its size and the time taken; on failure it returns the exit code and the last 50 lines of the log
-- [ ] The full log is kept beside the box's job data and can be opened from the row
+- [x] With the setting off, a command submit gets 403
+- [x] (Secure defaults) With a setting missing, the app takes the safe path: debug mode off, new things private, access refused.
+- [x] A folder that is not on the list, or a path that climbs out of a listed folder with `..`, gets 403 and nothing runs
+- [x] An approved command runs in its folder, appears on the Queue screen with its command line, and obeys the heavy limit
+- [x] The command is started without a shell: `&&`, `|`, `;` and backticks in the arguments reach the program as plain text
+- [x] The command and every process it starts run at low priority and inside the core limit
+- [x] Cancel ends the whole process tree
+- [x] On success the job reports the output file, its size and the time taken; on failure it returns the exit code and the last 50 lines of the log
+- [x] The full log is kept beside the box's job data and can be opened from the row
 
 ## How to test
 - Code tests: folder matching (case, trailing slash, `..`, junctions), argument splitting with no shell, the tree kill, the success and failure reports.

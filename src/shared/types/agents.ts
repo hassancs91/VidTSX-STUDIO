@@ -83,6 +83,15 @@ export interface AgentUpdateInfo {
   compatible: boolean;
 }
 
+/** A provider one of the agent's tools runs on (mirrors main's `AgentToolNeed`). */
+export type AgentProviderNeed = 'image-provider' | 'video-provider' | 'audio-provider' | 'agent-provider';
+
+/** One provider the agent's tools need, and whether it is set up right now. */
+export interface AgentNeedStatus {
+  need: AgentProviderNeed;
+  met: boolean;
+}
+
 /** An agent as the app found it on disk. */
 export interface InstalledAgent {
   manifest: AgentManifest;
@@ -100,6 +109,12 @@ export interface InstalledAgent {
    * the package ships no icon, or when the preview server could not start.
    */
   iconUrl?: string;
+  /**
+   * The providers its tools need (RFA-2), read off the manifest's tool list
+   * against what is configured when the list was asked for. Filled in by the
+   * IPC layer; absent when it could not be worked out.
+   */
+  needs?: AgentNeedStatus[];
 }
 
 // ---------------------------------------------------------------------------
@@ -229,10 +244,13 @@ export interface JobPayload {
   /**
    * Renders only: where the output will be, RELATIVE to the library root.
    * Known at submit time (§1.11 builds the folder from the session), so a
-   * session reopened after a restart can reconcile by asking whether that file
-   * exists — the render queue lives in the renderer and main cannot ask it.
+   * session reopened after its queue row was cleared can still reconcile by
+   * asking whether that file exists.
    */
   outputRelPath?: string;
+  /** Renders only: the composition rendered, so a repeated request for it while
+   *  this job is still open is answered with this job (release 1.6). */
+  compositionArtifactId?: string;
 }
 
 export type ArtifactPayload =

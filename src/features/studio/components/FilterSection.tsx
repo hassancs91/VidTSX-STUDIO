@@ -12,12 +12,14 @@ import { Trash2 } from 'lucide-react';
 import { Button } from '@shared/components/Button';
 import type { StudioFilterInfo } from '@shared/ipc/types';
 import { resolveFilterParameters } from '@shared/studio/filter-runtime';
+import { NativeSelect } from '@renderer/components/NativeSelect';
 import type { StudioClip, StudioClipEffect } from '../types';
 import type { TimelineAction } from '../hooks/useTimeline';
 import type { EffectParams } from '../services/effect-ops';
 import { analysisKindsOf, analysisLabel, type AnalysisKind, type AnalysisState } from '../services/analysis-status';
 import { EFFECT_WARNING_TEXT } from '../services/filter-status';
 import { EffectControls, RangeControl } from './EffectControls';
+import { LOOK } from './prism-look';
 
 export type LiveEffectHandler = (clipId: string, kind: string, params: EffectParams | null) => void;
 
@@ -107,7 +109,7 @@ function EntryBlock({
     dispatch({ type: 'clip-effect-update', clipId: clip.id, kind: entry.kind, disabled: !enabled, ...(defaults ? { defaults } : {}) });
 
   return (
-    <div className="flex flex-col gap-1.5 rounded-[6px] p-2 bg-app-base" style={{ border: '0.5px solid var(--color-border)' }} data-effect-entry={entry.kind}>
+    <div className="flex flex-col gap-1.5 rounded-[8px] p-2 border border-border-input bg-app-base" data-effect-entry={entry.kind}>
       <div className="flex items-center gap-1.5 min-w-0">
         <span className="text-[9px] uppercase tracking-wide text-text-dim shrink-0">
           {info ? SLOT_LABEL[info.category] : 'Not installed'}
@@ -116,7 +118,7 @@ function EntryBlock({
           {info?.name ?? entry.kind}
         </span>
         {info?.heavy && (
-          <span className="text-[9px] leading-none px-[5px] py-[2px] rounded-[4px]" style={{ background: 'rgba(0,0,0,0.35)', color: 'var(--color-accent-amber)' }}>
+          <span className={`text-[9px] leading-none px-[5px] py-[2px] rounded-[4px] ${LOOK.chipAmber}`}>
             heavy
           </span>
         )}
@@ -173,15 +175,15 @@ function EntryBlock({
           />
           {info.presets.length > 0 && (
             <label className="flex flex-col gap-1">
-              <span className="text-[10px] text-text-dim">Preset</span>
-              <select
+              <span className="text-[10px] text-text-muted">Preset</span>
+              <NativeSelect
                 value={presetId}
                 onChange={(e) => {
                   const preset = info.presets.find((p) => p.id === e.target.value);
                   if (preset) commit({ ...preset.parameters });
                 }}
-                className="h-[24px] px-1.5 rounded-[5px] bg-app-surface text-[11px] text-text-secondary"
-                style={{ border: '0.5px solid var(--color-border)' }}
+                className="text-[11px]"
+                wrapperClassName="[&>select]:h-[24px]"
                 data-effect-preset
               >
                 <option value="">{presetId ? '' : 'Custom'}</option>
@@ -190,7 +192,7 @@ function EntryBlock({
                     {p.name}
                   </option>
                 ))}
-              </select>
+              </NativeSelect>
             </label>
           )}
           <EffectControls

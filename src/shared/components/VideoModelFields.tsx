@@ -13,8 +13,9 @@ interface VideoModelFieldsProps {
   disabled?: boolean;
 }
 
-const CHIP_ON = 'bg-accent/20 text-accent-light border border-accent';
-const CHIP_OFF = 'bg-app-base text-text-muted border border-border hover:border-text-dim';
+// Chosen option (Prism): the active surface, primary text, weight 600. No accent fill.
+const CHIP_ON = 'bg-app-active text-text-primary font-semibold border border-border-hover';
+const CHIP_OFF = 'bg-app-base text-text-muted font-medium border border-border-input hover:border-border-hover';
 
 /**
  * Duration, aspect, resolution and audio — every option read from the chosen
@@ -39,7 +40,7 @@ export function VideoModelFields({
     <>
       {/* Duration — discrete values become chips, a range becomes a slider */}
       <div>
-        <div className="text-[10px] text-text-dim mb-1">
+        <div className="text-[10px] text-text-muted mb-1">
           Duration
           {durations.kind === 'range' && (
             <span className="text-text-dim/70">
@@ -54,7 +55,7 @@ export function VideoModelFields({
               <button
                 key={value}
                 type="button"
-                className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+                className={`px-2 py-1 rounded-[7px] text-[11px] transition-colors ${
                   durationSeconds === value ? CHIP_ON : CHIP_OFF
                 }`}
                 onClick={() => onDurationChange(value)}
@@ -80,13 +81,13 @@ export function VideoModelFields({
 
       {/* Aspect ratio */}
       <div>
-        <div className="text-[10px] text-text-dim mb-1">Aspect Ratio</div>
+        <div className="text-[10px] text-text-muted mb-1">Aspect Ratio</div>
         <div className="flex flex-wrap gap-1">
           {model.aspectRatios.map((ratio) => (
             <button
               key={ratio}
               type="button"
-              className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+              className={`px-2 py-1 rounded-[7px] text-[11px] transition-colors ${
                 aspectRatio === ratio ? CHIP_ON : CHIP_OFF
               }`}
               onClick={() => onAspectRatioChange(ratio)}
@@ -101,13 +102,13 @@ export function VideoModelFields({
       {/* Resolution — absent on models whose endpoint has no resolution field */}
       {model.resolutions && model.resolutions.length > 0 && (
         <div>
-          <div className="text-[10px] text-text-dim mb-1">Resolution</div>
+          <div className="text-[10px] text-text-muted mb-1">Resolution</div>
           <div className="flex flex-wrap gap-1">
             {model.resolutions.map((res) => (
               <button
                 key={res}
                 type="button"
-                className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+                className={`px-2 py-1 rounded-[7px] text-[11px] transition-colors ${
                   resolution === res ? CHIP_ON : CHIP_OFF
                 }`}
                 onClick={() => onResolutionChange(res)}

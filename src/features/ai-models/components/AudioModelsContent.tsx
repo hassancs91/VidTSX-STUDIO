@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { ProgressBar } from '@shared/components';
+import { ROW_BUTTON } from './row-button';
+import { LicenceLine } from './LicenceLine';
 import { useAudioModels } from '../hooks/use-audio-models';
+import type { useLicenceGate } from '../hooks/useLicenceGate';
+import { profileLicences } from '../services/licence-gate';
 
 // ─── Icons ────────────────────────────────────────────────────────
 
@@ -76,7 +80,14 @@ const GRID_COLUMNS = '1fr 100px 70px 70px 80px 140px';
 
 // ─── Component ────────────────────────────────────────────────────
 
-export function AudioModelsContent() {
+interface AudioModelsContentProps {
+  /** The page's one licence gate (plan L2): Download asks through it first. */
+  licenceGuard: ReturnType<typeof useLicenceGate>['guard'];
+  /** Opens a licence page in the browser. */
+  onOpenExternal: (url: string) => void;
+}
+
+export function AudioModelsContent({ licenceGuard, onOpenExternal }: AudioModelsContentProps) {
   const {
     models,
     loading,
@@ -84,13 +95,20 @@ export function AudioModelsContent() {
     downloads,
     activeCount,
     error,
-    downloadModel,
+    downloadModel: startDownload,
     pauseDownload,
     resumeDownload,
     cancelDownload,
     deleteModel,
     clearError,
   } = useAudioModels();
+
+  // Main refuses an entry until every licence of it is stored: the entry's own
+  // first, then the second one (the eSpeak NG data eight voices bring).
+  const downloadModel = licenceGuard(
+    (id) => profileLicences(models, id),
+    (id) => startDownload(id),
+  );
 
   const MAX_CONCURRENT = 3;
   const [filter, setFilter] = useState<'all' | 'stt' | 'tts'>('all');
@@ -106,7 +124,7 @@ export function AudioModelsContent() {
   return (
     <>
       {/* Status banner */}
-      <div className="bg-app-surface rounded-lg p-3 border border-border mb-4">
+      <div className="bg-app-surface rounded-[12px] p-3 border border-border mb-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1.5">
@@ -134,10 +152,10 @@ export function AudioModelsContent() {
                 <button
                   key={f}
                   onClick={() => setFilter(f)}
-                  className={`px-2 h-[22px] rounded text-[11px] font-medium transition-colors ${
+                  className={`px-2 h-[22px] rounded-[7px] text-[11px] transition-colors ${
                     filter === f
-                      ? 'bg-app-active text-accent-light'
-                      : 'text-text-dim hover:bg-app-hover hover:text-text-secondary'
+                      ? 'bg-app-active font-semibold text-text-primary'
+                      : 'font-medium text-text-dim hover:bg-app-hover hover:text-text-secondary'
                   }`}
                 >
                   {f === 'all' ? 'All' : f.toUpperCase()}
@@ -151,14 +169,14 @@ export function AudioModelsContent() {
               placeholder="Search models..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="bg-app-base border border-border rounded px-2 py-1 text-[11px] text-text-secondary placeholder:text-text-dim outline-none focus:border-accent w-[180px]"
+              className="bg-app-deep border border-border-input rounded-[8px] px-2 py-1 text-[11px] text-text-primary placeholder:text-text-dim outline-none focus:border-accent w-[180px]"
             />
           </div>
         </div>
       </div>
 
       {/* Models table */}
-      <div className="bg-app-surface rounded-lg border border-border overflow-hidden">
+      <div className="bg-app-surface rounded-[12px] border border-border overflow-hidden">
         {/* Header row */}
         <div
           className="grid items-center px-3 h-[32px] text-[10px] font-medium text-text-dim uppercase tracking-wider"
@@ -188,8 +206,13 @@ export function AudioModelsContent() {
               style={{ gridTemplateColumns: GRID_COLUMNS }}
             >
               {/* Name */}
-              <div className="min-w-0">
+              <div className="min-w-0 overflow-hidden pr-2">
                 <div className="text-[12px] text-text-secondary truncate">{model.name}</div>
+                <LicenceLine
+                  licence={model.licence}
+                  companions={model.companionLicences}
+                  onOpenExternal={onOpenExternal}
+                />
               </div>
 
               {/* Language */}
@@ -198,10 +221,10 @@ export function AudioModelsContent() {
               {/* Type badge */}
               <span>
                 <span
-                  className={`inline-block px-1.5 py-0.5 rounded text-[9px] font-medium ${
+                  className={`inline-block px-[5px] py-[1px] rounded-[5px] border font-mono text-[9px] font-medium ${
                     model.type === 'stt'
-                      ? 'bg-blue-500/15 text-blue-400'
-                      : 'bg-purple-500/15 text-purple-400'
+                      ? 'border-accent-lilac/35 text-accent-lilac'
+                      : 'border-border-hover text-text-secondary'
                   }`}
                 >
                   {model.type.toUpperCase()}
@@ -290,10 +313,10 @@ export function AudioModelsContent() {
                   <button
                     onClick={() => downloadModel(model.id)}
                     disabled={activeCount >= MAX_CONCURRENT}
-                    className={`flex items-center gap-1 px-2 h-[24px] rounded text-[10px] font-medium transition-colors ${
+                    className={`flex items-center gap-1 px-2 h-[24px] text-[10px] ${
                       activeCount >= MAX_CONCURRENT
-                        ? 'text-text-dim cursor-not-allowed'
-                        : 'text-accent-light hover:bg-app-hover'
+                        ? ROW_BUTTON.disabled
+                        : ROW_BUTTON.main
                     }`}
                     title={activeCount >= MAX_CONCURRENT ? `Max ${MAX_CONCURRENT} downloads at once` : 'Download model'}
                   >

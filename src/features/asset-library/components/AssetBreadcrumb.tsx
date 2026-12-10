@@ -15,8 +15,8 @@ export function AssetBreadcrumb({ rootPath, currentPath, onNavigate }: AssetBrea
         type="button"
         onClick={() => onNavigate(rootPath)}
         className={`
-          px-2 py-0.5 rounded hover:bg-app-hover
-          ${segments.length === 0 ? 'text-text-primary' : 'text-text-secondary'}
+          px-2 py-0.5 rounded hover:bg-app-hover focus-visible:-outline-offset-2
+          ${segments.length === 0 ? 'font-semibold text-text-primary' : 'text-text-secondary'}
         `}
       >
         Assets
@@ -31,8 +31,8 @@ export function AssetBreadcrumb({ rootPath, currentPath, onNavigate }: AssetBrea
               type="button"
               onClick={() => onNavigate(targetPath)}
               className={`
-                px-2 py-0.5 rounded hover:bg-app-hover whitespace-nowrap
-                ${isLast ? 'text-text-primary' : 'text-text-secondary'}
+                px-2 py-0.5 rounded hover:bg-app-hover whitespace-nowrap focus-visible:-outline-offset-2
+                ${isLast ? 'font-semibold text-text-primary' : 'text-text-secondary'}
               `}
             >
               {seg}

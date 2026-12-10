@@ -18,7 +18,7 @@ interface Props {
   onRemove: (markerId: string) => void;
 }
 
-const DEFAULT_COLOR = 'var(--color-accent-light)';
+const DEFAULT_COLOR = 'var(--color-accent-lilac)';
 /** Pointer travel below this is a click (seek), not a drag. */
 const DRAG_THRESHOLD_PX = 3;
 

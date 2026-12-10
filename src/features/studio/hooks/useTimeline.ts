@@ -74,6 +74,7 @@ import { applyTextDelete, type TimelineSpan } from '../services/text-delete';
 import { tagTextDeleteEdges, tagTrimmedEdge } from '../services/clip-edit-tags';
 import { restoreDeletion } from '../services/text-restore';
 import { insertShotClip } from '../services/apply-shot-proposal';
+import { placeLiveShot, removeLiveClips } from '../services/live-shot';
 import {
   addProposal,
   closeProposal,
@@ -218,6 +219,8 @@ export type TimelineAction =
   // Generate was clicked, as ONE undo step. Id minted by the caller so it can
   // select the new clip after dispatch.
   | { type: 'shot-clip-insert'; shot: StudioShot; preferredStart: number; newClipId: string }
+  /** An agent shot finished: show it on the timeline now (live-shot.ts). */
+  | { type: 'shot-live-place'; shot: StudioShot }
   // Non-committing adopt: replaces the registry WITHOUT a history entry, and
   // rewrites past/future so undoing an unrelated edit can't resurrect a
   // pre-generation registry (a finishing shot must never plant an undo step
@@ -518,7 +521,9 @@ export function timelineReducer(state: HistoryState, action: TimelineAction): Hi
     case 'proposal-apply': {
       const proposal = doc.proposals.find((p) => p.id === action.proposalId);
       if (!proposal || proposal.status !== 'proposed') return state;
-      const applyByKind = applyProposalByKind(doc.timeline, proposal, doc.shots, {
+      // Live clips of these shots are previews: the plan places them now.
+      const base = removeLiveClips(doc.timeline, proposal);
+      const applyByKind = applyProposalByKind(base, proposal, doc.shots, {
         rippleAllTracks: action.rippleAllTracks,
       });
       const timeline = pruneTransitions(applyByKind);
@@ -544,7 +549,8 @@ export function timelineReducer(state: HistoryState, action: TimelineAction): Hi
         const filtered = doc.shots.filter((s) => !dropped.has(s.id));
         if (filtered.length !== doc.shots.length) shots = filtered;
       }
-      return commit(state, { ...doc, proposals, shots });
+      const timeline = proposal ? removeLiveClips(doc.timeline, proposal) : doc.timeline;
+      return commit(state, { ...doc, proposals, shots, timeline });
     }
     case 'shot-set-version': {
       const shots = setShotVersion(doc.shots, action.shotId, action.version);
@@ -561,6 +567,10 @@ export function timelineReducer(state: HistoryState, action: TimelineAction): Hi
       if (shots === doc.shots) return state;
       const next = withTimeline(doc, removeClipsForShot(doc.timeline, action.shotId));
       return commit(state, { ...next, shots });
+    }
+    case 'shot-live-place': {
+      const timeline = placeLiveShot(doc.timeline, action.shot);
+      return timeline === doc.timeline ? state : commit(state, withTimeline(doc, timeline));
     }
     case 'shot-clip-insert':
       return commit(

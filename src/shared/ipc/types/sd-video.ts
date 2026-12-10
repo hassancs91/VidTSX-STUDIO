@@ -11,3 +11,14 @@ export interface SdVideoModelDownloadResponse {
   success: boolean;
   error?: string;
 }
+
+/** Fetch only the missing companion files (a few-step LoRA, an encoder, a VAE) for an already-installed model. */
+export interface SdVideoDownloadCompanionsRequest {
+  /** The installed row's id, which is its catalogue (profile) id. */
+  modelId: string;
+}
+
+export interface SdVideoDownloadCompanionsResponse {
+  success: boolean;
+  error?: string;
+}
