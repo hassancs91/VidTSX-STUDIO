@@ -16,6 +16,7 @@ import type {
 } from './types';
 import { loadDownloadState, saveDownloadState, flushDownloadState } from './download-state';
 import { extractArchive } from './download-extract';
+import { HASH_MISMATCH, WEB_PAGE_INSTEAD_OF_FILE, isWebPageInsteadOfFile } from './download-checks';
 import { logEngine } from '../../../logging/log-engine';
 
 const log = logEngine.createLogger('DownloadEngine');
@@ -324,6 +325,18 @@ function makeRequest(
       return;
     }
 
+    // A host that redirects a file URL to a web page answers 200 with HTML: refuse it
+    // (a hard failure, so the next mirror is tried) instead of saving it as the file.
+    const expectsFile = Boolean(task.state.options.sha256 || task.state.options.extraction);
+    if ((statusCode === 200 || statusCode === 206) && isWebPageInsteadOfFile(response.headers['content-type'], expectsFile)) {
+      response.resume();
+      log.warn('Server sent a web page instead of the file', {
+        id: task.state.options.id, url, statusCode, contentType: response.headers['content-type'],
+      });
+      handleDownloadError(task, new Error(WEB_PAGE_INSTEAD_OF_FILE));
+      return;
+    }
+
     // Handle Range response
     let writeFlags: string;
     if (statusCode === 206) {
@@ -453,12 +466,21 @@ async function onDownloadComplete(task: DownloadTask): Promise<void> {
     if (task.state.options.sha256) {
       log.info('Verifying hash', { id });
       setStatus(task, 'verifying');
-      const valid = await verifyHash(task.state.options.destPath, task.state.options.sha256);
-      if (!valid) {
-        log.error('Hash verification failed', new Error('Hash mismatch'), { id });
+      const expected = task.state.options.sha256.toLowerCase();
+      const actual = await fileSha256(task.state.options.destPath);
+      if (actual !== expected) {
+        const receivedBytes = await fs.stat(task.state.options.destPath).then((st) => st.size, () => -1);
+        log.error('Hash verification failed', new Error('Hash mismatch'), {
+          id,
+          url: task.state.options.url,
+          receivedBytes,
+          totalBytes: task.state.totalBytes,
+          expectedSha256: expected,
+          actualSha256: actual,
+        });
         await fs.unlink(task.state.options.destPath).catch(() => {});
-        setStatus(task, 'failed', 'Hash verification failed');
-        task.deferred?.reject(new Error('Hash verification failed'));
+        setStatus(task, 'failed', HASH_MISMATCH);
+        task.deferred?.reject(new Error(HASH_MISMATCH));
         task.deferred = null;
         processQueue();
         return;
@@ -524,12 +546,12 @@ async function renameWithRetry(from: string, to: string, attempts = 4): Promise<
   }
 }
 
-async function verifyHash(filePath: string, expectedSha256: string): Promise<boolean> {
+async function fileSha256(filePath: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const hash = createHash('sha256');
     const stream = createReadStream(filePath);
     stream.on('data', (chunk) => hash.update(chunk));
-    stream.on('end', () => resolve(hash.digest('hex') === expectedSha256));
+    stream.on('end', () => resolve(hash.digest('hex')));
     stream.on('error', reject);
   });
 }

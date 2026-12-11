@@ -402,7 +402,7 @@ export function getPreviewHtml(port: number, isDev: boolean): string {
           currentInputProps = msg.inputProps || null;
           (async function() {
             try {
-              var moduleUrl = msg.moduleUrl + '?t=' + Date.now();
+              var moduleUrl = msg.moduleUrl + (msg.moduleUrl.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now();
               var mod = await import(moduleUrl);
               var Component = mod.default || mod[Object.keys(mod).find(function(k) { return typeof mod[k] === 'function'; })];
               if (!Component) throw new Error('No default export or component function found in module');

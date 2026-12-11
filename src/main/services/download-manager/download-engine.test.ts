@@ -4,6 +4,7 @@ import fs from 'fs/promises';
 import { existsSync } from 'fs';
 import os from 'os';
 import path from 'path';
+import { createHash } from 'crypto';
 import type { AddressInfo } from 'net';
 import type { DownloadProgress, DownloadTaskState } from './types';
 
@@ -17,6 +18,7 @@ vi.mock('./download-state', () => ({
 }));
 
 import { enqueueDownload, initDownloadEngine, onDownloadProgress, restoreDownloads } from './download-engine';
+import { HASH_MISMATCH, WEB_PAGE_INSTEAD_OF_FILE } from './download-checks';
 
 const FILE_BODY = 'x'.repeat(64 * 1024);
 
@@ -34,6 +36,17 @@ beforeAll(async () => {
     if (req.url?.startsWith('/gone/')) {
       res.writeHead(404);
       res.end('not here');
+      return;
+    }
+    // A host that redirects every file to a web page (cdn.vidtsx.com, Dec 2026).
+    if (req.url?.startsWith('/redirected/')) {
+      res.writeHead(302, { Location: '/landing-page' });
+      res.end();
+      return;
+    }
+    if (req.url === '/landing-page') {
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+      res.end('<!DOCTYPE html><html><body>Not the file</body></html>');
       return;
     }
     const range = req.headers.range;
@@ -273,5 +286,49 @@ describe('retries on a flaky link (RDL-1)', () => {
     }
     expect(await fs.readFile(destPath, 'utf8')).toBe(FILE_BODY);
     expect(flakyRequests).toBe(8);
+  });
+});
+
+describe('a web page or a wrong file instead of the download (STUDIO-D)', () => {
+  const sha = createHash('sha256').update(FILE_BODY).digest('hex');
+
+  it('refuses a redirect to a web page and fails with a plain message, keeping no file', async () => {
+    const destPath = path.join(tmpDir, 'runtime-web-page.zip');
+    await expect(
+      enqueueDownload({ id: 'test-web-page', url: `${baseUrl}/redirected/runtime.zip`, destPath, sha256: sha }),
+    ).rejects.toThrow(WEB_PAGE_INSTEAD_OF_FILE);
+    expect(existsSync(destPath)).toBe(false);
+  });
+
+  it('tries the next mirror when the primary host sends a web page', async () => {
+    const destPath = path.join(tmpDir, 'runtime-mirrored.zip');
+    await enqueueDownload({
+      id: 'test-web-page-mirror',
+      url: `${baseUrl}/redirected/runtime.zip`,
+      mirrors: [`${baseUrl}/runtime.zip`],
+      destPath,
+      sha256: sha,
+    });
+    expect(await fs.readFile(destPath, 'utf8')).toBe(FILE_BODY);
+  });
+
+  it('still saves an HTML response when no hash or extraction says a file is expected', async () => {
+    const destPath = path.join(tmpDir, 'page.html');
+    await enqueueDownload({ id: 'test-plain-html', url: `${baseUrl}/landing-page`, destPath });
+    expect(await fs.readFile(destPath, 'utf8')).toContain('Not the file');
+  });
+
+  it('deletes a file whose hash does not match and fails with a plain message', async () => {
+    const destPath = path.join(tmpDir, 'wrong-hash.bin');
+    await expect(
+      enqueueDownload({ id: 'test-wrong-hash', url: `${baseUrl}/wrong-hash.bin`, destPath, sha256: '0'.repeat(64) }),
+    ).rejects.toThrow(HASH_MISMATCH);
+    expect(existsSync(destPath)).toBe(false);
+  });
+
+  it('accepts a matching hash written in upper case', async () => {
+    const destPath = path.join(tmpDir, 'upper-hash.bin');
+    await enqueueDownload({ id: 'test-upper-hash', url: `${baseUrl}/upper-hash.bin`, destPath, sha256: sha.toUpperCase() });
+    expect(await fs.readFile(destPath, 'utf8')).toBe(FILE_BODY);
   });
 });

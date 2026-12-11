@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/electron/main';
 import type { LogEntry } from '../../logging/log-types';
 import { logEngine } from '../../logging/log-engine';
 import { getValue } from './settings-db';
+import { isUserProviderSetupError, logEntryFingerprint } from './crash-event-rules';
 
 // Reports go to the self-hosted GlitchTip (glitchtip.powerkit.dev), which speaks the
 // Sentry protocol — hence the Sentry SDK and the VITE_SENTRY_DSN name.
@@ -121,16 +122,25 @@ function dispatchLogEntry(entry: LogEntry): void {
       return;
     }
     if (entry.level !== 'error' && entry.level !== 'fatal') return;
+    // A provider refusing the user's own key or credit is their setup, not an app fault:
+    // keep it as context for a later report instead of a report of its own.
+    if (isUserProviderSetupError(entry)) {
+      Sentry.addBreadcrumb({ category: entry.module, message: entry.message, level: 'warning' });
+      return;
+    }
     const tags = { module: entry.module, process: entry.process };
+    // Group by what was logged, not by the dispatcher's own stack (a string error has none).
+    const fingerprint = logEntryFingerprint(entry);
     if (entry.error) {
       const err = new Error(entry.error.message);
       err.name = entry.error.name;
       if (entry.error.stack) err.stack = entry.error.stack;
-      Sentry.captureException(err, { tags, extra: { logMessage: entry.message, ...entry.context } });
+      Sentry.captureException(err, { tags, fingerprint, extra: { logMessage: entry.message, ...entry.context } });
     } else {
       Sentry.captureMessage(entry.message, {
         level: entry.level === 'fatal' ? 'fatal' : 'error',
         tags,
+        fingerprint,
         extra: entry.context,
       });
     }
