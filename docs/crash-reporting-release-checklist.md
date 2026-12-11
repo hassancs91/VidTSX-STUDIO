@@ -39,9 +39,17 @@ project, "ingest.sentry.io" / "sentry.io" in the Stage 5 grep = `glitchtip.power
 **Verification (Claude, with the DSN in a local `.env`):**
 - [ ] Stages 2–3 on a dev build: three test events arrive, `[user]` in every path,
       username in 0 payloads, toggle off → nothing, toggle on without restart → events.
-- [ ] Stage 4 native crash: **open question — does this GlitchTip process minidumps?**
-      If the crash event never appears, either accept losing native crashes or drop the
-      `SentryMinidump` integration (and its upload attempt) in `crash-reporting.ts`.
+- [x] Stages 2–3 PASSED 2026-12-11 on a dev build (org `lwh`, project `vidtsx-studio`):
+      consent gate, toggle without restart, 0 username hits, paths `C:/Users/[user]/...`.
+- [x] Stage 4 native crash: **GlitchTip does not process minidumps** (a renderer crash
+      produced no event). So `SentryMinidump` and the SDK's `ChildProcess` are dropped and
+      `process-crash-logging.ts` logs every process that dies on its own (renderer, GPU,
+      utility worker): crashed/oom/launch-failed/integrity-failure/abnormal-exit = error →
+      a GlitchTip event; killed/memory-eviction = warning → breadcrumb; clean exit = nothing.
+      Lost for good: a crash of the MAIN process itself (it can't log its own death).
+      Re-run on the new build: renderer crash → `[ProcessCrash] renderer process exited:
+      crashed` in the log, the event left the queue; one crash with consent off (splash)
+      must NOT appear in GlitchTip, the consented one must (Hasan to confirm count = 1).
 - [ ] Stage 5 packaged: `glitchtip.powerkit.dev` once in `out/main`, in no renderer file;
       `sentry.io` nowhere.
 

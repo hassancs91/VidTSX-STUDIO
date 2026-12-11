@@ -20,6 +20,9 @@ let consented = false;
 // later. Consent therefore never starts or stops the SDK; it only opens the gate.
 let sentryStarted = false;
 
+// Default SDK integrations we turn off; the reasons are at the Sentry.init call.
+const DROPPED_INTEGRATIONS = new Set(['MainProcessSession', 'SentryMinidump', 'ChildProcess']);
+
 export function isCrashReportingAvailable(): boolean {
   return typeof DSN === 'string' && DSN.length > 0;
 }
@@ -72,10 +75,12 @@ function startSentry(): void {
     // exit on its own channel, outside beforeSend (release health is not worth
     // that, so it is dropped), and client reports would send a tally of the
     // events beforeSend dropped. Everything else that leaves the process is an
-    // event and passes the gate below — minidumps included, since the default
-    // SentryMinidump integration hands them to the SDK transport rather than
-    // to Electron's own uploader. Verified against a local endpoint 2026-09-30.
-    integrations: (defaults) => defaults.filter((i) => i.name !== 'MainProcessSession'),
+    // event and passes the gate below. Verified against a local endpoint 2026-09-30.
+    // Also dropped for GlitchTip (2026-12-11): SentryMinidump — GlitchTip doesn't
+    // process native minidumps, so uploading them only ships memory to be discarded
+    // (verified: a renderer crash produced no event) — and ChildProcess, whose
+    // process-gone events would double the ones process-crash-logging.ts logs.
+    integrations: (defaults) => defaults.filter((i) => !DROPPED_INTEGRATIONS.has(i.name)),
     sendClientReports: false,
     beforeSend: (event) => (consented ? scrubEvent(event) : null),
     // Breadcrumbs (console output, Electron lifecycle, net) are recorded on the
@@ -155,7 +160,7 @@ export function initCrashReporting(): void {
 
 /**
  * Live toggle from the first-launch prompt or the Settings UI. Takes effect
- * immediately in both directions: JS errors and native crashes captured from
+ * immediately in both directions: errors and process-crash logs captured from
  * now on pass or fail the beforeSend gate accordingly. Nothing to start here —
  * the SDK has been running since boot (initializing it now would throw).
  */
