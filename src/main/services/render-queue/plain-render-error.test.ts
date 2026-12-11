@@ -21,6 +21,25 @@ describe('plainRenderError', () => {
     expect(plainRenderError('    at x (y.js:1:1)')).toBe('The render failed. See the log for details.');
   });
 
+  it('shows the failing line of ffmpeg\'s output, not its version banner (2026-12-09)', () => {
+    const raw = [
+      'ffmpeg version n7.1 Copyright (c) 2000-2024 the FFmpeg developers',
+      '  built with gcc 10-win32 (GCC) 20220113',
+      '  Stream #0:0: Video: mjpeg, yuvj420p(pc, bt470bg/unknown/unknown), 640x360',
+      '[h264_nvenc @ 00000264f72d8440] Cannot load nvcuda.dll',
+      '[vost#0:0/h264_nvenc @ 00000264f72b8700] Could not open encoder before EOF',
+      'Conversion failed!',
+    ].join('\r\n');
+    const msg = plainRenderError(raw);
+    expect(msg).toBe('ffmpeg could not make the video: h264_nvenc: Cannot load nvcuda.dll');
+    expect(msg).not.toMatch(/ffmpeg version|Copyright/);
+  });
+
+  it('keeps an ffmpeg message plain and short when it names nothing', () => {
+    expect(plainRenderError('ffmpeg version n7.1 Copyright (c) 2000-2024\n')).toBe('The render failed. See the log for details.');
+    expect(plainRenderError(`ffmpeg version n7.1\n[x @ 0] Error ${'y'.repeat(500)}`).length).toBeLessThanOrEqual(240);
+  });
+
   it('cuts a very long first line', () => {
     expect(plainRenderError('x'.repeat(1000)).length).toBeLessThanOrEqual(240);
   });
