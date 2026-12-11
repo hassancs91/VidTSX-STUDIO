@@ -21,6 +21,7 @@ import {
   resolveEffort,
 } from "./claude-capabilities";
 import { BUNDLED_CLAUDE_EXE_SEGMENTS } from "./claude-bundled-path";
+import { assistantErrorCategory, loggableErrorText, plainApiErrorMessage } from "./claude-result-error";
 
 const log = logEngine.createLogger('ClaudeProvider');
 
@@ -278,6 +279,7 @@ export class ClaudeProvider implements LLMProvider {
         usage?: { inputTokens?: number; outputTokens?: number; cacheReadInputTokens?: number };
         modelUsage?: Record<string, { inputTokens?: number; outputTokens?: number; costUSD?: number; cacheReadInputTokens?: number }>;
       } & SdkResultErrorFields) | undefined;
+      let streamApiError: { category: string; text: string } | null = null;
 
       const contentBlocks = this.buildContentBlocks(request);
       const streamPrompt = typeof contentBlocks === 'string'
@@ -317,6 +319,13 @@ export class ClaudeProvider implements LLMProvider {
         },
       })) {
         if (message.type === "assistant") {
+          const apiErrorCategory = assistantErrorCategory(message);
+          if (apiErrorCategory) {
+            const text = message.message.content
+              .map((b: { type: string; text?: string }) => (b.type === "text" && b.text ? b.text : ""))
+              .join("");
+            streamApiError = { category: apiErrorCategory, text };
+          }
           let turnThinkingChars = 0;
           let hasThinking = false;
           const blockTypes = message.message.content.map((b: { type: string }) => b.type);
@@ -348,7 +357,17 @@ export class ClaudeProvider implements LLMProvider {
 
       const streamResultError = sdkResult ? describeErrorResult(sdkResult) : null;
       if (streamResultError) {
-        yield { type: "error", error: getHumanReadableError(new Error(streamResultError), this.id) };
+        log.error('Result-level error from SDK (stream)', undefined, {
+          subtype: sdkResult?.subtype,
+          terminalReason: sdkResult?.terminal_reason,
+          apiErrorStatus: sdkResult?.api_error_status,
+          apiErrorCategory: streamApiError?.category,
+          apiErrorText: loggableErrorText(streamApiError?.text),
+          resultText: loggableErrorText(sdkResult?.errors?.filter(Boolean).join("; ") || sdkResult?.result),
+          model: streamModel,
+        });
+        const plain = plainApiErrorMessage(streamApiError?.category ?? null);
+        yield { type: "error", error: plain ?? getHumanReadableError(new Error(streamResultError), this.id) };
         return;
       }
 

@@ -175,12 +175,14 @@ export async function handleAgentsInstall(
   try {
     const result = await installAgentPackage(data.filePath, buildAgentPackageDeps(), {
       ...(data.confirmDowngrade ? { confirmDowngrade: true } : {}),
+      ...(data.confirmPublisherChange ? { confirmPublisherChange: true } : {}),
     });
     if (result.needsConfirm) {
       return {
         success: false,
         needsConfirm: result.needsConfirm,
         ...(result.installedVersion ? { installedVersion: result.installedVersion } : {}),
+        ...(result.installed ? { installed: result.installed } : {}),
       };
     }
     return { success: true, ...(result.agent ? { agent: result.agent } : {}) };

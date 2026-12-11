@@ -127,6 +127,7 @@ const LOCAL_VENDOR_PACKAGES: Record<string, string> = {
   '@react-three/fiber': 'react-three-fiber.js',
   '@react-three/drei': 'react-three-drei.js',
   '@remotion/three': 'remotion-three.js',
+  '@react-three/postprocessing': 'react-three-postprocessing.js',
 };
 
 // Packages routed to a /virtual/ shim instead of the raw vendor bundle. The

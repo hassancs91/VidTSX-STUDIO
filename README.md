@@ -142,11 +142,11 @@ Text-based editing (edit the video by editing its transcript), the local LLM and
 ```bash
 git clone https://github.com/hassancs91/VidTSX-STUDIO.git
 cd VidTSX-STUDIO
-npm install
-npm run dev        # dev app with hot reload
-npm run build:win  # Windows installer (dist/)
-npm test           # unit tests
-npm run check:types
+pnpm install
+pnpm run dev        # dev app with hot reload
+pnpm run build:win  # Windows installer (dist/)
+pnpm test           # unit tests
+pnpm run check:types
 ```
 
 Built with Electron + electron-vite, React 19, TypeScript (strict), Tailwind CSS 4, and Remotion 4. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request and [SECURITY.md](SECURITY.md) to report a vulnerability.

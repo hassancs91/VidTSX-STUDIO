@@ -1,4 +1,4 @@
-// `npm run check:smoke`: builds the app with the values from `.env.example`
+// `pnpm run check:smoke`: builds the app with the values from `.env.example`
 // (never the real `.env`), then runs the Playwright smoke test against the
 // build. The test starts its own copy of the app on a throwaway profile.
 import { spawnSync } from 'node:child_process';
@@ -25,6 +25,6 @@ function run(label, cmd) {
 
 if (!process.argv.includes('--no-build')) {
   run('build vendor bundles', 'node scripts/build-vendor.mjs');
-  run('build the app', 'npx electron-vite build');
+  run('build the app', 'pnpm exec electron-vite build');
 }
-run('start the app and load its main page', 'npx playwright test');
+run('start the app and load its main page', 'pnpm exec playwright test');

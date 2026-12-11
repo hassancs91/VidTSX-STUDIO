@@ -100,10 +100,19 @@ describe('openFlowPackage — signatures', () => {
       pkgPath(),
       deps({ publishers: [{ keyId: 'acme-1', name: 'Acme', publicKey: key.publicKeyBase64 }] }),
     );
-    expect(known.signature).toEqual({ status: 'verified', keyId: 'acme-1', publisher: 'Acme' });
+    expect(known.signature).toEqual({
+      status: 'verified',
+      keyId: 'acme-1',
+      publicKey: key.publicKeyBase64,
+      publisher: 'Acme',
+    });
 
     const unknown = await openFlowPackage(pkgPath(), deps({ publishers: [] }));
-    expect(unknown.signature).toEqual({ status: 'signed-unknown', keyId: 'acme-1' });
+    expect(unknown.signature).toEqual({
+      status: 'signed-unknown',
+      keyId: 'acme-1',
+      publicKey: key.publicKeyBase64,
+    });
     expect(unknown.sideFiles.map((s) => s.name)).toEqual(['signature.json']);
   });
 

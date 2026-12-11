@@ -62,15 +62,20 @@ export interface AgentsInstallRequest {
   filePath: string;
   /** Set after the user confirmed a downgrade. */
   confirmDowngrade?: boolean;
+  /** Set after the user confirmed installing over a different publisher's copy. */
+  confirmPublisherChange?: boolean;
 }
 
 export interface AgentsInstallResponse {
   success: boolean;
   agent?: InstalledAgent;
-  /** The install stopped and wants an explicit yes first. */
-  needsConfirm?: 'downgrade';
-  /** Version already installed, when `needsConfirm` is set. */
+  /** The install stopped and wants an explicit yes first — a publisher change
+   *  is asked before a downgrade. */
+  needsConfirm?: 'downgrade' | 'publisher';
+  /** Version already installed, when `needsConfirm` is `downgrade`. */
   installedVersion?: string;
+  /** The copy that would be replaced, when `needsConfirm` is `publisher`. */
+  installed?: InstalledAgent;
   error?: string;
 }
 

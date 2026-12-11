@@ -22,23 +22,15 @@ import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
 import { logEngine } from '../../../logging/log-engine';
-import {
-  AGENT_MANIFEST_NAME,
-  compareAgentVersions,
-  parseAgentManifest,
-} from '../../../shared/agents/manifest';
+import { AGENT_MANIFEST_NAME, compareAgentVersions } from '../../../shared/agents/manifest';
 import { agentDirSegments, parseAgentId } from '../../../shared/agents/ids';
 import type { InstalledAgent } from '../../../shared/types/agents';
 import { getAgentsDir, getBuiltinAgentsDir } from '../../utils/paths';
 import { PackageReadError } from '../packages/zip-reader';
-import {
-  AGENT_LICENSEE_NAME,
-  AGENT_SIGNATURE_NAME,
-  AgentSignatureError,
-  parseSignatureFile,
-  verifyAgentSignature,
-} from './agent-signing';
+import { AGENT_LICENSEE_NAME, AGENT_SIGNATURE_NAME } from './agent-signing';
+import { readAgentFolder, readAgentFolderWithSigner, readJson } from './agent-folder';
 import { openAgentPackage, type AgentPackageDeps } from './agent-package';
+import { publisherChangeNeedsConfirm, signerOf, type AgentSigner } from './publisher-continuity';
 
 const log = logEngine.createLogger('AgentStore');
 
@@ -51,69 +43,6 @@ export interface AgentStoreRoots {
 
 export function defaultAgentRoots(): AgentStoreRoots {
   return { userDir: getAgentsDir(), builtinDir: getBuiltinAgentsDir() };
-}
-
-async function readJson(file: string): Promise<unknown | null> {
-  try {
-    return JSON.parse(await fs.readFile(file, 'utf-8')) as unknown;
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Read one installed folder, or null when it is not a usable agent.
- *
- * The signature is re-verified from `signature.json` on every read: it is a
- * few hundred bytes of ed25519 and it is what the trust tag claims. The per-FILE
- * hashes are not re-checked here — they were verified as each byte landed at
- * install time, and re-hashing a tree on every list would make the Agents page
- * pay for a guarantee the extraction already gave.
- */
-export async function readAgentFolder(
-  dir: string,
-  origin: 'builtin' | 'user',
-  deps: AgentPackageDeps,
-): Promise<InstalledAgent | null> {
-  const raw = await readJson(path.join(dir, AGENT_MANIFEST_NAME));
-  if (raw === null) return null;
-
-  try {
-    const manifest = parseAgentManifest(raw, deps.manifestContext);
-    // The folder must be the one the id names, or every path later built from
-    // the id would point somewhere else.
-    const [namespace, name] = agentDirSegments(manifest.id);
-    if (path.basename(path.dirname(dir)) !== namespace || path.basename(dir) !== name) {
-      log.warn('Agent folder does not match its id — skipping', { dir, id: manifest.id });
-      return null;
-    }
-
-    const signatureRaw = await readJson(path.join(dir, AGENT_SIGNATURE_NAME));
-    const signatureFile = signatureRaw === null ? null : parseSignatureFile(signatureRaw);
-    if (signatureRaw !== null && !signatureFile) {
-      log.warn('Agent signature.json is unreadable — skipping', { dir });
-      return null;
-    }
-    // `raw`, not `manifest`: the signature covers the bytes the publisher
-    // wrote, which is also what the installer copied into this folder.
-    const outcome = verifyAgentSignature(raw, signatureFile, deps.publishers);
-
-    // A built-in has no signature and needs none — it is inside the signed
-    // installer already. Its `signature` therefore reads `unsigned`, and the
-    // UI must let `origin: 'builtin'` outrank the trust tag (§1.7) rather than
-    // labelling a shipped agent "Unverified".
-    return {
-      manifest,
-      origin,
-      dir,
-      signature: outcome.status,
-      ...(outcome.keyId ? { keyId: outcome.keyId } : {}),
-    };
-  } catch (err) {
-    const reason = err instanceof AgentSignatureError ? err.message : String(err);
-    log.warn('Skipping unusable agent folder', { dir, reason });
-    return null;
-  }
 }
 
 async function listDirs(root: string): Promise<string[]> {
@@ -168,14 +97,38 @@ export async function scanAgents(
 export interface InstallAgentOptions {
   /** The user answered yes to the downgrade prompt. */
   confirmDowngrade?: boolean;
+  /** The user answered yes to installing over a different publisher's copy. */
+  confirmPublisherChange?: boolean;
 }
 
 export interface InstallAgentResult {
   agent?: InstalledAgent;
-  /** Install stopped and wants an explicit yes first. */
-  needsConfirm?: 'downgrade';
-  /** The version currently installed, when `needsConfirm` is set. */
+  /** Install stopped and wants an explicit yes first. A publisher change is
+   *  asked before a downgrade; answering one can surface the other. */
+  needsConfirm?: 'downgrade' | 'publisher';
+  /** The version currently installed, when `needsConfirm` is `downgrade`. */
   installedVersion?: string;
+  /** The copy that would be replaced, when `needsConfirm` is `publisher`. */
+  installed?: InstalledAgent;
+}
+
+/** The copy an id runs as now: the user copy when it outranks the built-in
+ *  (the `scanAgents` rule), else the built-in. */
+async function activeCopy(
+  namespace: string,
+  name: string,
+  deps: AgentPackageDeps,
+  roots: AgentStoreRoots,
+): Promise<{ agent: InstalledAgent; signer: AgentSigner } | null> {
+  const userDir = path.join(roots.userDir, namespace, name);
+  const user = await readAgentFolderWithSigner(userDir, 'user', deps);
+  const builtinDir = path.join(roots.builtinDir, namespace, name);
+  const builtin = await readAgentFolderWithSigner(builtinDir, 'builtin', deps);
+  if (!builtin) return user;
+  if (!user) return builtin;
+  return compareAgentVersions(user.agent.manifest.version, builtin.agent.manifest.version) > 0
+    ? user
+    : builtin;
 }
 
 async function installedVersionAt(dir: string): Promise<string | null> {
@@ -199,6 +152,8 @@ async function exists(target: string): Promise<boolean> {
  *
  * Built-ins are never written: installing an id that also ships built-in makes
  * a user copy, and shadowing in `scanAgents` decides which one is used.
+ * A package from a different publisher than the copy in use asks first
+ * (`publisher-continuity.ts`), then an older version asks first.
  */
 export async function installAgentPackage(
   filePath: string,
@@ -211,6 +166,13 @@ export async function installAgentPackage(
   const parent = path.join(roots.userDir, namespace);
   const target = path.join(parent, name);
   const backup = path.join(parent, `${name}.bak`);
+
+  if (!options.confirmPublisherChange) {
+    const active = await activeCopy(namespace, name, deps, roots);
+    if (active && publisherChangeNeedsConfirm(active.signer, signerOf('user', pkg.signature))) {
+      return { needsConfirm: 'publisher', installed: active.agent };
+    }
+  }
 
   const current = await installedVersionAt(target);
   if (current && compareAgentVersions(pkg.manifest.version, current) < 0 && !options.confirmDowngrade) {

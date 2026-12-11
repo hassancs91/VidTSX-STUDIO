@@ -344,6 +344,12 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
       .catch((err) => logEngine.error('RenderQueue', 'Could not start the render queue', err));
   }, 3000);
 
+  // Remotion's render browser (130 MB download), fetched now in the background so the
+  // first render never stalls on it (render-browser-warmup.ts). Never throws.
+  void import('./services/render-browser-warmup')
+    .then(({ warmRenderBrowserAtLaunch }) => warmRenderBrowserAtLaunch())
+    .catch((err) => logEngine.error('RenderBrowser', 'Could not start the render browser download', err));
+
   // The door (T28): open it if the user left it on in Settings > Outside access.
   void import('./services/door')
     .then(({ startDoorAtLaunch }) => startDoorAtLaunch())

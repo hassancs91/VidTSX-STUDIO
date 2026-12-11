@@ -9,6 +9,7 @@ describe('lintCreatorImports', () => {
       "import chroma from 'chroma-js';",
       "import { slide } from '@remotion/transitions/slide';",
       "import { loadFont } from '@remotion/google-fonts/Inter';",
+      "import { EffectComposer, Bloom } from '@react-three/postprocessing';",
     ].join('\n');
     expect(lintCreatorImports(code)).toEqual([]);
   });

@@ -19,7 +19,7 @@ export type RenderGpuBackend = 'auto' | 'swangle' | 'swiftshader' | 'angle' | 'a
 
 // Maps to Remotion's renderMedia({ hardwareAcceleration }). 'if-possible' uses
 // GPU video encoders (NVENC/QSV/AMF/VideoToolbox) when available and falls
-// back to CPU silently. 'required' fails if no hardware encoder is available.
+// back to CPU when the encoder does not open here (main/services/hw-encoder-probe.ts). 'required' fails if no hardware encoder is available.
 export type RenderHardwareAcceleration = 'disable' | 'if-possible' | 'required';
 
 export interface RenderStartRequest {

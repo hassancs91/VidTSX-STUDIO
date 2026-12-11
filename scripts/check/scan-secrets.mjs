@@ -1,4 +1,4 @@
-// `npm run check:secrets`: scans the tracked files and HEAD's whole git history
+// `pnpm run check:secrets`: scans the tracked files and HEAD's whole git history
 // for keys and passwords (secretlint, recommended rules). Fails on any finding
 // that is not on secret-allowlist.json. Output never shows a secret's value,
 // and real env files are never opened.

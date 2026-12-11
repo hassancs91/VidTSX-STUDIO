@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-// App smoke test only (e2e/). Run through `npm run check:smoke`, which builds
+// App smoke test only (e2e/). Run through `pnpm run check:smoke`, which builds
 // the app first. Unit tests stay in vitest.
 export default defineConfig({
   testDir: 'e2e',

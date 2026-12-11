@@ -3,17 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { advisoryId, seriousAdvisories, splitByAllowlist } from './audit-filter.mjs';
 
 const report = {
-  vulnerabilities: {
-    tar: {
-      via: [
-        { url: 'https://github.com/advisories/GHSA-aaaa-bbbb-cccc', severity: 'critical', title: 'bad tar', name: 'tar' },
-        { url: 'https://github.com/advisories/GHSA-low0-0000-0000', severity: 'moderate', title: 'meh', name: 'tar' },
-      ],
-    },
-    express: { via: ['body-parser'] },
-    'body-parser': {
-      via: [{ url: 'https://github.com/advisories/GHSA-dddd-eeee-ffff', severity: 'high', title: 'dos', name: 'body-parser' }],
-    },
+  advisories: {
+    '1': { github_advisory_id: 'GHSA-aaaa-bbbb-cccc', url: 'https://github.com/advisories/GHSA-aaaa-bbbb-cccc', severity: 'critical', title: 'bad tar', module_name: 'tar' },
+    '2': { github_advisory_id: 'GHSA-low0-0000-0000', url: 'https://github.com/advisories/GHSA-low0-0000-0000', severity: 'moderate', title: 'meh', module_name: 'tar' },
+    // No github_advisory_id: the id is read from the url.
+    '3': { url: 'https://github.com/advisories/GHSA-dddd-eeee-ffff', severity: 'high', title: 'dos', module_name: 'body-parser' },
   },
 };
 
@@ -34,8 +28,8 @@ describe('dependency scan filter', () => {
     expect(stale.map((s: { id: string }) => s.id)).toEqual(['GHSA-gone-gone-gone']);
   });
 
-  it('rejects output that is not an npm audit report', () => {
-    expect(() => seriousAdvisories({ error: 'ENOTFOUND' })).toThrow(/vulnerabilities/);
+  it('rejects output that is not a pnpm audit report', () => {
+    expect(() => seriousAdvisories({ error: 'ENOTFOUND' })).toThrow(/advisories/);
   });
 
   it('reads the advisory id from its url', () => {

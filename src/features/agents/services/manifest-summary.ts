@@ -42,6 +42,26 @@ export function trustTagFor(agent: InstalledAgent): TrustTag {
   }
 }
 
+/**
+ * Who published a copy, worded to follow "is" — for the import dialog's
+ * publisher-change question. An unknown key is named by the keyId its package
+ * chose, which is a label only: main compares the key itself.
+ */
+export function publisherLabel(agent: InstalledAgent): string {
+  if (agent.origin === 'builtin') return 'built into VidTSX';
+  switch (agent.signature) {
+    case 'verified':
+      return 'verified by VidTSX';
+    case 'signed-unknown':
+      return agent.keyId
+        ? `signed by an unverified publisher (key "${agent.keyId}")`
+        : 'signed by an unverified publisher';
+    case 'unsigned':
+    default:
+      return 'unsigned';
+  }
+}
+
 /** Plain-words capability lines — one per capability, nothing to configure. */
 export function capabilitiesFor(manifest: AgentManifest): AgentCapability[] {
   const capabilities: AgentCapability[] = [];

@@ -3,6 +3,7 @@ import type { ContentBlockParam } from "@anthropic-ai/sdk/resources/messages/mes
 import type { LLMResponse, LLMUsage, LLMTurnTiming, LLMTurnUsage } from "../types";
 import { LLMEngineError } from "../types";
 import { TurnUsageTracker } from "./claude-turn-usage";
+import { assistantErrorCategory, loggableErrorText, plainApiErrorMessage } from "./claude-result-error";
 import { getHumanReadableError, isCliNotFoundError, getStatusCode } from "../utils";
 import { logEngine } from "../../logging/log-engine";
 
@@ -104,6 +105,8 @@ export class ClaudeSession {
   private pendingModel = "";
   private pendingOnTextDelta: ((delta: string) => void) | null = null;
   private pendingOnTurn: ((turn: LLMTurnUsage) => void) | null = null;
+  /** The API error the SDK reported on an assistant message during this request. */
+  private lastApiError: { category: string; text: string } | null = null;
   private readonly turnUsage = new TurnUsageTracker((turn) => this.pendingOnTurn?.(turn));
 
   constructor(args: ClaudeSessionArgs) {
@@ -167,6 +170,7 @@ export class ClaudeSession {
       this.pendingOnTurn = onTurn ?? null;
     });
     this.turnUsage.reset();
+    this.lastApiError = null;
 
     const userMessage = {
       type: "user" as const,
@@ -280,6 +284,13 @@ export class ClaudeSession {
           }
         } else if (message.type === "assistant") {
           this.turnUsage.assistant(message.message);
+          const apiErrorCategory = assistantErrorCategory(message);
+          if (apiErrorCategory) {
+            const text = message.message.content
+              .map((b: { type: string; text?: string }) => (b.type === "text" && b.text ? b.text : ""))
+              .join("");
+            this.lastApiError = { category: apiErrorCategory, text };
+          }
           let turnThinkingChars = 0;
           let hasThinking = false;
           const blockTypes = message.message.content.map((b: { type: string }) => b.type);
@@ -325,8 +336,13 @@ export class ClaudeSession {
               subtype: result.subtype,
               terminalReason: result.terminal_reason,
               apiErrorStatus: result.api_error_status,
+              apiErrorCategory: this.lastApiError?.category,
+              apiErrorText: loggableErrorText(this.lastApiError?.text),
+              resultText: loggableErrorText(result.errors?.filter(Boolean).join("; ") || result.result),
+              model: this.pendingModel,
             });
-            const friendly = getHumanReadableError(new Error(resultError), this.providerId);
+            const friendly = plainApiErrorMessage(this.lastApiError?.category ?? null)
+              ?? getHumanReadableError(new Error(resultError), this.providerId);
             this.rejectPending(new LLMEngineError(friendly, this.providerId, result.api_error_status ?? undefined));
             this.close();
             return;

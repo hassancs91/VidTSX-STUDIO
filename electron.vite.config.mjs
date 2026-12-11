@@ -2,9 +2,9 @@ import { defineConfig } from 'electron-vite'
 import tailwindcss from '@tailwindcss/vite'
 import { resolve } from 'path'
 
-// D9 (TSX_BUILDER_DESIGN.md P3 part 6): `VIDTSX_DEV_PROD_REACT=1 npm run dev`
+// D9 (TSX_BUILDER_DESIGN.md P3 part 6): `VIDTSX_DEV_PROD_REACT=1 pnpm run dev`
 // runs the renderer on PRODUCTION React, so a Studio shot built with three /
-// R3F plays in the editor under `npm run dev` (a builder vN.tsx inlines R3F's
+// R3F plays in the editor under `pnpm run dev` (a builder vN.tsx inlines R3F's
 // production reconciler, which needs production React: "dispatcher.getOwner is
 // not a function" otherwise). Read in electron-vite 5.0.0 / Vite 7.3.2:
 // - electron-vite sets NODE_ENV=development before it loads this config

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { AgentManifest, AgentSignatureStatus, InstalledAgent } from '@shared/types/agents';
-import { capabilitiesFor, needLabel, needsCardLines, trustTagFor, unmetNeedsSentence } from './manifest-summary';
+import { capabilitiesFor, needLabel, needsCardLines, publisherLabel, trustTagFor, unmetNeedsSentence } from './manifest-summary';
 
 function manifest(overrides: Partial<AgentManifest> = {}): AgentManifest {
   return {
@@ -53,6 +53,17 @@ describe('trustTagFor', () => {
     const tag = trustTagFor(installed('user', 'unsigned'));
     expect(tag.label).toBe('Unverified. Use at your own risk');
     expect(tag.notice).toContain('your providers and credits');
+  });
+});
+
+describe('publisherLabel', () => {
+  it('names who published a copy, built-in first', () => {
+    expect(publisherLabel(installed('builtin', 'unsigned'))).toBe('built into VidTSX');
+    expect(publisherLabel(installed('user', 'verified'))).toBe('verified by VidTSX');
+    expect(publisherLabel(installed('user', 'unsigned'))).toBe('unsigned');
+    expect(publisherLabel({ ...installed('user', 'signed-unknown'), keyId: 'acme-1' })).toBe(
+      'signed by an unverified publisher (key "acme-1")',
+    );
   });
 });
 

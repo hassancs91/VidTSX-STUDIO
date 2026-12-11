@@ -108,6 +108,10 @@ export interface SignatureOutcome {
   status: AgentSignatureStatus;
   /** Present whenever the package was signed. */
   keyId?: string;
+  /** The signing key, base64 SPKI with whitespace stripped — present whenever
+   *  signed. The only thing two signatures can be compared on: `keyId` is
+   *  whatever an unknown publisher chose to write. */
+  publicKey?: string;
   /** Publisher display name, only for `verified`. */
   publisher?: string;
 }
@@ -146,9 +150,10 @@ export function verifyAgentSignature(
 
   // Matched on key bytes, never on the (attacker-controlled) keyId.
   const publisher = findPublisherByKey(signature.publicKey, publishers);
+  const publicKey = signature.publicKey.replace(/\s+/g, '');
   return publisher
-    ? { status: 'verified', keyId: publisher.keyId, publisher: publisher.name }
-    : { status: 'signed-unknown', keyId: signature.keyId };
+    ? { status: 'verified', keyId: publisher.keyId, publicKey, publisher: publisher.name }
+    : { status: 'signed-unknown', keyId: signature.keyId, publicKey };
 }
 
 /** Sign a manifest. Used only by `scripts/agent-pack.mjs`; the app never signs. */

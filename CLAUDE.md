@@ -102,12 +102,12 @@ This is VidTSX Studio, an Electron desktop app for rendering TSX video compositi
 ## Build & development commands
 
 ```bash
-npm run dev          # Start dev server + Electron
-npm run build        # Build for production
-npm run build:mac    # Build .dmg for macOS
-npm run build:win    # Build .exe for Windows
-npm run check:types  # TypeScript type gate (baseline-checked via scripts/check-types.mjs)
-npx vitest run       # Unit tests
+pnpm run dev          # Start dev server + Electron
+pnpm run build        # Build for production
+pnpm run build:mac    # Build .dmg for macOS
+pnpm run build:win    # Build .exe for Windows
+pnpm run check:types  # TypeScript type gate (baseline-checked via scripts/check-types.mjs)
+pnpm exec vitest run       # Unit tests
 ```
 
 > There is NO `lint` or `type-check` script — `check:types` is the gate, and it
@@ -138,12 +138,12 @@ npx vitest run       # Unit tests
 
 When a phase requires new packages:
 - Always pin exact versions in package.json.
-- Run `npm install` once, then verify the app still launches before writing feature code.
+- Run `pnpm install` once, then verify the app still launches before writing feature code.
 - Never install packages speculatively — only when actively implementing the feature that needs them.
 
 ## Rules every change follows
 
-For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (tasks in `docs/release-1.6/tasks/`). The check command is `npm run check` (added by task T00). These rules apply to new code; old code is not restructured to meet them.
+For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (tasks in `docs/release-1.6/tasks/`). The check command is `pnpm run check` (added by task T00). These rules apply to new code; old code is not restructured to meet them.
 
 - (Testing) Every feature has tests for the normal case and at least one failure case, and the check command runs them all.
 - (Error handling) A failure shows the user a plain message and is logged with detail. No raw error or stack trace reaches the screen.
@@ -159,7 +159,7 @@ For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (ta
 
 ### Known scan findings (ignored by name)
 
-The two scans in `npm run check` ignore only what is listed here; nothing else is ignored.
+The two scans in `pnpm run check` ignore only what is listed here; nothing else is ignored.
 
 - **Secret scan** (`scripts/check/secret-allowlist.json`): no findings in the tracked files or HEAD's history on 2026-12-04 (main 33dcc9d7), so nothing is ignored.
 - **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 21 high/critical advisories, all in `tar` (every other package from T00's scan was fixed by T44 to T74 in `docs/release-1.6/tasks/`). All but GHSA-9239-v992-p74f and the two T93 ids were already on main 33dcc9d7; remove the ids here and in the allowlist when the tar 8 port (T75) lands. GHSA-343g-5v7x-x325 and GHSA-5qxq-cgm8-6j7r (published after 1.5.3) were accepted by Hasan 2026-12-09 until T75 (port to tar 8), task T93 option a.

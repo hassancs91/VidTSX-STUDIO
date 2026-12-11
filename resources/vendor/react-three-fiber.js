@@ -474,11 +474,11 @@ import * as React2 from "/virtual/react.js";
 import React__default from "/virtual/react.js";
 import * as THREE from "/vendor/three.js";
 
-// node_modules/zustand/esm/traditional.mjs
+// node_modules/@react-three/fiber/node_modules/zustand/esm/traditional.mjs
 var import_with_selector = __toESM(require_with_selector(), 1);
 import React from "/virtual/react.js";
 
-// node_modules/zustand/esm/vanilla.mjs
+// node_modules/@react-three/fiber/node_modules/zustand/esm/vanilla.mjs
 var createStoreImpl = (createState) => {
   let state2;
   const listeners = /* @__PURE__ */ new Set();
@@ -502,7 +502,7 @@ var createStoreImpl = (createState) => {
 };
 var createStore = ((createState) => createState ? createStoreImpl(createState) : createStoreImpl);
 
-// node_modules/zustand/esm/traditional.mjs
+// node_modules/@react-three/fiber/node_modules/zustand/esm/traditional.mjs
 var { useSyncExternalStoreWithSelector } = import_with_selector.default;
 var identity = (arg) => arg;
 function useStoreWithEqualityFn(api, selector = identity, equalityFn) {

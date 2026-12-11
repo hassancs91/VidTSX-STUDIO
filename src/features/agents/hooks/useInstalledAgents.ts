@@ -6,10 +6,19 @@ import type { InstalledAgent } from '@shared/types/agents';
 
 export interface InstallOutcome {
   agent?: InstalledAgent;
-  /** Install stopped: the package is OLDER than what is installed (§1.6). */
-  needsConfirm?: 'downgrade';
+  /** Install stopped: the package comes from a different publisher than the
+   *  copy in use, or is OLDER than what is installed (§1.6). */
+  needsConfirm?: 'downgrade' | 'publisher';
   installedVersion?: string;
+  /** The copy that would be replaced, for `publisher`. */
+  installed?: InstalledAgent;
   error?: string;
+}
+
+/** The questions the user has already said yes to. */
+export interface InstallConfirmations {
+  downgrade?: boolean;
+  publisher?: boolean;
 }
 
 export function useInstalledAgents() {
@@ -46,15 +55,17 @@ export function useInstalledAgents() {
   }, []);
 
   const install = useCallback(
-    async (filePath: string, confirmDowngrade = false): Promise<InstallOutcome> => {
+    async (filePath: string, confirmed: InstallConfirmations = {}): Promise<InstallOutcome> => {
       const result = await window.api.agentsInstall({
         filePath,
-        ...(confirmDowngrade ? { confirmDowngrade: true } : {}),
+        ...(confirmed.downgrade ? { confirmDowngrade: true } : {}),
+        ...(confirmed.publisher ? { confirmPublisherChange: true } : {}),
       });
       if (result.needsConfirm) {
         return {
           needsConfirm: result.needsConfirm,
           ...(result.installedVersion ? { installedVersion: result.installedVersion } : {}),
+          ...(result.installed ? { installed: result.installed } : {}),
         };
       }
       if (!result.success) return { error: result.error ?? 'The agent could not be installed.' };
