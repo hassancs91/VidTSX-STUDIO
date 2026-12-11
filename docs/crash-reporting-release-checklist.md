@@ -11,6 +11,59 @@
 
 ---
 
+## 2026-12-11 — Move from Sentry to self-hosted GlitchTip
+
+Decided by Hasan 2026-12-11: crash reports go to his own GlitchTip at
+**https://glitchtip.powerkit.dev/** instead of Sentry (EU, `ingest.de.sentry.io`, live in
+every build since 1.1.0). GlitchTip speaks the Sentry protocol, so the code is unchanged:
+same `@sentry/electron` SDK, same consent gate, same scrubbing, same `VITE_SENTRY_DSN`
+name. Only the DSN value and the user-facing copy change (branch
+`crash-reports-glitchtip`). **Consent carries over** (Hasan's call): users who said yes
+to Sentry stay opted in; the release notes say where reports go now.
+
+The stages below still apply, with these substitutions: "Sentry project" = GlitchTip
+project, "ingest.sentry.io" / "sentry.io" in the Stage 5 grep = `glitchtip.powerkit.dev`
+(and `sentry.io` must now appear **nowhere** in `out/`).
+
+**GlitchTip server (Hasan, before the DSN reaches a build):**
+- [ ] Project created (platform Electron / JavaScript); DSN copied
+      (`https://<key>@glitchtip.powerkit.dev/<id>`).
+- [ ] HTTPS valid; `POST /api/<id>/envelope/` reachable from outside.
+- [ ] Abuse limits: the DSN is public inside the installer. Traefik rate limit on
+      `/api/*/envelope/` and `/api/*/store/` (e.g. 50 req/min per IP), plus a
+      per-project event throttle if the GlitchTip version has one.
+- [ ] Event retention capped (`GLITCHTIP_MAX_EVENT_LIFE_DAYS`) so disk can't grow unbounded.
+- [ ] Open user registration off.
+- [ ] Email (SMTP) configured + an alert on new issues, sent to a mailbox someone reads.
+
+**Verification (Claude, with the DSN in a local `.env`):**
+- [ ] Stages 2–3 on a dev build: three test events arrive, `[user]` in every path,
+      username in 0 payloads, toggle off → nothing, toggle on without restart → events.
+- [x] Stages 2–3 PASSED 2026-12-11 on a dev build (org `lwh`, project `vidtsx-studio`):
+      consent gate, toggle without restart, 0 username hits, paths `C:/Users/[user]/...`.
+- [x] Stage 4 native crash: **GlitchTip does not process minidumps** (a renderer crash
+      produced no event). So `SentryMinidump` and the SDK's `ChildProcess` are dropped and
+      `process-crash-logging.ts` logs every process that dies on its own (renderer, GPU,
+      utility worker): crashed/oom/launch-failed/integrity-failure/abnormal-exit = error →
+      a GlitchTip event; killed/memory-eviction = warning → breadcrumb; clean exit = nothing.
+      Lost for good: a crash of the MAIN process itself (it can't log its own death).
+      Re-run on the new build: renderer crash → `[ProcessCrash] renderer process exited:
+      crashed` in the log, the event left the queue; one crash with consent off (splash)
+      must NOT appear in GlitchTip, the consented one must (Hasan to confirm count = 1).
+- [ ] Stage 5 packaged: `glitchtip.powerkit.dev` once in `out/main`, in no renderer file;
+      `sentry.io` nowhere.
+
+**Cut-over:**
+- [ ] `gh secret set VITE_SENTRY_DSN -R <public repo>` with the GlitchTip DSN (replaces the Sentry one).
+- [ ] Release-notes line for the next version: *"Crash reports (still opt-in, still off
+      by default) now go to our own self-hosted GlitchTip server instead of Sentry, so no
+      third-party service sees them. If you turned them on, they stay on; change it
+      anytime in Settings → Privacy."*
+- [ ] A few weeks after the release: disable the old DSN key in Sentry, then close the
+      project (older clients' reports are then just refused).
+
+---
+
 ## Situation as of 2026-08-13
 
 | Fact | Value | Consequence |
@@ -178,7 +231,7 @@ JS errors are the main event; this proves the two rarer paths.
 - [ ] Confirm the DSN made it into the artifact (and is absent when built without the var):
 
       ```powershell
-      Select-String -Path .\out\main\*.js -Pattern 'ingest.sentry.io' -List
+      Get-ChildItem .\out\main -Recurse -Filter *.js | Select-String -Pattern 'glitchtip.powerkit.dev' -List  # the DSN sits in a chunk under out\main\chunks\, not the top-level files
       ```
 
 - [ ] Install on a machine/VM with no prior install.

@@ -1,5 +1,6 @@
 import { app, BrowserWindow, Menu } from 'electron';
 import { initCrashReporting } from './services/crash-reporting';
+import { registerProcessCrashLogging } from './services/process-crash-logging';
 import { showSplash, type SplashHandle } from './splash-window';
 import { startedByWindows } from './services/background/start-rules';
 
@@ -34,9 +35,12 @@ if (process.platform === 'win32') {
 
 Menu.setApplicationMenu(null);
 
-// Opt-in crash reporting (Settings > Privacy). Sentry's native crash handler
-// must install before app 'ready'; no-ops without a build-time DSN + user consent.
+// Opt-in crash reporting (Settings > Privacy) to the self-hosted GlitchTip via the
+// Sentry SDK, which must initialize before app 'ready'; no-ops without a build-time
+// DSN + user consent. GlitchTip can't read native minidumps, so a process that dies
+// (renderer, GPU, utility worker) is logged instead and reported like any error.
 initCrashReporting();
+registerProcessCrashLogging();
 
 let splash: SplashHandle | null = null;
 let appMain: AppMain | null = null;

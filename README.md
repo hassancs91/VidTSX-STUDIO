@@ -150,15 +150,15 @@ Built with Electron + electron-vite, React 19, TypeScript (strict), Tailwind CSS
 
 ## Launch-time network requests
 
-On launch the app makes two plain GET requests, neither carrying any user data: an update check against this repo's GitHub releases, and a fetch of `vidtsx.com/app/feed.json` to show in-app announcements (dismissible; turn off entirely in **Settings → Privacy → Show news and announcements**). Beyond these, the app only reaches the network for AI providers you configure with your own keys and for first-use binary/model downloads.
+On launch the app makes two plain GET requests, neither carrying any user data: an update check against this repo's GitHub releases, and a fetch of `vidtsx.com/app/feed.json` to show in-app announcements (dismissible; turn off entirely in **Settings → Privacy → Show news and announcements**). Beyond these, the app only reaches the network for AI providers you configure with your own keys, for first-use binary/model downloads, and — only if you opt in — for crash reports (below).
 
 ## Crash reporting (opt-in)
 
-The app can send crash and error reports to [Sentry](https://sentry.io) to help fix bugs — but only if you say yes. It is **off by default**: the app asks once on first launch, and you can change your answer anytime in **Settings → Privacy → Send crash reports**. Nothing is ever sent without that consent.
+The app can send crash and error reports to our own self-hosted [GlitchTip](https://glitchtip.com) server (an open-source error tracker; no third-party service sees them) to help fix bugs — but only if you say yes. It is **off by default**: the app asks once on first launch, and you can change your answer anytime in **Settings → Privacy → Send crash reports**. Nothing is ever sent without that consent.
 
 What a report contains: stack trace, app version, OS, and the module that logged the error. What it never contains: your prompts, project files, transcripts, or API keys. Filesystem paths are scrubbed of usernames before sending.
 
-The reporting endpoint (DSN) is baked in at build time via the `VITE_SENTRY_DSN` environment variable. If you build from source without setting it — the default — crash reporting is compiled out entirely and the toggle shows as unavailable: the app cannot send anything, opt-in or not.
+The app uses the Sentry SDK, which GlitchTip speaks. The reporting endpoint (DSN) is baked in at build time via the `VITE_SENTRY_DSN` environment variable (the name follows the SDK). If you build from source without setting it — the default — crash reporting is compiled out entirely and the toggle shows as unavailable: the app cannot send anything, opt-in or not.
 
 ## License
 
