@@ -3,6 +3,7 @@ import type { WebviewTag, IpcMessageEvent } from 'electron';
 import { backdropCss, type TemplateBackdrop } from '@shared/templates/backdrops';
 import type { CompositionConfig } from '../hooks/useComponentLoader';
 import { createRendererLogger } from '../../../renderer/utils/logger';
+import { previewErrorLogLevel } from '../services/preview-error-log';
 
 const log = createRendererLogger('IsolatedPreview');
 
@@ -206,6 +207,8 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
   const lastPongRef = useRef<number>(Date.now());
   const webviewReadyRef = useRef(false);
   const pendingLoadRef = useRef<{ moduleUrl: string; config: CompositionConfig } | null>(null);
+  const loadedModuleUrlRef = useRef(moduleUrl);
+  loadedModuleUrlRef.current = moduleUrl;
   const inputPropsRef = useRef(inputProps);
   inputPropsRef.current = inputProps;
   const backdropValue = useMemo(
@@ -276,11 +279,15 @@ export function IsolatedPreview({ moduleUrl, config, inputProps, backdrop = 'non
         setUnresponsive(false);
         break;
 
-      case 'error':
-        log.error('Preview error', msg.error);
+      case 'error': {
+        const errorText = typeof msg.error === 'string' ? msg.error : String(msg.error);
+        const level = previewErrorLogLevel(loadedModuleUrlRef.current, errorText);
+        if (level === 'error') log.error('Preview error', errorText);
+        else if (level === 'warn') log.warn('Preview composition error', { error: errorText });
         setStatus('error');
         setError((msg.error as string) ?? 'Unknown preview error');
         break;
+      }
 
       case 'frameChange':
         setCurrentFrame(msg.frame as number);
