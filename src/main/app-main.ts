@@ -344,7 +344,7 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
       .catch((err) => logEngine.error('RenderQueue', 'Could not start the render queue', err));
   }, 3000);
 
-  // Remotion's render browser (~300 MB), fetched now in the background so the
+  // Remotion's render browser (130 MB download), fetched now in the background so the
   // first render never stalls on it (render-browser-warmup.ts). Never throws.
   void import('./services/render-browser-warmup')
     .then(({ warmRenderBrowserAtLaunch }) => warmRenderBrowserAtLaunch())

@@ -42,7 +42,7 @@ describe('warmRenderBrowser', () => {
     const t = setup(downloading([0, 0.03, 0.1, 0.15, 0.5, 0.97, 1]));
     await expect(t.run()).resolves.toBe('downloaded');
     const messages = t.log.info.mock.calls.map((c) => c[0]);
-    expect(messages[0]).toBe('Downloading the render browser (first run, about 300 MB)');
+    expect(messages[0]).toBe('Downloading the render browser (first run, about 130 MB)');
     expect(messages.at(-1)).toBe('Render browser downloaded');
     const percents = t.log.info.mock.calls
       .filter((c) => c[0] === 'Render browser download')

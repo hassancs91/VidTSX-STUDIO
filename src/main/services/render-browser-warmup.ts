@@ -1,4 +1,4 @@
-// Gets Remotion's render browser (Chrome Headless Shell, about 300 MB) in the
+// Gets Remotion's render browser (Chrome Headless Shell: a 130 MB download, 300 MB on disk) in the
 // background when the app starts, so the first render never waits on it.
 //
 // Remotion downloads that browser lazily, inside the first render's
@@ -51,7 +51,7 @@ export async function warmRenderBrowser(deps: WarmupDeps): Promise<WarmupResult>
       logLevel: 'error',
       onBrowserDownload: () => {
         downloading = true;
-        deps.log.info('Downloading the render browser (first run, about 300 MB)');
+        deps.log.info('Downloading the render browser (first run, about 130 MB)');
         return {
           version: null,
           onProgress: (p) => {
