@@ -38,6 +38,17 @@ describe('warmRenderBrowser', () => {
     expect(t.log.error).not.toHaveBeenCalled();
   });
 
+  it('says ready, not downloading, when Remotion only asks for the version (2026-12-11)', async () => {
+    // Remotion's ensureBrowser calls onBrowserDownload on every run, then finds the browser there.
+    const t = setup(async ({ onBrowserDownload }) => {
+      onBrowserDownload();
+      return { type: 'local-puppeteer-browser', path: BROWSER };
+    });
+    await expect(t.run()).resolves.toBe('already-there');
+    expect(t.log.info).toHaveBeenCalledTimes(1);
+    expect(t.log.info).toHaveBeenCalledWith('Render browser ready', { path: BROWSER });
+  });
+
   it('logs the start, progress in 10% steps and the end of a download', async () => {
     const t = setup(downloading([0, 0.03, 0.1, 0.15, 0.5, 0.97, 1]));
     await expect(t.run()).resolves.toBe('downloaded');

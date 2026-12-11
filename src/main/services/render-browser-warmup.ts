@@ -11,6 +11,11 @@
 // one chain, so a render sent while this download runs waits for it instead of
 // starting a second one. This never throws: a failed download is logged, and
 // the first render tries again the way it always did.
+//
+// Remotion's public ensureBrowser calls onBrowserDownload on every run, the
+// browser already there included (it asks which version to want), and only
+// downloads when that one is missing. So the download has started at its
+// first progress report, not at onBrowserDownload.
 
 import { ensureBrowser } from '@remotion/renderer';
 import { logEngine } from '../../logging/log-engine';
@@ -49,23 +54,23 @@ export async function warmRenderBrowser(deps: WarmupDeps): Promise<WarmupResult>
   try {
     const status = await deps.ensure({
       logLevel: 'error',
-      onBrowserDownload: () => {
-        downloading = true;
-        deps.log.info('Downloading the render browser (first run, about 130 MB)');
-        return {
-          version: null,
-          onProgress: (p) => {
-            const percent = Math.floor(p.percent * 100);
-            if (percent < lastLogged + PROGRESS_STEP && percent < 100) return;
-            lastLogged = percent;
-            deps.log.info('Render browser download', {
-              percent,
-              downloadedMb: toMb(p.downloadedBytes),
-              totalMb: toMb(p.totalSizeInBytes),
-            });
-          },
-        };
-      },
+      onBrowserDownload: () => ({
+        version: null,
+        onProgress: (p) => {
+          if (!downloading) {
+            downloading = true;
+            deps.log.info('Downloading the render browser (first run, about 130 MB)');
+          }
+          const percent = Math.floor(p.percent * 100);
+          if (percent < lastLogged + PROGRESS_STEP && percent < 100) return;
+          lastLogged = percent;
+          deps.log.info('Render browser download', {
+            percent,
+            downloadedMb: toMb(p.downloadedBytes),
+            totalMb: toMb(p.totalSizeInBytes),
+          });
+        },
+      }),
     });
     const seconds = Math.round((deps.now() - started) / 1000);
     if (status.type !== 'local-puppeteer-browser' && status.type !== 'user-defined-path') {
