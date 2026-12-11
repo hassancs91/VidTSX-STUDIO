@@ -20,8 +20,16 @@ import { resolve } from 'path'
 // Packaged builds are unchanged: `electron-vite build` is production already.
 const devProdReact = process.env.VIDTSX_DEV_PROD_REACT === '1'
 
+// The folder the build reads `.env` files from. Unset: the project folder
+// (electron-vite's default). The smoke check names an empty folder, so its
+// build takes only `.env.example`'s values (scripts/check/smoke.mjs): Vite
+// reads `.env` by itself, and the check's test build carried the real crash
+// report address (VITE_SENTRY_DSN) until 2026-12-11.
+const envDir = process.env.VIDTSX_ENV_DIR ? { envDir: resolve(process.env.VIDTSX_ENV_DIR) } : {}
+
 export default defineConfig({
   main: {
+    ...envDir,
     build: {
       outDir: 'out/main',
       sourcemap: true,
@@ -60,6 +68,7 @@ export default defineConfig({
     }
   },
   preload: {
+    ...envDir,
     build: {
       outDir: 'out/preload',
       rollupOptions: {
@@ -80,6 +89,7 @@ export default defineConfig({
     }
   },
   renderer: {
+    ...envDir,
     build: {
       outDir: 'out/renderer',
       sourcemap: true,

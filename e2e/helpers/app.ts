@@ -35,11 +35,31 @@ export async function mainWindow(app: ElectronApplication): Promise<Page> {
     const win = app.windows().find((w) => w.url().includes('renderer/index.html'));
     if (win) {
       await expect(win.locator('#loading-screen')).toHaveCount(0, { timeout: 60_000 });
+      await declineCrashReports(win);
       return win;
     }
     await app.waitForEvent('window', { timeout: 5_000 }).catch(() => undefined);
   }
   throw new Error('The main window never opened');
+}
+
+/**
+ * Answer the first-launch crash-reports prompt "Not now", as a user who
+ * declines would. It opens only in a build with a crash-report address
+ * (VITE_SENTRY_DSN in .env), on a fresh profile, and sits over the bottom
+ * right of the window, where it took the clicks of the tests that work there.
+ * A build without the address never shows it: nothing to do.
+ */
+async function declineCrashReports(page: Page): Promise<void> {
+  const settings = await callApi<{
+    crashReportingAvailable?: boolean;
+    crashReportingPrompted?: boolean;
+    crashReportingEnabled?: boolean;
+  }>(page, 'settingsGet');
+  if (!settings.crashReportingAvailable || settings.crashReportingPrompted || settings.crashReportingEnabled) return;
+  const prompt = page.getByTestId('crash-reporting-prompt');
+  await prompt.getByRole('button', { name: 'Not now' }).click({ timeout: 30_000 });
+  await expect(prompt).toHaveCount(0);
 }
 
 export async function closeApp(app: ElectronApplication): Promise<void> {
