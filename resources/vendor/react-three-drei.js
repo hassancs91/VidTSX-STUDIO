@@ -39668,7 +39668,7 @@ import * as React6 from "/virtual/react.js";
 import * as React5 from "/virtual/react.js";
 import { DefaultLoadingManager } from "/vendor/three.js";
 
-// node_modules/zustand/esm/vanilla.mjs
+// node_modules/@react-three/drei/node_modules/zustand/esm/vanilla.mjs
 var createStoreImpl = (createState) => {
   let state;
   const listeners = /* @__PURE__ */ new Set();
@@ -39692,7 +39692,7 @@ var createStoreImpl = (createState) => {
 };
 var createStore = ((createState) => createState ? createStoreImpl(createState) : createStoreImpl);
 
-// node_modules/zustand/esm/react.mjs
+// node_modules/@react-three/drei/node_modules/zustand/esm/react.mjs
 import React4 from "/virtual/react.js";
 var identity = (arg) => arg;
 function useStore(api, selector = identity) {
@@ -41107,7 +41107,7 @@ function PresentationControls({
 // node_modules/@react-three/drei/web/KeyboardControls.js
 import * as React11 from "/virtual/react.js";
 
-// node_modules/zustand/esm/middleware.mjs
+// node_modules/@react-three/drei/node_modules/zustand/esm/middleware.mjs
 var subscribeWithSelectorImpl = (fn2) => (set, get, api) => {
   const origSubscribe = api.subscribe;
   api.subscribe = ((selector, optListener, options) => {
@@ -41611,7 +41611,7 @@ function toCreasedNormals(geometry3, creaseAngle = Math.PI / 3) {
   return resultGeometry;
 }
 
-// node_modules/three-stdlib/node_modules/fflate/esm/browser.js
+// node_modules/fflate/esm/browser.js
 var u8 = Uint8Array;
 var u16 = Uint16Array;
 var u32 = Uint32Array;
@@ -65236,7 +65236,7 @@ var MeshoptDecoder = () => {
 // node_modules/@react-three/drei/web/Select.js
 import { useThree as useThree6 } from "/vendor/react-three-fiber.js";
 
-// node_modules/zustand/esm/vanilla/shallow.mjs
+// node_modules/@react-three/drei/node_modules/zustand/esm/vanilla/shallow.mjs
 var isIterable = (obj) => Symbol.iterator in obj;
 var hasIterableEntries = (value) => (
   // HACK: avoid checking entries type
@@ -91863,7 +91863,7 @@ import { context as context10, useThree as useThree66, createPortal as createPor
 // node_modules/tunnel-rat/dist/index.js
 import React129 from "/virtual/react.js";
 
-// node_modules/tunnel-rat/node_modules/zustand/esm/vanilla.mjs
+// node_modules/zustand/esm/vanilla.mjs
 var createStoreImpl2 = (createState) => {
   let state;
   const listeners = /* @__PURE__ */ new Set();
@@ -91895,7 +91895,7 @@ var createStoreImpl2 = (createState) => {
 };
 var createStore2 = (createState) => createState ? createStoreImpl2(createState) : createStoreImpl2;
 
-// node_modules/tunnel-rat/node_modules/zustand/esm/index.mjs
+// node_modules/zustand/esm/index.mjs
 var import_with_selector = __toESM(require_with_selector(), 1);
 import ReactExports from "/virtual/react.js";
 var { useDebugValue } = ReactExports;

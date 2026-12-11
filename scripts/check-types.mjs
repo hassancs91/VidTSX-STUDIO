@@ -14,7 +14,7 @@ let failed = false;
 for (const [config, baseline] of Object.entries(BASELINE)) {
   let output = '';
   try {
-    output = execSync(`npx tsc -p ${config} --noEmit`, { encoding: 'utf-8' });
+    output = execSync(`pnpm exec tsc -p ${config} --noEmit`, { encoding: 'utf-8' });
   } catch (err) {
     output = `${err.stdout ?? ''}${err.stderr ?? ''}`;
   }

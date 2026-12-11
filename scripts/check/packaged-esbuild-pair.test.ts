@@ -5,37 +5,85 @@
 // @remotion/bundler; electron-builder hoists Remotion's binary to
 // node_modules/@esbuild/win32-x64, and the main bundle's banner points
 // ESBUILD_BINARY_PATH at that path by name. This test reads the shipped
-// (non-dev) tree from package-lock.json: every packaged @esbuild/win32-x64 must
-// have esbuild's own version. after-pack-check.cjs checks the real package.
+// (non-dev) packages from pnpm-lock.yaml: exactly one esbuild version ships,
+// and @esbuild/win32-x64 has that version. after-pack-check.cjs checks the real package.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+// Plain .mjs check script (not part of the tsc projects).
+import { readPnpmLock, shippedVersions } from './pnpm-lock-shipped.mjs';
 
 const ROOT = resolve(__dirname, '..', '..');
 
-interface LockEntry { version?: string; dev?: boolean; devOptional?: boolean }
-
-function shippedBinaryMismatches(packages: Record<string, LockEntry>): string[] {
-  const host = packages['node_modules/esbuild']?.version;
-  return Object.entries(packages)
-    .filter(([k, v]) => k.endsWith('node_modules/@esbuild/win32-x64') && !v.dev && !v.devOptional)
-    .filter(([, v]) => v.version !== host)
-    .map(([k, v]) => `${k}@${v.version}`);
+function shippedBinaryMismatches(lockText: string): string[] {
+  const lock = readPnpmLock(lockText);
+  const host: string[] = shippedVersions(lock, 'esbuild');
+  const binary: string[] = shippedVersions(lock, '@esbuild/win32-x64');
+  if (host.length === 1 && binary.length === 1 && binary[0] === host[0]) return [];
+  return [`esbuild@${host.join('+')}`, `@esbuild/win32-x64@${binary.join('+')}`];
 }
 
 describe('the packaged esbuild binary matches the esbuild main loads', () => {
-  it('every shipped @esbuild/win32-x64 has the version of the shipped esbuild package', () => {
-    const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8')) as { packages: Record<string, LockEntry> };
-    expect(lock.packages['node_modules/esbuild']?.version).toBe('0.28.1');
-    expect(shippedBinaryMismatches(lock.packages)).toEqual([]);
+  it('one esbuild version ships and its @esbuild/win32-x64 has the same version', () => {
+    const text = readFileSync(join(ROOT, 'pnpm-lock.yaml'), 'utf8');
+    expect(shippedVersions(readPnpmLock(text), 'esbuild')).toEqual(['0.28.1']);
+    expect(shippedBinaryMismatches(text)).toEqual([]);
   });
 
-  it('flags the 1.5.3 pair (0.25.0 JS with a hoisted 0.28.1 binary)', () => {
-    const packages: Record<string, LockEntry> = {
-      'node_modules/esbuild': { version: '0.25.0' },
-      'node_modules/@esbuild/win32-x64': { version: '0.25.0' },
-      'node_modules/@remotion/bundler/node_modules/@esbuild/win32-x64': { version: '0.28.1' },
-    };
-    expect(shippedBinaryMismatches(packages)).toEqual(['node_modules/@remotion/bundler/node_modules/@esbuild/win32-x64@0.28.1']);
+  it('flags the 1.5.3 pair (0.25.0 JS with a second 0.28.1 binary under @remotion/bundler)', () => {
+    const text = [
+      'importers:',
+      '',
+      '  .:',
+      '    dependencies:',
+      '      esbuild:',
+      '        specifier: 0.25.0',
+      '        version: 0.25.0',
+      "      '@remotion/bundler':",
+      '        specifier: 4.0.0',
+      '        version: 4.0.0',
+      '    devDependencies:',
+      '      vite:',
+      '        specifier: 7.0.0',
+      '        version: 7.0.0',
+      '',
+      'snapshots:',
+      '',
+      "  '@esbuild/win32-x64@0.25.0':",
+      '    optional: true',
+      '',
+      "  '@esbuild/win32-x64@0.28.1':",
+      '    optional: true',
+      '',
+      "  '@esbuild/win32-x64@0.21.0':",
+      '    optional: true',
+      '',
+      "  '@remotion/bundler@4.0.0':",
+      '    dependencies:',
+      '      esbuild: 0.28.1',
+      '',
+      '  esbuild@0.21.0:',
+      '    optionalDependencies:',
+      "      '@esbuild/win32-x64': 0.21.0",
+      '',
+      '  esbuild@0.25.0:',
+      '    optionalDependencies:',
+      "      '@esbuild/win32-x64': 0.25.0",
+      '',
+      '  esbuild@0.28.1:',
+      '    optionalDependencies:',
+      "      '@esbuild/win32-x64': 0.28.1",
+      '',
+      '  vite@7.0.0:',
+      '    dependencies:',
+      '      esbuild: 0.21.0',
+      '',
+    ].join('\n');
+    // vite's esbuild 0.21.0 is dev-only and never ships, so it is not reported.
+    expect(shippedBinaryMismatches(text)).toEqual(['esbuild@0.25.0+0.28.1', '@esbuild/win32-x64@0.25.0+0.28.1']);
+  });
+
+  it('refuses a file that is not a pnpm lockfile', () => {
+    expect(() => readPnpmLock('{"lockfileVersion": 3}')).toThrow(/snapshots/);
   });
 });

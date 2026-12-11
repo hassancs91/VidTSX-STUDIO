@@ -10,14 +10,15 @@
   },
   "license": "FSL-1.1-MIT",
   "private": true,
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "postinstall": "electron-builder install-app-deps",
-    "dev": "npm run build:vendor && node scripts/dev.js",
-    "build": "npm run build:vendor && electron-vite build && npm run check:bundle",
+    "dev": "pnpm run build:vendor && node scripts/dev.js",
+    "build": "pnpm run build:vendor && electron-vite build && pnpm run check:bundle",
     "build:vendor": "node scripts/build-vendor.mjs",
-    "build:win": "npm run build && electron-builder --win",
-    "publish:win": "npm run build && electron-builder --win --publish always",
-    "build:mac": "npm run build && electron-builder --mac",
+    "build:win": "pnpm run build && electron-builder --win",
+    "publish:win": "pnpm run build && electron-builder --win --publish always",
+    "build:mac": "pnpm run build && electron-builder --mac",
     "check:bundle": "node scripts/check-release-bundle.mjs",
     "preview": "electron-vite preview",
     "test": "vitest run",
@@ -57,22 +58,6 @@
   },
   "optionalDependencies": {
     "@rollup/rollup-win32-x64-msvc": "^4.59.0"
-  },
-  "overrides": {
-    "d3-selection": "^3.0.0",
-    "d3-transition": "^3.0.1",
-    "d3-zoom": "^3.0.0",
-    "cross-spawn": "7.1.2",
-    "protobufjs": "7.6.6",
-    "proxy-addr": "2.0.8",
-    "simple-git": "4.1.0",
-    "@xmldom/xmldom": "0.8.15",
-    "adm-zip": "0.6.1",
-    "d3-color": "3.1.0",
-    "d3-interpolate": "3.0.1",
-    "dompurify": "3.5.1",
-    "sharp": "0.35.6",
-    "ws": "8.23.1"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.286",

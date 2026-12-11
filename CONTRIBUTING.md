@@ -22,11 +22,11 @@ Windows 10/11 is the development platform. macOS builds are untested.
 ```bash
 git clone https://github.com/hassancs91/VidTSX-STUDIO.git
 cd VidTSX-STUDIO
-npm install
-npm run dev
+pnpm install
+pnpm run dev
 ```
 
-If `npm run dev` fails on a missing native module, see `BUGS.md` — the first
+If `pnpm run dev` fails on a missing native module, see `BUGS.md` — the first
 three entries cover every known Windows install trap.
 
 ## The gates
@@ -34,8 +34,8 @@ three entries cover every known Windows install trap.
 Every PR must pass the same two commands CI runs:
 
 ```bash
-npm run check:types   # compares TypeScript error counts to a recorded baseline
-npx vitest run        # unit tests
+pnpm run check:types   # compares TypeScript error counts to a recorded baseline
+pnpm exec vitest run        # unit tests
 ```
 
 `check:types` is a baseline gate, not a zero-error gate: the numbers it prints

@@ -1,6 +1,6 @@
-// Pure logic for the dependency scan: turns `npm audit --json` output into the
+// Pure logic for the dependency scan: turns `pnpm audit --json` output into the
 // list of serious advisories (high or critical) that are not on the allowlist.
-// Kept apart from the npm call so it can be tested without the network.
+// Kept apart from the pnpm call so it can be tested without the network.
 
 export const SERIOUS = new Set(['high', 'critical']);
 
@@ -11,25 +11,23 @@ export function advisoryId(url) {
 }
 
 /**
- * @param {unknown} report parsed `npm audit --json` output (npm 7+ format)
+ * @param {unknown} report parsed `pnpm audit --json` output: `advisories`, keyed by advisory number
  * @returns {{ id: string, pkg: string, severity: string, title: string }[]} one entry per advisory+package
  */
 export function seriousAdvisories(report) {
-  if (!report || typeof report !== 'object' || !('vulnerabilities' in report)) {
-    throw new Error('npm audit output has no "vulnerabilities" field');
+  if (!report || typeof report !== 'object' || !('advisories' in report)) {
+    throw new Error('pnpm audit output has no "advisories" field');
   }
-  const vulns = /** @type {Record<string, { via?: unknown[] }>} */ (report.vulnerabilities ?? {});
+  const advisories = /** @type {Record<string, { url?: string, github_advisory_id?: string, severity?: string, title?: string, module_name?: string }>} */ (
+    report.advisories ?? {}
+  );
   const seen = new Map();
-  for (const [pkg, v] of Object.entries(vulns)) {
-    for (const via of v.via ?? []) {
-      // A string entry means "vulnerable through another package"; that package has its own entry.
-      if (!via || typeof via !== 'object') continue;
-      const adv = /** @type {{ url?: string, severity?: string, title?: string, name?: string }} */ (via);
-      if (!SERIOUS.has(String(adv.severity))) continue;
-      const id = advisoryId(adv.url);
-      const key = `${id}|${adv.name ?? pkg}`;
-      if (!seen.has(key)) seen.set(key, { id, pkg: adv.name ?? pkg, severity: String(adv.severity), title: String(adv.title ?? '') });
-    }
+  for (const adv of Object.values(advisories)) {
+    if (!adv || typeof adv !== 'object' || !SERIOUS.has(String(adv.severity))) continue;
+    const id = adv.github_advisory_id ? String(adv.github_advisory_id) : advisoryId(adv.url);
+    const pkg = String(adv.module_name ?? '');
+    const key = `${id}|${pkg}`;
+    if (!seen.has(key)) seen.set(key, { id, pkg, severity: String(adv.severity), title: String(adv.title ?? '') });
   }
   return [...seen.values()].sort((a, b) => a.id.localeCompare(b.id));
 }

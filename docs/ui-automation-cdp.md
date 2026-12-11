@@ -15,7 +15,7 @@ bite; the rest is convenience.
 
 ```powershell
 Remove-Item env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-npx electron-vite dev -- --remote-debugging-port=9222
+pnpm exec electron-vite dev -- --remote-debugging-port=9222
 ```
 
 `ELECTRON_RUN_AS_NODE` is inherited from the Claude Code process itself and makes
@@ -506,7 +506,7 @@ background (the rule in "Launch" above). The one used all day:
 #!/bin/bash
 cd /d/repos/VidTSX-STUDIO || exit 1
 unset ELECTRON_RUN_AS_NODE
-exec npx electron-vite dev -- --remote-debugging-port=9222 \
+exec pnpm exec electron-vite dev -- --remote-debugging-port=9222 \
   --disable-features=CalculateNativeWinOcclusion \
   --disable-backgrounding-occluded-windows --disable-renderer-backgrounding \
   > "$SCRATCHPAD/dev-app.log" 2>&1

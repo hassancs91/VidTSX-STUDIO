@@ -1,0 +1,37 @@
+# pnpm settings for this single-package repo.
+
+# Flat node_modules, the layout npm gave. electron-builder.yml (asarUnpack and
+# files paths), scripts/builder-unpack.mjs, scripts/build-vendor.mjs and
+# scripts/dev.js all read packages at node_modules/<name>.
+nodeLinker: hoisted
+
+# Same behaviour as npm's legacy-peer-deps, which this repo ran with:
+# react-simple-maps@3.0.0 declares peer react <=18 but runs fine on React 19,
+# and no peer is installed unless package.json names it.
+autoInstallPeers: false
+strictPeerDependencies: false
+
+# Moved from package.json "overrides".
+overrides:
+  d3-selection: ^3.0.0
+  d3-transition: ^3.0.1
+  d3-zoom: ^3.0.0
+  cross-spawn: 7.1.2
+  protobufjs: 7.6.6
+  proxy-addr: 2.0.8
+  simple-git: 4.1.0
+  '@xmldom/xmldom': 0.8.15
+  adm-zip: 0.6.1
+  d3-color: 3.1.0
+  d3-interpolate: 3.0.1
+  dompurify: 3.5.1
+  sharp: 0.35.6
+  ws: 8.23.1
+allowBuilds:
+  better-sqlite3: true
+  bufferutil: true
+  esbuild: true
+  node-llama-cpp: true
+  onnxruntime-node: true
+  protobufjs: true
+  utf-8-validate: true

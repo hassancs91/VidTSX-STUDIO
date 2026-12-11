@@ -1,4 +1,4 @@
-// `npm run check:deps`: scans the installed packages with `npm audit` and fails
+// `pnpm run check:deps`: scans the locked packages with `pnpm audit` and fails
 // on any high or critical advisory that is not on audit-allowlist.json. Every
 // allowlisted id is also listed, with its reason, in CLAUDE.md.
 import { spawnSync } from 'node:child_process';
@@ -16,12 +16,12 @@ try {
   process.exit(1);
 }
 
-const res = spawnSync('npm audit --json', { shell: true, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
+const res = spawnSync('pnpm audit --json', { shell: true, encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 });
 let report;
 try {
   report = JSON.parse(res.stdout);
 } catch {
-  console.error('dependency scan: npm audit did not return JSON (is the registry reachable?)');
+  console.error('dependency scan: pnpm audit did not return JSON (is the registry reachable?)');
   console.error((res.stderr ?? '').slice(0, 2000));
   process.exit(1);
 }

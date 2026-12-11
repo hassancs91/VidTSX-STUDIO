@@ -1,17 +1,17 @@
-// `npm run check`: the one check command. Runs every step even when an
+// `pnpm run check`: the one check command. Runs every step even when an
 // earlier one fails, prints a summary with timings, and exits 1 if any failed.
 // Steps: type baseline, unit tests, dependency scan, secret scan, app smoke test.
 import { spawnSync } from 'node:child_process';
 
 const STEPS = [
-  { name: 'types (baseline)', cmd: 'npm run check:types' },
+  { name: 'types (baseline)', cmd: 'pnpm run check:types' },
   // Longer timeouts than vitest's 5 s / 10 s, and up to two retries of a failed test:
   // disk-heavy and waitFor-based suites fail when the machine is busy (another dev app,
   // a build), then pass alone. A real failure fails all three tries.
-  { name: 'unit tests', cmd: 'npx vitest run --testTimeout=30000 --hookTimeout=60000 --retry=2' },
-  { name: 'dependency scan', cmd: 'npm run check:deps' },
-  { name: 'secret scan', cmd: 'npm run check:secrets' },
-  { name: 'smoke test (app)', cmd: 'npm run check:smoke' },
+  { name: 'unit tests', cmd: 'pnpm exec vitest run --testTimeout=30000 --hookTimeout=60000 --retry=2' },
+  { name: 'dependency scan', cmd: 'pnpm run check:deps' },
+  { name: 'secret scan', cmd: 'pnpm run check:secrets' },
+  { name: 'smoke test (app)', cmd: 'pnpm run check:smoke' },
 ];
 
 const only = process.argv.slice(2);

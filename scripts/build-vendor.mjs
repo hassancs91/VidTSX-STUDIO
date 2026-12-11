@@ -4,7 +4,7 @@
 // externalized so all bundles share the same singletons.
 //
 // Run:  node scripts/build-vendor.mjs
-// Run automatically as part of `npm run build` via the prebuild hook.
+// Run automatically as part of `pnpm run build` via the prebuild hook.
 
 import esbuild from 'esbuild';
 import { mkdirSync, writeFileSync } from 'fs';
