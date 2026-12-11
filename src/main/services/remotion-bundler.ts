@@ -29,6 +29,7 @@ import {
   makeBundleId,
 } from './bundle-serve-paths';
 import { bundlesMadeInside, pruneBundleFolders, type MadeBundle } from './bundle-cache-prune';
+import { missingBundleEntryMessage } from './bundle-entry-check';
 
 // Types
 export interface CompositionMetadata {
@@ -235,8 +236,12 @@ export async function bundleComposition(
   options?: BundleOptions
 ): Promise<BundleResult> {
   try {
-    // Validate file exists
-    await fs.access(entryFilePath);
+    // Validate file exists: a missing entry is the project's state, so warn + plain message
+    const missingEntry = await missingBundleEntryMessage(entryFilePath);
+    if (missingEntry) {
+      log.warn('Bundle entry file is missing', { entry: path.basename(entryFilePath) });
+      return { success: false, error: missingEntry };
+    }
 
     // Calculate content hash for caching
     const contentHash = await getFileHash(entryFilePath);
