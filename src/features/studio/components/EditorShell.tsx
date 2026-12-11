@@ -96,6 +96,10 @@ import { InspectorPanel } from './InspectorPanel';
 import { AgentPanel } from './AgentPanel';
 import { ScriptPanel } from './ScriptPanel';
 import { NotesPanel } from './NotesPanel';
+import { useFeedbackSession } from '../hooks/useFeedbackSession';
+import { FeedbackBar } from './feedback/FeedbackBar';
+import { FeedbackOverlay } from './feedback/FeedbackOverlay';
+import { FeedbackPanel } from './feedback/FeedbackPanel';
 import { useBrandFonts } from '../hooks/useBrandFonts';
 import { useGpuProxyOffer } from '../hooks/useGpuProxyOffer';
 import { GpuProxyOfferCard } from './GpuProxyOfferCard';
@@ -106,7 +110,7 @@ interface Props {
   onBack: () => void;
 }
 
-type RightTab = 'inspector' | 'assistant' | 'script' | 'notes';
+type RightTab = 'inspector' | 'assistant' | 'script' | 'notes' | 'feedback';
 
 /** Preview monitoring speeds — a watch-speed aid, never part of the document. */
 const PLAYBACK_RATES = [0.5, 1, 1.5, 2];
@@ -115,6 +119,10 @@ const TEXT_EDIT_ENABLED = isFeatureEnabled('studio-text-edit');
 // Per-clip filters (FILTER_PACKS_DESIGN.md): the tabs, the Inspector section and
 // the preview toggle. The engine renders a document's effects regardless.
 const FILTERS_ENABLED = isFeatureEnabled('studio-filters');
+// Notes and drawings on the live preview, kept in the project's feedback/ folder.
+const FEEDBACK_ENABLED = isFeatureEnabled('studio-feedback');
+const NO_SHOTS: readonly never[] = [];
+const NO_ASSETS: readonly never[] = [];
 
 export function EditorShell({ projectId, onBack }: Props) {
   const {
@@ -989,6 +997,16 @@ export function EditorShell({ projectId, onBack }: Props) {
   // The overlay is an editing affordance over the REAL timeline only — while
   // a review's "Preview result" scratch-applies a proposal, it disappears.
   const canvasEnabled = playerTimeline === tl.timeline;
+  const openFeedbackTab = useCallback(() => setRightTab('feedback'), []);
+  const feedback = useFeedbackSession({
+    projectId,
+    serialized: previewTimeline ?? null,
+    shots: project?.shots ?? NO_SHOTS,
+    assets: project?.assets ?? NO_ASSETS,
+    playback,
+    enabled: FEEDBACK_ENABLED,
+    onOpenPanel: openFeedbackTab,
+  });
 
   const handleImport = useCallback(async () => {
     setImporting(true);
@@ -1422,8 +1440,10 @@ export function EditorShell({ projectId, onBack }: Props) {
             playbackRate={effectiveRate}
             ratePinned={ratePinned}
             onCycleRate={cycleRate}
+            {...(FEEDBACK_ENABLED ? { toolbar: <FeedbackBar feedback={feedback} /> } : {})}
             overlay={
-              canvasEnabled ? (
+              <>
+              {canvasEnabled && !feedback.draw ? (
                 <CanvasOverlay
                   serialized={previewTimeline}
                   timeline={tl.timeline}
@@ -1433,7 +1453,11 @@ export function EditorShell({ projectId, onBack }: Props) {
                   onLiveTransform={setCanvasOverride}
                   onCommit={handleCanvasCommit}
                 />
-              ) : null
+              ) : null}
+              {FEEDBACK_ENABLED && (
+                <FeedbackOverlay feedback={feedback} isPlaying={playback.isPlaying} subscribePlayhead={playback.subscribe} />
+              )}
+              </>
             }
           />
         </div>
@@ -1468,6 +1492,14 @@ export function EditorShell({ projectId, onBack }: Props) {
               isActive={rightTab === 'notes'}
               onClick={() => setRightTab('notes')}
             />
+            {FEEDBACK_ENABLED && (
+              <PaneTabButton
+                tabId="feedback"
+                label="Feedback"
+                isActive={rightTab === 'feedback'}
+                onClick={() => setRightTab('feedback')}
+              />
+            )}
             <PaneTabButton
               tabId="assistant"
               label="Assistant"
@@ -1476,7 +1508,9 @@ export function EditorShell({ projectId, onBack }: Props) {
             />
           </div>
           <div className="flex-1 min-h-0 overflow-hidden">
-            {rightTab === 'notes' ? (
+            {rightTab === 'feedback' ? (
+              <FeedbackPanel feedback={feedback} playheadSeconds={() => playback.secondsRef.current} />
+            ) : rightTab === 'notes' ? (
               <NotesPanel projectId={project.id} />
             ) : rightTab === 'script' ? (
               <ScriptPanel

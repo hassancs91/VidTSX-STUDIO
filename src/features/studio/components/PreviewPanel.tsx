@@ -33,6 +33,9 @@ interface Props {
   /** Canvas-manipulation overlay (absolute inset-0) — rendered over the
    *  Player inside the aspect box, so its rect IS the composition's rect. */
   overlay?: React.ReactNode;
+  /** A strip above the picture (the feedback tools). Outside the picture's
+   *  box on purpose: nothing in it may show in a picture of the frame. */
+  toolbar?: React.ReactNode;
   /** Changes when the installed transitions change — the preview then retries
    *  kinds that didn't load, so a reinstalled pack comes back without a reopen. */
   transitionRetryKey?: unknown;
@@ -66,6 +69,7 @@ export function PreviewPanel({
   ratePinned,
   onCycleRate,
   overlay,
+  toolbar,
   transitionRetryKey,
   filterRetryKey,
   filtersInPreview = true,
@@ -90,6 +94,7 @@ export function PreviewPanel({
 
   return (
     <div className="flex-1 min-h-0 flex flex-col bg-app-player">
+      {toolbar}
       {/* The panel clips the canvas overlay (overflow-hidden HERE), while the
           aspect box below does NOT — a manipulation box dragged past the frame
           edge keeps its handles reachable over the letterbox area instead of

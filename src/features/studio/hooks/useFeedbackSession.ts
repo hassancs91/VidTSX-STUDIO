@@ -1,0 +1,234 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { SerializedTimeline } from '@shared/studio';
+import type { StudioFeedbackStroke, StudioFeedbackTool } from '@shared/types/studio-feedback';
+import { FEEDBACK_COLORS, FEEDBACK_SIZES } from '../services/feedback-strokes';
+import { anchorsAt, frameOf, snapToFrame } from '../services/feedback-view';
+import { useProjectFeedback } from './useProjectFeedback';
+import type { UsePlaybackResult } from './usePlayback';
+
+interface Options {
+  projectId: string;
+  /** What the preview shows: the picture's format and the clips for anchors. */
+  serialized: SerializedTimeline | null;
+  shots: readonly { id: string; name: string; activeVersion: number }[];
+  assets: readonly { id: string; path?: string }[];
+  playback: UsePlaybackResult;
+  enabled: boolean;
+  /** Bring the Feedback tab forward (a new note wants its text box). */
+  onOpenPanel: () => void;
+}
+
+interface DrawState {
+  id: number;
+  strokes: StudioFeedbackStroke[];
+}
+
+const TOOL_KEYS: Record<string, StudioFeedbackTool> = { b: 'brush', a: 'arrow', c: 'circle', r: 'box' };
+const nextPaint = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+
+function isTextEntry(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  return !!el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable);
+}
+
+/**
+ * One editor's feedback session: the items, which one is selected, and the
+ * drawing in progress. Making a note or a drawing pauses the preview and pins
+ * the item to the frame the playhead is on.
+ */
+export function useFeedbackSession({ projectId, serialized, shots, assets, playback, enabled, onOpenPanel }: Options) {
+  const fps = serialized?.fps ?? 30;
+  const store = useProjectFeedback(projectId, { fps, width: serialized?.width ?? 1920, height: serialized?.height ?? 1080 });
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [draw, setDraw] = useState<DrawState | null>(null);
+  const [tool, setTool] = useState<StudioFeedbackTool>('brush');
+  const [color, setColor] = useState<string>(FEEDBACK_COLORS[0]);
+  const [size, setSize] = useState<number>(FEEDBACK_SIZES[1].w);
+  /** The picture's box on screen: what a drawing is pictured from. */
+  const frameRef = useRef<HTMLDivElement | null>(null);
+  const live = useRef({ serialized, shots, assets, items: store.items, selectedId, draw });
+  live.current = { serialized, shots, assets, items: store.items, selectedId, draw };
+  const { save, remove, capture } = store;
+
+  useEffect(() => {
+    setSelectedId(null);
+    setDraw(null);
+  }, [projectId]);
+
+  const anchorsNow = useCallback((time: number) => {
+    const { serialized: tl, shots: s, assets: a } = live.current;
+    return tl ? anchorsAt(tl, frameOf(time, tl.fps), s, a) : [];
+  }, []);
+
+  const select = useCallback(
+    (id: number | null) => {
+      setSelectedId(id);
+      const item = live.current.items.find((i) => i.id === id);
+      if (!item) return;
+      playback.pause();
+      playback.seek(item.time);
+    },
+    [playback],
+  );
+
+  /** A new note on the frame the playhead is on. */
+  const addNote = useCallback(async () => {
+    playback.pause();
+    const time = snapToFrame(playback.secondsRef.current, fps);
+    playback.seek(time);
+    const id = await save({ time, text: '', anchors: anchorsNow(time) });
+    if (id === null) return;
+    setSelectedId(id);
+    onOpenPanel();
+  }, [playback, fps, save, anchorsNow, onOpenPanel]);
+
+  /** Draw on the frame the playhead is on: on its drawing if it has one, on
+   *  the selected note if it sits on this frame, else on a new item. */
+  const startDraw = useCallback(async () => {
+    if (live.current.draw) return;
+    playback.pause();
+    const time = snapToFrame(playback.secondsRef.current, fps);
+    playback.seek(time);
+    const frame = frameOf(time, fps);
+    const { items, selectedId: selected } = live.current;
+    const onFrame = items.filter((i) => frameOf(i.time, fps) === frame);
+    const target = onFrame.find((i) => i.drawing) ?? onFrame.find((i) => i.id === selected);
+    const id = target ? target.id : await save({ time, text: '', anchors: anchorsNow(time) });
+    if (id === null) return;
+    setSelectedId(id);
+    setDraw({ id, strokes: target?.drawing?.strokes ?? [] });
+    onOpenPanel();
+  }, [playback, fps, save, anchorsNow, onOpenPanel]);
+
+  /** Draw on an item that is already there, on its own frame. */
+  const startDrawOn = useCallback(
+    (id: number) => {
+      const item = live.current.items.find((i) => i.id === id);
+      if (!item || live.current.draw) return;
+      playback.pause();
+      playback.seek(item.time);
+      setSelectedId(id);
+      setDraw({ id, strokes: item.drawing?.strokes ?? [] });
+    },
+    [playback],
+  );
+
+  const setStrokes = useCallback(
+    (strokes: StudioFeedbackStroke[]) => {
+      const current = live.current.draw;
+      if (!current) return;
+      setDraw({ id: current.id, strokes });
+      void save({ id: current.id, drawing: strokes.length > 0 ? { strokes } : null });
+    },
+    [save],
+  );
+  const commitStroke = useCallback(
+    (stroke: StudioFeedbackStroke) => setStrokes([...(live.current.draw?.strokes ?? []), stroke]),
+    [setStrokes],
+  );
+  const undoStroke = useCallback(() => setStrokes((live.current.draw?.strokes ?? []).slice(0, -1)), [setStrokes]);
+  const clearStrokes = useCallback(() => setStrokes([]), [setStrokes]);
+
+  /** Leave draw mode: an empty item goes away, a drawing is pictured on its frame. */
+  const finishDraw = useCallback(async () => {
+    const current = live.current.draw;
+    if (!current) return;
+    setDraw(null);
+    const item = live.current.items.find((i) => i.id === current.id);
+    if (current.strokes.length === 0) {
+      if (item && item.text.trim() === '') {
+        if (await remove(current.id)) setSelectedId((id) => (id === current.id ? null : id));
+      }
+      return;
+    }
+    await nextPaint();
+    const rect = frameRef.current?.getBoundingClientRect();
+    if (!rect || rect.width < 8 || rect.height < 8) return;
+    await capture(current.id, { x: rect.left, y: rect.top, width: rect.width, height: rect.height });
+  }, [remove, capture]);
+
+  const removeItem = useCallback(
+    async (id: number) => {
+      if (live.current.draw?.id === id) setDraw(null);
+      if (await remove(id)) setSelectedId((sel) => (sel === id ? null : sel));
+    },
+    [remove],
+  );
+
+  // Keys: N note, D draw; while drawing B/A/C/R pick a tool, Ctrl+Z takes the
+  // last mark back, Esc/Enter/D finish. Capture phase, so a drawing's keys
+  // never reach the timeline's own shortcuts.
+  useEffect(() => {
+    if (!enabled) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      // Every visited screen stays mounted: act only while the preview is on screen.
+      if (!frameRef.current || frameRef.current.offsetParent === null || isTextEntry(event.target)) return;
+      const key = event.key.toLowerCase();
+      const drawing = live.current.draw !== null;
+      const handled = () => {
+        event.preventDefault();
+        event.stopPropagation();
+      };
+      if (drawing && (event.ctrlKey || event.metaKey) && key === 'z') {
+        handled();
+        undoStroke();
+        return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (drawing) {
+        if (TOOL_KEYS[key]) {
+          handled();
+          setTool(TOOL_KEYS[key]);
+        } else if (key === 'escape' || key === 'enter' || key === 'd') {
+          handled();
+          void finishDraw();
+        } else if (key === ' ') {
+          handled(); // playing would leave the frame the drawing is on
+        }
+        return;
+      }
+      if (key === 'n') {
+        handled();
+        void addNote();
+      } else if (key === 'd') {
+        handled();
+        void startDraw();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [enabled, addNote, startDraw, finishDraw, undoStroke]);
+
+  return useMemo(
+    () => ({
+      fps,
+      items: store.items,
+      status: store.status,
+      loadError: store.loadError,
+      actionError: store.actionError,
+      reload: store.reload,
+      save,
+      selectedId,
+      select,
+      addNote,
+      removeItem,
+      draw,
+      startDraw,
+      startDrawOn,
+      finishDraw,
+      commitStroke,
+      undoStroke,
+      clearStrokes,
+      tool,
+      setTool,
+      color,
+      setColor,
+      size,
+      setSize,
+      frameRef,
+    }),
+    [fps, store.items, store.status, store.loadError, store.actionError, store.reload, save, selectedId, select, addNote, removeItem, draw, startDraw, startDrawOn, finishDraw, commitStroke, undoStroke, clearStrokes, tool, color, size],
+  );
+}
+
+export type FeedbackSession = ReturnType<typeof useFeedbackSession>;
