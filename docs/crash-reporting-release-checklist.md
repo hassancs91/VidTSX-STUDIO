@@ -223,7 +223,7 @@ JS errors are the main event; this proves the two rarer paths.
 - [ ] Confirm the DSN made it into the artifact (and is absent when built without the var):
 
       ```powershell
-      Select-String -Path .\out\main\*.js -Pattern 'glitchtip.powerkit.dev' -List
+      Get-ChildItem .\out\main -Recurse -Filter *.js | Select-String -Pattern 'glitchtip.powerkit.dev' -List  # the DSN sits in a chunk under out\main\chunks\, not the top-level files
       ```
 
 - [ ] Install on a machine/VM with no prior install.
