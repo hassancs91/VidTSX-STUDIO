@@ -46,6 +46,9 @@ No account and no middleman servers. Bring your own API keys, or use the local m
 Get the Windows installer (`VidTSX-Studio-Setup-x.y.z.exe`) from the **[latest release](https://github.com/hassancs91/VidTSX-STUDIO/releases/latest)**. The app updates itself after that.
 
 > The installer is not code-signed yet, so Windows SmartScreen shows a warning the first time: choose **More info**, then **Run anyway**.
+>
+> If **Smart App Control** is on, Windows blocks the installer and gives you no "Run anyway" button. The only way to install is to turn it off: **Windows Security → App & browser control → Smart App Control settings → Off**. On some versions of Windows 11, it can't be turned back on without reinstalling Windows, so decide before you switch it off.
+>
 > Releases ship for Windows x64 only. On macOS or Linux you can build from source (see below).
 
 ## What's inside
