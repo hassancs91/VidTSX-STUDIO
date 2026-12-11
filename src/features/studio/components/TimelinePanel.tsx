@@ -53,6 +53,8 @@ interface Props {
   /** Export range points (Slice D2) — owned by EditorShell, shown on the ruler. */
   rangeIn: number | null;
   rangeOut: number | null;
+  /** Drawn on the ruler by the editor, given the current zoom (feedback pins). */
+  rulerExtras?: (pxPerSecond: number) => React.ReactNode;
   onRangeChange: (edge: 'in' | 'out', seconds: number | null) => void;
   /** Assets whose source file is missing (Slice F) — clips get a warning tint. */
   missingAssetIds: ReadonlySet<string>;
@@ -81,6 +83,7 @@ export function TimelinePanel({
   getWaveform,
   rangeIn,
   rangeOut,
+  rulerExtras,
   onRangeChange,
   missingAssetIds,
   heightPx,
@@ -559,6 +562,7 @@ export function TimelinePanel({
                 rangeIn={rangeIn}
                 rangeOut={rangeOut}
                 scrollRef={scrollRef}
+                extras={rulerExtras?.(pxPerSecond)}
               />
             </div>
 

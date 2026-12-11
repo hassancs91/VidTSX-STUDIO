@@ -100,6 +100,7 @@ import { useFeedbackSession } from '../hooks/useFeedbackSession';
 import { FeedbackBar } from './feedback/FeedbackBar';
 import { FeedbackOverlay } from './feedback/FeedbackOverlay';
 import { FeedbackPanel } from './feedback/FeedbackPanel';
+import { FeedbackPins } from './feedback/FeedbackPins';
 import { useBrandFonts } from '../hooks/useBrandFonts';
 import { useGpuProxyOffer } from '../hooks/useGpuProxyOffer';
 import { GpuProxyOfferCard } from './GpuProxyOfferCard';
@@ -1036,6 +1037,20 @@ export function EditorShell({ projectId, onBack }: Props) {
     enabled: FEEDBACK_ENABLED,
     onOpenPanel: openFeedbackTab,
   });
+  const feedbackPins = useCallback(
+    (pxPerSecond: number) => (
+      <FeedbackPins
+        items={feedback.items}
+        selectedId={feedback.selectedId}
+        pxPerSecond={pxPerSecond}
+        onPick={(id) => {
+          feedback.select(id);
+          setRightTab('feedback');
+        }}
+      />
+    ),
+    [feedback],
+  );
 
   const handleImport = useCallback(async () => {
     setImporting(true);
@@ -1668,6 +1683,7 @@ export function EditorShell({ projectId, onBack }: Props) {
         rangeIn={rangeIn}
         rangeOut={rangeOut}
         onRangeChange={handleRangeChange}
+        {...(FEEDBACK_ENABLED ? { rulerExtras: feedbackPins } : {})}
         missingAssetIds={missingAssetIds}
         heightPx={timelinePane.size}
         joinStatuses={joins.statuses}
