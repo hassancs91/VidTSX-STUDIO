@@ -40,20 +40,27 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
   const fps = serialized?.fps ?? 30;
   const store = useProjectFeedback(projectId, { fps, width: serialized?.width ?? 1920, height: serialized?.height ?? 1080 });
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [draw, setDraw] = useState<DrawState | null>(null);
+  // The drawing in progress. The ref is the truth for the handlers: two marks
+  // can land before React renders, and the second must build on the first.
+  const [draw, setDrawState] = useState<DrawState | null>(null);
+  const drawRef = useRef<DrawState | null>(null);
+  const setDraw = useCallback((next: DrawState | null) => {
+    drawRef.current = next;
+    setDrawState(next);
+  }, []);
   const [tool, setTool] = useState<StudioFeedbackTool>('brush');
   const [color, setColor] = useState<string>(FEEDBACK_COLORS[0]);
   const [size, setSize] = useState<number>(FEEDBACK_SIZES[1].w);
   /** The picture's box on screen: what a drawing is pictured from. */
   const frameRef = useRef<HTMLDivElement | null>(null);
-  const live = useRef({ serialized, shots, assets, items: store.items, selectedId, draw });
-  live.current = { serialized, shots, assets, items: store.items, selectedId, draw };
+  const live = useRef({ serialized, shots, assets, items: store.items, selectedId });
+  live.current = { serialized, shots, assets, items: store.items, selectedId };
   const { save, remove, capture } = store;
 
   useEffect(() => {
     setSelectedId(null);
     setDraw(null);
-  }, [projectId]);
+  }, [projectId, setDraw]);
 
   const anchorsNow = useCallback((time: number) => {
     const { serialized: tl, shots: s, assets: a } = live.current;
@@ -85,7 +92,7 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
   /** Draw on the frame the playhead is on: on its drawing if it has one, on
    *  the selected note if it sits on this frame, else on a new item. */
   const startDraw = useCallback(async () => {
-    if (live.current.draw) return;
+    if (drawRef.current) return;
     playback.pause();
     const time = snapToFrame(playback.secondsRef.current, fps);
     playback.seek(time);
@@ -98,40 +105,40 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
     setSelectedId(id);
     setDraw({ id, strokes: target?.drawing?.strokes ?? [] });
     onOpenPanel();
-  }, [playback, fps, save, anchorsNow, onOpenPanel]);
+  }, [playback, fps, save, anchorsNow, onOpenPanel, setDraw]);
 
   /** Draw on an item that is already there, on its own frame. */
   const startDrawOn = useCallback(
     (id: number) => {
       const item = live.current.items.find((i) => i.id === id);
-      if (!item || live.current.draw) return;
+      if (!item || drawRef.current) return;
       playback.pause();
       playback.seek(item.time);
       setSelectedId(id);
       setDraw({ id, strokes: item.drawing?.strokes ?? [] });
     },
-    [playback],
+    [playback, setDraw],
   );
 
   const setStrokes = useCallback(
     (strokes: StudioFeedbackStroke[]) => {
-      const current = live.current.draw;
+      const current = drawRef.current;
       if (!current) return;
       setDraw({ id: current.id, strokes });
       void save({ id: current.id, drawing: strokes.length > 0 ? { strokes } : null });
     },
-    [save],
+    [save, setDraw],
   );
   const commitStroke = useCallback(
-    (stroke: StudioFeedbackStroke) => setStrokes([...(live.current.draw?.strokes ?? []), stroke]),
+    (stroke: StudioFeedbackStroke) => setStrokes([...(drawRef.current?.strokes ?? []), stroke]),
     [setStrokes],
   );
-  const undoStroke = useCallback(() => setStrokes((live.current.draw?.strokes ?? []).slice(0, -1)), [setStrokes]);
+  const undoStroke = useCallback(() => setStrokes((drawRef.current?.strokes ?? []).slice(0, -1)), [setStrokes]);
   const clearStrokes = useCallback(() => setStrokes([]), [setStrokes]);
 
   /** Leave draw mode: an empty item goes away, a drawing is pictured on its frame. */
   const finishDraw = useCallback(async () => {
-    const current = live.current.draw;
+    const current = drawRef.current;
     if (!current) return;
     setDraw(null);
     const item = live.current.items.find((i) => i.id === current.id);
@@ -145,14 +152,14 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
     const rect = frameRef.current?.getBoundingClientRect();
     if (!rect || rect.width < 8 || rect.height < 8) return;
     await capture(current.id, { x: rect.left, y: rect.top, width: rect.width, height: rect.height });
-  }, [remove, capture]);
+  }, [remove, capture, setDraw]);
 
   const removeItem = useCallback(
     async (id: number) => {
-      if (live.current.draw?.id === id) setDraw(null);
+      if (drawRef.current?.id === id) setDraw(null);
       if (await remove(id)) setSelectedId((sel) => (sel === id ? null : sel));
     },
-    [remove],
+    [remove, setDraw],
   );
 
   // Keys: N note, D draw; while drawing B/A/C/R pick a tool, Ctrl+Z takes the
@@ -164,7 +171,7 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
       // Every visited screen stays mounted: act only while the preview is on screen.
       if (!frameRef.current || frameRef.current.offsetParent === null || isTextEntry(event.target)) return;
       const key = event.key.toLowerCase();
-      const drawing = live.current.draw !== null;
+      const drawing = drawRef.current !== null;
       const handled = () => {
         event.preventDefault();
         event.stopPropagation();

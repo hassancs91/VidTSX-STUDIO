@@ -1,7 +1,8 @@
 // The ink layer over the preview. While drawing it takes the pointer and
 // paints the marks as they are made; otherwise it is click-through and shows
 // a drawing only while the preview stands, paused, on that drawing's frame.
-// Notes in view are named in the corner. It never exists in an export.
+// While the video plays, notes in view are named in the corner. It never
+// exists in an export.
 
 import { useEffect, useRef, useState } from 'react';
 import type { StudioFeedbackStroke } from '@shared/types/studio-feedback';
@@ -22,7 +23,14 @@ export function FeedbackOverlay({ feedback, isPlaying, subscribePlayhead }: Prop
   const [box, setBox] = useState({ width: 0, height: 0 });
   const [frame, setFrame] = useState(0);
   const [inView, setInView] = useState<number[]>([]);
-  const [current, setCurrent] = useState<StudioFeedbackStroke | null>(null);
+  // The mark being made. The ref is the truth: pointer events can arrive
+  // faster than React renders, and a handler must never extend a stale stroke.
+  const [current, setCurrentState] = useState<StudioFeedbackStroke | null>(null);
+  const currentRef = useRef<StudioFeedbackStroke | null>(null);
+  const setCurrent = (stroke: StudioFeedbackStroke | null) => {
+    currentRef.current = stroke;
+    setCurrentState(stroke);
+  };
   const itemsRef = useRef(items);
   itemsRef.current = items;
 
@@ -72,7 +80,9 @@ export function FeedbackOverlay({ feedback, isPlaying, subscribePlayhead }: Prop
     return rect ? pointToFraction(event.clientX, event.clientY, rect) : null;
   };
 
-  const notes = draw ? [] : items.filter((i) => inView.includes(i.id));
+  // Notes are named only while the video plays. Paused, the Feedback tab shows
+  // them, and the picture of a drawing is taken from this box with nothing over it.
+  const notes = draw || !isPlaying ? [] : items.filter((i) => inView.includes(i.id));
 
   return (
     <div
@@ -89,13 +99,15 @@ export function FeedbackOverlay({ feedback, isPlaying, subscribePlayhead }: Prop
         setCurrent(startStroke(tool, color, size, point));
       }}
       onPointerMove={(event) => {
-        if (!current) return;
+        const stroke = currentRef.current;
+        if (!stroke) return;
         const point = at(event);
-        if (point) setCurrent(extendStroke(current, point));
+        if (point) setCurrent(extendStroke(stroke, point));
       }}
       onPointerUp={() => {
-        if (!current) return;
-        if (isStrokeBigEnough(current)) commitStroke(current);
+        const stroke = currentRef.current;
+        if (!stroke) return;
+        if (isStrokeBigEnough(stroke)) commitStroke(stroke);
         setCurrent(null);
       }}
       onPointerCancel={() => setCurrent(null)}
