@@ -5,6 +5,8 @@ import type { LogEntry } from '../../logging/log-types';
 import { logEngine } from '../../logging/log-engine';
 import { getValue } from './settings-db';
 
+// Reports go to the self-hosted GlitchTip (glitchtip.powerkit.dev), which speaks the
+// Sentry protocol — hence the Sentry SDK and the VITE_SENTRY_DSN name.
 // Baked in at build time. Forks/source builds without VITE_SENTRY_DSN get a
 // complete no-op — nothing is initialized and nothing can ever be sent.
 const DSN: string | undefined = import.meta.env.VITE_SENTRY_DSN;

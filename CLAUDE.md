@@ -53,7 +53,7 @@ This is VidTSX Studio, an Electron desktop app for rendering TSX video compositi
 - Do NOT create global state stores (Redux, Zustand) until explicitly needed. Start with React context + hooks.
 - Do NOT bundle whisper models or ffmpeg in the app. Download them on first use.
 - Do NOT use `window.require()` — it's a security hole.
-- Do NOT add any backend service, user accounts, or cloud storage. The app is local-first and serverless (backend-API track retired 2026-08-16 — see PLAN.md "No backend API"). Outbound network is limited to: provider APIs with the user's own keys, the update/announcement feeds, and first-use binary/model downloads.
+- Do NOT add any backend service, user accounts, or cloud storage. The app is local-first and serverless (backend-API track retired 2026-08-16 — see PLAN.md "No backend API"). Outbound network is limited to: provider APIs with the user's own keys, the update/announcement feeds, first-use binary/model downloads, and opt-in crash reports to the self-hosted GlitchTip (Sentry SDK, `VITE_SENTRY_DSN`).
 - Do NOT embed any credentials, secrets, or access keys in the app bundle.
 - Do NOT send provider API keys to the renderer process. The main process holds keys (safeStorage) and adds them to HTTP request headers; the renderer only ever sees has-key booleans.
 

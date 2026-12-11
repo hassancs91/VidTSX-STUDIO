@@ -34,7 +34,8 @@ if (process.platform === 'win32') {
 
 Menu.setApplicationMenu(null);
 
-// Opt-in crash reporting (Settings > Privacy). Sentry's native crash handler
+// Opt-in crash reporting (Settings > Privacy) to the self-hosted GlitchTip via the
+// Sentry SDK. The SDK's native crash handler
 // must install before app 'ready'; no-ops without a build-time DSN + user consent.
 initCrashReporting();
 
