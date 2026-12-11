@@ -583,6 +583,11 @@ export interface ElectronAPI {
   studioNoteRead: (data: import('../../shared/ipc/types').StudioNoteReadRequest) => Promise<import('../../shared/ipc/types').StudioNoteReadResponse>;
   studioNoteWrite: (data: import('../../shared/ipc/types').StudioNoteWriteRequest) => Promise<import('../../shared/ipc/types').StudioNoteWriteResponse>;
   studioNoteDelete: (data: import('../../shared/ipc/types').StudioNoteDeleteRequest) => Promise<import('../../shared/ipc/types').StudioNoteDeleteResponse>;
+  // Studio: feedback on the live preview (feedback/feedback.json)
+  studioFeedbackLoad: (data: import('../../shared/ipc/types').StudioFeedbackLoadRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
+  studioFeedbackSave: (data: import('../../shared/ipc/types').StudioFeedbackSaveRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
+  studioFeedbackDelete: (data: import('../../shared/ipc/types').StudioFeedbackDeleteRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
+  studioFeedbackCapture: (data: import('../../shared/ipc/types').StudioFeedbackCaptureRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
   // Studio — brand fonts (video-10 gap 10)
   studioBrandFontsGet: (data: import('../../shared/ipc/types').StudioBrandFontsGetRequest) => Promise<import('../../shared/ipc/types').StudioBrandFontsGetResponse>;
   memorySetActive: (data: import('../../shared/ipc/types').MemorySetActiveRequest) => Promise<import('../../shared/ipc/types').MemorySetActiveResponse>;

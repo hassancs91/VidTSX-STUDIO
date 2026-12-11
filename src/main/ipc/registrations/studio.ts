@@ -6,6 +6,12 @@ import {
   handleStudioNoteWrite,
   handleStudioNotesList,
 } from '../studio-notes-handlers';
+import {
+  handleStudioFeedbackCapture,
+  handleStudioFeedbackDelete,
+  handleStudioFeedbackLoad,
+  handleStudioFeedbackSave,
+} from '../studio-feedback-handlers';
 import { handleStudioBrandFontsGet } from '../studio-brand-fonts-handlers';
 import {
   handleStudioRootGet,
@@ -117,6 +123,11 @@ export function registerStudioIpc(): void {
   ipcMain.handle(IPC.STUDIO_NOTE_READ, handleStudioNoteRead);
   ipcMain.handle(IPC.STUDIO_NOTE_WRITE, handleStudioNoteWrite);
   ipcMain.handle(IPC.STUDIO_NOTE_DELETE, handleStudioNoteDelete);
+  // Feedback on the live preview (feedback/feedback.json)
+  ipcMain.handle(IPC.STUDIO_FEEDBACK_LOAD, handleStudioFeedbackLoad);
+  ipcMain.handle(IPC.STUDIO_FEEDBACK_SAVE, handleStudioFeedbackSave);
+  ipcMain.handle(IPC.STUDIO_FEEDBACK_DELETE, handleStudioFeedbackDelete);
+  ipcMain.handle(IPC.STUDIO_FEEDBACK_CAPTURE, handleStudioFeedbackCapture);
   // Brand fonts (video-10 import gap 10)
   ipcMain.handle(IPC.STUDIO_BRAND_FONTS_GET, handleStudioBrandFontsGet);
   ipcMain.handle(IPC.STUDIO_CACHE_INFO, handleStudioCacheInfo);

@@ -569,6 +569,10 @@ export const IPC = {
   STUDIO_NOTE_DELETE: 'studio:note:delete',
   // Studio — brand fonts (video-10 import gap 10)
   STUDIO_BRAND_FONTS_GET: 'studio:brand-fonts:get',
+  STUDIO_FEEDBACK_LOAD: 'studio:feedback:load',
+  STUDIO_FEEDBACK_SAVE: 'studio:feedback:save',
+  STUDIO_FEEDBACK_DELETE: 'studio:feedback:delete',
+  STUDIO_FEEDBACK_CAPTURE: 'studio:feedback:capture',
 
   // Filter packs (docs/studio/FILTER_PACKS_DESIGN.md): the list the Filters
   // and Effects tabs show, and module delivery for the preview — a gated
