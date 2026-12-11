@@ -463,6 +463,8 @@ export const IPC = {
   STUDIO_PROJECT_CREATE: 'studio:project:create',
   STUDIO_PROJECT_LOAD: 'studio:project:load',
   STUDIO_PROJECT_SAVE: 'studio:project:save',
+  // Was project.json changed by something other than this app? (content-creator gap 3)
+  STUDIO_PROJECT_DISK_CHECK: 'studio:project:disk-check',
   STUDIO_PROJECT_DELETE: 'studio:project:delete',
   // W6: the editor closed a project — write its poster now.
   STUDIO_PROJECT_CLOSE: 'studio:project:close',

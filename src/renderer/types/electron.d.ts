@@ -500,6 +500,7 @@ export interface ElectronAPI {
   studioProjectCreate: (data: import('../../shared/ipc/types').StudioProjectCreateRequest) => Promise<import('../../shared/ipc/types').StudioProjectCreateResponse>;
   studioProjectLoad: (data: import('../../shared/ipc/types').StudioProjectLoadRequest) => Promise<import('../../shared/ipc/types').StudioProjectLoadResponse>;
   studioProjectSave: (data: import('../../shared/ipc/types').StudioProjectSaveRequest) => Promise<import('../../shared/ipc/types').StudioProjectSaveResponse>;
+  studioProjectDiskCheck: (data: import('../../shared/ipc/types').StudioProjectDiskCheckRequest) => Promise<import('../../shared/ipc/types').StudioProjectDiskCheckResponse>;
   studioProjectDelete: (data: import('../../shared/ipc/types').StudioProjectDeleteRequest) => Promise<import('../../shared/ipc/types').StudioProjectDeleteResponse>;
   studioProjectClose: (data: import('../../shared/ipc/types').StudioProjectCloseRequest) => Promise<import('../../shared/ipc/types').StudioProjectCloseResponse>;
   studioProjectHandoff: (data: import('../../shared/ipc/types').StudioProjectHandoffRequest) => Promise<import('../../shared/ipc/types').StudioProjectHandoffResponse>;

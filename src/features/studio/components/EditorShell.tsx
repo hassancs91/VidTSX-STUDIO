@@ -133,6 +133,8 @@ export function EditorShell({ projectId, onBack }: Props) {
     saveState,
     saveError,
     recovered,
+    diskReload,
+    diskReloadError,
     updateProject,
     importMedia,
     restoreVersion,
@@ -380,6 +382,33 @@ export function EditorShell({ projectId, onBack }: Props) {
     [restoreVersion, tl.dispatch, showToast],
   );
   restoreVersionRef.current = handleRestoreVersion;
+
+  // project.json was changed outside the Studio (an outside editor wrote it
+  // while the project is open) and loaded again: the timeline reducer starts
+  // over from that document, like after a restore. Undo history goes with it.
+  const diskReloadSeq = useRef(0);
+  useEffect(() => {
+    if (!diskReload || diskReload.seq === diskReloadSeq.current) return;
+    diskReloadSeq.current = diskReload.seq;
+    const doc = diskReload.project;
+    tl.dispatch({
+      type: 'reset',
+      projectId: doc.id,
+      timeline: doc.timeline,
+      proposals: doc.proposals,
+      shots: doc.shots,
+      captions: doc.captions ?? null,
+      frame: { width: doc.settings.width, height: doc.settings.height },
+    });
+    showToast('Project changed outside the Studio. Loaded it again.', 'info');
+  }, [diskReload, tl.dispatch, showToast]);
+  useEffect(() => {
+    // The reason is in the log; the user gets what to do. Nothing was overwritten:
+    // main refuses this editor's saves until the file loads again.
+    if (diskReloadError) {
+      showToast('project.json was changed outside the Studio and cannot be read. Fix the file; the Studio will not save over it.', 'error');
+    }
+  }, [diskReloadError, showToast]);
 
   // ----- Auto Cut + proposal review -------------------------------------
 

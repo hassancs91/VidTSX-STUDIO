@@ -69,6 +69,7 @@ import {
   saveProject,
 } from '../services/studio/project-store';
 import { projectWriter } from '../services/studio/project-writer';
+import { ProjectChangedOutsideError } from '../services/studio/project-disk-state';
 import {
   listSnapshots,
   readSnapshot,
@@ -208,6 +209,9 @@ export async function handleStudioProjectSave(
     scheduleProjectPoster({ ...data.project, updatedAt });
     return { success: true, updatedAt };
   } catch (err) {
+    if (err instanceof ProjectChangedOutsideError) {
+      return { success: false, changedOutside: true, error: err.message };
+    }
     return { success: false, error: errorMessage(err, 'Failed to save project') };
   }
 }

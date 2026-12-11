@@ -7,6 +7,8 @@ import { createAutosave, type Autosave, type AutosaveState } from '../services/a
 type Status = 'loading' | 'ready' | 'error';
 
 const SAVE_DEBOUNCE_MS = 600;
+/** How often an open project asks whether its file was changed outside. */
+const DISK_CHECK_MS = 1500;
 
 /** Give an unsaved document to main's project writer (B5 fix round 1): main
  *  owns the write from here — it retries for minutes, independent of this
@@ -33,6 +35,42 @@ export function useStudioProject(projectId: string) {
   const [saveError, setSaveError] = useState<string | null>(null);
   /** The open recovered changes that never reached project.json — say so once. */
   const [recovered, setRecovered] = useState(false);
+  /** The document as loaded again after an outside change (content-creator
+   *  gap 3); `seq` rises with each one. The caller resets what it derived. */
+  const [diskReload, setDiskReload] = useState<{ project: StudioProject; seq: number } | null>(null);
+  /** Why the changed file could not be loaded (its JSON is broken, say). */
+  const [diskReloadError, setDiskReloadError] = useState<string | null>(null);
+  const openIdRef = useRef(projectId);
+  openIdRef.current = projectId;
+  const reloadingRef = useRef(false);
+
+  // project.json was written by something else: take the file as the truth.
+  // An edit the editor had not saved yet is dropped; main refuses to save it
+  // over the newer file either way.
+  const reloadFromDisk = useCallback(async () => {
+    if (reloadingRef.current) return;
+    reloadingRef.current = true;
+    const id = openIdRef.current;
+    try {
+      const res = await window.api.studioProjectLoad({ id });
+      if (openIdRef.current !== id) return;
+      if (res.success && res.project) {
+        const doc = res.project;
+        autosaveRef.current?.reset(doc);
+        setProject(doc);
+        setDiskReloadError(null);
+        setDiskReload((prev) => ({ project: doc, seq: (prev?.seq ?? 0) + 1 }));
+      } else {
+        setDiskReloadError(res.error ?? 'The changed project file could not be read.');
+      }
+    } catch {
+      setDiskReloadError('The changed project file could not be read.');
+    } finally {
+      reloadingRef.current = false;
+    }
+  }, []);
+  const reloadFromDiskRef = useRef(reloadFromDisk);
+  reloadFromDiskRef.current = reloadFromDisk;
 
   // One autosave per opened project. A failed save stays dirty and retries
   // (services/autosave.ts) — memory and project.json never silently diverge.
@@ -41,7 +79,12 @@ export function useStudioProject(projectId: string) {
   useEffect(() => {
     let cancelled = false;
     const autosave = createAutosave<StudioProject>({
-      save: (doc) => window.api.studioProjectSave({ project: doc }),
+      save: async (doc) => {
+        const res = await window.api.studioProjectSave({ project: doc });
+        // Refused: the file is newer than this editor's copy. Load it.
+        if (res.changedOutside) void reloadFromDiskRef.current();
+        return res;
+      },
       onState: (state, err) => {
         setSaveState(state);
         setSaveError(state === 'error' ? (err ?? 'Save failed') : null);
@@ -52,6 +95,8 @@ export function useStudioProject(projectId: string) {
     setStatus('loading');
     setProject(null);
     setRecovered(false);
+    setDiskReload(null);
+    setDiskReloadError(null);
     resetOpenMarks();
     markOpen('load:start');
 
@@ -95,6 +140,30 @@ export function useStudioProject(projectId: string) {
       })();
     };
   }, [projectId]);
+
+  // While the project is open, ask main now and then whether project.json
+  // was changed by something else, and load it when it was.
+  useEffect(() => {
+    if (status !== 'ready') return;
+    let stopped = false;
+    const check = async () => {
+      if (stopped || document.visibilityState !== 'visible') return;
+      try {
+        const res = await window.api.studioProjectDiskCheck({ id: projectId });
+        if (!stopped && res.success && res.changed) await reloadFromDisk();
+      } catch {
+        // The next check asks again.
+      }
+    };
+    const timer = setInterval(() => void check(), DISK_CHECK_MS);
+    const onFocus = () => void check();
+    window.addEventListener('focus', onFocus);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [projectId, status, reloadFromDisk]);
 
   /** Cancel the debounce and save now (no-op when nothing is dirty). */
   const flush = useCallback(async () => {
@@ -195,6 +264,8 @@ export function useStudioProject(projectId: string) {
     saveState,
     saveError,
     recovered,
+    diskReload,
+    diskReloadError,
     updateProject,
     importMedia,
     removeAsset,
