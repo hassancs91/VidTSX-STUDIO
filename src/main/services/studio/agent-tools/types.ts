@@ -40,6 +40,9 @@ export interface StudioTurnState {
    *  this turn (the renderer's answer) — overlays the inventory's turn-start
    *  `sourceKeeps`. Created on first use. */
   sourceKeeps?: Map<string, Array<{ start: number; end: number }>>;
+  /** Shots edited this turn (edit_tsx_shot) and the version each is on now,
+   *  over the editor's turn-start snapshot. Created on first use. */
+  editedShotVersions?: Map<string, number>;
 }
 
 export function createTurnState(): StudioTurnState {

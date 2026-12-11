@@ -118,9 +118,25 @@ moved on) or the media file with the time inside it.
   `updatedAt` of the item, and use the same temp-file-then-rename write.
   Never delete items or pictures: the person does that in the Studio.
 
+## The Studio's own assistant
+
+The assistant in the Studio reads the same file through four tools:
+`list_feedback`, `view_feedback` (the item, the clips under it, the drawing in
+project pixels and the frame picture), `edit_tsx_shot` (a new version of an
+existing shot from an instruction) and `answer_feedback`. It is told how many
+items are open at the start of each turn and acts on them when asked ("apply
+my feedback"). Its answers and yours land in the same `status` and `reply`
+fields.
+
+## A rendered video file
+
+To leave feedback on a finished mp4, import it into a project and put it on
+the timeline. Feedback then works as on anything else: each item names the
+file and the time inside it. For a render of the same project the times are
+the project's own, so feedback on the live preview says the same thing.
+
 ## What is not there yet
 
-- Feedback is on the live timeline only, not on rendered video files.
 - The Feedback tab is a dev-preview feature (flag `studio-feedback`): on in a
   dev build, hidden in a released build until the flag is turned on.
-- The Studio's own assistant does not read feedback yet.
+- There is no screen that opens a video file for review without a project.

@@ -64,6 +64,8 @@ export interface BuildAgentPromptInput {
   timelineCuts?: StudioAgentTimelineCuts;
   /** W4: the project script; its opening is injected, the rest is on demand. */
   script?: string;
+  /** Feedback items the user left on the preview that wait for an answer. */
+  openFeedback?: number;
 }
 
 /** The "Script" block: the opening verbatim, the rest via `get_script`. */
@@ -109,6 +111,11 @@ function stateLines(input: BuildAgentPromptInput): string[] {
     lines.push('- Open proposal: one is waiting in the review card.');
   } else {
     lines.push('- Open proposal: none.');
+  }
+  if (input.openFeedback !== undefined && input.openFeedback > 0) {
+    lines.push(
+      `- Feedback: ${input.openFeedback} open item${input.openFeedback === 1 ? '' : 's'} left by the user on the preview (\`list_feedback\`). Mention it if they ask what is next; act on it only when they ask.`,
+    );
   }
   return lines;
 }

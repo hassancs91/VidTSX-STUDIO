@@ -44,9 +44,16 @@ describe('prompt pins — get_timeline', () => {
     expect(TOOL_LINES[at + 1].startsWith('- `insert_asset(')).toBe(true);
   });
 
-  it('STUDIO_TOOL_IDS = the 29 ids of 0df9e9c in order, then get_timeline', () => {
+  it('STUDIO_TOOL_IDS = the 29 ids of 0df9e9c in order, then get_timeline, then the feedback tools', () => {
     expect(IDS_AT_0DF9E9C).toHaveLength(29);
-    expect([...STUDIO_TOOL_IDS]).toEqual([...IDS_AT_0DF9E9C, 'get_timeline']);
+    expect([...STUDIO_TOOL_IDS]).toEqual([
+      ...IDS_AT_0DF9E9C,
+      'get_timeline',
+      'list_feedback',
+      'view_feedback',
+      'answer_feedback',
+      'edit_tsx_shot',
+    ]);
   });
 });
 

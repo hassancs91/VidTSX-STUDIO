@@ -1037,6 +1037,14 @@ export function EditorShell({ projectId, onBack }: Props) {
     enabled: FEEDBACK_ENABLED,
     onOpenPanel: openFeedbackTab,
   });
+  // The assistant answers feedback items in main (answer_feedback): read the
+  // list again when its turn ends, so the reply and the done mark show.
+  const feedbackReload = feedback.reload;
+  const agentWasBusyRef = useRef(false);
+  useEffect(() => {
+    if (FEEDBACK_ENABLED && agentWasBusyRef.current && !agentChat.busy) void feedbackReload();
+    agentWasBusyRef.current = agentChat.busy;
+  }, [agentChat.busy, feedbackReload]);
   const feedbackPins = useCallback(
     (pxPerSecond: number) => (
       <FeedbackPins

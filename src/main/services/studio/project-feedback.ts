@@ -22,7 +22,9 @@ import {
   checkFormat,
   checkItemId,
   checkPatch,
+  checkStatus,
   checkStoredItem,
+  checkText,
 } from './project-feedback-validate';
 import { getProjectDir } from './studio-paths';
 
@@ -210,4 +212,52 @@ export async function saveFeedbackImage(projectId: string, format: unknown, id: 
     const items = doc.items.map((i) => (i.id === itemId ? { ...i, image, updatedAt: new Date().toISOString() } : i));
     return writeDoc(projectId, { ...doc, items });
   });
+}
+
+/** Answer an item: mark it done (with what was changed) or open again. The
+ *  reply is the answerer's field; nothing else of the item changes. */
+export async function answerFeedbackItem(
+  projectId: string,
+  format: unknown,
+  id: unknown,
+  answer: { status: unknown; reply?: unknown },
+): Promise<{ doc: StudioFeedbackDoc; item: StudioFeedbackItem }> {
+  const checkedFormat = checkFormat(format);
+  const itemId = checkItemId(id);
+  const status = checkStatus(answer.status);
+  const reply = answer.reply === undefined ? undefined : checkText(answer.reply, 'reply');
+  return serialize(projectId, async () => {
+    const doc = await readDoc(projectId, checkedFormat);
+    const found = doc.items.find((i) => i.id === itemId);
+    if (!found) throw new FeedbackInputError(`Feedback item #${itemId} is no longer there.`);
+    const item: StudioFeedbackItem = { ...found, status, updatedAt: new Date().toISOString() };
+    if (reply !== undefined) item.reply = reply;
+    const saved = await writeDoc(projectId, { ...doc, items: doc.items.map((i) => (i.id === itemId ? item : i)) });
+    log.info('Feedback item answered', { projectId, id: itemId, status });
+    return { doc: saved, item };
+  });
+}
+
+/** The PNG of an item's frame with its drawing on it; null when there is none. */
+export async function readFeedbackImage(projectId: string, id: unknown): Promise<Buffer | null> {
+  const itemId = checkItemId(id);
+  try {
+    return await fs.readFile(path.join(await feedbackDir(projectId), imageName(itemId)));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
+/** How many items wait for an answer. Never throws: a project with no
+ *  feedback, or a file that cannot be read, counts as none. */
+export async function countOpenFeedback(projectId: string): Promise<number> {
+  try {
+    const raw = await fs.readFile(path.join(await feedbackDir(projectId), FEEDBACK_FILE), 'utf8');
+    const items = (JSON.parse(raw) as { items?: unknown } | null)?.items;
+    if (!Array.isArray(items)) return 0;
+    return items.filter((i) => typeof i === 'object' && i !== null && (i as { status?: unknown }).status !== 'done').length;
+  } catch {
+    return 0;
+  }
 }

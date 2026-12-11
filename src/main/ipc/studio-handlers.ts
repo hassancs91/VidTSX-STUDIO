@@ -69,6 +69,7 @@ import {
   saveProject,
 } from '../services/studio/project-store';
 import { projectWriter } from '../services/studio/project-writer';
+import { countOpenFeedback } from '../services/studio/project-feedback';
 import { ProjectChangedOutsideError } from '../services/studio/project-disk-state';
 import {
   listSnapshots,
@@ -544,6 +545,7 @@ export async function handleStudioAgentSend(
   data: StudioAgentSendRequest,
 ): Promise<StudioAgentSendResponse> {
   try {
+    const openFeedback = await countOpenFeedback(data.projectId);
     return await studioAgent.send(data, (toolsAvailable) =>
       buildAgentSystemPrompt({
         projectName: data.projectName,
@@ -558,6 +560,7 @@ export async function handleStudioAgentSend(
           : {}),
         ...(data.timelineCuts ? { timelineCuts: data.timelineCuts } : {}),
         ...(data.script ? { script: data.script } : {}),
+        ...(openFeedback > 0 ? { openFeedback } : {}),
       }),
     );
   } catch (err) {

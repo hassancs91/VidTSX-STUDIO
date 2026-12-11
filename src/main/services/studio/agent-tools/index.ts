@@ -22,6 +22,8 @@ import { buildAudioTools } from './audio-tools';
 import { buildFlowTools } from './flow-tools';
 import { buildNotesTools } from './notes-tools';
 import { buildTimelineTools } from './timeline-tools';
+import { buildFeedbackTools } from './feedback-tools';
+import { buildShotEditTools } from './shot-edit-tools';
 import type { StudioToolContext } from './types';
 import { withToolResultEvents } from './tool-result-events';
 import { AGENT_TOOL_TIMEOUT_MS } from '../../agents/tools/tool-server';
@@ -68,6 +70,11 @@ export const STUDIO_TOOL_IDS = [
   'read_note',
   // Assistant timeline read (2026-10-30): the timeline's clips, cuts and gaps.
   'get_timeline',
+  // Feedback (2026-12-11): the notes and drawings the user left on the preview.
+  'list_feedback',
+  'view_feedback',
+  'answer_feedback',
+  'edit_tsx_shot',
 ] as const;
 
 export type StudioToolId = (typeof STUDIO_TOOL_IDS)[number];
@@ -102,6 +109,8 @@ export function buildStudioToolServer(ctx: StudioToolContext) {
       ...buildFlowTools(ctx),
       ...buildNotesTools(ctx),
       ...buildTimelineTools(ctx),
+      ...buildFeedbackTools(ctx),
+      ...buildShotEditTools(ctx),
     ]),
   });
 }

@@ -16,7 +16,7 @@ vi.mock('../../../logging/log-engine', () => ({
   logEngine: { createLogger: () => ({ info: () => undefined, warn: () => undefined, error: () => undefined }) },
 }));
 
-const { deleteFeedbackItem, loadFeedback, saveFeedbackImage, saveFeedbackItem } = await import('./project-feedback');
+const { answerFeedbackItem, countOpenFeedback, deleteFeedbackItem, loadFeedback, readFeedbackImage, saveFeedbackImage, saveFeedbackItem } = await import('./project-feedback');
 const { FeedbackInputError } = await import('./project-feedback-validate');
 
 const FORMAT = { fps: 30, width: 1080, height: 1920 };
@@ -153,5 +153,45 @@ describe('feedback store refusals', () => {
     await fs.mkdir(path.dirname(file()), { recursive: true });
     await fs.writeFile(file(), JSON.stringify({ items: [{ id: 1, time: 1 }, { id: 1, time: 2 }] }), 'utf8');
     await expect(loadFeedback('proj', FORMAT)).rejects.toThrow(/one item id twice/);
+  });
+});
+
+describe('feedback answers', () => {
+  it('marks an item done with a reply and changes nothing else; the reply survives a later edit', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 2, text: 'Logo too low', drawing: { strokes: [STROKE] } });
+    const before = (await loadFeedback('proj', FORMAT)).items[0];
+    const { item } = await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'Moved it up' });
+    expect(item).toMatchObject({ status: 'done', reply: 'Moved it up', text: 'Logo too low', time: 2 });
+    expect(item.drawing).toEqual(before.drawing);
+    await saveFeedbackItem('proj', FORMAT, { id, text: 'Logo still too low' });
+    const reopened = await answerFeedbackItem('proj', FORMAT, id, { status: 'open' });
+    expect(reopened.item).toMatchObject({ status: 'open', reply: 'Moved it up', text: 'Logo still too low' });
+  });
+
+  it('refuses an item that is gone, a bad status and a reply that is too long, and saves nothing', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 1 });
+    const before = await fs.readFile(file(), 'utf8');
+    await expect(answerFeedbackItem('proj', FORMAT, 99, { status: 'done' })).rejects.toThrow(FeedbackInputError);
+    await expect(answerFeedbackItem('proj', FORMAT, id, { status: 'closed' })).rejects.toThrow(FeedbackInputError);
+    await expect(answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'x'.repeat(5001) })).rejects.toThrow(FeedbackInputError);
+    expect(await fs.readFile(file(), 'utf8')).toBe(before);
+  });
+
+  it('reads the frame picture, or null when there is none', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 1, drawing: { strokes: [STROKE] } });
+    expect(await readFeedbackImage('proj', id)).toBeNull();
+    await saveFeedbackImage('proj', FORMAT, id, PNG);
+    expect((await readFeedbackImage('proj', id))?.equals(PNG)).toBe(true);
+  });
+
+  it('counts the open items, and counts none for no file or a broken one', async () => {
+    expect(await countOpenFeedback('proj')).toBe(0);
+    const a = await saveFeedbackItem('proj', FORMAT, { time: 1 });
+    await saveFeedbackItem('proj', FORMAT, { time: 2 });
+    await answerFeedbackItem('proj', FORMAT, a.id, { status: 'done', reply: 'ok' });
+    expect(await countOpenFeedback('proj')).toBe(1);
+    await fs.writeFile(file(), '{ broken', 'utf8');
+    expect(await countOpenFeedback('proj')).toBe(0);
+    expect(await countOpenFeedback('../escape')).toBe(0);
   });
 });
