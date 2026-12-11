@@ -10,7 +10,11 @@ import { resolveGpuBackend } from './gl-backend-probe';
 import { createStallGuard, stallAfterMsFor } from './render-stall-guard';
 import { currentJobId, isJobHeld } from './render-queue/job-context';
 import { x264PresetFor } from './render-encoder-preset';
+import { resolveHardwareAcceleration } from './hw-encoder-probe';
+import { logEngine } from '../../logging/log-engine';
 import { confinedBundleId, confinedDownloadGate, guardSameAsAssets } from './confined-bundle';
+
+const log = logEngine.createLogger('RemotionRenderer');
 
 // Every render in this process: a page-made `same-as` media path is never read as a file (T127).
 guardSameAsAssets();
@@ -50,7 +54,8 @@ export interface RenderOptions {
   // no GL flag (Chromium's default: SwiftShader).
   gpuBackend?: RenderGpuBackend;
   // Routes video encoding to the GPU's dedicated encoder (NVENC/QSV/AMF/
-  // VideoToolbox) when available. 'if-possible' silently falls back to CPU.
+  // VideoToolbox) when available. 'if-possible' falls back to CPU when the
+  // hardware encoder does not open here (hw-encoder-probe.ts).
   // undefined = disable (status-quo CPU encoding).
   hardwareAcceleration?: RenderHardwareAcceleration;
   // Per-frame timeout passed to Remotion. undefined = use DEFAULT_RENDER_TIMEOUT_MS.
@@ -194,6 +199,13 @@ export async function renderComposition(
     const alphaPixelFormat = isProRes ? ('yuva444p10le' as const) : ('yuva420p' as const);
 
     const gl = await resolveGpuBackend(options.gpuBackend);
+    // 'if-possible' falls back to the CPU here when the hardware encoder
+    // Remotion would pick does not open on this machine (hw-encoder-probe.ts).
+    const hardwareAcceleration = await resolveHardwareAcceleration({
+      codec: options.codec,
+      hardwareAcceleration: options.hardwareAcceleration,
+      crf: options.crf,
+    });
     console.log('[RemotionRenderer] Render config', { codec: options.codec, transparent: options.transparent, wantsAlpha, isProRes, gpuBackend: options.gpuBackend, gl });
 
     // Capture the actual video encoder ffmpeg picks. Fires once — we latch
@@ -206,6 +218,12 @@ export async function renderComposition(
         const encoderName = extractVideoEncoder(info.args);
         if (encoderName) {
           encoderReported = true;
+          log.info('Render encoder', {
+            jobId,
+            encoderName,
+            hardwareAccelerated: isHardwareEncoder(encoderName),
+            hardwareAcceleration: { asked: options.hardwareAcceleration ?? 'disable', given: hardwareAcceleration },
+          });
           onEncoderResolved?.({
             encoderName,
             hardwareAccelerated: isHardwareEncoder(encoderName),
@@ -347,11 +365,11 @@ export async function renderComposition(
         // software is faster and avoids unnecessary GPU init.
         ...(gl ? { gl } : {}),
       },
-      hardwareAcceleration: options.hardwareAcceleration ?? 'disable',
+      hardwareAcceleration,
       // Faster CPU encode preset than Remotion's default ('medium'): ~2× faster
       // at ~10–15% larger files for the same CRF. Only for a CPU encode: a
       // hardware encoder rejects it (render-encoder-preset.ts).
-      ...x264PresetFor(options.codec, options.hardwareAcceleration, options.crf),
+      ...x264PresetFor(options.codec, hardwareAcceleration, options.crf),
       ...(options.colorSpace ? { colorSpace: options.colorSpace } : {}),
       ...(options.audioCodec ? { audioCodec: options.audioCodec } : {}),
       ...(options.frameRange ? { frameRange: options.frameRange } : {}),
