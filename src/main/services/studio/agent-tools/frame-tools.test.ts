@@ -7,6 +7,8 @@ import type { StudioToolContext } from './types';
 
 const loadProject = vi.fn();
 const grabFrameView = vi.fn();
+const renderCompositeViews = vi.fn();
+vi.mock('../composite-views', () => ({ renderCompositeViews }));
 vi.mock('../project-store', () => ({ loadProject }));
 vi.mock('../../../utils/paths', () => ({ getTempDir: () => 'tmp', ensureTempDir: async () => undefined }));
 vi.mock('../../media/ffmpeg-run', () => ({ runFfmpeg: vi.fn(), toFfmpegPath: (p: string) => p }));
@@ -57,6 +59,7 @@ function setup() {
 beforeEach(() => {
   loadProject.mockReset().mockResolvedValue(PROJECT);
   grabFrameView.mockReset().mockResolvedValue(Buffer.from('JPEG'));
+  renderCompositeViews.mockReset().mockImplementation(async (_p: unknown, seconds: number[]) => seconds.map((s) => Buffer.from(`WHOLE${s}`)));
 });
 
 describe('view_frames', () => {
@@ -81,6 +84,60 @@ describe('view_frames', () => {
     expect(res.content[2].text).toBe('Frame 2 of 2: timeline 0:06.00: no footage or image plays here');
     expect(grabFrameView).toHaveBeenCalledTimes(1);
     expect(grabFrameView.mock.calls[0][1]).toBe(3);
+  });
+
+  const WITH_SHOT = {
+    ...PROJECT,
+    shots: [{ id: 'title', name: 'Title card' }],
+    timeline: {
+      tracks: [
+        { id: 'v2', kind: 'overlay', name: 'Shots', clips: [{ id: 's', kind: 'tsx', timelineStart: 1, duration: 1.5, tsx: { shotId: 'title', mode: 'overlay' } }, { id: 's2', kind: 'tsx', timelineStart: 5, duration: 2, tsx: { shotId: 'title', mode: 'cutaway' } }] },
+        ...PROJECT.timeline.tracks,
+      ],
+    },
+  } as unknown as StudioProject;
+
+  it('draws the timeline as the viewer sees it where a shot plays, in one render, and grabs the plain footage elsewhere', async () => {
+    loadProject.mockResolvedValue(WITH_SHOT);
+    const { events, tool } = setup();
+    const res = await tool.handler({ from: 0, to: 6, count: 4 }, {});
+    expect(renderCompositeViews).toHaveBeenCalledTimes(1);
+    expect(renderCompositeViews.mock.calls[0][1]).toEqual([2, 6]);
+    expect(res.content[0].text).toBe('Frame 1 of 4: timeline 0:00.00 = screen.mp4 (asset "screen") at source 2.000 s');
+    expect(res.content[2].text).toBe('Frame 2 of 4: timeline 0:02.00 = screen.mp4 (asset "screen") at source 4.000 s; drawn as the viewer sees it, with shot "Title card"');
+    expect(res.content[3].data).toBe(Buffer.from('WHOLE2').toString('base64'));
+    expect(res.content[4].text).toBe('Frame 3 of 4: timeline 0:04.00: no footage or image plays here');
+    expect(res.content[5].text).toBe('Frame 4 of 4: timeline 0:06.00: no footage or image plays here; drawn as the viewer sees it, with shot "Title card"');
+    expect(res.content[6].data).toBe(Buffer.from('WHOLE6').toString('base64'));
+    expect(grabFrameView).toHaveBeenCalledTimes(1);
+    expect(events.some((e) => e.kind === 'progress' && e.message === 'Drawing 2 timeline pictures…')).toBe(true);
+  });
+
+  it('shows the bare footage when asked to, and names what is not drawn', async () => {
+    loadProject.mockResolvedValue(WITH_SHOT);
+    const { tool } = setup();
+    const res = await tool.handler({ at: 2, footageOnly: true }, {});
+    expect(renderCompositeViews).not.toHaveBeenCalled();
+    expect(res.content[0].text).toBe('Frame 1 of 1: timeline 0:02.00 = screen.mp4 (asset "screen") at source 4.000 s; on screen but not drawn: shot "Title card"');
+    expect(res.content[1].data).toBe(Buffer.from('JPEG').toString('base64'));
+  });
+
+  it('falls back to the footage when the timeline picture cannot be rendered, without the raw error', async () => {
+    loadProject.mockResolvedValue(WITH_SHOT);
+    renderCompositeViews.mockRejectedValue(new Error('Bundling the timeline failed: webpack C:\\x'));
+    const { tool } = setup();
+    const res = await tool.handler({ at: 2 }, {});
+    expect(res.isError).toBeUndefined();
+    expect(res.content[0].text).toContain('on screen but not drawn: shot "Title card"');
+    expect(res.content[1].type).toBe('image');
+    expect(JSON.stringify(res.content)).not.toContain('webpack');
+  });
+
+  it('never asks for the timeline picture inside one asset', async () => {
+    loadProject.mockResolvedValue(WITH_SHOT);
+    const { tool } = setup();
+    await tool.handler({ assetId: 'screen', at: 3 }, {});
+    expect(renderCompositeViews).not.toHaveBeenCalled();
   });
 
   it('keeps the last frame of a spread inside the file', async () => {

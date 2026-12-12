@@ -2,23 +2,30 @@
 // frames over a range, from one asset (source seconds) or from the timeline
 // (timeline seconds: the footage playing there). Every picture comes with its
 // time, so a range found by looking can go to propose_cuts as it is.
+// A timeline moment with more on screen than one plain piece of footage (a
+// shot, captions, a filter, a second layer) is drawn as the viewer sees it,
+// through the export path (composite-views.ts); the rest stays the fast grab.
 // Read-only, so it runs while a review is open.
 
 import { tool } from '@anthropic-ai/claude-agent-sdk';
 import { z } from 'zod';
 import { logEngine } from '../../../../logging/log-engine';
 import type { StudioMediaAsset, StudioProject } from '../../../../shared/types/studio';
-import { FRAME_VIEW_MAX, frameViewTimes, grabFrameView, timelinePictureAt } from '../frame-views';
+import { renderCompositeViews } from '../composite-views';
+import { FRAME_VIEW_MAX, frameViewTimes, grabFrameView, onScreenBesidesFootage, timelinePictureAt } from '../frame-views';
 import { loadProject } from '../project-store';
-import { emitTool, errorText, text, type StudioTool, type StudioToolContext } from './types';
+import { emitProgress, emitTool, errorText, text, type StudioTool, type StudioToolContext } from './types';
 
 const log = logEngine.createLogger('StudioAgent');
 
 export const VIEW_FRAMES_DESCRIPTION =
   'LOOK at the footage: returns pictures with their times. `at` gives one frame; `from` + `to` (+ `count`, 2 to ' +
   `${FRAME_VIEW_MAX}, default 6) give frames spread evenly over the range, both ends included. With \`assetId\` the times are ` +
-  'seconds inside that file. Without it they are timeline seconds and each picture is the footage playing there, named ' +
-  'with its asset id and source time (shots and captions over it are named, not drawn). Use it whenever the cut depends ' +
+  'seconds inside that file. Without it they are timeline seconds and each picture is named with the asset id and ' +
+  'source time of the footage playing there. Where a shot, captions, a filter, a transition or a second layer is on screen the ' +
+  'picture is the timeline AS THE VIEWER SEES IT (about a second or more per such frame, so ask only for the frames you ' +
+  'need); `footageOnly: true` skips that and shows the bare footage, fast: use it when only the footage matters (finding ' +
+  'where a scene starts or ends). Use it whenever the cut depends ' +
   'on what is ON SCREEN (no speech, "cut the part where X is visible"): look at a spread first, then a narrower spread ' +
   'around each change until the first and last frame of the part are known.';
 
@@ -37,7 +44,13 @@ interface Wanted {
   label: string;
   asset?: StudioMediaAsset;
   sourceSeconds?: number;
+  /** Timeline looks: the moment, and what is on screen besides the footage. */
+  timelineSeconds?: number;
+  besides?: string[];
 }
+
+const DRAWN = (besides: string[]) => `; drawn as the viewer sees it, with ${besides.join(', ')}`;
+const NOT_DRAWN = (besides: string[]) => `; on screen but not drawn: ${besides.join(', ')}`;
 
 function wantedFromAsset(asset: StudioMediaAsset, times: number[]): Wanted[] {
   return times.map((t) => ({ label: `${clock(t)} (${t.toFixed(3)} s) into ${fileName(asset)}`, asset, sourceSeconds: t }));
@@ -46,14 +59,16 @@ function wantedFromAsset(asset: StudioMediaAsset, times: number[]): Wanted[] {
 function wantedFromTimeline(project: StudioProject, extra: readonly StudioMediaAsset[], times: number[]): Wanted[] {
   return times.map((t) => {
     const under = timelinePictureAt(project.timeline, [...project.assets, ...extra], project.shots ?? [], t);
-    const shots = under.shots.length > 0 ? `; shot${under.shots.length === 1 ? '' : 's'} on screen, not drawn: ${under.shots.join(', ')}` : '';
+    const besides = onScreenBesidesFootage(project.timeline, project.shots ?? [], project.captions?.enabled === true, t);
     if (!under.asset || under.sourceSeconds === undefined) {
-      return { label: `timeline ${clock(t)}: no footage or image plays here${shots}` };
+      return { label: `timeline ${clock(t)}: no footage or image plays here`, timelineSeconds: t, besides };
     }
     return {
-      label: `timeline ${clock(t)} = ${fileName(under.asset)} (asset "${under.asset.id}") at source ${under.sourceSeconds.toFixed(3)} s${shots}`,
+      label: `timeline ${clock(t)} = ${fileName(under.asset)} (asset "${under.asset.id}") at source ${under.sourceSeconds.toFixed(3)} s`,
       asset: under.asset,
       sourceSeconds: under.sourceSeconds,
+      timelineSeconds: t,
+      besides,
     };
   });
 }
@@ -68,6 +83,7 @@ export function buildFrameTools(ctx: StudioToolContext): StudioTool[] {
       from: z.number().min(0).optional().describe('Start of a spread, seconds'),
       to: z.number().min(0).optional().describe('End of a spread, seconds'),
       count: z.number().int().min(2).max(FRAME_VIEW_MAX).optional().describe('Frames in the spread (default 6)'),
+      footageOnly: z.boolean().optional().describe('Timeline looks: true = the bare footage only, fast; shots, captions and filters are named, not drawn'),
     },
     async (args) => {
       const times = frameViewTimes(args);
@@ -95,11 +111,34 @@ export function buildFrameTools(ctx: StudioToolContext): StudioTool[] {
         wanted = wantedFromTimeline(project, imported, times);
       }
 
+      // The moments with more on screen than the footage, drawn in one go.
+      const composite = new Map<number, Buffer>();
+      const whole = args.footageOnly === true ? [] : wanted.filter((f) => f.timelineSeconds !== undefined && (f.besides?.length ?? 0) > 0);
+      if (whole.length > 0) {
+        if (ctx.signal.aborted) return text('Cancelled.', true);
+        emitProgress(ctx, 'view_frames', `Drawing ${whole.length} timeline picture${whole.length === 1 ? '' : 's'}…`);
+        try {
+          const pictures = await renderCompositeViews(project, whole.map((f) => f.timelineSeconds as number), ctx.signal);
+          whole.forEach((f, i) => composite.set(f.timelineSeconds as number, pictures[i]));
+        } catch (err) {
+          if (ctx.signal.aborted) return text('Cancelled.', true);
+          // The footage alone is still a true picture; the label says what is missing.
+          log.error('view_frames: the timeline picture could not be rendered', err);
+        }
+      }
+
       const content: Content[] = [];
       let shown = 0;
       for (const [i, frame] of wanted.entries()) {
         if (ctx.signal.aborted) return text('Cancelled.', true);
-        const head = `Frame ${i + 1} of ${wanted.length}: ${frame.label}`;
+        const besides = frame.besides ?? [];
+        const drawn = frame.timelineSeconds !== undefined ? composite.get(frame.timelineSeconds) : undefined;
+        const head = `Frame ${i + 1} of ${wanted.length}: ${frame.label}${besides.length === 0 ? '' : drawn ? DRAWN(besides) : NOT_DRAWN(besides)}`;
+        if (drawn) {
+          content.push({ type: 'text', text: head }, { type: 'image', data: drawn.toString('base64'), mimeType: 'image/jpeg' });
+          shown += 1;
+          continue;
+        }
         if (!frame.asset || frame.sourceSeconds === undefined) {
           content.push({ type: 'text', text: head });
           continue;

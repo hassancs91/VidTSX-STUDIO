@@ -7,7 +7,7 @@ import type { StudioClip, StudioMediaAsset, StudioTimeline } from '../../../shar
 vi.mock('../../utils/paths', () => ({ getTempDir: () => 'tmp', ensureTempDir: async () => undefined }));
 vi.mock('../media/ffmpeg-run', () => ({ runFfmpeg: vi.fn(), toFfmpegPath: (p: string) => p.replace(/\\/g, '/') }));
 
-const { frameViewArgs, frameViewSize, frameViewTimes, timelinePictureAt, FRAME_VIEW_MAX } = await import('./frame-views');
+const { frameViewArgs, frameViewSize, frameViewTimes, onScreenBesidesFootage, timelinePictureAt, FRAME_VIEW_MAX } = await import('./frame-views');
 
 const asset = (over: Partial<StudioMediaAsset> & { id: string }): StudioMediaAsset =>
   ({ kind: 'video', path: `C:\\media\\${over.id}.mp4`, probe: { duration: 20, width: 1920, height: 1080, hasAudio: false }, ...over }) as StudioMediaAsset;
@@ -53,6 +53,38 @@ describe('timelinePictureAt', () => {
   it('leaves a hidden lane out', () => {
     const hidden: StudioTimeline = { tracks: timeline.tracks.map((t) => (t.id === 'v1' ? { ...t, hidden: true } : t)) };
     expect(timelinePictureAt(hidden, [talk], [], 1.5).asset).toBeUndefined();
+  });
+});
+
+describe('onScreenBesidesFootage', () => {
+  const main = (clips: StudioClip[]): StudioTimeline => ({ tracks: [{ id: 'v1', kind: 'video', name: 'Main', clips }] });
+  const shot: StudioTimeline['tracks'][number] = { id: 'v2', kind: 'overlay', name: 'Shots', clips: [clip({ id: 's', kind: 'tsx', timelineStart: 1, duration: 2, tsx: { shotId: 'title', mode: 'overlay' } })] };
+
+  it('finds nothing over one plain piece of footage, over a gap, or over sound', () => {
+    const plain = main([clip({ id: 'a', assetId: 'talk' })]);
+    expect(onScreenBesidesFootage(plain, [], false, 2)).toEqual([]);
+    expect(onScreenBesidesFootage(plain, [], true, 12)).toEqual([]);
+    expect(onScreenBesidesFootage({ tracks: [{ id: 'a1', kind: 'audio', name: 'Music', clips: [clip({ id: 'm', kind: 'audio' })] }] }, [], false, 2)).toEqual([]);
+  });
+
+  it('names a shot, also one that plays over no footage, and not one on a hidden lane', () => {
+    const both = { tracks: [shot, ...main([clip({ id: 'a', assetId: 'talk' })]).tracks] };
+    expect(onScreenBesidesFootage(both, [{ id: 'title', name: 'Title card' }], false, 1.5)).toEqual(['shot "Title card"']);
+    expect(onScreenBesidesFootage(both, [], false, 4)).toEqual([]);
+    expect(onScreenBesidesFootage({ tracks: [shot] }, [], false, 1.5)).toEqual(['shot "title"']);
+    expect(onScreenBesidesFootage({ tracks: [{ ...shot, hidden: true }] }, [], false, 1.5)).toEqual([]);
+  });
+
+  it('names captions, a second layer, a filter, a moved clip and a transition', () => {
+    const busy: StudioTimeline = {
+      tracks: [
+        { id: 'v2', kind: 'video', name: 'B-roll', clips: [clip({ id: 'b', assetId: 'broll', transform: { scale: 0.5 } as StudioClip['transform'] })] },
+        { id: 'v1', kind: 'video', name: 'Main', clips: [clip({ id: 'a', assetId: 'talk', effects: [{ id: 'e' }] as unknown as StudioClip['effects'], transitionOut: { kind: 'core/push-left', duration: 1 } as StudioClip['transitionOut'] })] },
+      ],
+    };
+    expect(onScreenBesidesFootage(busy, [], true, 9.8)).toEqual(['a second picture layer', 'a filter or effect', 'a moved or resized clip', 'a transition', 'captions']);
+    // The second half of a transition lies after the clip's end.
+    expect(onScreenBesidesFootage(main([clip({ id: 'a', assetId: 'talk', transitionOut: { kind: 'core/push-left', duration: 1 } as StudioClip['transitionOut'] }), clip({ id: 'n', assetId: 'talk', timelineStart: 10 })]), [], false, 10.3)).toEqual(['a transition']);
   });
 });
 

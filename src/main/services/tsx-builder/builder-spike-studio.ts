@@ -7,6 +7,9 @@
 // layer alone (`{ layer: 'shots' }`, what the composite engine renders) with
 // its alpha measured. Stills land in `<outDir>/studio-stills/`; the entry's
 // bundle is released afterwards.
+// With `looks` (lists of timeline seconds) it times the assistant's look
+// instead (studio/composite-views.ts): each list is one view_frames call, so
+// the second shows what a warm bundle costs. JPEGs land in `<outDir>/looks/`.
 
 import fs from 'fs/promises';
 import path from 'path';
@@ -15,6 +18,7 @@ import { bundleComposition, ensureAssetServerUrl, releaseBundlesUnder } from '..
 import { clearAssetRoots } from '../asset-roots';
 import { probeGlBackend } from '../gl-backend-probe';
 import { loadProject } from '../studio/project-store';
+import { renderCompositeViews } from '../studio/composite-views';
 import { createExportEntry } from '../studio/export-entry';
 import { readExportContext } from '../studio/export-engines/export-context';
 import { registerShotAssetRoots } from '../studio/shot-version-files';
@@ -30,6 +34,8 @@ export interface StudioStillsRequest {
   frames: number[];
   /** One timeline frame of the shot layer alone, with alpha. */
   shotsFrame?: number;
+  /** Time the assistant's look instead: one list of timeline seconds per look. */
+  looks?: number[][];
   quit?: boolean;
 }
 
@@ -63,7 +69,24 @@ function alphaShares(file: string): { transparent: number; opaque: number } {
   return { transparent: share(transparent), opaque: share(opaque) };
 }
 
+async function looksProbe(req: StudioStillsRequest, looks: number[][]): Promise<Record<string, unknown>> {
+  const dir = path.join(req.outDir, 'looks');
+  await fs.rm(dir, { recursive: true, force: true });
+  await fs.mkdir(dir, { recursive: true });
+  const project = await loadProject(req.projectId);
+  const out: Array<{ seconds: number[]; ms: number; bytes: number[] }> = [];
+  for (const [n, seconds] of looks.entries()) {
+    const started = Date.now();
+    const pictures = await renderCompositeViews(project, seconds);
+    const ms = Date.now() - started;
+    for (const [i, jpeg] of pictures.entries()) await fs.writeFile(path.join(dir, `look${n + 1}-${seconds[i]}s.jpg`), jpeg);
+    out.push({ seconds, ms, bytes: pictures.map((p) => p.length) });
+  }
+  return { mode: 'studio-stills', projectId: req.projectId, looks: out };
+}
+
 export async function studioStillsProbe(req: StudioStillsRequest): Promise<Record<string, unknown>> {
+  if (req.looks) return looksProbe(req, req.looks);
   const dir = path.join(req.outDir, 'studio-stills');
   await fs.rm(dir, { recursive: true, force: true });
   await fs.mkdir(dir, { recursive: true });

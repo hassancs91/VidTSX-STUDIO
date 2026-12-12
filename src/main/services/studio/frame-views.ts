@@ -65,6 +65,46 @@ export function timelinePictureAt(
   return result;
 }
 
+/**
+ * What is on screen at `seconds` besides one plain piece of footage: shots,
+ * captions, a second picture layer, a filter, a moved clip, a transition.
+ * The footage grab draws none of these; empty = the grab is the whole picture.
+ */
+export function onScreenBesidesFootage(
+  timeline: StudioTimeline,
+  shots: readonly Pick<StudioShot, 'id' | 'name'>[],
+  captionsOn: boolean,
+  seconds: number,
+): string[] {
+  const out: string[] = [];
+  let pictures = 0;
+  let effect = false;
+  let moved = false;
+  let transition = false;
+  for (const track of timeline.tracks) {
+    if (track.hidden) continue;
+    for (const clip of track.clips) {
+      const end = clip.timelineStart + clip.duration;
+      if (clip.transitionOut && Math.abs(seconds - end) <= clip.transitionOut.duration / 2) transition = true;
+      if (seconds < clip.timelineStart || seconds >= end) continue;
+      if (clip.tsx) {
+        out.push(`shot "${shots.find((s) => s.id === clip.tsx?.shotId)?.name || clip.tsx.shotId}"`);
+        continue;
+      }
+      if (!PICTURE_KINDS.has(clip.kind)) continue;
+      pictures += 1;
+      if (clip.effects && clip.effects.length > 0) effect = true;
+      if (clip.transform) moved = true;
+    }
+  }
+  if (pictures > 1) out.push('a second picture layer');
+  if (effect) out.push('a filter or effect');
+  if (moved) out.push('a moved or resized clip');
+  if (transition) out.push('a transition');
+  if (captionsOn && pictures > 0) out.push('captions');
+  return out;
+}
+
 /** The size to show a picture at: its longest side at most FRAME_VIEW_SIDE, even numbers. */
 export function frameViewSize(width: number, height: number): { width: number; height: number } | null {
   if (!(width > 0) || !(height > 0)) return null;

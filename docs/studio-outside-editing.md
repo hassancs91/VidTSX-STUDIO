@@ -137,7 +137,9 @@ The assistant in the Studio reads the same file through these tools:
 `list_feedback`, `view_feedback` (the item, the clips under it, the drawing in
 project pixels and the frame picture), `edit_tsx_shot` (a new version of an
 existing shot from an instruction), `view_frames` (pictures of the footage or
-of the timeline with their times, so it can cut by what is on screen) and
+of the timeline with their times, so it can cut by what is on screen; where a
+shot, captions or a filter is on screen the timeline picture is drawn as the
+viewer sees it, through the export path) and
 `answer_feedback`. "Cut this" over a range of footage becomes `propose_cuts`
 with `exact: true`: the seconds as given, no transcript needed, waiting in the
 review card. An item answered that way stays open until the card is applied;
