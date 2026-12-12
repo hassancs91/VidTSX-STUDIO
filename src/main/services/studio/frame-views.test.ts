@@ -7,7 +7,7 @@ import type { StudioClip, StudioMediaAsset, StudioTimeline } from '../../../shar
 vi.mock('../../utils/paths', () => ({ getTempDir: () => 'tmp', ensureTempDir: async () => undefined }));
 vi.mock('../media/ffmpeg-run', () => ({ runFfmpeg: vi.fn(), toFfmpegPath: (p: string) => p.replace(/\\/g, '/') }));
 
-const { frameViewArgs, frameViewSize, frameViewTimes, onScreenBesidesFootage, timelinePictureAt, FRAME_VIEW_MAX } = await import('./frame-views');
+const { frameViewArgs, frameViewSize, frameViewSpan, frameViewTimes, onScreenBesidesFootage, timelinePictureAt, FRAME_VIEW_MAX } = await import('./frame-views');
 
 const asset = (over: Partial<StudioMediaAsset> & { id: string }): StudioMediaAsset =>
   ({ kind: 'video', path: `C:\\media\\${over.id}.mp4`, probe: { duration: 20, width: 1920, height: 1080, hasAudio: false }, ...over }) as StudioMediaAsset;
@@ -94,6 +94,24 @@ describe('one small frame', () => {
     expect(frameViewSize(1080, 1920)).toEqual({ width: 432, height: 768 });
     expect(frameViewSize(640, 360)).toEqual({ width: 640, height: 360 });
     expect(frameViewSize(0, 0)).toBeNull();
+  });
+
+  // Frame 2112 of a 30 fps file starts at 70.400 s; 2111 plays until then.
+  it.each([
+    ['between two frames', 70.368, '70.338', { start: 70.367, end: 70.4 }],
+    ['late in a frame', 70.39, '70.360', { start: 70.367, end: 70.4 }],
+    ['on the frame itself', 70.4, '70.370', { start: 70.4, end: 70.433 }],
+    ['on a start rounded down', 70.333, '70.303', { start: 70.333, end: 70.367 }],
+    ['at the beginning', 0, '0.000', { start: 0, end: 0.033 }],
+  ])('asks for the frame playing at the moment, %s', (_name, at, seek, span) => {
+    const video = asset({ id: 'talk', probe: { duration: 90, fps: 30, hasAudio: false } });
+    expect(frameViewArgs(video, at, 'f.jpg').slice(0, 2)).toEqual(['-ss', seek]);
+    expect(frameViewSpan(video, at)).toEqual(span);
+  });
+
+  it('claims no frame times without a frame rate or for an image', () => {
+    expect(frameViewSpan(asset({ id: 'talk' }), 3)).toBeNull();
+    expect(frameViewSpan(asset({ id: 'photo', kind: 'image', probe: { duration: 0, fps: 25, hasAudio: false } }), 3)).toBeNull();
   });
 
   it('seeks a video before the input and reads an image as it is', () => {

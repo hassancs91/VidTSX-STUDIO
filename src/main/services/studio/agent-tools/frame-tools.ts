@@ -12,7 +12,7 @@ import { z } from 'zod';
 import { logEngine } from '../../../../logging/log-engine';
 import type { StudioMediaAsset, StudioProject } from '../../../../shared/types/studio';
 import { renderCompositeViews } from '../composite-views';
-import { FRAME_VIEW_MAX, frameViewTimes, grabFrameView, onScreenBesidesFootage, timelinePictureAt } from '../frame-views';
+import { FRAME_VIEW_MAX, frameViewSpan, frameViewTimes, grabFrameView, onScreenBesidesFootage, timelinePictureAt } from '../frame-views';
 import { loadProject } from '../project-store';
 import { emitProgress, emitTool, errorText, text, type StudioTool, type StudioToolContext } from './types';
 
@@ -145,7 +145,9 @@ export function buildFrameTools(ctx: StudioToolContext): StudioTool[] {
         }
         try {
           const jpeg = await grabFrameView(frame.asset, frame.sourceSeconds, ctx.signal);
-          content.push({ type: 'text', text: head }, { type: 'image', data: jpeg.toString('base64'), mimeType: 'image/jpeg' });
+          const span = frameViewSpan(frame.asset, frame.sourceSeconds);
+          const lasts = span ? `; this frame lasts from ${span.start.toFixed(3)} to ${span.end.toFixed(3)} s in the file` : '';
+          content.push({ type: 'text', text: head + lasts }, { type: 'image', data: jpeg.toString('base64'), mimeType: 'image/jpeg' });
           shown += 1;
         } catch (err) {
           log.error('view_frames: a frame could not be read', err);
@@ -157,7 +159,7 @@ export function buildFrameTools(ctx: StudioToolContext): StudioTool[] {
       }
       content.push({
         type: 'text',
-        text: 'Times next to each picture are exact. To cut a part you found by looking, give propose_cuts the SOURCE seconds with exact: true.',
+        text: 'Times next to each picture are exact. To cut a part you found by looking, give propose_cuts the SOURCE seconds with exact: true: from the start of the first frame to remove to the end of the last one.',
       });
       return { content };
     },

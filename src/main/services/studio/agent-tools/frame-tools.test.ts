@@ -133,6 +133,14 @@ describe('view_frames', () => {
     expect(JSON.stringify(res.content)).not.toContain('webpack');
   });
 
+  it('says how long a bare frame lasts in its file', async () => {
+    const [screen, ...rest] = PROJECT.assets;
+    loadProject.mockResolvedValue({ ...PROJECT, assets: [{ ...screen, probe: { ...screen.probe, fps: 25 } }, ...rest] });
+    const { tool } = setup();
+    const res = await tool.handler({ assetId: 'screen', at: 3.03 }, {});
+    expect(res.content[0].text).toBe('Frame 1 of 1: 0:03.03 (3.030 s) into screen.mp4; this frame lasts from 3.000 to 3.040 s in the file');
+  });
+
   it('never asks for the timeline picture inside one asset', async () => {
     loadProject.mockResolvedValue(WITH_SHOT);
     const { tool } = setup();

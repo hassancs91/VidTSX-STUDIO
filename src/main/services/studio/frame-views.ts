@@ -113,9 +113,36 @@ export function frameViewSize(width: number, height: number): { width: number; h
   return { width: even(width), height: even(height) };
 }
 
+// A requested time is rounded to the millisecond, so it can sit just before the
+// frame it names: this share of a frame still counts as that frame.
+const FRAME_SLACK = 0.1;
+
+/** Seconds inside the file, stepped back from the very end: no frame is left to decode there. */
+function insideFile(asset: StudioMediaAsset, seconds: number): number {
+  return Math.min(Math.max(0, seconds), Math.max(0, (asset.probe.duration ?? 0) - 0.05));
+}
+
+/** When the frame playing at `seconds` starts and ends, for a video of known frame rate. */
+export function frameViewSpan(asset: StudioMediaAsset, seconds: number): { start: number; end: number } | null {
+  const fps = asset.probe.fps ?? 0;
+  if (asset.kind !== 'video' || !(fps > 0)) return null;
+  const frame = Math.floor(insideFile(asset, seconds) * fps + FRAME_SLACK);
+  return { start: round(frame / fps), end: round((frame + 1) / fps) };
+}
+
+/**
+ * ffmpeg's seek gives the first frame AT OR AFTER its time, which for a moment
+ * between two frames is the next one. Asking for almost one frame earlier
+ * gives the frame that is playing at that moment.
+ */
+function seekSeconds(asset: StudioMediaAsset, seconds: number): number {
+  const fps = asset.probe.fps ?? 0;
+  return Math.max(0, fps > 0 ? seconds - (1 - FRAME_SLACK) / fps : seconds);
+}
+
 export function frameViewArgs(asset: StudioMediaAsset, seconds: number, output: string): string[] {
   const size = frameViewSize(asset.probe.width ?? 0, asset.probe.height ?? 0);
-  const seek = asset.kind === 'image' ? [] : ['-ss', Math.max(0, seconds).toFixed(3)];
+  const seek = asset.kind === 'image' ? [] : ['-ss', seekSeconds(asset, seconds).toFixed(3)];
   return [
     ...seek,
     '-i', toFfmpegPath(asset.path),
@@ -128,9 +155,7 @@ export function frameViewArgs(asset: StudioMediaAsset, seconds: number, output: 
 
 /** One frame of the asset as a small JPEG. Throws when the file gives no picture there. */
 export async function grabFrameView(asset: StudioMediaAsset, seconds: number, signal?: AbortSignal): Promise<Buffer> {
-  const duration = asset.probe.duration ?? 0;
-  // The very end of a file has no frame to decode: step back inside it.
-  const at = asset.kind === 'image' ? 0 : Math.min(Math.max(0, seconds), Math.max(0, duration - 0.05));
+  const at = asset.kind === 'image' ? 0 : insideFile(asset, seconds);
   await ensureTempDir();
   const output = path.join(getTempDir(), `frame-view-${crypto.randomUUID()}.jpg`);
   try {
