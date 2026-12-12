@@ -123,7 +123,9 @@ moved on) or the media file with the time inside it.
 The assistant in the Studio reads the same file through four tools:
 `list_feedback`, `view_feedback` (the item, the clips under it, the drawing in
 project pixels and the frame picture), `edit_tsx_shot` (a new version of an
-existing shot from an instruction) and `answer_feedback`. It is told how many
+existing shot from an instruction) and `answer_feedback`. "Cut this" over a
+range of footage becomes `propose_cuts` with `exact: true`: the seconds as
+given, no transcript needed, waiting in the review card. It is told how many
 items are open at the start of each turn and acts on them when asked ("apply
 my feedback"). Its answers and yours land in the same `status` and `reply`
 fields.
@@ -137,6 +139,9 @@ the project's own, so feedback on the live preview says the same thing.
 
 ## What is not there yet
 
+- Feedback keeps the timeline time it was made at. After a cut or an insert
+  before it, an open item points at the old time; go by its clip and the time
+  (or shot frame) inside it, which stay right.
 - The Feedback tab is a dev-preview feature (flag `studio-feedback`): on in a
   dev build, hidden in a released build until the flag is turned on.
 - There is no screen that opens a video file for review without a project.

@@ -9,9 +9,10 @@ import { formatQaUncheckedForAgent } from '../../../../shared/studio/cut-qa-flag
 import { readTranscriptFile } from '../asset-transcriber';
 import { loadRmsEnvelope } from '../cut-plan-runner';
 import { resolveProjectCutStyle } from '../cut-style-store';
+import { buildExactProposal, tidyExactSpans } from '../exact-cuts';
 import { EDITORIAL_CATEGORIES, buildEditorialProposal, snapEditorialCuts } from '../editorial-cuts';
 import { cutRunLine } from './cut-run-line';
-import { emitTool, reviewBlocked, text, type StudioTool, type StudioToolContext } from './types';
+import { emitTool, findProjectAsset, reviewBlocked, text, type StudioTool, type StudioToolContext } from './types';
 
 const log = logEngine.createLogger('StudioAgent');
 
@@ -20,7 +21,7 @@ export function buildCutTools(ctx: StudioToolContext): StudioTool[] {
 
   const proposeCuts = tool(
     'propose_cuts',
-    'Submit editorial cuts for one asset as source-time spans (seconds). Spans are snapped to the real audio and land in the review card where the user accepts or vetoes each cut. Call at most once per pass, with ALL the cuts.',
+    'Submit editorial cuts for one asset as source-time spans (seconds). Spans are snapped to the real audio and land in the review card where the user accepts or vetoes each cut. Call at most once per pass, with ALL the cuts. With `exact: true` the spans are cut as given: no transcript needed, nothing snapped.',
     {
       assetId: z.string().describe('Asset id from the project inventory'),
       cuts: z
@@ -34,19 +35,37 @@ export function buildCutTools(ctx: StudioToolContext): StudioTool[] {
         )
         .min(1),
       summary: z.string().describe('One line describing the pass, shown in the review header'),
+      exact: z
+        .boolean()
+        .optional()
+        .describe('true ONLY when the user named the range to remove (a feedback note over a range, or seconds in chat). Never for cuts you chose yourself.'),
     },
     async (args) => {
       emitTool(ctx, 'propose_cuts', `${args.cuts.length} cut${args.cuts.length === 1 ? '' : 's'}`);
       if (reviewBlocked(ctx)) {
         return text('A cut proposal is already open in the review card. Ask the user to apply or reject it first, then try again.', true);
       }
-      const asset = req.assets.find((a) => a.id === args.assetId);
+      const asset = findProjectAsset(ctx, args.assetId);
       if (!asset) {
         return text(`Unknown asset id ${args.assetId}. Use an id from the project inventory.`, true);
       }
+      if (args.exact) {
+        const tidy = tidyExactSpans(args.cuts, asset.durationSeconds);
+        if (tidy.spans.length === 0) {
+          return text(`No usable range: ${tidy.notes.join('; ')}. Give source seconds inside the file.`, true);
+        }
+        const exactCard = buildExactProposal({ assetId: args.assetId, summary: args.summary, ...tidy });
+        ctx.state.proposalId = exactCard.id;
+        ctx.emit({ projectId: req.projectId, kind: 'proposal', proposal: exactCard });
+        return text(
+          `Proposal created: ${tidy.spans.length} exact cut${tidy.spans.length === 1 ? '' : 's'} (−${tidy.removedSeconds.toFixed(1)} s). ` +
+            `${tidy.notes.length > 0 ? `Adjustments: ${tidy.notes.join('; ')}. ` : ''}` +
+            'It is now in the review card for the user to apply. Do not call propose_cuts again.',
+        );
+      }
       const file = await readTranscriptFile(req.projectId, args.assetId);
       if (!file?.words || file.words.length === 0) {
-        return text('No word-level transcript for this asset — call get_transcript first.', true);
+        return text('No word-level transcript for this asset — call get_transcript first. If the user named the exact range to remove, call propose_cuts again with exact: true instead; that needs no transcript.', true);
       }
 
       let envelope;
