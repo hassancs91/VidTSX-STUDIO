@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, Loader2, Settings2, Upload } from 'lucide-react';
+import { Bot, ChevronLeft, FileText, Loader2, MessageSquare, Settings2, SlidersHorizontal, StickyNote, Upload } from 'lucide-react';
 import { Button } from '@shared/components/Button';
 import { ErrorBanner } from '@shared/components/ErrorBanner';
 import { useToast } from '@renderer/contexts/ToastContext';
@@ -1536,22 +1536,25 @@ export function EditorShell({ projectId, onBack }: Props) {
           className="shrink-0 flex flex-col bg-app-deep"
           style={{ width: rightPane.size, borderLeft: '0.5px solid var(--color-border)' }}
         >
-          <div className="flex h-[32px] shrink-0" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
+          <div className="@container flex h-[32px] shrink-0" style={{ borderBottom: '0.5px solid var(--color-border)' }}>
             <PaneTabButton
               tabId="inspector"
               label="Inspector"
+              icon={SlidersHorizontal}
               isActive={rightTab === 'inspector'}
               onClick={() => setRightTab('inspector')}
             />
             <PaneTabButton
               tabId="script"
               label="Script"
+              icon={FileText}
               isActive={rightTab === 'script'}
               onClick={() => setRightTab('script')}
             />
             <PaneTabButton
               tabId="notes"
               label="Notes"
+              icon={StickyNote}
               isActive={rightTab === 'notes'}
               onClick={() => setRightTab('notes')}
             />
@@ -1559,6 +1562,7 @@ export function EditorShell({ projectId, onBack }: Props) {
               <PaneTabButton
                 tabId="feedback"
                 label="Feedback"
+                icon={MessageSquare}
                 isActive={rightTab === 'feedback'}
                 onClick={() => setRightTab('feedback')}
               />
@@ -1566,6 +1570,7 @@ export function EditorShell({ projectId, onBack }: Props) {
             <PaneTabButton
               tabId="assistant"
               label="Assistant"
+              icon={Bot}
               isActive={rightTab === 'assistant'}
               onClick={() => setRightTab('assistant')}
             />

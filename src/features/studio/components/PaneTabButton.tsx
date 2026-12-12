@@ -17,7 +17,7 @@ interface Props {
   icon?: LucideIcon;
 }
 
-/** One tab of the editor's side panes (left: Media | Shots | Captions | …; right: Inspector | Script | Assistant). */
+/** One tab of the editor's side panes (left: Media | Shots | Captions | …; right: Inspector | Script | Notes | Feedback | Assistant). */
 export function PaneTabButton({ label, count, isActive, onClick, tabId, icon: Icon }: Props) {
   return (
     <button
