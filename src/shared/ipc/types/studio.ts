@@ -104,6 +104,20 @@ export interface StudioProjectSaveRequest {
 export interface StudioProjectSaveResponse {
   success: boolean;
   updatedAt?: string;
+  /** Refused: project.json was changed outside the Studio since the editor
+   *  loaded it. The editor loads the file again; nothing was overwritten. */
+  changedOutside?: boolean;
+  error?: string;
+}
+
+export interface StudioProjectDiskCheckRequest {
+  id: string;
+}
+
+export interface StudioProjectDiskCheckResponse {
+  success: boolean;
+  /** project.json is not as this app last read or wrote it. */
+  changed?: boolean;
   error?: string;
 }
 

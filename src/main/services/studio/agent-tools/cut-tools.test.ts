@@ -31,7 +31,7 @@ vi.mock('../waveform-generator', () => ({
   waveformRelPath: (assetId: string) => path.join('waveforms', `${assetId}.json`),
 }));
 vi.mock('../asset-transcriber', () => ({
-  readTranscriptFile: async () => ({
+  readTranscriptFile: async (_projectId: string, assetId: string) => assetId === 'silent' ? null : ({
     words: WORDS,
     engine: 'assemblyai',
     features: {
@@ -68,7 +68,7 @@ const BPS = 50;
 function proposeCuts(): { tool: ToolLike; events: unknown[] } {
   const events: unknown[] = [];
   const ctx = {
-    req: { projectId: 'p1', assets: [{ id: 'a1', name: 'clip.mp4', kind: 'video', path: 'src.mp4' }], reviewOpen: false },
+    req: { projectId: 'p1', assets: [{ id: 'a1', name: 'clip.mp4', kind: 'video', path: 'src.mp4' }, { id: 'silent', name: 'render.mp4', kind: 'video', path: 'render.mp4', durationSeconds: 12 }], reviewOpen: false },
     signal: new AbortController().signal,
     emit: (e: unknown) => events.push(e),
     state: { proposalId: null, generatedShots: new Map(), importedAssets: new Map() },
@@ -161,5 +161,39 @@ describe('propose_cuts (real handler) carries the cut QA on the editorial card',
     expect(proposal.qa).toMatchObject({ hardEntries: 0, joinsChecked: 1, clippedTails: 1, atomsChecked: 1 });
     expect(proposal.qa?.items[0]).toMatchObject({ kind: 'clipped-tail', wordEnd: 3.4 });
     expect(proposal.qa?.items[0].sourceTime).toBeGreaterThan(proposal.items[0].sourceStart ?? 0);
+  });
+});
+
+describe('propose_cuts with exact: a range the user named', () => {
+  const cut = { start: 5, end: 7, category: 'fluff', note: 'Feedback #3' };
+
+  it('cuts footage that has no transcript at the given seconds, accepted, through the review card', async () => {
+    const { tool, events } = proposeCuts();
+    const res = await tool.handler({ assetId: 'silent', cuts: [cut], summary: 'Feedback #3', exact: true }, {});
+    expect(res.isError).toBeUndefined();
+    expect(emittedProposal(events).items).toEqual([
+      expect.objectContaining({ status: 'accepted', category: 'user_cut', sourceStart: 5, sourceEnd: 7 }),
+    ]);
+  });
+
+  it('a cut found by looking names the feedback item it answers on the card', async () => {
+    const { tool, events } = proposeCuts();
+    await tool.handler({ assetId: 'silent', cuts: [{ ...cut, note: 'Logo on screen 5.0–7.0 s', feedbackId: 3 }], summary: 'By sight', exact: true }, {});
+    expect(emittedProposal(events).items[0]).toMatchObject({ feedbackIds: [3], note: 'Logo on screen 5.0–7.0 s' });
+  });
+
+  it('without exact it still refuses, and names the way out', async () => {
+    const { tool, events } = proposeCuts();
+    const res = await tool.handler({ assetId: 'silent', cuts: [cut], summary: 's' }, {});
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain('exact: true');
+    expect(events.some((e) => (e as { kind?: string }).kind === 'proposal')).toBe(false);
+  });
+
+  it('refuses a range outside the file and opens no card', async () => {
+    const { tool, events } = proposeCuts();
+    const res = await tool.handler({ assetId: 'silent', cuts: [{ ...cut, start: 20, end: 22 }], summary: 's', exact: true }, {});
+    expect(res.isError).toBe(true);
+    expect(events.some((e) => (e as { kind?: string }).kind === 'proposal')).toBe(false);
   });
 });

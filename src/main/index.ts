@@ -3,6 +3,7 @@ import { initCrashReporting } from './services/crash-reporting';
 import { registerProcessCrashLogging } from './services/process-crash-logging';
 import { showSplash, type SplashHandle } from './splash-window';
 import { startedByWindows } from './services/background/start-rules';
+import { appUserModelId } from './services/app-identity';
 
 /**
  * Bootstrap. Keep this file's imports light: everything it imports statically
@@ -30,7 +31,7 @@ if (!gotSingleInstanceLock) {
 
 // Windows taskbar grouping + toast notification identity
 if (process.platform === 'win32') {
-  app.setAppUserModelId('com.learnwithhasan.vidtsx-studio');
+  app.setAppUserModelId(appUserModelId(app.isPackaged));
 }
 
 Menu.setApplicationMenu(null);

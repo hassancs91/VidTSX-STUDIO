@@ -500,6 +500,7 @@ export interface ElectronAPI {
   studioProjectCreate: (data: import('../../shared/ipc/types').StudioProjectCreateRequest) => Promise<import('../../shared/ipc/types').StudioProjectCreateResponse>;
   studioProjectLoad: (data: import('../../shared/ipc/types').StudioProjectLoadRequest) => Promise<import('../../shared/ipc/types').StudioProjectLoadResponse>;
   studioProjectSave: (data: import('../../shared/ipc/types').StudioProjectSaveRequest) => Promise<import('../../shared/ipc/types').StudioProjectSaveResponse>;
+  studioProjectDiskCheck: (data: import('../../shared/ipc/types').StudioProjectDiskCheckRequest) => Promise<import('../../shared/ipc/types').StudioProjectDiskCheckResponse>;
   studioProjectDelete: (data: import('../../shared/ipc/types').StudioProjectDeleteRequest) => Promise<import('../../shared/ipc/types').StudioProjectDeleteResponse>;
   studioProjectClose: (data: import('../../shared/ipc/types').StudioProjectCloseRequest) => Promise<import('../../shared/ipc/types').StudioProjectCloseResponse>;
   studioProjectHandoff: (data: import('../../shared/ipc/types').StudioProjectHandoffRequest) => Promise<import('../../shared/ipc/types').StudioProjectHandoffResponse>;
@@ -583,6 +584,12 @@ export interface ElectronAPI {
   studioNoteRead: (data: import('../../shared/ipc/types').StudioNoteReadRequest) => Promise<import('../../shared/ipc/types').StudioNoteReadResponse>;
   studioNoteWrite: (data: import('../../shared/ipc/types').StudioNoteWriteRequest) => Promise<import('../../shared/ipc/types').StudioNoteWriteResponse>;
   studioNoteDelete: (data: import('../../shared/ipc/types').StudioNoteDeleteRequest) => Promise<import('../../shared/ipc/types').StudioNoteDeleteResponse>;
+  // Studio: feedback on the live preview (feedback/feedback.json)
+  studioFeedbackLoad: (data: import('../../shared/ipc/types').StudioFeedbackLoadRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
+  studioFeedbackSave: (data: import('../../shared/ipc/types').StudioFeedbackSaveRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
+  studioFeedbackDelete: (data: import('../../shared/ipc/types').StudioFeedbackDeleteRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
+  studioFeedbackCapture: (data: import('../../shared/ipc/types').StudioFeedbackCaptureRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
+  studioFeedbackSync: (data: import('../../shared/ipc/types').StudioFeedbackSyncRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
   // Studio — brand fonts (video-10 gap 10)
   studioBrandFontsGet: (data: import('../../shared/ipc/types').StudioBrandFontsGetRequest) => Promise<import('../../shared/ipc/types').StudioBrandFontsGetResponse>;
   memorySetActive: (data: import('../../shared/ipc/types').MemorySetActiveRequest) => Promise<import('../../shared/ipc/types').MemorySetActiveResponse>;

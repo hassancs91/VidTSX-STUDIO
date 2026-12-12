@@ -463,6 +463,8 @@ export const IPC = {
   STUDIO_PROJECT_CREATE: 'studio:project:create',
   STUDIO_PROJECT_LOAD: 'studio:project:load',
   STUDIO_PROJECT_SAVE: 'studio:project:save',
+  // Was project.json changed by something other than this app? (content-creator gap 3)
+  STUDIO_PROJECT_DISK_CHECK: 'studio:project:disk-check',
   STUDIO_PROJECT_DELETE: 'studio:project:delete',
   // W6: the editor closed a project — write its poster now.
   STUDIO_PROJECT_CLOSE: 'studio:project:close',
@@ -569,6 +571,11 @@ export const IPC = {
   STUDIO_NOTE_DELETE: 'studio:note:delete',
   // Studio — brand fonts (video-10 import gap 10)
   STUDIO_BRAND_FONTS_GET: 'studio:brand-fonts:get',
+  STUDIO_FEEDBACK_LOAD: 'studio:feedback:load',
+  STUDIO_FEEDBACK_SAVE: 'studio:feedback:save',
+  STUDIO_FEEDBACK_DELETE: 'studio:feedback:delete',
+  STUDIO_FEEDBACK_CAPTURE: 'studio:feedback:capture',
+  STUDIO_FEEDBACK_SYNC: 'studio:feedback:sync',
 
   // Filter packs (docs/studio/FILTER_PACKS_DESIGN.md): the list the Filters
   // and Effects tabs show, and module delivery for the preview — a gated

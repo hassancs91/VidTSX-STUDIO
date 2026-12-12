@@ -48,6 +48,7 @@ import { librarySearchApi } from './api/library-search';
 import { decisionsApi } from './api/decisions';
 import { memoryApi } from './api/memory';
 import { studioNotesApi } from './api/studio-notes';
+import { studioFeedbackApi } from './api/studio-feedback';
 import { studioBrandFontsApi } from './api/studio-brand-fonts';
 import { newsApi } from './api/news';
 import { licencesApi } from './api/licences';
@@ -105,6 +106,7 @@ const api = {
   ...decisionsApi,
   ...memoryApi,
   ...studioNotesApi,
+  ...studioFeedbackApi,
   ...studioBrandFontsApi,
   ...newsApi,
   ...licencesApi,

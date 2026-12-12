@@ -1,0 +1,68 @@
+// Remembers what project.json looked like when this app last read or wrote
+// it, so a change made by something else (an outside editor writing the
+// project while it is open: content-creator gap 3) can be told apart from the
+// app's own saves. The mark is the file's modification time.
+
+import path from 'path';
+
+interface StatFs {
+  stat(file: string): Promise<{ mtimeMs: number }>;
+}
+
+// One memory per file system: the app has one (node's), a test brings its own.
+const memories = new WeakMap<StatFs, Map<string, number>>();
+const keyOf = (file: string) => path.resolve(file).toLowerCase();
+
+function memoryOf(pfs: StatFs): Map<string, number> {
+  let known = memories.get(pfs);
+  if (!known) {
+    known = new Map();
+    memories.set(pfs, known);
+  }
+  return known;
+}
+
+/** Call right after this app wrote the file. */
+export async function rememberDiskState(pfs: StatFs, file: string): Promise<void> {
+  const known = memoryOf(pfs);
+  try {
+    known.set(keyOf(file), (await pfs.stat(file)).mtimeMs);
+  } catch {
+    known.delete(keyOf(file));
+  }
+}
+
+/** The file's mark now, to keep with `keepDiskMark` once its content was read
+ *  and accepted; undefined when the file cannot be looked at. */
+export async function readDiskMark(pfs: StatFs, file: string): Promise<number | undefined> {
+  try {
+    return (await pfs.stat(file)).mtimeMs;
+  } catch {
+    return undefined;
+  }
+}
+
+export function keepDiskMark(pfs: StatFs, file: string, mark: number | undefined): void {
+  if (mark === undefined) memoryOf(pfs).delete(keyOf(file));
+  else memoryOf(pfs).set(keyOf(file), mark);
+}
+
+/** True when the file is not as this app left it. A file never read or
+ *  written by this app, or one that cannot be looked at, counts as unchanged. */
+export async function changedOutside(pfs: StatFs, file: string): Promise<boolean> {
+  const mark = memoryOf(pfs).get(keyOf(file));
+  if (mark === undefined) return false;
+  try {
+    return (await pfs.stat(file)).mtimeMs !== mark;
+  } catch {
+    return false;
+  }
+}
+
+/** A save refused because the file on disk is newer than the editor's copy. */
+export class ProjectChangedOutsideError extends Error {
+  constructor() {
+    super('The project was changed outside the Studio.');
+    this.name = 'ProjectChangedOutsideError';
+  }
+}

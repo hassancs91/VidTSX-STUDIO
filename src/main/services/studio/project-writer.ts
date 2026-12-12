@@ -18,6 +18,7 @@
 import { logEngine } from '../../../logging/log-engine';
 import type { StudioProject } from '../../../shared/types/studio';
 import { nodeProjectFs, writeProjectFileWith, type ProjectFs } from './project-file';
+import { ProjectChangedOutsideError, changedOutside, keepDiskMark, readDiskMark } from './project-disk-state';
 import { recoverProjectTmp } from './project-recovery';
 import { migrateProject } from './project-store';
 import { getProjectDir, getProjectFilePath } from './studio-paths';
@@ -49,7 +50,9 @@ export interface ProjectLoadResult {
 }
 
 export interface ProjectWriter {
-  /** The open editor's save; resolves with the stamped `updatedAt`. */
+  /** The open editor's save; resolves with the stamped `updatedAt`. Refused
+   *  with ProjectChangedOutsideError when project.json was changed by
+   *  something else since this app last read or wrote it. */
   save(project: StudioProject): Promise<string>;
   /** Take over an unsaved document from a closing editor. Returns at once. */
   handOff(project: StudioProject): void;
@@ -59,6 +62,8 @@ export interface ProjectWriter {
    *  ids still unwritten (their `.tmp` is recovered on the next open). */
   drain(timeoutMs: number): Promise<string[]>;
   pendingIds(): string[];
+  /** True when project.json is not as this app last read or wrote it. */
+  changedOnDisk(id: string): Promise<boolean>;
 }
 
 const DEFAULT_RETRY_DELAYS_MS = [1000, 2000, 3000, 5000, 10_000, 15_000, 30_000];
@@ -129,6 +134,13 @@ export function createProjectWriter(options: ProjectWriterOptions = {}): Project
       if (pending.get(id) !== entry) return; // landed, superseded or taken back
       entry.timer = null;
       entry.attempts += 1;
+      // Something else wrote the project after the editor's copy was read:
+      // that newer file wins over a closed editor's unsaved edit.
+      if (await changedOutside(pfs, getProjectFilePath(await projectDir(id)))) {
+        pending.delete(id);
+        log.warn('Dropped a handed-off project save: project.json was changed outside the Studio', { id });
+        return;
+      }
       try {
         await write(entry.project);
         pending.delete(id);
@@ -161,6 +173,10 @@ export function createProjectWriter(options: ProjectWriterOptions = {}): Project
       // An editor saving this project owns it again: a waiting hand-off is older.
       take(project.id);
       return serialize(project.id, async () => {
+        if (await changedOutside(pfs, getProjectFilePath(await projectDir(project.id)))) {
+          log.warn('Refused a project save: project.json was changed outside the Studio', { id: project.id });
+          throw new ProjectChangedOutsideError();
+        }
         const updatedAt = new Date().toISOString();
         await write({ ...project, updatedAt });
         return updatedAt;
@@ -181,7 +197,7 @@ export function createProjectWriter(options: ProjectWriterOptions = {}): Project
 
     async load(id) {
       const dir = await projectDir(id);
-      return serialize(id, async (): Promise<ProjectLoadResult> => {
+      const read = async (): Promise<ProjectLoadResult> => {
         const handed = take(id);
         if (handed) {
           log.info('Reopened a project whose save was still pending — the editor owns it again', { id });
@@ -191,6 +207,17 @@ export function createProjectWriter(options: ProjectWriterOptions = {}): Project
         if (found.kind === 'loaded') return { project: found.project, recovered: true, unsaved: true };
         const project = migrateProject(JSON.parse(await pfs.readFile(getProjectFilePath(dir))), id);
         return found.kind === 'finalized' ? { project, recovered: true } : { project };
+      };
+      return serialize(id, async (): Promise<ProjectLoadResult> => {
+        // What is on disk now is what the editor will hold, once it is read
+        // and accepted. A file that cannot be read keeps the old mark, so it
+        // still counts as changed and the editor's copy is not saved over it.
+        const file = getProjectFilePath(dir);
+        const mark = await readDiskMark(pfs, file);
+        const result = await read();
+        // A recovered `.tmp` may just have been renamed over the file.
+        keepDiskMark(pfs, file, result.recovered ? await readDiskMark(pfs, file) : mark);
+        return result;
       });
     },
 
@@ -222,6 +249,10 @@ export function createProjectWriter(options: ProjectWriterOptions = {}): Project
     },
 
     pendingIds: () => [...pending.keys()],
+
+    async changedOnDisk(id) {
+      return changedOutside(pfs, getProjectFilePath(await projectDir(id)));
+    },
   };
 }
 

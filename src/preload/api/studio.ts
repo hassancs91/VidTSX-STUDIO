@@ -51,6 +51,8 @@ import type {
   StudioProjectLoadRequest,
   StudioProjectLoadResponse,
   StudioProjectSaveRequest,
+  StudioProjectDiskCheckRequest,
+  StudioProjectDiskCheckResponse,
   StudioProjectSaveResponse,
   StudioSnapshotListRequest,
   StudioSnapshotListResponse,
@@ -144,6 +146,8 @@ export const studioApi = {
     ipcRenderer.invoke(IPC.STUDIO_PROJECT_LOAD, data),
   studioProjectSave: (data: StudioProjectSaveRequest): Promise<StudioProjectSaveResponse> =>
     ipcRenderer.invoke(IPC.STUDIO_PROJECT_SAVE, data),
+  studioProjectDiskCheck: (data: StudioProjectDiskCheckRequest): Promise<StudioProjectDiskCheckResponse> =>
+    ipcRenderer.invoke(IPC.STUDIO_PROJECT_DISK_CHECK, data),
   studioProjectDelete: (data: StudioProjectDeleteRequest): Promise<StudioProjectDeleteResponse> =>
     ipcRenderer.invoke(IPC.STUDIO_PROJECT_DELETE, data),
   studioProjectClose: (data: StudioProjectCloseRequest): Promise<StudioProjectCloseResponse> =>

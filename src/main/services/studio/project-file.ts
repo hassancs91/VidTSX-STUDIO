@@ -1,6 +1,7 @@
 import fs from 'fs/promises';
 import type { StudioProject } from '../../../shared/types/studio';
 import { renameWithRetry } from '../../utils/rename-retry';
+import { rememberDiskState } from './project-disk-state';
 import { getProjectFilePath } from './studio-paths';
 
 /** The file operations project.json writes and recovery need — node's fs in
@@ -38,4 +39,6 @@ export async function writeProjectFileWith(
   const tmpPath = projectTmpPath(projectDir);
   await pfs.writeFile(tmpPath, JSON.stringify(project, null, 2));
   await renameWithRetry(tmpPath, getProjectFilePath(projectDir), { renameImpl: pfs.rename });
+  // This write is the app's own: an outside change is anything after it.
+  await rememberDiskState(pfs, getProjectFilePath(projectDir));
 }

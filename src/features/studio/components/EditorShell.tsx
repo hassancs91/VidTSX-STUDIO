@@ -96,6 +96,12 @@ import { InspectorPanel } from './InspectorPanel';
 import { AgentPanel } from './AgentPanel';
 import { ScriptPanel } from './ScriptPanel';
 import { NotesPanel } from './NotesPanel';
+import { useFeedbackSession } from '../hooks/useFeedbackSession';
+import { useFeedbackSync } from '../hooks/useFeedbackSync';
+import { FeedbackBar } from './feedback/FeedbackBar';
+import { FeedbackOverlay } from './feedback/FeedbackOverlay';
+import { FeedbackPanel } from './feedback/FeedbackPanel';
+import { FeedbackPins } from './feedback/FeedbackPins';
 import { useBrandFonts } from '../hooks/useBrandFonts';
 import { useGpuProxyOffer } from '../hooks/useGpuProxyOffer';
 import { GpuProxyOfferCard } from './GpuProxyOfferCard';
@@ -106,7 +112,7 @@ interface Props {
   onBack: () => void;
 }
 
-type RightTab = 'inspector' | 'assistant' | 'script' | 'notes';
+type RightTab = 'inspector' | 'assistant' | 'script' | 'notes' | 'feedback';
 
 /** Preview monitoring speeds — a watch-speed aid, never part of the document. */
 const PLAYBACK_RATES = [0.5, 1, 1.5, 2];
@@ -115,6 +121,10 @@ const TEXT_EDIT_ENABLED = isFeatureEnabled('studio-text-edit');
 // Per-clip filters (FILTER_PACKS_DESIGN.md): the tabs, the Inspector section and
 // the preview toggle. The engine renders a document's effects regardless.
 const FILTERS_ENABLED = isFeatureEnabled('studio-filters');
+// Notes and drawings on the live preview, kept in the project's feedback/ folder.
+const FEEDBACK_ENABLED = isFeatureEnabled('studio-feedback');
+const NO_SHOTS: readonly never[] = [];
+const NO_ASSETS: readonly never[] = [];
 
 export function EditorShell({ projectId, onBack }: Props) {
   const {
@@ -125,6 +135,8 @@ export function EditorShell({ projectId, onBack }: Props) {
     saveState,
     saveError,
     recovered,
+    diskReload,
+    diskReloadError,
     updateProject,
     importMedia,
     restoreVersion,
@@ -372,6 +384,33 @@ export function EditorShell({ projectId, onBack }: Props) {
     [restoreVersion, tl.dispatch, showToast],
   );
   restoreVersionRef.current = handleRestoreVersion;
+
+  // project.json was changed outside the Studio (an outside editor wrote it
+  // while the project is open) and loaded again: the timeline reducer starts
+  // over from that document, like after a restore. Undo history goes with it.
+  const diskReloadSeq = useRef(0);
+  useEffect(() => {
+    if (!diskReload || diskReload.seq === diskReloadSeq.current) return;
+    diskReloadSeq.current = diskReload.seq;
+    const doc = diskReload.project;
+    tl.dispatch({
+      type: 'reset',
+      projectId: doc.id,
+      timeline: doc.timeline,
+      proposals: doc.proposals,
+      shots: doc.shots,
+      captions: doc.captions ?? null,
+      frame: { width: doc.settings.width, height: doc.settings.height },
+    });
+    showToast('Project changed outside the Studio. Loaded it again.', 'info');
+  }, [diskReload, tl.dispatch, showToast]);
+  useEffect(() => {
+    // The reason is in the log; the user gets what to do. Nothing was overwritten:
+    // main refuses this editor's saves until the file loads again.
+    if (diskReloadError) {
+      showToast('project.json was changed outside the Studio and cannot be read. Fix the file; the Studio will not save over it.', 'error');
+    }
+  }, [diskReloadError, showToast]);
 
   // ----- Auto Cut + proposal review -------------------------------------
 
@@ -989,6 +1028,48 @@ export function EditorShell({ projectId, onBack }: Props) {
   // The overlay is an editing affordance over the REAL timeline only — while
   // a review's "Preview result" scratch-applies a proposal, it disappears.
   const canvasEnabled = playerTimeline === tl.timeline;
+  const openFeedbackTab = useCallback(() => setRightTab('feedback'), []);
+  const feedback = useFeedbackSession({
+    projectId,
+    serialized: previewTimeline ?? null,
+    shots: project?.shots ?? NO_SHOTS,
+    assets: project?.assets ?? NO_ASSETS,
+    playback,
+    enabled: FEEDBACK_ENABLED,
+    onOpenPanel: openFeedbackTab,
+  });
+  // Feedback follows the video, and an answer that waits in a review card is
+  // closed when the card is applied. Always against the edit itself.
+  useFeedbackSync({
+    ready: FEEDBACK_ENABLED && feedback.settled && tl.projectId === projectId,
+    items: feedback.items,
+    timeline: tl.timeline,
+    proposals: tl.proposals,
+    fps: feedback.fps,
+    sync: feedback.sync,
+  });
+  // The assistant answers feedback items in main (answer_feedback): read the
+  // list again when its turn ends, so the reply and the done mark show.
+  const feedbackReload = feedback.reload;
+  const agentWasBusyRef = useRef(false);
+  useEffect(() => {
+    if (FEEDBACK_ENABLED && agentWasBusyRef.current && !agentChat.busy) void feedbackReload();
+    agentWasBusyRef.current = agentChat.busy;
+  }, [agentChat.busy, feedbackReload]);
+  const feedbackPins = useCallback(
+    (pxPerSecond: number) => (
+      <FeedbackPins
+        items={feedback.items}
+        selectedId={feedback.selectedId}
+        pxPerSecond={pxPerSecond}
+        onPick={(id) => {
+          feedback.select(id);
+          setRightTab('feedback');
+        }}
+      />
+    ),
+    [feedback],
+  );
 
   const handleImport = useCallback(async () => {
     setImporting(true);
@@ -1422,8 +1503,10 @@ export function EditorShell({ projectId, onBack }: Props) {
             playbackRate={effectiveRate}
             ratePinned={ratePinned}
             onCycleRate={cycleRate}
+            {...(FEEDBACK_ENABLED ? { toolbar: <FeedbackBar feedback={feedback} /> } : {})}
             overlay={
-              canvasEnabled ? (
+              <>
+              {canvasEnabled && !feedback.draw ? (
                 <CanvasOverlay
                   serialized={previewTimeline}
                   timeline={tl.timeline}
@@ -1433,7 +1516,11 @@ export function EditorShell({ projectId, onBack }: Props) {
                   onLiveTransform={setCanvasOverride}
                   onCommit={handleCanvasCommit}
                 />
-              ) : null
+              ) : null}
+              {FEEDBACK_ENABLED && (
+                <FeedbackOverlay feedback={feedback} isPlaying={playback.isPlaying} subscribePlayhead={playback.subscribe} />
+              )}
+              </>
             }
           />
         </div>
@@ -1468,6 +1555,14 @@ export function EditorShell({ projectId, onBack }: Props) {
               isActive={rightTab === 'notes'}
               onClick={() => setRightTab('notes')}
             />
+            {FEEDBACK_ENABLED && (
+              <PaneTabButton
+                tabId="feedback"
+                label="Feedback"
+                isActive={rightTab === 'feedback'}
+                onClick={() => setRightTab('feedback')}
+              />
+            )}
             <PaneTabButton
               tabId="assistant"
               label="Assistant"
@@ -1476,7 +1571,9 @@ export function EditorShell({ projectId, onBack }: Props) {
             />
           </div>
           <div className="flex-1 min-h-0 overflow-hidden">
-            {rightTab === 'notes' ? (
+            {rightTab === 'feedback' ? (
+              <FeedbackPanel feedback={feedback} playheadSeconds={() => playback.secondsRef.current} />
+            ) : rightTab === 'notes' ? (
               <NotesPanel projectId={project.id} />
             ) : rightTab === 'script' ? (
               <ScriptPanel
@@ -1605,6 +1702,7 @@ export function EditorShell({ projectId, onBack }: Props) {
         rangeIn={rangeIn}
         rangeOut={rangeOut}
         onRangeChange={handleRangeChange}
+        {...(FEEDBACK_ENABLED ? { rulerExtras: feedbackPins } : {})}
         missingAssetIds={missingAssetIds}
         heightPx={timelinePane.size}
         joinStatuses={joins.statuses}

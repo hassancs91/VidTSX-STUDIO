@@ -23,6 +23,7 @@ const ALLOWED: Record<string, string> = {
   'services/tsx-builder/render-prepared-frames.ts': 'its stills run inside runQueued (light job)',
   'services/tsx-builder/build-in-order.ts': 'its frames run inside runQueued (light job)',
   'services/studio/shot-stills.ts': 'its stills run inside runQueued (light job)',
+  'services/studio/composite-views.ts': 'its stills run inside runQueued (light job)',
   'services/tsx-builder/builder-spike-assets.ts': 'developer measurement spike, only run with VIDTSX_TSX_BUILDER_SPIKE set; not reachable from the app',
   'services/tsx-builder/builder-spike-gl.ts': 'developer measurement spike, only run with VIDTSX_TSX_BUILDER_SPIKE set; not reachable from the app',
   'services/tsx-builder/builder-spike-probes.ts': 'developer measurement spike, only run with VIDTSX_TSX_BUILDER_SPIKE set; not reachable from the app',
@@ -60,7 +61,7 @@ describe('direct callers of the render engine (T23)', () => {
   });
 
   it('the files that claim to queue their work do call runQueued', () => {
-    for (const f of ['services/media/remotion-render.ts', 'services/tsx-builder/render-prepared-frames.ts', 'services/tsx-builder/build-in-order.ts', 'services/studio/shot-stills.ts']) {
+    for (const f of ['services/media/remotion-render.ts', 'services/tsx-builder/render-prepared-frames.ts', 'services/tsx-builder/build-in-order.ts', 'services/studio/shot-stills.ts', 'services/studio/composite-views.ts']) {
       expect(code(path.join(MAIN, f)), f).toMatch(/\brunQueued\s*\(/);
     }
   });

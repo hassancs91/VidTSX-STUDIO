@@ -6,6 +6,13 @@ import {
   handleStudioNoteWrite,
   handleStudioNotesList,
 } from '../studio-notes-handlers';
+import {
+  handleStudioFeedbackCapture,
+  handleStudioFeedbackSync,
+  handleStudioFeedbackDelete,
+  handleStudioFeedbackLoad,
+  handleStudioFeedbackSave,
+} from '../studio-feedback-handlers';
 import { handleStudioBrandFontsGet } from '../studio-brand-fonts-handlers';
 import {
   handleStudioRootGet,
@@ -77,6 +84,7 @@ import {
 } from '../studio-proxy-encoder-handlers';
 import { registerFlushAck } from '../flush-guard';
 import { handleStudioProjectHandoff } from '../studio-project-handoff-handlers';
+import { handleStudioProjectDiskCheck } from '../studio-project-disk-handlers';
 import { handleStudioExportSyncCheck, handleStudioExportSyncCheckCancel } from '../studio-sync-check-handlers';
 import { studioMediaJobs } from '../../services/studio/media-jobs';
 import { studioAgent } from '../../services/studio/studio-agent';
@@ -98,6 +106,7 @@ export function registerStudioIpc(): void {
   ipcMain.handle(IPC.STUDIO_PROJECT_DELETE, handleStudioProjectDelete);
   ipcMain.handle(IPC.STUDIO_PROJECT_CLOSE, handleStudioProjectClose);
   ipcMain.handle(IPC.STUDIO_PROJECT_HANDOFF, handleStudioProjectHandoff);
+  ipcMain.handle(IPC.STUDIO_PROJECT_DISK_CHECK, handleStudioProjectDiskCheck);
   ipcMain.handle(IPC.STUDIO_PROJECT_SNAPSHOT_LIST, handleStudioProjectSnapshotList);
   ipcMain.handle(IPC.STUDIO_PROJECT_SNAPSHOT_RESTORE, handleStudioProjectSnapshotRestore);
   ipcMain.handle(IPC.STUDIO_PROJECT_BRAND_GET, handleStudioProjectBrandGet);
@@ -117,6 +126,12 @@ export function registerStudioIpc(): void {
   ipcMain.handle(IPC.STUDIO_NOTE_READ, handleStudioNoteRead);
   ipcMain.handle(IPC.STUDIO_NOTE_WRITE, handleStudioNoteWrite);
   ipcMain.handle(IPC.STUDIO_NOTE_DELETE, handleStudioNoteDelete);
+  // Feedback on the live preview (feedback/feedback.json)
+  ipcMain.handle(IPC.STUDIO_FEEDBACK_LOAD, handleStudioFeedbackLoad);
+  ipcMain.handle(IPC.STUDIO_FEEDBACK_SAVE, handleStudioFeedbackSave);
+  ipcMain.handle(IPC.STUDIO_FEEDBACK_DELETE, handleStudioFeedbackDelete);
+  ipcMain.handle(IPC.STUDIO_FEEDBACK_CAPTURE, handleStudioFeedbackCapture);
+  ipcMain.handle(IPC.STUDIO_FEEDBACK_SYNC, handleStudioFeedbackSync);
   // Brand fonts (video-10 import gap 10)
   ipcMain.handle(IPC.STUDIO_BRAND_FONTS_GET, handleStudioBrandFontsGet);
   ipcMain.handle(IPC.STUDIO_CACHE_INFO, handleStudioCacheInfo);

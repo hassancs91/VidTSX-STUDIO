@@ -207,3 +207,22 @@ describe('buildAgentSystemPrompt — W3 state block and workflows', () => {
     expect(prompt).not.toContain('transcribe_asset');
   });
 });
+
+describe('open feedback in the state of the edit', () => {
+  const input = { projectName: 'T', assets: [], shots: [], toolsAvailable: true, reviewOpen: false };
+
+  it('names the open feedback items and the tool that reads them', () => {
+    expect(buildAgentSystemPrompt({ ...input, openFeedback: 1 })).toContain('- Feedback: 1 open item left by the user on the preview (`list_feedback`).');
+    expect(buildAgentSystemPrompt({ ...input, openFeedback: 3 })).toContain('- Feedback: 3 open items left');
+  });
+
+  it('says nothing when none is open', () => {
+    expect(buildAgentSystemPrompt(input)).not.toContain('- Feedback:');
+    expect(buildAgentSystemPrompt({ ...input, openFeedback: 0 })).not.toContain('- Feedback:');
+  });
+
+  it('describes the feedback tools and the shot edit tool', () => {
+    const prompt = buildAgentSystemPrompt(input);
+    for (const name of ['list_feedback', 'view_feedback', 'answer_feedback', 'edit_tsx_shot', 'view_frames']) expect(prompt).toContain('- `' + name + '(');
+  });
+});
