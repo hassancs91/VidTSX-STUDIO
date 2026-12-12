@@ -60,9 +60,9 @@ export function CrashReportingPrompt() {
         <div className="min-w-0 flex-1">
           <div className="text-[11px] font-medium text-text-primary">Help fix bugs with crash reports?</div>
           <div className="mt-1 text-[10px] leading-snug text-text-muted">
-            When something breaks, the app can send the stack trace, app version and OS to
-            our own self-hosted error tracker (GlitchTip). Never your prompts, files, transcripts or API keys, and file paths are
-            anonymized. Change this anytime in Settings → Privacy.
+            A report has the error details, the app version and your operating system. File names can
+            appear in it. Your projects, prompts and API keys are not sent. You can change this in
+            Settings → Privacy.
           </div>
           <div className="mt-2 flex items-center gap-2">
             <button

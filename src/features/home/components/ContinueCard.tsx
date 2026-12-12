@@ -14,7 +14,7 @@ interface Props {
 type Kind = HomeContinueItem['kind'];
 
 /** The kind chip on the picture: the same word the meta line starts with. */
-const KIND_LABEL: Record<Kind, string> = { studio: 'Studio', motion: 'TSX', session: 'Agent' };
+const KIND_LABEL: Record<Kind, string> = { studio: 'Studio', motion: 'Motion', session: 'Agent' };
 const KIND_DOT: Record<Kind, string> = {
   studio: 'bg-accent-green',
   motion: 'bg-accent-lilac',
@@ -45,7 +45,7 @@ function subtitle(item: HomeContinueItem): string {
     case 'studio':
       return ['Studio', `${item.width}×${item.height}`, when].filter(Boolean).join(' · ');
     case 'motion':
-      return ['TSX', `v${item.versionCount}`, when].filter(Boolean).join(' · ');
+      return ['Motion', `v${item.versionCount}`, when].filter(Boolean).join(' · ');
     case 'session':
       return ['Agent', item.agentName, when].filter(Boolean).join(' · ');
   }

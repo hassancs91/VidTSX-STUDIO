@@ -19,12 +19,12 @@ export function ImportShotPanel({ shotImport }: { shotImport: ReturnType<typeof 
       data-import-shot-panel
     >
       <div className="flex items-center justify-between">
-        <span className="text-[10px] text-text-muted">From the TSX Creator</span>
+        <span className="text-[10px] text-text-muted">From Motion</span>
         <button
           onClick={() => void shotImport.importFromFile()}
           disabled={busy}
           data-import-shot-file
-          title="Pick any .tsx composition on this machine"
+          title="Pick a .tsx file on this computer"
           className="flex items-center gap-1 px-1.5 h-[20px] rounded-[6px] text-[10px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors disabled:opacity-50"
         >
           <Import size={11} strokeWidth={1.5} />
@@ -33,7 +33,7 @@ export function ImportShotPanel({ shotImport }: { shotImport: ReturnType<typeof 
       </div>
 
       {listing ? (
-        <div className="text-[10px] text-text-dim px-1">Scanning Creator projects…</div>
+        <div className="text-[10px] text-text-dim px-1">Looking for Motion projects…</div>
       ) : creatorProjects && creatorProjects.length > 0 ? (
         <div className="flex flex-col gap-1 max-h-[168px] overflow-y-auto">
           {creatorProjects.map((project) => (
@@ -55,7 +55,7 @@ export function ImportShotPanel({ shotImport }: { shotImport: ReturnType<typeof 
         </div>
       ) : (
         <div className="text-[10px] text-text-dim px-1">
-          No Creator projects yet — build one on the Motion screen, or import any .tsx file.
+          No Motion projects yet. Make one on the Motion screen, or import a .tsx file.
         </div>
       )}
 

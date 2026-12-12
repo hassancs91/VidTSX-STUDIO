@@ -94,7 +94,7 @@ export function ShotsPanel({
           <button
             onClick={toggleImport}
             data-import-shot-toggle
-            title="Import a TSX composition — from the Creator or any .tsx file"
+            title="Import a shot from Motion or from a .tsx file"
             className={HEADER_BUTTON}
           >
             <FolderInput size={12} strokeWidth={1.5} />

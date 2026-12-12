@@ -1,5 +1,5 @@
 /** What the "Tested" chip on a recommended video model means. */
-const TESTED_NOTE = 'Tested marks a model a release pass generated a clip from on a supported machine.';
+const TESTED_NOTE = 'Tested means we made a clip with this model ourselves.';
 
 /**
  * The caption under "Recommended" on AI Models → Video.
@@ -12,5 +12,5 @@ const TESTED_NOTE = 'Tested marks a model a release pass generated a clip from o
 export function recommendedCaption(count: number): string | undefined {
   if (count <= 0) return undefined;
   if (count === 1) return TESTED_NOTE;
-  return `Picks across hardware tiers, smallest first. ${TESTED_NOTE}`;
+  return `Smallest first. ${TESTED_NOTE}`;
 }

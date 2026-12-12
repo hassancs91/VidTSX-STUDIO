@@ -151,6 +151,7 @@ For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (ta
 - (Secure defaults) With a setting missing, the app takes the safe path: debug mode off, new things private, access refused.
 - (HTTP status codes) Errors return the matching status code (not found, not allowed, bad input), never a success code with an error inside.
 - (SQL injection) Every query passes user input as parameters. Input containing quotes and SQL words is treated as plain text.
+- (Wording) Text users see follows "Wording rules" in UI_SPEC.md: short and plain, no em dashes, no internal names, no raw errors.
 - (Screen states) Every screen that loads data shows a loading state, an empty state and an error state. Tests force each one.
 - (Accessibility) Every page works by keyboard alone, form fields have labels, and an automated accessibility scan reports no serious problems.
 - (Modularity) Each file has one job that can be said in one line, and no file has become a catch-all.

@@ -17,15 +17,13 @@ export function CrashReportingRow({
             Send crash reports
           </div>
           <div className="text-[10px] text-text-dim">
-            Off by default; the app asks once on first launch. When enabled, app crashes and errors are sent to our own
-            self-hosted error tracker (GlitchTip) to help fix bugs. Reports contain stack traces, app version, and OS — file
-            paths are anonymized, and your prompts, projects, and API keys are never
-            included.
+            Helps us fix bugs. A report has the error details, the app version and your operating
+            system. File names can appear in it, without your user name. Your projects, prompts and
+            API keys are not sent.
           </div>
           {!crashReportingAvailable && (
             <div className="text-[10px] text-text-dim mt-1 italic">
-              Unavailable — this build was compiled without a crash-reporting
-              endpoint, so nothing can be sent.
+              Not available in this version.
             </div>
           )}
         </div>

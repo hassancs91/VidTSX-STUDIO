@@ -96,7 +96,7 @@ async function tsxProjectWaiting(app: ElectronApplication, page: Page, profile: 
   await callApi(page, 'renderQueueLimitsSet', { heavyAtOnce: 1 });
   await submit(page, join(profile, 'blocker.tsx'), 'notice', join(profile, 'blocker.mp4'));
   await contentSize(app, 1440, 900);
-  await page.getByRole('button', { name: 'TSX', exact: true }).filter({ visible: true }).first().click();
+  await page.getByRole('button', { name: 'Motion', exact: true }).filter({ visible: true }).first().click();
   await page.getByText('notice-test').filter({ visible: true }).first().click();
   await expect(page.getByText('notice-test / v1.tsx').filter({ visible: true })).toBeVisible({ timeout: 15_000 });
   await submit(page, join(profile, 'projects', 'notice-test', 'v1.tsx'), 'notice', join(profile, 'waiting.mp4'));

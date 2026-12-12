@@ -40,7 +40,7 @@ export function useShotImport({ projectId, providerId, model }: Options) {
       const res = await window.api.studioCreatorProjects();
       setCreatorProjects(res.success && res.projects ? res.projects : []);
       if (!res.success) {
-        setFailure({ message: res.error ?? 'Could not list Creator projects', conformable: false });
+        setFailure({ message: res.error ?? 'Could not list your Motion projects', conformable: false });
       }
     } finally {
       setListing(false);

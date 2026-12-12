@@ -14,7 +14,7 @@ interface Props {
 
 const SEE_ALL: { label: string; screen: string }[] = [
   { label: 'Studio', screen: 'studio' },
-  { label: 'TSX', screen: 'creator' },
+  { label: 'Motion', screen: 'creator' },
   { label: 'Agents', screen: 'agents' },
 ];
 

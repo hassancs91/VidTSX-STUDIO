@@ -19,9 +19,8 @@ const DOT: Record<AiRuntimeStatus['state'], string> = {
 };
 
 const WHAT_IS_THIS =
-  'A separate Python + PyTorch runtime that powers background removal and image → 3D on your computer. ' +
-  'Downloaded once from cdn.vidtsx.com, kept in the app data folder, removable any time. ' +
-  'Licences: PSF-2.0 (CPython), BSD-3-Clause (PyTorch), NVIDIA EULA (CUDA libraries, GPU variant); per-package notices ship inside the runtime.';
+  'Runs background removal and image to 3D on your computer. One download, and you can remove it later. ' +
+  'Licences: Python (PSF-2.0), PyTorch (BSD-3-Clause), NVIDIA CUDA (NVIDIA EULA, GPU version only).';
 
 function headline(s: AiRuntimeStatus): string {
   switch (s.state) {
@@ -153,9 +152,9 @@ export function AiRuntimeRow() {
           {!busy && status.state === 'installed' && (
             <div className="flex items-center gap-2 mt-2">
               <span className="text-[10px] text-text-dim">
-                torch {status.installed!.torch} &middot; {(status.installed!.bytesOnDisk / 1_000_000_000).toFixed(1)} GB on disk
+                {(status.installed!.bytesOnDisk / 1_000_000_000).toFixed(1)} GB on disk
               </span>
-              <Button variant="secondary" size="sm" onClick={repair} title="Re-download and re-verify the runtime">Repair</Button>
+              <Button variant="secondary" size="sm" onClick={repair} title="Download the runtime again">Repair</Button>
               <Button variant="secondary" size="sm" onClick={onRemove}>Remove</Button>
             </div>
           )}

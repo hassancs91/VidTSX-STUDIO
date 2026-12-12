@@ -44,13 +44,13 @@ export function AiRuntimeInstallDialog({ title, preflight, note, onConfirm, onCa
         <p className="text-[12px] text-text-secondary leading-relaxed">{preflight.message}</p>
         {includesRuntime && (
           <p className="text-[11px] text-text-dim leading-relaxed">
-            The AI runtime is a separate Python + PyTorch download kept in the app data folder. It powers background removal and Image → 3D and can be removed any time from the AI page (System tab).
+            The AI runtime runs background removal and Image → 3D on your computer. You can remove it later from the AI page (Overview tab).
             {note ? ` ${note}` : ''}
-            {recommended && runtime && recommended === runtime.recommendedVariant ? ` Recommended here: the ${VARIANT_LABEL[recommended]} runtime — ${runtime.recommendationReason}` : ''}
+            {recommended && runtime && recommended === runtime.recommendedVariant ? ` Recommended here: the ${VARIANT_LABEL[recommended]} runtime. ${runtime.recommendationReason}` : ''}
           </p>
         )}
         {!action && (
-          <p className="text-[11px] text-accent-amber">This cannot be fixed from here. Open the AI page (System tab) for details.</p>
+          <p className="text-[11px] text-accent-amber">This cannot be fixed from here. Open the AI page (Overview tab) for details.</p>
         )}
         <div className="flex items-center justify-end gap-2 pt-1">
           <Button variant="secondary" onClick={onCancel}>Not now</Button>

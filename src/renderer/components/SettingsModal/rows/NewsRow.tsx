@@ -32,9 +32,7 @@ export function NewsRow() {
         <div className="min-w-0">
           <div className="text-[11px] text-text-muted mb-1">Show news and announcements</div>
           <div className="text-[10px] text-text-dim">
-            On launch the app fetches a small static file from vidtsx.com with product news
-            and template drops. Nothing about you is sent. Turning this off stops the fetch
-            entirely.
+            Product news and new templates from vidtsx.com, checked when the app starts.
           </div>
         </div>
         <input

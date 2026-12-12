@@ -205,7 +205,8 @@ export function MotionPreviewPanel({
   const tabs: { id: Tab; label: string }[] = [
     { id: 'preview', label: 'Preview' },
     { id: 'code', label: 'Code' },
-    { id: 'debug', label: 'Debug' },
+    // Raw model output, for development only (docs/plain-wording D3).
+    ...(import.meta.env.DEV ? [{ id: 'debug' as const, label: 'Debug' }] : []),
     { id: 'rendered', label: 'Rendered' },
   ];
 
@@ -244,7 +245,7 @@ export function MotionPreviewPanel({
 
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2 min-w-0 max-w-full">
           {project?.currentVersion && <WaitingRenderNotice match={(j) => sameFilePath(j.filePath, project?.currentVersion)} />}
-          {output && (
+          {import.meta.env.DEV && output && (
             <span className="font-mono text-[10px] text-text-dim">
               {output.model} — {output.durationMs}ms
             </span>

@@ -48,7 +48,7 @@ export function CatalogModelRow({ row, download, onDownload, onPause, onResume, 
           <TierChip tier={row.tier} />
           <FitBadge fit={row.fit} />
           {row.verifiedOn && (
-            <StatusBadge tone="neutral" title={`Generated real output during the release pass of ${row.verifiedOn}`}>
+            <StatusBadge tone="neutral" title={`We tested this model on ${row.verifiedOn}`}>
               Tested
             </StatusBadge>
           )}

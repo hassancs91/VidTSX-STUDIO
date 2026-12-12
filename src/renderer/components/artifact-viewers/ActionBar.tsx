@@ -13,7 +13,7 @@ import type { AgentArtifact, ArtifactKind } from '@shared/types/agents';
 
 const ACTIONS: Record<AgentArtifactActionKind, { label: string; icon: typeof Save }> = {
   'save-to-library': { label: 'Save to Library', icon: Save },
-  'open-in-creator': { label: 'Open in TSX', icon: Wand2 },
+  'open-in-creator': { label: 'Open in Motion', icon: Wand2 },
   'open-in-studio': { label: 'Add to Studio', icon: Scissors },
   'send-to-queue': { label: 'Render', icon: ListVideo },
   'open-folder': { label: 'Open folder', icon: FolderOpen },

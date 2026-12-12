@@ -30,7 +30,7 @@ export async function handleDoorSet(_e: IpcMainInvokeEvent, change: unknown): Pr
 export async function handleDoorTokenShow(): Promise<DoorTokenResponse> {
   try {
     const token = getDoor().revealToken();
-    if (!token) return { success: false, error: 'There is no token yet. Turn the door on to make one.' };
+    if (!token) return { success: false, error: 'There is no token yet. Turn on outside access to make one.' };
     return { success: true, token };
   } catch (err) {
     log.error('Reading the door token failed', err);
@@ -53,7 +53,7 @@ export async function handleDoorTokenRegenerate(): Promise<DoorTokenResponse> {
 export async function handleDoorSetupCopy(): Promise<DoorSetupCopyResponse> {
   try {
     const command = getDoor().copySetupCommand();
-    if (!command) return { success: false, error: 'There is no token yet. Turn the door on to make one.', state: getDoor().state() };
+    if (!command) return { success: false, error: 'There is no token yet. Turn on outside access to make one.', state: getDoor().state() };
     clipboard.writeText(command);
     log.info('Claude Code setup command copied');
     return { success: true, state: getDoor().state() };

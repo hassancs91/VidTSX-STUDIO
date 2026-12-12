@@ -6,7 +6,7 @@ import { laneOfKind } from '@shared/render-job-lane';
 import { getFormatLabel } from './queue-manager';
 
 const SOURCE_LABELS: Record<NonNullable<RenderQueueJob['source']>, string> = {
-  'tsx-creator': 'TSX Creator',
+  'tsx-creator': 'Motion',
   studio: 'Studio',
   flow: 'Flow',
   agent: 'Agent',
@@ -25,11 +25,11 @@ export function commandFolderLabel(job: Pick<RenderQueueJob, 'filePath'>): strin
   return job.filePath.split(/[\\/]/).filter(Boolean).pop() ?? job.filePath;
 }
 
-/** "TSX Creator", "Studio", "Agent", "Flow: <the flow's name>" (T22), or
+/** "Motion", "Studio", "Agent", "Flow: <the flow's name>" (T22), or
  *  "Outside: <the caller's name>". */
 export function sourceLabel(job: Pick<RenderQueueJob, 'source' | 'callerName' | 'exportEngine'>): string {
   const source = job.source ?? (job.exportEngine ? 'studio' : 'tsx-creator');
-  const label = SOURCE_LABELS[source] ?? 'TSX Creator';
+  const label = SOURCE_LABELS[source] ?? 'Motion';
   const name = job.callerName?.trim();
   return (source === 'outside' || source === 'flow') && name ? `${label}: ${name}` : label;
 }

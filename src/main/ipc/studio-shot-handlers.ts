@@ -151,7 +151,7 @@ export async function handleStudioCreatorProjects(): Promise<StudioCreatorProjec
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to list Creator projects',
+      error: err instanceof Error ? err.message : 'Could not list your Motion projects',
     };
   }
 }

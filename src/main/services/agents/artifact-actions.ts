@@ -87,7 +87,7 @@ async function openInCreator(
   absPath: string,
 ): Promise<AgentArtifactActionResponse> {
   if (artifact.kind !== 'composition') {
-    return { success: false, error: 'Only a composition can be opened in the TSX Creator.' };
+    return { success: false, error: 'Only a motion graphic can be opened in Motion.' };
   }
   const project = await writeCreatorProject(artifact, absPath);
   return { success: true, navigateTo: 'creator', open: project };

@@ -163,8 +163,8 @@ test('a ready update shows in the tray, waits while a render runs, and Install n
     // A render is running: the update waits, and a second step explains Install now.
     const busy = page.locator('[data-update-install-busy]');
     await expect(busy).toContainText('1 render in progress');
-    await expect(busy).toContainText('runs again from the beginning after the update');
-    await expect(busy).toContainText('flow, Studio or the builder');
+    await expect(busy).toContainText('queued renders start over after the update');
+    await expect(busy).toContainText('a flow or Studio was making have to be started again');
     await busy.getByRole('button', { name: 'Wait' }).click();
     await expect(busy).toHaveCount(0);
     await new Promise((r) => setTimeout(r, 1_000));

@@ -36,7 +36,7 @@ export interface DoorControllerDeps {
 
 export type DoorChange = { success: true; state: DoorState } | { success: false; error: string; state: DoorState };
 
-const NO_KEYSTORE = 'This computer cannot store the token safely (no system keystore), so the door stays off.';
+const NO_KEYSTORE = 'This computer cannot store the token safely, so outside access stays off.';
 
 export function createDoorController(deps: DoorControllerDeps) {
   let server: Extract<ListenResult, { ok: true }>['server'] | null = null;

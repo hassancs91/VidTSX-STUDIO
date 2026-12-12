@@ -89,7 +89,7 @@ function successMessage(action: AgentArtifactActionKind, relPath?: string, path?
     case 'save-to-library':
       return relPath ? `Saved to the library: ${relPath}` : 'Saved to the library';
     case 'open-in-creator':
-      return 'Opened in the TSX Creator';
+      return 'Opened in Motion';
     case 'open-in-studio':
       return 'Imported into Studio as a shot';
     case 'send-to-queue':

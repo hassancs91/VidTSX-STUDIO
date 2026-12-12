@@ -22,7 +22,7 @@ export function listenOnLocalhost(handler: RequestListener, port: number): Promi
       resolve({
         ok: false,
         busy,
-        error: busy ? `Port ${port} is busy (another program uses it). Pick another port.` : `The door could not start on port ${port}.`,
+        error: busy ? `Port ${port} is busy (another program uses it). Pick another port.` : `Outside access could not start on port ${port}. Try another port.`,
       });
     };
     const onListening = () => {
