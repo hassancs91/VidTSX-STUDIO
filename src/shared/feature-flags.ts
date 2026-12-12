@@ -73,9 +73,9 @@ const FEATURE_FLAGS: Record<string, boolean> = {
   'studio-text-edit': false,
   // Feedback on the live preview (content-creator gap 33): the Note and Draw
   // strip above the preview and the Feedback tab. Notes and drawings are kept
-  // in the project's feedback/ folder for an outside editor to read and answer.
-  // A dev-preview: on in dev builds, hidden in production until it is proven.
-  'studio-feedback': false,
+  // in the project's feedback/ folder for the Studio assistant or an outside
+  // editor to read and answer. Turned on for releases 2026-12-12 (Hasan).
+  'studio-feedback': true,
   // Per-clip filters and effects (docs/studio/FILTER_PACKS_DESIGN.md, row 10):
   // the Filters and Effects tabs, the Inspector's filter section and the
   // preview toggle. The ENGINE is not behind this flag — a document that

@@ -160,6 +160,4 @@ the project's own, so feedback on the live preview says the same thing.
 - Feedback keeps the timeline time it was made at. After a cut or an insert
   before it, an open item points at the old time; go by its clip and the time
   (or shot frame) inside it, which stay right.
-- The Feedback tab is a dev-preview feature (flag `studio-feedback`): on in a
-  dev build, hidden in a released build until the flag is turned on.
 - There is no screen that opens a video file for review without a project.
