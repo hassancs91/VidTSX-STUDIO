@@ -357,6 +357,9 @@ export interface StudioProposalItem {
   mode?: 'cutaway' | 'overlay';
   /** Insert plans (W3): the media clip this item places. */
   insert?: StudioInsertSpec;
+  /** The feedback items (Feedback tab ids) this item answers. Such an item is
+   *  done only when this part of the card is applied. Absent = none named. */
+  feedbackIds?: number[];
 }
 
 export interface StudioProposal {

@@ -53,6 +53,7 @@ describe('prompt pins — get_timeline', () => {
       'view_feedback',
       'answer_feedback',
       'edit_tsx_shot',
+      'view_frames',
     ]);
   });
 });

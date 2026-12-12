@@ -64,19 +64,36 @@ export function buildFeedbackTools(ctx: StudioToolContext): StudioTool[] {
 
   const answerTool = tool(
     'answer_feedback',
-    'Answer ONE feedback item after you acted on it: marks it done and saves a one-line reply the user reads in the Feedback tab. Say what you changed or proposed ("New version of the title shot with the logo 40 px higher, waiting in the review card"). If you did not do what was asked, leave the item open (status "open") and say why in the reply. Never answer an item you did not act on.',
+    'Answer ONE feedback item after you acted on it: saves a one-line reply the user reads in the Feedback tab and marks the item done. When what you did waits in the review card (propose_cuts, propose_shots, insert_asset without apply) the item is NOT done yet: it stays open with your reply and closes by itself when the user applies the card; a rejected card leaves it open. Say what you changed or proposed ("Cut 3.2–5.0 s, waiting in the review card"). If you did not do what was asked, leave the item open (status "open") and say why in the reply. Never answer an item you did not act on.',
     {
       id: z.number().int().min(1).describe('The item id'),
       reply: z.string().min(1).max(2000).describe('One line: what you did, or why you did not'),
       status: z.enum(['done', 'open']).optional().describe('"done" (default), or "open" to reply without closing it'),
+      inReviewCard: z
+        .boolean()
+        .optional()
+        .describe('true: what you did for this item waits in the review card. false: it is already in the edit (a shot edit, an applied card). Default: true when you made a review card this turn.'),
     },
     async (args) => {
       emitTool(ctx, 'answer_feedback', `#${args.id}`);
       try {
         const status = args.status ?? 'done';
-        const { doc } = await answerFeedbackItem(req.projectId, await projectFormat(req.projectId), args.id, { status, reply: args.reply });
+        // A card made this turn, else the one already open in the review panel.
+        const cardId = ctx.state.proposalId ?? (args.inReviewCard === true ? req.openProposal?.id : undefined) ?? null;
+        const waits = status === 'done' && (args.inReviewCard ?? ctx.state.proposalId !== null);
+        if (waits && !cardId) {
+          return text(`There is no review card for item #${args.id} to wait in. If the change is already in the edit, answer with inReviewCard: false.`, true);
+        }
+        const { doc } = await answerFeedbackItem(req.projectId, await projectFormat(req.projectId), args.id, {
+          status,
+          reply: args.reply,
+          ...(waits && cardId ? { card: cardId } : {}),
+        });
         const open = doc.items.filter((i) => i.status !== 'done').length;
-        return text(`Item #${args.id} ${status === 'done' ? 'marked done' : 'left open'} with your reply. ${open} open item${open === 1 ? '' : 's'} left.`);
+        const outcome = waits
+          ? 'has your reply and stays open until the user applies the review card (a rejected card leaves it open)'
+          : `${status === 'done' ? 'marked done' : 'left open'} with your reply`;
+        return text(`Item #${args.id} ${outcome}. ${open} open item${open === 1 ? '' : 's'} left.`);
       } catch (err) {
         return text(`Could not answer feedback item #${args.id}: ${errorText(err)}`, true);
       }

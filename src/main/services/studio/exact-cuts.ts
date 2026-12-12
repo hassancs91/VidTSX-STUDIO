@@ -1,5 +1,6 @@
-// Exact cuts: ranges the USER named (a feedback note over a range, seconds
-// said in chat), removed as given. No transcript, no snapping to speech: it
+// Exact cuts: ranges known without the audio, removed as given: the USER
+// named them (a feedback note over a range, seconds said in chat), or the
+// assistant saw their first and last frame (view_frames). No transcript, no snapping to speech: it
 // works on silent footage and finished renders too. They land in the same
 // review card as every other cut. Pure logic.
 
@@ -13,6 +14,10 @@ export interface ExactSpan {
   start: number;
   end: number;
   note?: string;
+  /** The feedback item this range answers. */
+  feedbackId?: number;
+  /** After tidying: every feedback item the (possibly joined) range answers. */
+  feedbackIds?: number[];
 }
 
 export interface ExactSpansResult {
@@ -39,10 +44,11 @@ export function tidyExactSpans(input: readonly ExactSpan[], duration?: number): 
     if (last && start <= last.end) {
       last.end = Math.max(last.end, end);
       last.note = [last.note, raw.note].filter(Boolean).join('; ');
+      if (raw.feedbackId !== undefined) last.feedbackIds = [...new Set([...(last.feedbackIds ?? []), raw.feedbackId])];
       notes.push(`${label} joined with the range before it`);
       continue;
     }
-    spans.push({ start, end, ...(raw.note ? { note: raw.note } : {}) });
+    spans.push({ start, end, ...(raw.note ? { note: raw.note } : {}), ...(raw.feedbackId !== undefined ? { feedbackIds: [raw.feedbackId] } : {}) });
   }
   return { spans, removedSeconds: spans.reduce((sum, s) => sum + (s.end - s.start), 0), notes };
 }
@@ -53,7 +59,7 @@ export interface ExactProposalInput extends ExactSpansResult {
   createdAt?: string;
 }
 
-/** The review card: every range starts accepted, because the user named it. */
+/** The review card: every range starts accepted, because it was named or seen exactly. */
 export function buildExactProposal(input: ExactProposalInput): StudioProposal {
   const items: StudioProposalItem[] = input.spans.map((span, i) => ({
     id: `cut_${i}_${Math.random().toString(36).slice(2, 8)}`,
@@ -63,6 +69,7 @@ export function buildExactProposal(input: ExactProposalInput): StudioProposal {
     sourceEnd: span.end,
     category: 'user_cut',
     ...(span.note ? { note: span.note } : {}),
+    ...(span.feedbackIds && span.feedbackIds.length > 0 ? { feedbackIds: span.feedbackIds } : {}),
   }));
   return {
     id: `prop_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,

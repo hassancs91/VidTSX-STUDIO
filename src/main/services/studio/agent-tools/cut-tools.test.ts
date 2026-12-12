@@ -176,6 +176,12 @@ describe('propose_cuts with exact: a range the user named', () => {
     ]);
   });
 
+  it('a cut found by looking names the feedback item it answers on the card', async () => {
+    const { tool, events } = proposeCuts();
+    await tool.handler({ assetId: 'silent', cuts: [{ ...cut, note: 'Logo on screen 5.0–7.0 s', feedbackId: 3 }], summary: 'By sight', exact: true }, {});
+    expect(emittedProposal(events).items[0]).toMatchObject({ feedbackIds: [3], note: 'Logo on screen 5.0–7.0 s' });
+  });
+
   it('without exact it still refuses, and names the way out', async () => {
     const { tool, events } = proposeCuts();
     const res = await tool.handler({ assetId: 'silent', cuts: [cut], summary: 's' }, {});

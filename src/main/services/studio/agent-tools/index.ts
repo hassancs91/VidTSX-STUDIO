@@ -24,6 +24,7 @@ import { buildNotesTools } from './notes-tools';
 import { buildTimelineTools } from './timeline-tools';
 import { buildFeedbackTools } from './feedback-tools';
 import { buildShotEditTools } from './shot-edit-tools';
+import { buildFrameTools } from './frame-tools';
 import type { StudioToolContext } from './types';
 import { withToolResultEvents } from './tool-result-events';
 import { AGENT_TOOL_TIMEOUT_MS } from '../../agents/tools/tool-server';
@@ -75,6 +76,8 @@ export const STUDIO_TOOL_IDS = [
   'view_feedback',
   'answer_feedback',
   'edit_tsx_shot',
+  // Vision (2026-12-12): frames of the footage and the timeline, with their times.
+  'view_frames',
 ] as const;
 
 export type StudioToolId = (typeof STUDIO_TOOL_IDS)[number];
@@ -111,6 +114,7 @@ export function buildStudioToolServer(ctx: StudioToolContext) {
       ...buildTimelineTools(ctx),
       ...buildFeedbackTools(ctx),
       ...buildShotEditTools(ctx),
+      ...buildFrameTools(ctx),
     ]),
   });
 }

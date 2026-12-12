@@ -26,6 +26,14 @@ function oneLine(value: string, cap: number): string {
   return flat.length <= cap ? flat : `${flat.slice(0, cap)}…`;
 }
 
+/** "open", "done", and what an open item waits for or has lost. */
+function stateOf(item: StudioFeedbackItem): string {
+  const parts: string[] = [item.status];
+  if (item.card && item.status !== 'done') parts.push('your answer waits in the review card');
+  if (item.cutOut) parts.push('its moment was cut out of the timeline');
+  return parts.join(', ');
+}
+
 /** The list: open items (or all), in timeline order, one line each. */
 export function formatFeedbackList(items: StudioFeedbackItem[], all: boolean): string {
   const open = items.filter((i) => i.status !== 'done').length;
@@ -39,7 +47,7 @@ export function formatFeedbackList(items: StudioFeedbackItem[], all: boolean): s
     const drawing = item.drawing ? ` [drawing: ${item.drawing.strokes.length} mark${item.drawing.strokes.length === 1 ? '' : 's'}]` : '';
     const said = item.text.trim() ? `"${oneLine(item.text, LIST_TEXT_CHARS)}"` : '(no text)';
     const reply = item.reply ? ` — reply: "${oneLine(item.reply, LIST_TEXT_CHARS)}"` : '';
-    return `#${item.id} [${item.status}] ${when(item)} ${said}${drawing}${reply}`;
+    return `#${item.id} [${stateOf(item)}] ${when(item)} ${said}${drawing}${reply}`;
   });
   const more = shown.length > FEEDBACK_LIST_CAP ? `\n… ${shown.length - FEEDBACK_LIST_CAP} more not shown.` : '';
   return `${head} Times are timeline M:SS.ss. Call view_feedback(id) before acting on an item: it names the clips under it and shows the drawing.\n${lines.join('\n')}${more}`;
@@ -80,7 +88,7 @@ function anchorLine(anchor: StudioFeedbackAnchor): string {
 /** One item in full. `hasPicture`: the frame picture follows the text. */
 export function formatFeedbackItem(item: StudioFeedbackItem, format: StudioFeedbackFormat, hasPicture: boolean): string {
   const lines = [
-    `Feedback #${item.id} [${item.status}] at ${when(item)} on the timeline (frame ${item.frame})${item.end !== undefined ? ' — about the whole range' : ''}.`,
+    `Feedback #${item.id} [${stateOf(item)}] at ${when(item)} on the timeline (frame ${item.frame})${item.end !== undefined ? ' — about the whole range' : ''}.`,
     item.text.trim() ? `The user wrote: "${item.text.trim()}"` : 'The user wrote nothing: the drawing is the message.',
   ];
   if (item.anchors && item.anchors.length > 0) {
@@ -94,6 +102,12 @@ export function formatFeedbackItem(item: StudioFeedbackItem, format: StudioFeedb
         ? 'The picture below is that frame with the drawing on it. Look at what the marks are on before acting.'
         : 'The frame picture is missing; go by the positions above.',
     );
+  }
+  if (item.cutOut) {
+    lines.push('The moment this item is about is no longer on the timeline (it was cut out or its clip was removed). Its time is the place of the cut; the anchors above still name the moment inside the file.');
+  }
+  if (item.card && item.status !== 'done') {
+    lines.push('You already answered it with a change that waits in the review card. It closes by itself when the user applies the card: do not act on it again.');
   }
   if (item.reply) lines.push(`Reply so far: "${item.reply}"`);
   return lines.join('\n');

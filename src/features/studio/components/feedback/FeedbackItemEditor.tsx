@@ -5,7 +5,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StudioFeedbackItem } from '@shared/types/studio-feedback';
 import type { FeedbackSession } from '../../hooks/useFeedbackSession';
-import { formatFeedbackTime, snapToFrame } from '../../services/feedback-view';
+import { waitsInCard } from '../../services/feedback-card';
+import { formatFeedbackTime } from '../../services/feedback-view';
 import { LOOK } from '../prism-look';
 
 const SAVE_DEBOUNCE_MS = 500;
@@ -18,7 +19,7 @@ interface Props {
 }
 
 export function FeedbackItemEditor({ item, feedback, playheadSeconds }: Props) {
-  const { save, fps } = feedback;
+  const { save } = feedback;
   const [text, setText] = useState(item.text);
   const pending = useRef<{ id: number; text: string; timer: ReturnType<typeof setTimeout> } | null>(null);
   const boxRef = useRef<HTMLTextAreaElement | null>(null);
@@ -69,6 +70,11 @@ export function FeedbackItemEditor({ item, feedback, playheadSeconds }: Props) {
         <span className="text-text-dim">frame {item.frame}</span>
         {item.drawing && <span className={`px-1.5 rounded-[4px] text-[10px] ${LOOK.chipLilac}`}>drawing</span>}
       </div>
+      {item.cutOut && (
+        <div className="text-[11px] leading-snug text-text-secondary" data-feedback-cut-out>
+          This moment is no longer on the timeline. The note sits where it was cut; undo the cut and it goes back.
+        </div>
+      )}
       <label htmlFor={fieldId} className={`text-[10px] ${LOOK.fieldLabel}`}>
         Note
       </label>
@@ -94,7 +100,7 @@ export function FeedbackItemEditor({ item, feedback, playheadSeconds }: Props) {
           {item.drawing ? 'Edit drawing' : 'Draw'}
         </button>
         {isRange ? (
-          <button type="button" className={small} onClick={() => void save({ id: item.id, end: null })}>
+          <button type="button" className={small} onClick={() => void feedback.setEnd(item.id, null)}>
             One moment
           </button>
         ) : (
@@ -102,7 +108,7 @@ export function FeedbackItemEditor({ item, feedback, playheadSeconds }: Props) {
             type="button"
             className={small}
             title="Make this note cover from its frame to the playhead"
-            onClick={() => void save({ id: item.id, end: snapToFrame(playheadSeconds(), fps) })}
+            onClick={() => void feedback.setEnd(item.id, playheadSeconds())}
           >
             End at playhead
           </button>
@@ -126,7 +132,7 @@ export function FeedbackItemEditor({ item, feedback, playheadSeconds }: Props) {
       </div>
       {(item.status === 'done' || item.reply) && (
         <div className="text-[11px] leading-snug text-accent-green" dir="auto" data-feedback-reply>
-          {item.status === 'done' ? 'Done' : 'Reply'}
+          {item.status === 'done' ? 'Done' : waitsInCard(item) ? 'Waits for you to apply the review card' : 'Reply'}
           {item.reply ? `: ${item.reply}` : ''}
         </div>
       )}

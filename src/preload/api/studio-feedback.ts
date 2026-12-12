@@ -6,6 +6,7 @@ import type {
   StudioFeedbackLoadRequest,
   StudioFeedbackResponse,
   StudioFeedbackSaveRequest,
+  StudioFeedbackSyncRequest,
 } from '../../shared/ipc/types';
 
 export const studioFeedbackApi = {
@@ -18,4 +19,6 @@ export const studioFeedbackApi = {
     ipcRenderer.invoke(IPC.STUDIO_FEEDBACK_DELETE, data),
   studioFeedbackCapture: (data: StudioFeedbackCaptureRequest): Promise<StudioFeedbackResponse> =>
     ipcRenderer.invoke(IPC.STUDIO_FEEDBACK_CAPTURE, data),
+  studioFeedbackSync: (data: StudioFeedbackSyncRequest): Promise<StudioFeedbackResponse> =>
+    ipcRenderer.invoke(IPC.STUDIO_FEEDBACK_SYNC, data),
 };

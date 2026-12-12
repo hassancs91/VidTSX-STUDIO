@@ -112,20 +112,32 @@ moved on) or the media file with the time inside it.
   project's frame rate. Drawing points in the JSON are fractions of the frame,
   0 to 1, from the top-left corner.
 - An item with `end` is about the whole range from `time` to `end`.
+- **Feedback follows the video.** When a cut, an insert or a move shifts the
+  clip an item was made on, the open Studio moves the item's `time` and `end`
+  with it (it reads them again from `anchors` and `endAnchors`), also after
+  you change `project.json`. `cutOut: true` means the moment itself is no
+  longer on the timeline: `time` is then the place of the cut, and the anchors
+  still name the moment inside the file.
+- `card` on an open item: the Studio's assistant answered it with a change
+  that waits in a review card. It closes when the person applies the card.
+  Leave such an item alone unless you are asked to do it yourself.
 - **Answer every item you act on** with `--done` and a one-line reply saying
   what you changed. If you did not do what was asked, say why in the reply.
 - If you write `feedback.json` yourself, change only `status`, `reply` and
-  `updatedAt` of the item, and use the same temp-file-then-rename write.
+  `updatedAt` of the item (and remove `card` when you answer it), and use the same temp-file-then-rename write.
   Never delete items or pictures: the person does that in the Studio.
 
 ## The Studio's own assistant
 
-The assistant in the Studio reads the same file through four tools:
+The assistant in the Studio reads the same file through these tools:
 `list_feedback`, `view_feedback` (the item, the clips under it, the drawing in
 project pixels and the frame picture), `edit_tsx_shot` (a new version of an
-existing shot from an instruction) and `answer_feedback`. "Cut this" over a
-range of footage becomes `propose_cuts` with `exact: true`: the seconds as
-given, no transcript needed, waiting in the review card. It is told how many
+existing shot from an instruction), `view_frames` (pictures of the footage or
+of the timeline with their times, so it can cut by what is on screen) and
+`answer_feedback`. "Cut this" over a range of footage becomes `propose_cuts`
+with `exact: true`: the seconds as given, no transcript needed, waiting in the
+review card. An item answered that way stays open until the card is applied;
+a rejected card leaves it open. It is told how many
 items are open at the start of each turn and acts on them when asked ("apply
 my feedback"). Its answers and yours land in the same `status` and `reply`
 fields.

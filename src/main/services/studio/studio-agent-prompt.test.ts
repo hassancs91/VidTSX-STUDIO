@@ -223,6 +223,6 @@ describe('open feedback in the state of the edit', () => {
 
   it('describes the feedback tools and the shot edit tool', () => {
     const prompt = buildAgentSystemPrompt(input);
-    for (const name of ['list_feedback', 'view_feedback', 'answer_feedback', 'edit_tsx_shot']) expect(prompt).toContain('- `' + name + '(');
+    for (const name of ['list_feedback', 'view_feedback', 'answer_feedback', 'edit_tsx_shot', 'view_frames']) expect(prompt).toContain('- `' + name + '(');
   });
 });

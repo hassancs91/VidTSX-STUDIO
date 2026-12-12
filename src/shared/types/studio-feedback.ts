@@ -75,6 +75,15 @@ export interface StudioFeedbackItem {
   /** Project-relative path of the frame with the ink on it, e.g. `feedback/3.png`. */
   image?: string;
   anchors?: StudioFeedbackAnchor[];
+  /** A range: what was under its LAST frame, so the end follows the video too. */
+  endAnchors?: StudioFeedbackAnchor[];
+  /** The moment the item is about is no longer on the timeline (cut out or
+   *  deleted). `time` is then the place of the cut; the anchors still name the
+   *  moment, so an undo brings the item back to it. */
+  cutOut?: true;
+  /** The review card (proposal id) the answer waits in. The item stays open
+   *  until that card is applied; a rejected card leaves it open. */
+  card?: string;
 }
 
 /** The picture the times and fractions refer to. */
@@ -105,11 +114,28 @@ export interface StudioFeedbackItemPatch {
   /** `null` removes the drawing and its PNG. */
   drawing?: { strokes: StudioFeedbackStroke[] } | null;
   anchors?: StudioFeedbackAnchor[];
+  /** With `end`: the anchors of the range's last frame. */
+  endAnchors?: StudioFeedbackAnchor[];
 }
+
+/** What became of the review card an answer waits in. */
+export type StudioFeedbackCardOutcome = 'applied' | 'rejected' | 'reopened' | 'gone';
+
+/** One item brought in line with the edit: where its moment is on the
+ *  timeline now, and what became of the review card its answer waits in. */
+export interface StudioFeedbackSyncChange {
+  id: number;
+  /** `end: null` = no range left (its anchors stay, so an undo restores it). */
+  place?: { time: number; end: number | null; cutOut: boolean };
+  card?: StudioFeedbackCardOutcome;
+}
+
+export const FEEDBACK_CARD_REJECTED_NOTE = '(The review card was rejected: nothing changed.)';
 
 export const FEEDBACK_FILE_COMMENT =
   'Feedback left in VidTSX Studio on the live preview of this project. Times are seconds on the project ' +
   'timeline; `frame` is the same moment as a frame number. Drawing points are fractions (0 to 1) of the frame. ' +
   '`image` is the frame with the drawing on it: look at it before acting. `anchors` name the clips, shots and ' +
-  'assets that were under the playhead. To answer an item set its `status` to "done" and write a `reply`; ' +
+  'assets that were under the playhead, and the Studio moves `time` and `end` with them when the edit changes ' +
+  '(`cutOut`: that moment is no longer on the timeline). `card`: the answer waits in a review card in the Studio. To answer an item set its `status` to "done" and write a `reply`; ' +
   'change nothing else.';

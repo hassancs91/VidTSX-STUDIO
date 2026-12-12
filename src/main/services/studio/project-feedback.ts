@@ -6,6 +6,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import {
+  FEEDBACK_CARD_REJECTED_NOTE,
   FEEDBACK_DIR,
   FEEDBACK_FILE,
   FEEDBACK_FILE_COMMENT,
@@ -14,16 +15,19 @@ import {
   type StudioFeedbackDoc,
   type StudioFeedbackFormat,
   type StudioFeedbackItem,
+  type StudioFeedbackSyncChange,
 } from '../../../shared/types/studio-feedback';
 import { logEngine } from '../../../logging/log-engine';
 import { renameWithRetry } from '../../utils/rename-retry';
 import {
   FeedbackInputError,
+  checkCardId,
   checkFormat,
   checkItemId,
   checkPatch,
   checkStatus,
   checkStoredItem,
+  checkSyncChanges,
   checkText,
 } from './project-feedback-validate';
 import { getProjectDir } from './studio-paths';
@@ -152,12 +156,20 @@ export async function saveFeedbackItem(projectId: string, format: unknown, patch
     }
     if (change.time !== undefined) item.time = change.time;
     if (change.end !== undefined) {
+      // The end's anchors belong to that end: a new end without them has none.
+      delete item.endAnchors;
       if (change.end === null) delete item.end;
       else item.end = change.end;
     }
     if (item.end !== undefined && item.end <= item.time) delete item.end;
+    if (change.endAnchors !== undefined && item.end !== undefined) item.endAnchors = change.endAnchors;
+    if (change.time !== undefined || change.end !== undefined) delete item.cutOut;
     if (change.text !== undefined) item.text = change.text;
-    if (change.status !== undefined) item.status = change.status;
+    if (change.status !== undefined) {
+      item.status = change.status;
+      // The user's own mark wins over a review card the answer waited in.
+      delete item.card;
+    }
     if (change.anchors !== undefined) item.anchors = change.anchors;
     let dropImage = false;
     if (change.drawing !== undefined) {
@@ -219,11 +231,13 @@ export async function answerFeedbackItem(
   projectId: string,
   format: unknown,
   id: unknown,
-  answer: { status: unknown; reply?: unknown },
+  answer: { status: unknown; reply?: unknown; card?: unknown },
 ): Promise<{ doc: StudioFeedbackDoc; item: StudioFeedbackItem }> {
   const checkedFormat = checkFormat(format);
   const itemId = checkItemId(id);
-  const status = checkStatus(answer.status);
+  // An answer that waits in a review card leaves the item open until the card is applied.
+  const card = answer.card === undefined || answer.card === null ? undefined : checkCardId(answer.card);
+  const status = card ? 'open' : checkStatus(answer.status);
   const reply = answer.reply === undefined ? undefined : checkText(answer.reply, 'reply');
   return serialize(projectId, async () => {
     const doc = await readDoc(projectId, checkedFormat);
@@ -231,9 +245,71 @@ export async function answerFeedbackItem(
     if (!found) throw new FeedbackInputError(`Feedback item #${itemId} is no longer there.`);
     const item: StudioFeedbackItem = { ...found, status, updatedAt: new Date().toISOString() };
     if (reply !== undefined) item.reply = reply;
+    if (card) item.card = card;
+    else delete item.card;
     const saved = await writeDoc(projectId, { ...doc, items: doc.items.map((i) => (i.id === itemId ? item : i)) });
-    log.info('Feedback item answered', { projectId, id: itemId, status });
+    log.info('Feedback item answered', { projectId, id: itemId, status, waitsInCard: card !== undefined });
     return { doc: saved, item };
+  });
+}
+
+function placeItem(item: StudioFeedbackItem, place: NonNullable<StudioFeedbackSyncChange['place']>, fps: number): StudioFeedbackItem {
+  const next: StudioFeedbackItem = { ...item, time: place.time, frame: Math.round(place.time * fps) };
+  if (place.end === null) delete next.end;
+  else next.end = place.end;
+  if (place.cutOut) next.cutOut = true;
+  else delete next.cutOut;
+  return next;
+}
+
+function settleCard(item: StudioFeedbackItem, outcome: NonNullable<StudioFeedbackSyncChange['card']>): StudioFeedbackItem {
+  if (!item.card) return item;
+  const next: StudioFeedbackItem = { ...item };
+  if (outcome === 'applied') next.status = 'done';
+  if (outcome === 'reopened') next.status = 'open';
+  if (outcome === 'rejected') {
+    next.status = 'open';
+    delete next.card;
+    if (!next.reply?.endsWith(FEEDBACK_CARD_REJECTED_NOTE)) {
+      next.reply = `${next.reply ? `${next.reply} ` : ''}${FEEDBACK_CARD_REJECTED_NOTE}`.slice(0, FEEDBACK_LIMITS.textChars);
+    }
+  }
+  if (outcome === 'gone') delete next.card;
+  return next;
+}
+
+/**
+ * Bring items in line with the edit: move them to where their moment is on
+ * the timeline now, and close or reopen the ones whose answer waited in a
+ * review card. An item deleted meanwhile is skipped. Nothing the user wrote
+ * changes, and `updatedAt` stays: this is the edit moving, not the note.
+ */
+export async function syncFeedbackItems(projectId: string, format: unknown, changes: unknown): Promise<StudioFeedbackDoc> {
+  const checkedFormat = checkFormat(format);
+  const wanted = checkSyncChanges(changes);
+  return serialize(projectId, async () => {
+    const doc = await readDoc(projectId, checkedFormat);
+    let moved = 0;
+    let settled = 0;
+    const items = doc.items.map((item) => {
+      let next = item;
+      for (const change of wanted) {
+        if (change.id !== item.id) continue;
+        if (change.place) {
+          next = placeItem(next, change.place, checkedFormat.fps);
+          moved += 1;
+        }
+        if (change.card && next.card) {
+          next = settleCard(next, change.card);
+          settled += 1;
+        }
+      }
+      return next;
+    });
+    if (moved === 0 && settled === 0) return doc;
+    const saved = await writeDoc(projectId, { ...doc, items });
+    log.info('Feedback brought in line with the edit', { projectId, moved, settled });
+    return saved;
   });
 }
 

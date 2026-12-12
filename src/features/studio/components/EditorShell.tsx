@@ -97,6 +97,7 @@ import { AgentPanel } from './AgentPanel';
 import { ScriptPanel } from './ScriptPanel';
 import { NotesPanel } from './NotesPanel';
 import { useFeedbackSession } from '../hooks/useFeedbackSession';
+import { useFeedbackSync } from '../hooks/useFeedbackSync';
 import { FeedbackBar } from './feedback/FeedbackBar';
 import { FeedbackOverlay } from './feedback/FeedbackOverlay';
 import { FeedbackPanel } from './feedback/FeedbackPanel';
@@ -1036,6 +1037,16 @@ export function EditorShell({ projectId, onBack }: Props) {
     playback,
     enabled: FEEDBACK_ENABLED,
     onOpenPanel: openFeedbackTab,
+  });
+  // Feedback follows the video, and an answer that waits in a review card is
+  // closed when the card is applied. Always against the edit itself.
+  useFeedbackSync({
+    ready: FEEDBACK_ENABLED && feedback.settled && tl.projectId === projectId,
+    items: feedback.items,
+    timeline: tl.timeline,
+    proposals: tl.proposals,
+    fps: feedback.fps,
+    sync: feedback.sync,
   });
   // The assistant answers feedback items in main (answer_feedback): read the
   // list again when its turn ends, so the reply and the done mark show.

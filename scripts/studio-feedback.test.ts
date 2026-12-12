@@ -116,6 +116,18 @@ describe('studio-feedback script', () => {
     expect(item.reply).toBe('Fixed');
   });
 
+  it('says when an item waits for a review card or lost its moment, and an answer from here lets go of the card', async () => {
+    const waiting = { ...feedback, items: [{ ...feedback.items[0], card: 'prop_1', cutOut: true, reply: 'Cut 2–4 s' }] };
+    await write('feedback/feedback.json', waiting);
+    const listed = await main([folder]);
+    expect(listed).toContain('no longer on the timeline');
+    expect(listed).toContain('waits there for the review card');
+    await main([folder, '--done', '2', '--reply', 'Cut by hand']);
+    const item = (await readFeedbackFile()).items[0] as Record<string, unknown>;
+    expect(item).toMatchObject({ status: 'done', reply: 'Cut by hand', cutOut: true });
+    expect(item.card).toBeUndefined();
+  });
+
   it('refuses an item that is not there and leaves the file alone', async () => {
     const before = await fs.readFile(path.join(folder, 'feedback', 'feedback.json'), 'utf8');
     await expect(main([folder, '--done', '9'])).rejects.toThrow(FeedbackScriptError);

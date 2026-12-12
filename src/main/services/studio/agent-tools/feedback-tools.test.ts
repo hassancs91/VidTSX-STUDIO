@@ -48,13 +48,19 @@ const ITEMS: StudioFeedbackItem[] = [
   item({ id: 2, time: 3, end: 6, text: 'Too slow here', status: 'done', reply: 'Cut 1.2 s' }),
 ];
 
-function setup() {
+function setup(over: { proposalId?: string | null; openProposalId?: string } = {}) {
   const events: Array<Record<string, unknown>> = [];
   const ctx = {
-    req: { projectId: 'p1', assets: [], shots: [], reviewOpen: false },
+    req: {
+      projectId: 'p1',
+      assets: [],
+      shots: [],
+      reviewOpen: over.openProposalId !== undefined,
+      ...(over.openProposalId ? { openProposal: { id: over.openProposalId, kind: 'cut-plan', itemCount: 1 } } : {}),
+    },
     signal: new AbortController().signal,
     emit: (e: Record<string, unknown>) => events.push(e),
-    state: { proposalId: null, generatedShots: new Map(), importedAssets: new Map() },
+    state: { proposalId: over.proposalId ?? null, generatedShots: new Map(), importedAssets: new Map() },
   } as unknown as StudioToolContext;
   const tools = Object.fromEntries((buildFeedbackTools(ctx) as unknown as ToolLike[]).map((t) => [t.name, t]));
   return { events, tools };
@@ -161,5 +167,47 @@ describe('answer_feedback', () => {
     const res = await tools.answer_feedback.handler({ id: 7, reply: 'x' }, {});
     expect(res.isError).toBe(true);
     expect(res.content[0].text).toContain('Feedback item #7 is no longer there.');
+  });
+
+  it('leaves the item open, tied to the card, when a review card was made this turn', async () => {
+    const { tools } = setup({ proposalId: 'prop_9' });
+    answerFeedbackItem.mockResolvedValue({ doc: { items: [{ status: 'open' }] } });
+    const res = await tools.answer_feedback.handler({ id: 1, reply: 'Cut 3.2–5.0 s, waiting in the review card' }, {});
+    expect(answerFeedbackItem.mock.calls[0][3]).toEqual({ status: 'done', reply: 'Cut 3.2–5.0 s, waiting in the review card', card: 'prop_9' });
+    expect(res.content[0].text).toBe('Item #1 has your reply and stays open until the user applies the review card (a rejected card leaves it open). 1 open item left.');
+  });
+
+  it('marks done at once what is already in the edit, even in a turn with a card', async () => {
+    const { tools } = setup({ proposalId: 'prop_9' });
+    answerFeedbackItem.mockResolvedValue({ doc: { items: [{ status: 'done' }] } });
+    const res = await tools.answer_feedback.handler({ id: 1, reply: 'Title is red in v2', inReviewCard: false }, {});
+    expect(answerFeedbackItem.mock.calls[0][3]).toEqual({ status: 'done', reply: 'Title is red in v2' });
+    expect(res.content[0].text).toContain('marked done');
+  });
+
+  it('can wait in the card that was already open, and refuses when there is no card at all', async () => {
+    const open = setup({ openProposalId: 'prop_old' });
+    answerFeedbackItem.mockResolvedValue({ doc: { items: [{ status: 'open' }] } });
+    await open.tools.answer_feedback.handler({ id: 1, reply: 'In the card', inReviewCard: true }, {});
+    expect(answerFeedbackItem.mock.calls[0][3]).toMatchObject({ card: 'prop_old' });
+
+    answerFeedbackItem.mockClear();
+    const none = setup();
+    const res = await none.tools.answer_feedback.handler({ id: 1, reply: 'In the card', inReviewCard: true }, {});
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain('There is no review card');
+    expect(answerFeedbackItem).not.toHaveBeenCalled();
+  });
+});
+
+describe('what the assistant reads about an item that waits or was cut out', () => {
+  it('says so in the list and in the item', async () => {
+    const waiting = item({ id: 3, time: 4, text: 'cut this', reply: 'In the card', card: 'prop_9', cutOut: true });
+    expect(formatFeedbackList([waiting], false)).toContain('#3 [open, your answer waits in the review card, its moment was cut out of the timeline]');
+    loadFeedback.mockResolvedValue({ ...FORMAT, items: [waiting] });
+    const { tools } = setup();
+    const res = await tools.view_feedback.handler({ id: 3 }, {});
+    expect(res.content[0].text).toContain('no longer on the timeline');
+    expect(res.content[0].text).toContain('do not act on it again');
   });
 });

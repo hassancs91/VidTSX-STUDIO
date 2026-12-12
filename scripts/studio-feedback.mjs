@@ -144,6 +144,8 @@ export async function answerFeedback(folder, id, { status, reply }) {
   if (!item) throw new FeedbackScriptError(`There is no feedback item ${id} in ${folder}.`);
   const now = new Date().toISOString();
   item.status = status;
+  // An answer from here is final: it no longer waits for a review card in the Studio.
+  delete item.card;
   if (status === 'done' && reply !== undefined) item.reply = reply;
   item.updatedAt = now;
   doc.updatedAt = now;
@@ -166,6 +168,8 @@ export function formatList(list) {
     const range = item.end !== undefined ? ` to ${clock(item.end)}` : '';
     lines.push('', `#${item.id} [${item.status}] at ${clock(item.time)}${range} (frame ${item.frame})`);
     lines.push(`  ${item.text ? item.text : '(no text: look at the drawing)'}`);
+    if (item.cutOut) lines.push('  this moment is no longer on the timeline (cut out); the time is the place of the cut');
+    if (item.card && item.status !== 'done') lines.push('  already answered in the Studio: waits there for the review card to be applied');
     if (item.imageFile) lines.push(`  picture: ${item.imageFile} (${item.strokeCount} mark${item.strokeCount === 1 ? '' : 's'})`);
     for (const a of item.anchors) {
       const name = a.name ? ` "${a.name}"` : '';

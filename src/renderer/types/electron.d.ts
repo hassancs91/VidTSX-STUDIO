@@ -589,6 +589,7 @@ export interface ElectronAPI {
   studioFeedbackSave: (data: import('../../shared/ipc/types').StudioFeedbackSaveRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
   studioFeedbackDelete: (data: import('../../shared/ipc/types').StudioFeedbackDeleteRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
   studioFeedbackCapture: (data: import('../../shared/ipc/types').StudioFeedbackCaptureRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
+  studioFeedbackSync: (data: import('../../shared/ipc/types').StudioFeedbackSyncRequest) => Promise<import('../../shared/ipc/types').StudioFeedbackResponse>;
   // Studio — brand fonts (video-10 gap 10)
   studioBrandFontsGet: (data: import('../../shared/ipc/types').StudioBrandFontsGetRequest) => Promise<import('../../shared/ipc/types').StudioBrandFontsGetResponse>;
   memorySetActive: (data: import('../../shared/ipc/types').MemorySetActiveRequest) => Promise<import('../../shared/ipc/types').MemorySetActiveResponse>;

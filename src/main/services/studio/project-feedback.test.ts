@@ -16,7 +16,7 @@ vi.mock('../../../logging/log-engine', () => ({
   logEngine: { createLogger: () => ({ info: () => undefined, warn: () => undefined, error: () => undefined }) },
 }));
 
-const { answerFeedbackItem, countOpenFeedback, deleteFeedbackItem, loadFeedback, readFeedbackImage, saveFeedbackImage, saveFeedbackItem } = await import('./project-feedback');
+const { answerFeedbackItem, countOpenFeedback, deleteFeedbackItem, loadFeedback, readFeedbackImage, saveFeedbackImage, saveFeedbackItem, syncFeedbackItems } = await import('./project-feedback');
 const { FeedbackInputError } = await import('./project-feedback-validate');
 
 const FORMAT = { fps: 30, width: 1080, height: 1920 };
@@ -202,5 +202,88 @@ describe('feedback answers', () => {
     await fs.writeFile(file(), '{ broken', 'utf8');
     expect(await countOpenFeedback('proj')).toBe(0);
     expect(await countOpenFeedback('../escape')).toBe(0);
+  });
+});
+
+describe('feedback that follows the edit', () => {
+  const ANCHOR = { clipId: 'c1', trackId: 'v1', kind: 'video', assetId: 'talk', sourceTime: 7 };
+
+  it('moves an item, marks a moment that was cut out, and keeps the end anchors of a range with nothing left', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 7, end: 9, text: 'trim', anchors: [ANCHOR], endAnchors: [{ ...ANCHOR, sourceTime: 8.967 }] });
+    const before = (await loadFeedback('proj', FORMAT)).items[0];
+    const moved = await syncFeedbackItems('proj', FORMAT, [{ id, place: { time: 4, end: null, cutOut: true } }]);
+    expect(moved.items[0]).toMatchObject({ time: 4, frame: 120, cutOut: true, text: 'trim', updatedAt: before.updatedAt });
+    expect(moved.items[0].end).toBeUndefined();
+    expect(moved.items[0].endAnchors).toHaveLength(1);
+    const back = await syncFeedbackItems('proj', FORMAT, [{ id, place: { time: 7, end: 9, cutOut: false } }]);
+    expect(back.items[0]).toMatchObject({ time: 7, end: 9, frame: 210 });
+    expect(back.items[0].cutOut).toBeUndefined();
+  });
+
+  it('skips an item that was deleted meanwhile and writes nothing for it', async () => {
+    await saveFeedbackItem('proj', FORMAT, { time: 1, text: 'a' });
+    const stamp = (await fs.stat(file())).mtimeMs;
+    const doc = await syncFeedbackItems('proj', FORMAT, [{ id: 99, place: { time: 3, end: null, cutOut: false } }]);
+    expect(doc.items[0].time).toBe(1);
+    expect((await fs.stat(file())).mtimeMs).toBe(stamp);
+  });
+
+  it('refuses a place or an outcome that is not valid, and saves nothing', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 1, text: 'a' });
+    await expect(syncFeedbackItems('proj', FORMAT, [{ id, place: { time: -4, end: null, cutOut: false } }])).rejects.toThrow(FeedbackInputError);
+    await expect(syncFeedbackItems('proj', FORMAT, [{ id, card: 'approved' }])).rejects.toThrow(FeedbackInputError);
+    await expect(syncFeedbackItems('proj', FORMAT, 'everything')).rejects.toThrow(FeedbackInputError);
+    expect((await loadFeedback('proj', FORMAT)).items[0].time).toBe(1);
+  });
+
+  it('a new end drops the old end anchors, and one moment drops both', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 2, end: 5, endAnchors: [ANCHOR] });
+    const changed = await saveFeedbackItem('proj', FORMAT, { id, end: 6 });
+    expect(changed.doc.items[0].endAnchors).toBeUndefined();
+    const again = await saveFeedbackItem('proj', FORMAT, { id, end: 7, endAnchors: [ANCHOR] });
+    expect(again.doc.items[0].endAnchors).toHaveLength(1);
+    const moment = await saveFeedbackItem('proj', FORMAT, { id, end: null });
+    expect(moment.doc.items[0].end).toBeUndefined();
+    expect(moment.doc.items[0].endAnchors).toBeUndefined();
+  });
+});
+
+describe('an answer that waits in a review card', () => {
+  it('stays open with its reply until the card is applied, and opens again when the apply is undone', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 2, text: 'cut this' });
+    const answered = await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'Cut 2–4 s, in the review card', card: 'prop_1' });
+    expect(answered.item).toMatchObject({ status: 'open', card: 'prop_1', reply: 'Cut 2–4 s, in the review card' });
+    const applied = await syncFeedbackItems('proj', FORMAT, [{ id, card: 'applied' }]);
+    expect(applied.items[0]).toMatchObject({ status: 'done', card: 'prop_1' });
+    const undone = await syncFeedbackItems('proj', FORMAT, [{ id, card: 'reopened' }]);
+    expect(undone.items[0]).toMatchObject({ status: 'open', card: 'prop_1' });
+  });
+
+  it('stays open when the card is rejected, and says so once', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 2, text: 'cut this' });
+    await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'Cut 2–4 s', card: 'prop_1' });
+    const rejected = await syncFeedbackItems('proj', FORMAT, [{ id, card: 'rejected' }]);
+    expect(rejected.items[0]).toMatchObject({ status: 'open', reply: 'Cut 2–4 s (The review card was rejected: nothing changed.)' });
+    expect(rejected.items[0].card).toBeUndefined();
+    // Without a card there is nothing left to settle.
+    const again = await syncFeedbackItems('proj', FORMAT, [{ id, card: 'applied' }]);
+    expect(again.items[0].status).toBe('open');
+  });
+
+  it("the user's own done mark, and a plain answer, let go of the card", async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 2, text: 'cut this' });
+    await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'In the card', card: 'prop_1' });
+    const marked = await saveFeedbackItem('proj', FORMAT, { id, status: 'done' });
+    expect(marked.doc.items[0]).toMatchObject({ status: 'done' });
+    expect(marked.doc.items[0].card).toBeUndefined();
+    await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'In another card', card: 'prop_2' });
+    const plain = await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'Done in the edit' });
+    expect(plain.item.status).toBe('done');
+    expect(plain.item.card).toBeUndefined();
+  });
+
+  it('refuses a card id that is not one', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 2, text: 'x' });
+    await expect(answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'x', card: '../../etc' })).rejects.toThrow(FeedbackInputError);
   });
 });

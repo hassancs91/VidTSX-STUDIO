@@ -4,6 +4,7 @@ import type {
   StudioFeedbackFormat,
   StudioFeedbackItem,
   StudioFeedbackItemPatch,
+  StudioFeedbackSyncChange,
 } from '@shared/types/studio-feedback';
 
 export type FeedbackLoadStatus = 'loading' | 'ready' | 'error';
@@ -106,7 +107,20 @@ export function useProjectFeedback(projectId: string, format: StudioFeedbackForm
     [land],
   );
 
-  return { items, status, loadError, actionError, reload, save, remove, capture, fail: setActionError };
+  /** Move items with the edit and settle the ones that waited for a review card. */
+  const sync = useCallback(
+    async (changes: StudioFeedbackSyncChange[]): Promise<boolean> => {
+      try {
+        return land(await window.api.studioFeedbackSync({ ...request.current, changes }), 'The feedback could not be moved with the edit.');
+      } catch {
+        setActionError('The feedback could not be moved with the edit.');
+        return false;
+      }
+    },
+    [land],
+  );
+
+  return { items, status, loadError, actionError, reload, save, remove, capture, sync, fail: setActionError };
 }
 
 export type ProjectFeedback = ReturnType<typeof useProjectFeedback>;

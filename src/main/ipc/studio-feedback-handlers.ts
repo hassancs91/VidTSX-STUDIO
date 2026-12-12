@@ -9,6 +9,7 @@ import type {
   StudioFeedbackLoadRequest,
   StudioFeedbackResponse,
   StudioFeedbackSaveRequest,
+  StudioFeedbackSyncRequest,
 } from '../../shared/ipc/types';
 import { logEngine } from '../../logging/log-engine';
 import {
@@ -16,6 +17,7 @@ import {
   loadFeedback,
   saveFeedbackImage,
   saveFeedbackItem,
+  syncFeedbackItems,
 } from '../services/studio/project-feedback';
 import { FeedbackInputError, checkRect } from '../services/studio/project-feedback-validate';
 
@@ -75,5 +77,16 @@ export async function handleStudioFeedbackCapture(
     return { success: true, doc, id: data.id };
   } catch (err) {
     return failure(err, 'The picture of the drawing could not be saved.');
+  }
+}
+
+export async function handleStudioFeedbackSync(
+  _event: IpcMainInvokeEvent,
+  data: StudioFeedbackSyncRequest,
+): Promise<StudioFeedbackResponse> {
+  try {
+    return { success: true, doc: await syncFeedbackItems(data?.projectId, data?.format, data?.changes) };
+  } catch (err) {
+    return failure(err, 'The feedback could not be moved with the edit.');
   }
 }

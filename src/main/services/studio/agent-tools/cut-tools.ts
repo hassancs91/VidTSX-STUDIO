@@ -21,7 +21,7 @@ export function buildCutTools(ctx: StudioToolContext): StudioTool[] {
 
   const proposeCuts = tool(
     'propose_cuts',
-    'Submit editorial cuts for one asset as source-time spans (seconds). Spans are snapped to the real audio and land in the review card where the user accepts or vetoes each cut. Call at most once per pass, with ALL the cuts. With `exact: true` the spans are cut as given: no transcript needed, nothing snapped.',
+    'Submit cuts for one asset as source-time spans (seconds). Spans are snapped to the real audio and land in the review card where the user accepts or vetoes each cut. Call at most once per pass, with ALL the cuts. With `exact: true` the spans are cut as given: no transcript needed, nothing snapped — for a range the user named, or one you found by looking at the frames (view_frames).',
     {
       assetId: z.string().describe('Asset id from the project inventory'),
       cuts: z
@@ -31,6 +31,7 @@ export function buildCutTools(ctx: StudioToolContext): StudioTool[] {
             end: z.number().describe('Span end, source seconds'),
             category: z.enum(EDITORIAL_CATEGORIES),
             note: z.string().describe('Why this goes and which take wins — shown to the user'),
+            feedbackId: z.number().int().min(1).optional().describe('The feedback item this cut answers, when it answers one'),
           }),
         )
         .min(1),
@@ -38,7 +39,7 @@ export function buildCutTools(ctx: StudioToolContext): StudioTool[] {
       exact: z
         .boolean()
         .optional()
-        .describe('true ONLY when the user named the range to remove (a feedback note over a range, or seconds in chat). Never for cuts you chose yourself.'),
+        .describe('true when the range is known exactly without the audio: the user named it (a feedback note over a range, seconds in chat), or you saw its first and last frame with view_frames. Never for cuts in speech you chose from a transcript: those need the snapping.'),
     },
     async (args) => {
       emitTool(ctx, 'propose_cuts', `${args.cuts.length} cut${args.cuts.length === 1 ? '' : 's'}`);
@@ -65,7 +66,7 @@ export function buildCutTools(ctx: StudioToolContext): StudioTool[] {
       }
       const file = await readTranscriptFile(req.projectId, args.assetId);
       if (!file?.words || file.words.length === 0) {
-        return text('No word-level transcript for this asset — call get_transcript first. If the user named the exact range to remove, call propose_cuts again with exact: true instead; that needs no transcript.', true);
+        return text('No word-level transcript for this asset — call get_transcript first. If the user named the exact range to remove, or the cut is about what is on screen (look with view_frames), call propose_cuts again with exact: true instead; that needs no transcript.', true);
       }
 
       let envelope;

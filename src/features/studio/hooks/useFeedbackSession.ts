@@ -57,7 +57,7 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
   const frameRef = useRef<HTMLDivElement | null>(null);
   const live = useRef({ serialized, shots, assets, items: store.items, selectedId });
   live.current = { serialized, shots, assets, items: store.items, selectedId };
-  const { save, remove, capture, fail } = store;
+  const { save, remove, capture, sync, fail } = store;
 
   useEffect(() => {
     setSelectedId(null);
@@ -78,6 +78,17 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
       playback.seek(item.time);
     },
     [playback],
+  );
+
+  /** Make the note cover from its frame up to `seconds`, or one moment again
+   *  (null). The end keeps what was under its last frame, so it follows the video. */
+  const setEnd = useCallback(
+    async (id: number, seconds: number | null) => {
+      if (seconds === null) return save({ id, end: null });
+      const end = snapToFrame(seconds, fps);
+      return save({ id, end, endAnchors: anchorsNow(Math.max(0, end - 1 / fps)) });
+    },
+    [save, fps, anchorsNow],
   );
 
   /** A new note on the frame the playhead is on. */
@@ -251,6 +262,10 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
       actionError: store.actionError,
       reload: store.reload,
       save,
+      sync,
+      setEnd,
+      /** The list is read and no drawing is being made: items may be moved. */
+      settled: store.status === 'ready' && draw === null,
       selectedId,
       select,
       addNote,
@@ -270,7 +285,7 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
       setSize,
       frameRef,
     }),
-    [fps, store.items, store.status, store.loadError, store.actionError, store.reload, save, selectedId, select, addNote, removeItem, draw, startDraw, startDrawOn, finishDraw, commitStroke, undoStroke, clearStrokes, tool, color, size],
+    [fps, store.items, store.status, store.loadError, store.actionError, store.reload, save, sync, setEnd, selectedId, select, addNote, removeItem, draw, startDraw, startDrawOn, finishDraw, commitStroke, undoStroke, clearStrokes, tool, color, size],
   );
 }
 

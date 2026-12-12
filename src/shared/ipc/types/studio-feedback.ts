@@ -7,6 +7,7 @@ import type {
   StudioFeedbackDoc,
   StudioFeedbackFormat,
   StudioFeedbackItemPatch,
+  StudioFeedbackSyncChange,
 } from '../../types/studio-feedback';
 
 export interface StudioFeedbackResponse {
@@ -36,4 +37,10 @@ export interface StudioFeedbackDeleteRequest extends StudioFeedbackLoadRequest {
 export interface StudioFeedbackCaptureRequest extends StudioFeedbackLoadRequest {
   id: number;
   rect: { x: number; y: number; width: number; height: number };
+}
+
+/** Bring items in line with the edit: new places on the timeline, and what
+ *  became of the review cards their answers waited in. */
+export interface StudioFeedbackSyncRequest extends StudioFeedbackLoadRequest {
+  changes: StudioFeedbackSyncChange[];
 }

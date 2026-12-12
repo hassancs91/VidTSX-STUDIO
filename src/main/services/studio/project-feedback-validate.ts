@@ -9,6 +9,7 @@ import {
   type StudioFeedbackItem,
   type StudioFeedbackItemPatch,
   type StudioFeedbackStroke,
+  type StudioFeedbackSyncChange,
 } from '../../../shared/types/studio-feedback';
 
 /** A refusal whose message is safe to show the user as it is. */
@@ -146,6 +147,7 @@ export function checkPatch(value: unknown): StudioFeedbackItemPatch {
   if (value.status !== undefined) patch.status = checkStatus(value.status);
   if (value.drawing !== undefined) patch.drawing = value.drawing === null ? null : checkDrawing(value.drawing);
   if (value.anchors !== undefined) patch.anchors = checkAnchors(value.anchors);
+  if (value.endAnchors !== undefined) patch.endAnchors = checkAnchors(value.endAnchors);
   return patch;
 }
 
@@ -173,7 +175,41 @@ export function checkStoredItem(value: unknown, fps: number): StudioFeedbackItem
   }
   if (typeof value.image === 'string' && /^feedback\/\d+\.png$/.test(value.image)) item.image = value.image;
   if (value.anchors !== undefined && value.anchors !== null) item.anchors = checkAnchors(value.anchors);
+  if (value.endAnchors !== undefined && value.endAnchors !== null) item.endAnchors = checkAnchors(value.endAnchors);
+  if (value.cutOut === true) item.cutOut = true;
+  if (value.card !== undefined && value.card !== null) item.card = checkCardId(value.card);
   return item;
+}
+
+/** A review card's (proposal's) id. */
+export function checkCardId(value: unknown): string {
+  if (typeof value !== 'string' || !/^[A-Za-z0-9_-]{1,80}$/.test(value)) refuse('The review card id is not valid.');
+  return value;
+}
+
+const CARD_OUTCOMES = ['applied', 'rejected', 'reopened', 'gone'] as const;
+
+/** The editor's request to bring items in line with the edit. */
+export function checkSyncChanges(value: unknown): StudioFeedbackSyncChange[] {
+  if (!Array.isArray(value)) refuse('The feedback changes are missing.');
+  if (value.length > FEEDBACK_LIMITS.items) refuse('There are too many feedback changes.');
+  return value.map((raw): StudioFeedbackSyncChange => {
+    if (!isRecord(raw)) refuse('A feedback change is not valid.');
+    const change: StudioFeedbackSyncChange = { id: checkItemId(raw.id) };
+    if (raw.place !== undefined) {
+      if (!isRecord(raw.place) || typeof raw.place.cutOut !== 'boolean') refuse('A feedback change has no valid place.');
+      const time = checkTime(raw.place.time);
+      const end = raw.place.end === null ? null : checkTime(raw.place.end, 'end time');
+      change.place = { time, end: end !== null && end > time ? end : null, cutOut: raw.place.cutOut };
+    }
+    if (raw.card !== undefined) {
+      if (typeof raw.card !== 'string' || !(CARD_OUTCOMES as readonly string[]).includes(raw.card)) {
+        refuse('A feedback change names an unknown review card outcome.');
+      }
+      change.card = raw.card as StudioFeedbackSyncChange['card'];
+    }
+    return change;
+  });
 }
 
 export function checkRect(value: unknown): { x: number; y: number; width: number; height: number } {

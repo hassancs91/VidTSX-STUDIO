@@ -1,0 +1,140 @@
+// view_frames through its real tool handler, the project load and the ffmpeg
+// grab mocked: pictures with their times from an asset and from the timeline,
+// and every failure as a plain tool error.
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { StudioProject } from '../../../../shared/types/studio';
+import type { StudioToolContext } from './types';
+
+const loadProject = vi.fn();
+const grabFrameView = vi.fn();
+vi.mock('../project-store', () => ({ loadProject }));
+vi.mock('../../../utils/paths', () => ({ getTempDir: () => 'tmp', ensureTempDir: async () => undefined }));
+vi.mock('../../media/ffmpeg-run', () => ({ runFfmpeg: vi.fn(), toFfmpegPath: (p: string) => p }));
+vi.mock('../../../../logging/log-engine', () => ({
+  logEngine: { createLogger: () => ({ info: () => undefined, warn: () => undefined, error: () => undefined }) },
+}));
+vi.mock('../frame-views', async (original) => ({ ...(await original<Record<string, unknown>>()), grabFrameView }));
+
+const { buildFrameTools } = await import('./frame-tools');
+
+interface Block {
+  type: string;
+  text?: string;
+  data?: string;
+  mimeType?: string;
+}
+interface ToolLike {
+  name: string;
+  handler: (args: Record<string, unknown>, extra: unknown) => Promise<{ content: Block[]; isError?: boolean }>;
+}
+
+const PROJECT = {
+  id: 'p1',
+  settings: { width: 1920, height: 1080, fps: 30, agent: {} },
+  assets: [
+    { id: 'screen', kind: 'video', path: 'C:\\media\\screen.mp4', probe: { duration: 12, width: 1920, height: 1080, hasAudio: false } },
+    { id: 'music', kind: 'audio', path: 'C:\\media\\music.mp3', probe: { duration: 60, hasAudio: true } },
+  ],
+  shots: [],
+  timeline: {
+    tracks: [{ id: 'v1', kind: 'video', name: 'Main', clips: [{ id: 'a', kind: 'video', assetId: 'screen', timelineStart: 0, duration: 4, sourceIn: 2 }] }],
+  },
+} as unknown as StudioProject;
+
+function setup() {
+  const events: Array<Record<string, unknown>> = [];
+  const abort = new AbortController();
+  const ctx = {
+    req: { projectId: 'p1', assets: [], shots: [], reviewOpen: true },
+    signal: abort.signal,
+    emit: (e: Record<string, unknown>) => events.push(e),
+    state: { proposalId: null, generatedShots: new Map(), importedAssets: new Map() },
+  } as unknown as StudioToolContext;
+  const tool = (buildFrameTools(ctx) as unknown as ToolLike[])[0];
+  return { events, tool, abort };
+}
+
+beforeEach(() => {
+  loadProject.mockReset().mockResolvedValue(PROJECT);
+  grabFrameView.mockReset().mockResolvedValue(Buffer.from('JPEG'));
+});
+
+describe('view_frames', () => {
+  it('shows a spread of an asset, each picture after its source time, also while a review is open', async () => {
+    const { events, tool } = setup();
+    const res = await tool.handler({ assetId: 'screen', from: 2, to: 4, count: 3 }, {});
+    expect(res.isError).toBeUndefined();
+    expect(res.content.map((c) => c.type)).toEqual(['text', 'image', 'text', 'image', 'text', 'image', 'text']);
+    expect(res.content[0].text).toBe('Frame 1 of 3: 0:02.00 (2.000 s) into screen.mp4');
+    expect(res.content[2].text).toBe('Frame 2 of 3: 0:03.00 (3.000 s) into screen.mp4');
+    expect(res.content[1]).toEqual({ type: 'image', data: Buffer.from('JPEG').toString('base64'), mimeType: 'image/jpeg' });
+    expect(res.content[6].text).toContain('exact: true');
+    expect(grabFrameView.mock.calls.map((c) => c[1])).toEqual([2, 3, 4]);
+    expect(events[0]).toMatchObject({ kind: 'tool', tool: 'view_frames', detail: '3 frames, 0:02.00–0:04.00' });
+  });
+
+  it('shows the timeline as the footage playing there, with its asset and source time', async () => {
+    const { tool } = setup();
+    const res = await tool.handler({ from: 1, to: 6, count: 2 }, {});
+    expect(res.content[0].text).toBe('Frame 1 of 2: timeline 0:01.00 = screen.mp4 (asset "screen") at source 3.000 s');
+    expect(res.content[1].type).toBe('image');
+    expect(res.content[2].text).toBe('Frame 2 of 2: timeline 0:06.00: no footage or image plays here');
+    expect(grabFrameView).toHaveBeenCalledTimes(1);
+    expect(grabFrameView.mock.calls[0][1]).toBe(3);
+  });
+
+  it('keeps the last frame of a spread inside the file', async () => {
+    const { tool } = setup();
+    await tool.handler({ assetId: 'screen', from: 10, to: 14, count: 2 }, {});
+    expect(grabFrameView.mock.calls.map((c) => c[1])).toEqual([10, 12]);
+  });
+
+  it.each([
+    ['an unknown asset', { assetId: 'nope', at: 1 }, 'Unknown asset id nope'],
+    ['a sound file', { assetId: 'music', at: 1 }, 'sound only'],
+    ['a time past the end of the file', { assetId: 'screen', at: 40 }, 'past its end'],
+    ['a request with no time', { assetId: 'screen' }, 'Give `at`'],
+    ['a range backwards', { from: 5, to: 2 }, 'must be after'],
+  ])('refuses %s', async (_name, args, said) => {
+    const { tool } = setup();
+    const res = await tool.handler(args, {});
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toContain(said);
+    expect(grabFrameView).not.toHaveBeenCalled();
+  });
+
+  it('says which frame could not be read and still shows the others', async () => {
+    const { tool } = setup();
+    grabFrameView.mockRejectedValueOnce(new Error('ffmpeg exited with code 1: C:\\media\\screen.mp4: Invalid data'));
+    const res = await tool.handler({ assetId: 'screen', from: 0, to: 1, count: 2 }, {});
+    expect(res.isError).toBeUndefined();
+    expect(res.content[0].text).toBe('Frame 1 of 2: 0:00.00 (0.000 s) into screen.mp4 — this frame could not be read from the file.');
+    expect(res.content[2].type).toBe('image');
+  });
+
+  it('is an error when no picture at all could be shown, or the project cannot be read', async () => {
+    const { tool } = setup();
+    grabFrameView.mockRejectedValue(new Error('ffmpeg exited with code 1'));
+    const none = await tool.handler({ assetId: 'screen', at: 1 }, {});
+    expect(none.isError).toBe(true);
+    expect(none.content[0].text).toContain('No picture could be shown');
+    expect(none.content[0].text).not.toContain('ffmpeg');
+
+    const gap = await tool.handler({ at: 30 }, {});
+    expect(gap.isError).toBe(true);
+    expect(gap.content[0].text).toContain('no footage or image plays here');
+
+    loadProject.mockRejectedValue(new Error('project.json is missing'));
+    const lost = await tool.handler({ at: 1 }, {});
+    expect(lost.isError).toBe(true);
+    expect(lost.content[0].text).toContain('Could not read the project');
+  });
+
+  it('stops when the turn is cancelled', async () => {
+    const { tool, abort } = setup();
+    abort.abort();
+    const res = await tool.handler({ assetId: 'screen', at: 1 }, {});
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toBe('Cancelled.');
+  });
+});

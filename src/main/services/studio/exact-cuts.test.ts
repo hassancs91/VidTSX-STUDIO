@@ -36,4 +36,10 @@ describe('buildExactProposal', () => {
       expect.objectContaining({ status: 'accepted', category: 'user_cut', assetId: 'a1', sourceStart: 5, sourceEnd: 7, note: 'asked' }),
     ]);
   });
+
+  it('carries the feedback items its ranges answer, also through a join', () => {
+    const tidy = tidyExactSpans([{ start: 1, end: 3, feedbackId: 4 }, { start: 2, end: 5, feedbackId: 6 }, { start: 8, end: 9 }], 12);
+    const card = buildExactProposal({ assetId: 'a1', summary: 'Feedback', ...tidy });
+    expect(card.items.map((i) => i.feedbackIds)).toEqual([[4, 6], undefined]);
+  });
 });

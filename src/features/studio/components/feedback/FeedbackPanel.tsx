@@ -2,8 +2,9 @@
 // in time order, with the selected one open for editing. The list is the file
 // `feedback/feedback.json`; whoever applies a note answers it there.
 
-import { Check, Pencil, RefreshCw } from 'lucide-react';
+import { Check, Hourglass, Pencil, RefreshCw, Scissors } from 'lucide-react';
 import type { FeedbackSession } from '../../hooks/useFeedbackSession';
+import { waitsInCard } from '../../services/feedback-card';
 import { countOpen, formatFeedbackTime } from '../../services/feedback-view';
 import { LOOK } from '../prism-look';
 import { FeedbackItemEditor } from './FeedbackItemEditor';
@@ -81,6 +82,8 @@ export function FeedbackPanel({ feedback, playheadSeconds }: Props) {
                     {item.text || <span className="text-text-dim">{item.drawing ? 'Drawing' : 'Empty note'}</span>}
                   </span>
                   {item.drawing && <Pencil size={11} strokeWidth={1.75} className="shrink-0 mt-[2px] text-accent-lilac" aria-label="Has a drawing" />}
+                  {item.cutOut && <Scissors size={11} strokeWidth={1.75} className="shrink-0 mt-[2px] text-text-dim" aria-label="Its moment was cut out" />}
+                  {waitsInCard(item) && <Hourglass size={11} strokeWidth={1.75} className="shrink-0 mt-[2px] text-accent-lilac" aria-label="Waits for the review card" />}
                   {item.status === 'done' && <Check size={12} strokeWidth={2} className="shrink-0 mt-[2px] text-accent-green" aria-label="Done" />}
                 </button>
               </li>
