@@ -12,9 +12,9 @@ import type { RenderJobOutcome, RenderJobSink } from './run-render-job';
 import type { RenderSource } from './render-source';
 
 export const ATTACHED_GONE =
-  'The app closed before this job finished. Start it again from where it was started (the flow, Studio or the builder).';
+  'The app closed before this finished. Start it again from the flow, Studio or the chat that made it.';
 export const ATTACHED_NO_RETRY =
-  'This job was started by a flow, Studio or the builder. Start it again from there.';
+  'This was started by a flow, Studio or an AI build. Start it again from there.';
 
 /** What the queue hands a running body. */
 export interface AttachedSlot {

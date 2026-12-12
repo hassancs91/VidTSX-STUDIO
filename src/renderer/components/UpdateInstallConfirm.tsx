@@ -76,13 +76,11 @@ export function UpdateInstallConfirm() {
       <Modal isOpen onClose={close} title="Work is still running">
         <div className="flex max-w-[380px] flex-col gap-4" data-update-install-busy>
           <p className="text-[12px] leading-relaxed text-text-secondary">
-            {busy.join(', ')}. The update waits until it is done.
+            {busy.join(', ')}. The update can wait until this is done.
           </p>
           <p className="text-[12px] leading-relaxed text-text-secondary">
-            Install now stops it. A render started from the Queue screen goes back to the queue and
-            runs again from the beginning after the update. A render started from a flow, Studio or
-            the builder, an AI generation or a download is not resumed: start it again after the
-            update.
+            If you install now, queued renders start over after the update. Downloads, AI generations
+            and anything a flow or Studio was making have to be started again.
           </p>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={close} disabled={starting}>
@@ -102,8 +100,8 @@ export function UpdateInstallConfirm() {
     <Modal isOpen onClose={close} title="Restart to update">
       <div className="flex max-w-[380px] flex-col gap-4" data-update-install-confirm>
         <p className="text-[12px] leading-relaxed text-text-secondary">
-          VidTSX Studio will close while {what} installs. This takes a few minutes, and nothing
-          shows on screen meanwhile. The app reopens by itself when it is done.
+          VidTSX Studio closes while {what} installs and reopens by itself. It takes a few minutes,
+          and you won't see anything on screen until then.
         </p>
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={close} disabled={starting}>

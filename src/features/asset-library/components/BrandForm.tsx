@@ -182,7 +182,7 @@ export function BrandForm({
       </div>
 
       <label className="flex flex-col gap-1 text-[10px] text-text-muted">
-        Logo files (library paths, comma-separated — used by shots once media-in-shots lands)
+        Logo files (from your library, separated by commas)
         <input
           value={(input.logoRefs ?? []).join(', ')}
           onChange={(e) =>
@@ -198,7 +198,7 @@ export function BrandForm({
       </label>
 
       <label className="flex flex-col gap-1 text-[10px] text-text-muted">
-        Style notes (injected into every shot prompt)
+        Style notes (used for every generated shot)
         <textarea
           value={input.styleNotes ?? ''}
           onChange={(e) => setInput({ ...input, styleNotes: e.target.value })}

@@ -61,7 +61,7 @@ test('queue order: priority, move up/down, source label, kept across a restart',
     await expect.poll(async () => named(await order())).toEqual(['blocker', 'a', 'b', 'c', 'd']);
 
     // Source label and waiting reason on the rows.
-    await expect(row(page, ids.a).locator('[data-render-source]')).toHaveText('TSX Creator');
+    await expect(row(page, ids.a).locator('[data-render-source]')).toHaveText('Motion');
     await expect(row(page, ids.a).locator('[data-render-wait="limit"]')).toBeVisible();
     await expect(row(page, ids.blocker).locator('[data-render-wait]')).toHaveCount(0);
 

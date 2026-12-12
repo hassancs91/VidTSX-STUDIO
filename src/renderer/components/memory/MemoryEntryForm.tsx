@@ -53,15 +53,15 @@ export function MemoryEntryForm({ kind, memory, onSave, onCancel }: Props) {
           maxLength={MEMORY_TEXT_LIMITS[kind]}
           placeholder={
             kind === 'rule'
-              ? 'e.g. Cut filler tight — no breathing room between sentences'
-              : 'e.g. LearnWithHasan'
+              ? 'e.g. Leave no pauses between sentences'
+              : 'e.g. YouTube'
           }
           autoFocus
           required
         />
         {kind === 'rule' && (
           <span className="text-[10px] text-text-dim leading-snug">
-            An imperative the assistant obeys on every project. Keep it one sentence.
+            The assistant follows this in every project. Keep it to one sentence.
           </span>
         )}
       </label>
@@ -74,7 +74,7 @@ export function MemoryEntryForm({ kind, memory, onSave, onCancel }: Props) {
           <TextInput
             value={aliases}
             onChange={(e) => setAliases(e.target.value)}
-            placeholder="e.g. learn with Hassan, LearnWithHassan"
+            placeholder="e.g. you tube, U Tube"
           />
         </label>
       )}

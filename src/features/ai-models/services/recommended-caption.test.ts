@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { recommendedCaption } from './recommended-caption';
 
-const TESTED = 'Tested marks a model a release pass generated a clip from on a supported machine.';
+const TESTED = 'Tested means we made a clip with this model ourselves.';
 
 describe('recommendedCaption', () => {
   it('explains the Tested chip alone when one model is listed', () => {
@@ -9,7 +9,7 @@ describe('recommendedCaption', () => {
   });
 
   it('adds the order of the list when several models are listed', () => {
-    expect(recommendedCaption(2)).toBe(`Picks across hardware tiers, smallest first. ${TESTED}`);
+    expect(recommendedCaption(2)).toBe(`Smallest first. ${TESTED}`);
     expect(recommendedCaption(5)).toBe(recommendedCaption(2));
   });
 

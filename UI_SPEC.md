@@ -412,6 +412,40 @@ Native Electron context menu (Menu.buildFromTemplate) — do NOT build custom HT
 
 ---
 
+## Wording rules
+
+1. Say what happened or what the control does, then what to do next. Stop there.
+2. One sentence for a hint or tooltip, two at most for a dialog. If it needs more, the screen needs the fix.
+3. No em dashes in UI text. Use a full stop or a comma.
+4. No reassurance lists ("never X, Y or Z"). State a privacy fact once, where the user decides.
+5. Name a tool or vendor only when the user picks it, pays for it or signs in to it (OpenAI, fal, Claude, Flux). Licence names stay where the law needs them.
+6. No internal words, file names, ids, exit codes or paths. A path is fine when the user chose that folder.
+7. Same thing, same name, on every screen (table below).
+8. Privacy text stays true. Shorter is fine, vaguer about what is sent is not.
+
+| Today | Use |
+|---|---|
+| the door | outside access |
+| Studio agent, the AI, the builder | the assistant (Studio); Motion (builds) |
+| preview proxy, 540p preview copies | preview copy |
+| GPU encoder, NVENC / QSV / AMF | graphics card (faster export) |
+| VRAM, CPU offload | graphics memory; runs slower |
+| master lane | main track |
+| composition | video, or motion graphic |
+| bundling | preparing |
+| relink | find the original file |
+| vectors, rerank | search index; AI sorting |
+| manglings, keyterms | common misspellings; names to get right |
+| knobs | settings |
+| sd-cli, stable-diffusion.cpp | local image engine |
+| AI runtime, Python + PyTorch | AI tools for this computer |
+| whisper.cpp | Whisper |
+
+`scripts/check/ui-wording.test.ts` checks the words and em dashes it can. After removing old
+ones, run `node scripts/check/ui-wording.mjs --update` to lower the baseline.
+
+---
+
 ## Interaction patterns
 
 ### Drag and drop

@@ -31,7 +31,7 @@ function detailFor(status: AiRuntimeStatus): string | undefined {
       return `${status.installed!.version} → ${status.targetVersion}`;
     case 'missing': {
       const rec = status.variants[status.recommendedVariant];
-      return `Python + PyTorch · ${rec.sizeLabel} · variants on Overview`;
+      return `${rec.sizeLabel} · more options on Overview`;
     }
     default:
       return undefined;
@@ -69,7 +69,7 @@ export function AiRuntimeChip() {
     <LocalRuntimeChip
       id="ai-runtime"
       name="AI runtime"
-      description="A separate Python + PyTorch runtime for image → 3D and background removal. Downloaded once, kept in the app data folder, removable any time."
+      description="Runs image to 3D and background removal on your computer. One download."
       state={state}
       detail={status ? detailFor(status) : undefined}
       actionLabel={status ? actionFor(status) : undefined}

@@ -43,7 +43,7 @@ export function useOutsideAccess() {
   }, []);
 
   const setEnabled = useCallback(
-    (enabled: boolean) => run(() => window.api.doorSet({ enabled }), 'Could not change the door.'),
+    (enabled: boolean) => run(() => window.api.doorSet({ enabled }), 'Could not change outside access.'),
     [run],
   );
   const setPort = useCallback(

@@ -55,7 +55,7 @@ export function PythonModelRow({ model, download, onDownload, onInstallAll, onRe
             <StatusBadge tone="neutral" title={model.licence.name}>{model.licence.name.split(' ')[0]}</StatusBadge>
             <FitBadge fit={model.fit} />
             {issue && (
-              <StatusBadge tone="warn" title="Runs on the downloadable AI runtime — install it from the System tab or with the button here">
+              <StatusBadge tone="warn" title="Needs the AI runtime. Install it here or on the Overview tab.">
                 {model.runtime.state === 'installed' ? '' : 'needs AI runtime'}
               </StatusBadge>
             )}

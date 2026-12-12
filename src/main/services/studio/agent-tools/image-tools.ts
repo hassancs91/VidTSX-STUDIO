@@ -55,7 +55,7 @@ export function buildImageTools(ctx: StudioToolContext): StudioTool[] {
   const rembgProfile = pythonModelById('rembg-u2net');
   const removeBackgroundTool = tool(
     rembgProfile?.capability.toolId ?? 'remove_background',
-    `${rembgProfile?.capability.description ?? 'Remove the background from an image.'} Takes a "library:<path>" ref (from generate_image / capture_webpage, or any library image) and files the cut-out next to it as "<name>-nobg.png" (origin: generated). Returns a new "library:<path>" ref for generate_tsx_shot assetRefs. Needs the AI runtime installed (AI page → System tab); when it is missing the tool says so instead of installing.`,
+    `${rembgProfile?.capability.description ?? 'Remove the background from an image.'} Takes a "library:<path>" ref (from generate_image / capture_webpage, or any library image) and files the cut-out next to it as "<name>-nobg.png" (origin: generated). Returns a new "library:<path>" ref for generate_tsx_shot assetRefs. Needs the AI runtime installed (AI page → Overview tab); when it is missing the tool says so instead of installing.`,
     {
       image: z.string().describe('The source image as a "library:<path>" ref'),
       ...(rembgProfile ? { alphaMatting: rembgProfile.capability.options.alphaMatting, postProcessMask: rembgProfile.capability.options.postProcessMask } : {}),
@@ -66,7 +66,7 @@ export function buildImageTools(ctx: StudioToolContext): StudioTool[] {
         const pre = await preflightRemoveBackground();
         if (!pre.ready) {
           return text(
-            `Background removal is not available yet: ${pre.message}${pre.action ? ` The user can fix it from the AI page (System tab): "${pre.action.label}".` : ''} Ask the user to install it, then try again.`,
+            `Background removal is not available yet: ${pre.message}${pre.action ? ` The user can fix it from the AI page (Overview tab): "${pre.action.label}".` : ''} Ask the user to install it, then try again.`,
             true,
           );
         }

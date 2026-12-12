@@ -32,8 +32,9 @@ export interface RunningWork {
   attached: number;
 }
 
-const QUEUE_RETURNS = 'goes back to the queue and starts again from the beginning the next time you open VidTSX Studio.';
-const ATTACHED_LOST = 'is not restarted: start it again from the flow, Studio or the builder.';
+// "Attached" work: a flow's render, a Studio tool's render, an AI build's stills.
+const QUEUE_RETURNS = 'Queued renders start over the next time you open the app.';
+const ATTACHED_LOST = 'Anything a flow, Studio or an AI build was making has to be started again.';
 
 /** The words of the question, for the dialog. A bare count (split unknown)
  *  says what happens to each kind, so it never promises a restart to all. */
@@ -44,11 +45,11 @@ export function quitQuestion(work: RunningWork | number): { message: string; det
   const stops = running === 1 ? 'Quitting stops it.' : 'Quitting stops them.';
   let detail: string;
   if (split && split.attached === 0) {
-    detail = `${stops} A stopped render ${QUEUE_RETURNS}`;
+    detail = `${stops} ${running === 1 ? 'It starts' : 'They start'} over the next time you open the app.`;
   } else if (split && split.queue === 0) {
-    detail = `${stops} A render started from a flow, Studio or the builder ${ATTACHED_LOST}`;
+    detail = `${stops} ${ATTACHED_LOST}`;
   } else {
-    detail = `${stops} A render started from the Queue screen ${QUEUE_RETURNS} A render started from a flow, Studio or the builder ${ATTACHED_LOST}`;
+    detail = `${stops} ${QUEUE_RETURNS} ${ATTACHED_LOST}`;
   }
   return {
     message: what,

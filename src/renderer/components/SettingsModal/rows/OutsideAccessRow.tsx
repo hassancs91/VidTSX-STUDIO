@@ -42,8 +42,8 @@ export function OutsideAccessRow() {
           </label>
           <div className="text-[10px] text-text-dim">
             {state.running
-              ? `On: listening on 127.0.0.1:${state.port} (this computer only). Every call needs the token.`
-              : 'Off. Nothing listens until you turn it on.'}
+              ? `On, for this computer only, at 127.0.0.1:${state.port}. Scripts need the token below.`
+              : 'Off.'}
           </div>
         </div>
         <input
@@ -90,7 +90,7 @@ export function OutsideAccessRow() {
           </code>
         ) : (
           <div className="text-[10px] text-text-dim">
-            {state.hasToken ? 'Hidden. Scripts send it as "Authorization: Bearer <token>".' : 'Made when you first turn the door on.'}
+            {state.hasToken ? 'Hidden. Scripts send it as "Authorization: Bearer <token>".' : 'Made the first time you turn this on.'}
           </div>
         )}
         <div className="flex gap-2">

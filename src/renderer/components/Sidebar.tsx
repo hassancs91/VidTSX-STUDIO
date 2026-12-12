@@ -38,7 +38,7 @@ const navItems: NavItem[] = [
   // AI video editor (docs/studio/PLAN.md) — shipped with the 2026-09-10 flip
   { id: "studio", label: "Studio", icon: <Clapperboard size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
   // Primary workflow — TSX → Image → Video
-  { id: "creator", label: "TSX", icon: <Wand2 size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
+  { id: "creator", label: "Motion", icon: <Wand2 size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
   // Installable declarative agents (docs/agents-plan.md); dev-preview until release.
   { id: "agents", label: "Agents", icon: <Bot size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },
   { id: "flows", label: "Flows", icon: <Workflow size={ICON_SIZE} strokeWidth={ICON_STROKE} /> },

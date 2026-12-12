@@ -151,7 +151,7 @@ const showTrayNoticeOnce = createTrayNotice({
     if (!Notification.isSupported()) return false;
     const notice = new Notification({
       title: 'VidTSX Studio is still running',
-      body: 'Renders carry on in the background. Open or quit the app from its icon in the tray, by the clock.',
+      body: 'Renders keep going. Open or quit the app from its icon near the clock.',
     });
     notice.on('click', showMainWindow);
     notice.show();

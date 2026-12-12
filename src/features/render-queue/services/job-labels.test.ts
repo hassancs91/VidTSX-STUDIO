@@ -13,7 +13,7 @@ describe('formatLabelOf (T112)', () => {
 
 describe('job labels (T17)', () => {
   it('names every source, with an outside caller its own name', () => {
-    expect(sourceLabel({ source: 'tsx-creator' })).toBe('TSX Creator');
+    expect(sourceLabel({ source: 'tsx-creator' })).toBe('Motion');
     expect(sourceLabel({ source: 'studio' })).toBe('Studio');
     expect(sourceLabel({ source: 'flow' })).toBe('Flow');
     expect(sourceLabel({ source: 'flow', callerName: 'Interior staging' })).toBe('Flow: Interior staging');
@@ -25,7 +25,7 @@ describe('job labels (T17)', () => {
 
   it('falls back by engine when a row has no source', () => {
     expect(sourceLabel({ exportEngine: 'remotion' })).toBe('Studio');
-    expect(sourceLabel({})).toBe('TSX Creator');
+    expect(sourceLabel({})).toBe('Motion');
   });
 
   it('says why a job waits, and nothing when it does not', () => {

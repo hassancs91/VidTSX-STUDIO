@@ -20,15 +20,15 @@ describe('quit decision', () => {
   });
   it('promises a restart only to queue renders, and tells attached work to start again (T117)', () => {
     const queueOnly = quitQuestion({ queue: 2, attached: 0 }).detail;
-    expect(queueOnly).toMatch(/goes back to the queue and starts again/);
+    expect(queueOnly).toMatch(/They start over the next time you open the app/);
     expect(queueOnly).not.toMatch(/flow/);
     const attachedOnly = quitQuestion({ queue: 0, attached: 1 }).detail;
-    expect(attachedOnly).not.toMatch(/back to the queue/);
-    expect(attachedOnly).toMatch(/not restarted: start it again from the flow, Studio or the builder/);
+    expect(attachedOnly).not.toMatch(/start over/);
+    expect(attachedOnly).toMatch(/flow, Studio or an AI build was making has to be started again/);
     const both = quitQuestion({ queue: 1, attached: 1 });
     expect(both.message).toBe('2 renders are still running');
-    expect(both.detail).toMatch(/Queue screen goes back to the queue/);
-    expect(both.detail).toMatch(/flow, Studio or the builder is not restarted/);
+    expect(both.detail).toMatch(/Queued renders start over/);
+    expect(both.detail).toMatch(/has to be started again/);
   });
 });
 

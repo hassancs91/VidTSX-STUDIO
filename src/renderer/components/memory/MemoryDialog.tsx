@@ -139,12 +139,11 @@ export function MemoryDialog({ isOpen, onClose, canPropose, agentScope }: Props)
                   ? `Only ${agentScope.agentName} reads these. Studio and other agents never see them.`
                   : 'Every agent reads these, and so does the Studio assistant.'
                 : 'The editing assistant reads everything active here on every turn.'}{' '}
-              Nothing is remembered unless you add it yourself or accept a proposal — turning an
-              entry off keeps it without steering the assistant.
+              Turn an entry off to keep it without using it.
               {canPropose === false && (
                 <span className="text-text-muted">
                   {' '}
-                  This project&rsquo;s AI provider can&rsquo;t propose memories — add them here
+                  This project&rsquo;s AI provider can&rsquo;t suggest memories. Add them here
                   yourself.
                 </span>
               )}
@@ -157,12 +156,12 @@ export function MemoryDialog({ isOpen, onClose, canPropose, agentScope }: Props)
               actionDisabled={atCap}
               onAction={() => setEditing({ kind: 'rule' })}
               {...(rules.length === 0
-                ? { emptyText: 'Imperatives the assistant obeys — e.g. “Never use zoom transitions.”' }
+                ? { emptyText: 'Things the assistant must always follow, like “Never use zoom transitions.”' }
                 : {})}
             >
               {atCap && (
                 <div className="text-[10px] text-accent-amber leading-snug" data-memory-cap-note>
-                  You&rsquo;re at the {MAX_ACTIVE_RULES}-rule cap — turn a rule off to make room
+                  You&rsquo;re at the {MAX_ACTIVE_RULES}-rule limit. Turn a rule off to make room
                   for a new one.
                 </div>
               )}
@@ -185,7 +184,7 @@ export function MemoryDialog({ isOpen, onClose, canPropose, agentScope }: Props)
               {...(vocabulary.length === 0
                 ? {
                     emptyText:
-                      'Proper nouns and the misspellings to correct — e.g. “LearnWithHasan”, not “learn with Hassan.”',
+                      'Names and how to spell them, like “YouTube”, not “you tube”.',
                   }
                 : {})}
             >
@@ -206,7 +205,7 @@ export function MemoryDialog({ isOpen, onClose, canPropose, agentScope }: Props)
                 onChange={(e) => setProfileDraft(e.target.value)}
                 maxLength={MEMORY_TEXT_LIMITS.profile}
                 rows={3}
-                placeholder="Durable facts that set context — e.g. “AI coding tutorials for developers, 8–15 minutes, direct and practical.”"
+                placeholder="What you make and for whom, like “Cooking videos for beginners, 8 to 15 minutes.”"
                 className="w-full resize-none bg-app-deep text-[11px] text-text-primary placeholder:text-text-dim rounded-[8px] px-2 py-1.5 outline-none border-[0.5px] border-border-input focus:border-accent leading-snug"
                 data-memory-profile
               />

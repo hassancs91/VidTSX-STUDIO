@@ -33,3 +33,20 @@ FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project.
 Used by: AI Models › local image generation. Downloaded from the official
 `leejet/stable-diffusion.cpp` release on first use; its licence `.txt` files
 are kept alongside the binaries under the app's user-data folder `sd-cli/`.
+
+## AI runtime (background removal and image to 3D)
+
+Used by: AI › Overview › *AI Runtime*. Downloaded from `cdn.vidtsx.com` when the
+user installs it. Each package's own notices ship inside the runtime.
+
+| Component | Licence |
+|---|---|
+| CPython | PSF-2.0 |
+| PyTorch | BSD-3-Clause |
+| NVIDIA CUDA libraries (GPU version only) | NVIDIA EULA |
+
+## Content Safety image model — Apache-2.0
+
+The one entry here that **is** included in the installer:
+`Marqo/nsfw-image-detection-384`, converted to ONNX (fp16). Source, licence and
+checksum are recorded in `resources/content-safety/model-config.json`.

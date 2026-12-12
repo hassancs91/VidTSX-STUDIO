@@ -28,10 +28,10 @@ export function ContentSafetyContent() {
     : status.devBypass
       ? 'Bypassed (dev)'
       : !status.classifier.present
-      ? 'Missing — generation blocked'
+      ? 'Missing, so generation is blocked'
       : status.classifier.loaded
         ? 'Active'
-        : 'Ready (loads on first use)';
+        : 'Ready';
 
   return (
     <div className="max-w-2xl" data-testid="content-safety-page">
@@ -53,12 +53,9 @@ export function ContentSafetyContent() {
       )}
 
       <p className="text-[12px] text-text-secondary leading-relaxed mb-4">
-        VidTSX Studio ships with built-in content safeguards for everything it generates —
-        always on, and they cannot be disabled in the app. Sexual and explicit content is
-        refused at the prompt, and every generated image, reference input, video frame
-        sample, and webpage capture is checked by a local classifier before it reaches
-        your project. All processing happens on this machine; nothing about blocked
-        content ever leaves it.
+        VidTSX Studio blocks sexual and explicit content in prompts, generated images and videos,
+        reference images and webpage captures. The checks run on your computer and cannot be
+        turned off.
       </p>
 
       {error && (
@@ -72,49 +69,39 @@ export function ContentSafetyContent() {
           testId="cs-blocked-prompt"
         />
         <StatCard
-          label="Images / frames blocked"
+          label="Images and frames blocked"
           value={status ? String(status.blockedCounts.image) : '…'}
           testId="cs-blocked-image"
         />
-        <StatCard label="Classifier" value={classifierState} testId="cs-classifier-state" />
+        <StatCard label="Image check" value={classifierState} testId="cs-classifier-state" />
       </div>
 
       <h3 className="text-[12px] font-semibold text-text-primary mb-1.5">What is blocked</h3>
       <ul className="text-[12px] text-text-secondary leading-relaxed list-disc pl-5 mb-4 space-y-0.5">
         <li>
-          <span className="text-text-primary">Sexual, nudity, and pornographic content</span> — a
-          curated multilingual blocklist ({status ? status.promptTermCount.toLocaleString() : '…'}{' '}
-          terms) refuses obvious requests instantly; sexualized-minor content is blocked with the
-          highest priority.
+          <span className="text-text-primary">Prompts</span> that ask for sexual content or nudity.
+          Anything sexual involving minors is always blocked.
         </li>
         <li>
-          <span className="text-text-primary">Explicit pixels</span> — an on-device NSFW classifier
-          (Apache-2.0, bundled with the app) screens every generated result. Borderline results
-          are blocked too: a false positive on a generated image only costs a re-roll.
+          <span className="text-text-primary">Images and videos</span> that look explicit. Borderline
+          results are blocked too, so a safe image can be stopped by mistake. Generate it again or
+          change the prompt.
         </li>
       </ul>
 
-      <h3 className="text-[12px] font-semibold text-text-primary mb-1.5">What is not scanned</h3>
+      <h3 className="text-[12px] font-semibold text-text-primary mb-1.5">What is not checked</h3>
       <p className="text-[12px] text-text-secondary leading-relaxed mb-4">
-        Your own footage and library are yours. The gate covers what the app generates and
-        captures — it never scans imported media. Profanity in scripts and captions is never
-        blocked either; creators swear, and the gate only cares about visual content.
+        Footage and files you import. Swearing in scripts and captions is not blocked either.
       </p>
 
       <h3 className="text-[12px] font-semibold text-text-primary mb-1.5">If a prompt was wrongly blocked</h3>
       <p className="text-[12px] text-text-secondary leading-relaxed mb-1.5">
-        Blocks name a category, never the matched word. Rephrasing usually resolves it — e.g.
-        “skin-tone palette” instead of “nude palette”. If a reasonable prompt keeps getting
-        blocked, tell us:{' '}
+        Try other words, for example “skin-tone palette” instead of “nude palette”. If a reasonable
+        prompt is still blocked, tell us:{' '}
         <a className="text-accent-light hover:underline" href={`mailto:${FEEDBACK_EMAIL}?subject=Content%20Safety%20false%20positive`}>
           {FEEDBACK_EMAIL}
         </a>
         .
-      </p>
-      <p className="text-[11px] text-text-muted leading-relaxed">
-        Model: {status?.classifier.file ?? '…'}
-        {status?.classifier.sha256 ? ` · sha256 ${status.classifier.sha256.slice(0, 12)}…` : ''}
-        {' · '}counters are stored locally and never uploaded.
       </p>
     </div>
   );

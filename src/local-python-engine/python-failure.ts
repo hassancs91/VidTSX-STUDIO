@@ -17,7 +17,7 @@ const DLL_EXIT_CODES = new Set([
   0xc0000142, -1073741502, // STATUS_DLL_INIT_FAILED
 ]);
 
-const REPAIR_HINT = 'Use Repair on the AI Runtime row of the AI page (System tab).';
+const REPAIR_HINT = 'Use Repair on the AI Runtime row of the AI page (Overview tab).';
 const LONG_PATH_HINT = 'Enable long paths (LongPathsEnabled = 1) or use a shorter Windows user name, then reinstall the runtime.';
 
 /** Windows MAX_PATH; a module path longer than this inside an import error is the real cause. */

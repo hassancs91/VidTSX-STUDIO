@@ -125,7 +125,7 @@ export async function preflightPythonModel(modelId: string): Promise<PythonModel
   }
 
   if (rt.state === 'installing') {
-    return { ready: false, modelId, reason: 'runtime-installing', message: 'The AI runtime is still installing. Try again when the System tab says it is installed.' };
+    return { ready: false, modelId, reason: 'runtime-installing', message: 'The AI runtime is still installing. Try again when it has finished.' };
   }
 
   if (rt.state === 'installed') {

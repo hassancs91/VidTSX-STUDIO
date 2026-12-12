@@ -3,7 +3,7 @@ import type { TemplateDef } from './index';
 export const singlePromptImageTemplate: TemplateDef = {
   id: 'single-prompt-image',
   name: 'Prompt to image',
-  description: 'A single text prompt that generates one image. The hello-world flow.',
+  description: 'Type a prompt and get one image. A good first flow.',
   graph: {
     nodes: [
       {
