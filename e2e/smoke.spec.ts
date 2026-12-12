@@ -54,6 +54,14 @@ test('the app starts and shows its main page', async () => {
     // main.tsx removes the static loading screen once React mounts.
     await expect(page.locator('#loading-screen')).toHaveCount(0, { timeout: 60_000 });
     await expect(page.locator('#root > *').first()).toBeVisible({ timeout: 60_000 });
+    // Built from `.env.example` only (scripts/check/smoke.mjs): no crash report
+    // address, so no consent prompt over the tests and nothing can be sent.
+    // The real `.env`'s address reached this build until 2026-12-11.
+    const settings = await page.evaluate(async () => {
+      const api = (window as unknown as { api: { settingsGet: () => Promise<{ crashReportingAvailable?: boolean }> } }).api;
+      return api.settingsGet();
+    });
+    expect(settings.crashReportingAvailable).toBe(false);
   } finally {
     // A close that hangs must not hang the check: give it 20 s, then kill our own copy.
     const closed = await Promise.race([closeApp(app), wait(20_000)]);
