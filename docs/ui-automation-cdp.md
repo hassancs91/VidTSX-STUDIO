@@ -15,8 +15,19 @@ bite; the rest is convenience.
 
 ```powershell
 Remove-Item env:ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+$env:VIDTSX_QUIET_WINDOWS = '1'   # never interrupt the person using this PC
 pnpm exec electron-vite dev -- --remote-debugging-port=9222
 ```
+
+**Always launch with `VIDTSX_QUIET_WINDOWS=1`** (2026-12-12,
+`src/main/utils/quiet-windows.ts`, development builds only). The app's windows
+open past the edge of the monitors, never take the focus, have no taskbar button, and
+no Windows notification is raised, while the page keeps painting. The app
+tests set it themselves (`playwright.config.ts`); set it to `0` to watch a run.
+In this mode do not "restore" or raise the window with user32 (`ShowWindow`,
+`SetForegroundWindow`, `SetWindowPos`), as older notes below do: that puts it
+back in front of the user. Launch without it only when the user asks to see
+the app, or the check needs the real desktop (a native dialog, a notification).
 
 `ELECTRON_RUN_AS_NODE` is inherited from the Claude Code process itself and makes
 Electron boot as a bare Node runtime with no window. Clearing it first is not
