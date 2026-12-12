@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StudioFeedbackItem } from '@shared/types/studio-feedback';
 import type { FeedbackSession } from '../../hooks/useFeedbackSession';
-import { waitsInCard } from '../../services/feedback-card';
+import { feedbackReplyLabel } from '../../services/feedback-card';
 import { formatFeedbackTime } from '../../services/feedback-view';
 import { LOOK } from '../prism-look';
 
@@ -58,6 +58,7 @@ export function FeedbackItemEditor({ item, feedback, playheadSeconds }: Props) {
   const isRange = item.end !== undefined && item.end > item.time;
   const small = `text-[11px] px-2 py-1 ${LOOK.btnQuiet}`;
   const fieldId = `feedback-text-${item.id}`;
+  const replyLabel = feedbackReplyLabel(item);
 
   return (
     <div className="shrink-0 px-3 py-2.5 flex flex-col gap-2" style={{ borderBottom: '0.5px solid var(--color-border)' }} data-feedback-editor={item.id}>
@@ -130,9 +131,14 @@ export function FeedbackItemEditor({ item, feedback, playheadSeconds }: Props) {
           Delete
         </button>
       </div>
-      {(item.status === 'done' || item.reply) && (
-        <div className="text-[11px] leading-snug text-accent-green" dir="auto" data-feedback-reply>
-          {item.status === 'done' ? 'Done' : waitsInCard(item) ? 'Waits for you to apply the review card' : 'Reply'}
+      {replyLabel && (
+        <div
+          className={`text-[11px] leading-snug ${item.cardRejected ? 'text-text-dim' : 'text-accent-green'}`}
+          dir="auto"
+          data-feedback-reply
+          data-feedback-state={item.status === 'done' ? 'done' : item.card ? 'waiting' : item.cardRejected ? 'rejected' : 'open'}
+        >
+          {replyLabel}
           {item.reply ? `: ${item.reply}` : ''}
         </div>
       )}

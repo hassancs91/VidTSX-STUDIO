@@ -178,6 +178,8 @@ export function checkStoredItem(value: unknown, fps: number): StudioFeedbackItem
   if (value.endAnchors !== undefined && value.endAnchors !== null) item.endAnchors = checkAnchors(value.endAnchors);
   if (value.cutOut === true) item.cutOut = true;
   if (value.card !== undefined && value.card !== null) item.card = checkCardId(value.card);
+  // Only an open item with no card can be "rejected in the review card".
+  if (value.cardRejected === true && item.status !== 'done' && !item.card) item.cardRejected = true;
   return item;
 }
 

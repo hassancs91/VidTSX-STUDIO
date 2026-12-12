@@ -251,23 +251,43 @@ describe('feedback that follows the edit', () => {
 describe('an answer that waits in a review card', () => {
   it('stays open with its reply until the card is applied, and opens again when the apply is undone', async () => {
     const { id } = await saveFeedbackItem('proj', FORMAT, { time: 2, text: 'cut this' });
-    const answered = await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'Cut 2–4 s, in the review card', card: 'prop_1' });
-    expect(answered.item).toMatchObject({ status: 'open', card: 'prop_1', reply: 'Cut 2–4 s, in the review card' });
+    const answered = await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'Cut 2–4 s', card: 'prop_1' });
+    expect(answered.item).toMatchObject({ status: 'open', card: 'prop_1', reply: 'Cut 2–4 s' });
     const applied = await syncFeedbackItems('proj', FORMAT, [{ id, card: 'applied' }]);
     expect(applied.items[0]).toMatchObject({ status: 'done', card: 'prop_1' });
     const undone = await syncFeedbackItems('proj', FORMAT, [{ id, card: 'reopened' }]);
     expect(undone.items[0]).toMatchObject({ status: 'open', card: 'prop_1' });
   });
 
-  it('stays open when the card is rejected, and says so once', async () => {
+  it('stays open and is marked rejected when the card is rejected; the reply is not touched', async () => {
     const { id } = await saveFeedbackItem('proj', FORMAT, { time: 2, text: 'cut this' });
     await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'Cut 2–4 s', card: 'prop_1' });
     const rejected = await syncFeedbackItems('proj', FORMAT, [{ id, card: 'rejected' }]);
-    expect(rejected.items[0]).toMatchObject({ status: 'open', reply: 'Cut 2–4 s (The review card was rejected: nothing changed.)' });
+    expect(rejected.items[0]).toMatchObject({ status: 'open', reply: 'Cut 2–4 s', cardRejected: true });
     expect(rejected.items[0].card).toBeUndefined();
     // Without a card there is nothing left to settle.
     const again = await syncFeedbackItems('proj', FORMAT, [{ id, card: 'applied' }]);
-    expect(again.items[0].status).toBe('open');
+    expect(again.items[0]).toMatchObject({ status: 'open', cardRejected: true });
+  });
+
+  it('the rejected mark goes away with the next answer and with the user\'s own done mark', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 2, text: 'cut this' });
+    await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'Cut 2–4 s', card: 'prop_1' });
+    await syncFeedbackItems('proj', FORMAT, [{ id, card: 'rejected' }]);
+    const again = await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'Cut 2–3 s', card: 'prop_2' });
+    expect(again.item.cardRejected).toBeUndefined();
+    await syncFeedbackItems('proj', FORMAT, [{ id, card: 'rejected' }]);
+    const marked = await saveFeedbackItem('proj', FORMAT, { id, status: 'done' });
+    expect(marked.doc.items[0].cardRejected).toBeUndefined();
+  });
+
+  it('drops a rejected mark written from outside on an item that is done', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 2, text: 'x' });
+    await answerFeedbackItem('proj', FORMAT, id, { status: 'done', reply: 'Fixed' });
+    const doc = JSON.parse(await fs.readFile(file(), 'utf8')) as { items: Record<string, unknown>[] };
+    doc.items[0].cardRejected = true;
+    await fs.writeFile(file(), JSON.stringify(doc), 'utf8');
+    expect((await loadFeedback('proj', FORMAT)).items[0].cardRejected).toBeUndefined();
   });
 
   it("the user's own done mark, and a plain answer, let go of the card", async () => {

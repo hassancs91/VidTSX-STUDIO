@@ -6,7 +6,6 @@
 import fs from 'fs/promises';
 import path from 'path';
 import {
-  FEEDBACK_CARD_REJECTED_NOTE,
   FEEDBACK_DIR,
   FEEDBACK_FILE,
   FEEDBACK_FILE_COMMENT,
@@ -15,10 +14,10 @@ import {
   type StudioFeedbackDoc,
   type StudioFeedbackFormat,
   type StudioFeedbackItem,
-  type StudioFeedbackSyncChange,
 } from '../../../shared/types/studio-feedback';
 import { logEngine } from '../../../logging/log-engine';
 import { renameWithRetry } from '../../utils/rename-retry';
+import { placeItem, settleCard } from './feedback-settle';
 import {
   FeedbackInputError,
   checkCardId,
@@ -169,6 +168,7 @@ export async function saveFeedbackItem(projectId: string, format: unknown, patch
       item.status = change.status;
       // The user's own mark wins over a review card the answer waited in.
       delete item.card;
+      delete item.cardRejected;
     }
     if (change.anchors !== undefined) item.anchors = change.anchors;
     let dropImage = false;
@@ -247,35 +247,12 @@ export async function answerFeedbackItem(
     if (reply !== undefined) item.reply = reply;
     if (card) item.card = card;
     else delete item.card;
+    // A new answer replaces the one whose card was rejected.
+    delete item.cardRejected;
     const saved = await writeDoc(projectId, { ...doc, items: doc.items.map((i) => (i.id === itemId ? item : i)) });
     log.info('Feedback item answered', { projectId, id: itemId, status, waitsInCard: card !== undefined });
     return { doc: saved, item };
   });
-}
-
-function placeItem(item: StudioFeedbackItem, place: NonNullable<StudioFeedbackSyncChange['place']>, fps: number): StudioFeedbackItem {
-  const next: StudioFeedbackItem = { ...item, time: place.time, frame: Math.round(place.time * fps) };
-  if (place.end === null) delete next.end;
-  else next.end = place.end;
-  if (place.cutOut) next.cutOut = true;
-  else delete next.cutOut;
-  return next;
-}
-
-function settleCard(item: StudioFeedbackItem, outcome: NonNullable<StudioFeedbackSyncChange['card']>): StudioFeedbackItem {
-  if (!item.card) return item;
-  const next: StudioFeedbackItem = { ...item };
-  if (outcome === 'applied') next.status = 'done';
-  if (outcome === 'reopened') next.status = 'open';
-  if (outcome === 'rejected') {
-    next.status = 'open';
-    delete next.card;
-    if (!next.reply?.endsWith(FEEDBACK_CARD_REJECTED_NOTE)) {
-      next.reply = `${next.reply ? `${next.reply} ` : ''}${FEEDBACK_CARD_REJECTED_NOTE}`.slice(0, FEEDBACK_LIMITS.textChars);
-    }
-  }
-  if (outcome === 'gone') delete next.card;
-  return next;
 }
 
 /**

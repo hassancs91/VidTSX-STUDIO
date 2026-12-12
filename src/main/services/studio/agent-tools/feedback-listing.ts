@@ -30,6 +30,7 @@ function oneLine(value: string, cap: number): string {
 function stateOf(item: StudioFeedbackItem): string {
   const parts: string[] = [item.status];
   if (item.card && item.status !== 'done') parts.push('your answer waits in the review card');
+  if (item.cardRejected) parts.push('the user rejected the review card with your answer');
   if (item.cutOut) parts.push('its moment was cut out of the timeline');
   return parts.join(', ');
 }
@@ -108,6 +109,9 @@ export function formatFeedbackItem(item: StudioFeedbackItem, format: StudioFeedb
   }
   if (item.card && item.status !== 'done') {
     lines.push('You already answered it with a change that waits in the review card. It closes by itself when the user applies the card: do not act on it again.');
+  }
+  if (item.cardRejected) {
+    lines.push('You answered it with a change in a review card and the user rejected that card: nothing changed and the item is open. The reply below is what you proposed. Do not propose the same change again; ask what they want instead, or try another way if the note allows one.');
   }
   if (item.reply) lines.push(`Reply so far: "${item.reply}"`);
   return lines.join('\n');

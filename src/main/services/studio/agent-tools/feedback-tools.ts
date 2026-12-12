@@ -64,10 +64,10 @@ export function buildFeedbackTools(ctx: StudioToolContext): StudioTool[] {
 
   const answerTool = tool(
     'answer_feedback',
-    'Answer ONE feedback item after you acted on it: saves a one-line reply the user reads in the Feedback tab and marks the item done. When what you did waits in the review card (propose_cuts, propose_shots, insert_asset without apply) the item is NOT done yet: it stays open with your reply and closes by itself when the user applies the card; a rejected card leaves it open. Say what you changed or proposed ("Cut 3.2–5.0 s, waiting in the review card"). If you did not do what was asked, leave the item open (status "open") and say why in the reply. Never answer an item you did not act on.',
+    'Answer ONE feedback item after you acted on it: saves a one-line reply the user reads in the Feedback tab and marks the item done. When what you did waits in the review card (propose_cuts, propose_shots, insert_asset without apply) the item is NOT done yet: it stays open with your reply and closes by itself when the user applies the card; a rejected card leaves it open. The reply says only WHAT changed ("Cut 3.2–5.0 s", "Made the title red"): never write "done", "proposed", "waiting in the review card" or any other state in it, the Feedback tab shows the state beside your reply. If you did not do what was asked, leave the item open (status "open") and say why in the reply. Never answer an item you did not act on.',
     {
       id: z.number().int().min(1).describe('The item id'),
-      reply: z.string().min(1).max(2000).describe('One line: what you did, or why you did not'),
+      reply: z.string().min(1).max(2000).describe('One line: what changed (no state words), or why you did not do it'),
       status: z.enum(['done', 'open']).optional().describe('"done" (default), or "open" to reply without closing it'),
       inReviewCard: z
         .boolean()

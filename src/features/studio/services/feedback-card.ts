@@ -27,6 +27,15 @@ export function feedbackCardChanges(items: readonly StudioFeedbackItem[], propos
   return changes;
 }
 
+/** What the Feedback tab writes before an item's reply: the app shows the
+ *  state, the reply says only what changed. Null: nothing to show. */
+export function feedbackReplyLabel(item: StudioFeedbackItem): string | null {
+  if (item.status === 'done') return 'Done';
+  if (waitsInCard(item)) return 'Waits for you to apply the review card';
+  if (item.cardRejected) return 'You rejected this in the review card';
+  return item.reply ? 'Reply' : null;
+}
+
 /** True while the item's answer waits for the user to apply a review card. */
 export function waitsInCard(item: StudioFeedbackItem): boolean {
   return item.card !== undefined && item.status !== 'done';

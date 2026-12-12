@@ -84,6 +84,10 @@ export interface StudioFeedbackItem {
   /** The review card (proposal id) the answer waits in. The item stays open
    *  until that card is applied; a rejected card leaves it open. */
   card?: string;
+  /** The user rejected the review card the answer waited in: nothing changed
+   *  and the item is open. `reply` still says what was proposed. Goes away
+   *  with the next answer or the user's own done mark. */
+  cardRejected?: true;
 }
 
 /** The picture the times and fractions refer to. */
@@ -130,12 +134,11 @@ export interface StudioFeedbackSyncChange {
   card?: StudioFeedbackCardOutcome;
 }
 
-export const FEEDBACK_CARD_REJECTED_NOTE = '(The review card was rejected: nothing changed.)';
-
 export const FEEDBACK_FILE_COMMENT =
   'Feedback left in VidTSX Studio on the live preview of this project. Times are seconds on the project ' +
   'timeline; `frame` is the same moment as a frame number. Drawing points are fractions (0 to 1) of the frame. ' +
   '`image` is the frame with the drawing on it: look at it before acting. `anchors` name the clips, shots and ' +
   'assets that were under the playhead, and the Studio moves `time` and `end` with them when the edit changes ' +
-  '(`cutOut`: that moment is no longer on the timeline). `card`: the answer waits in a review card in the Studio. To answer an item set its `status` to "done" and write a `reply`; ' +
+  '(`cutOut`: that moment is no longer on the timeline). `card`: the answer waits in a review card in the Studio; `cardRejected`: the person rejected that card, so the ' +
+  '`reply` was proposed and not done. A `reply` says only what was changed: the state is in `status`, `card` and `cardRejected`. To answer an item set its `status` to "done" and write a `reply`; ' +
   'change nothing else.';

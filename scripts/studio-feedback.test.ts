@@ -128,6 +128,16 @@ describe('studio-feedback script', () => {
     expect(item.card).toBeUndefined();
   });
 
+  it('says when a reply was proposed and rejected, and an answer from here clears that mark', async () => {
+    const rejected = { ...feedback, items: [{ ...feedback.items[0], cardRejected: true, reply: 'Cut 2–4 s' }] };
+    await write('feedback/feedback.json', rejected);
+    expect(await main([folder])).toContain('the person rejected it: nothing changed');
+    await main([folder, '--done', '2', '--reply', 'Cut 2–3 s']);
+    const item = (await readFeedbackFile()).items[0] as Record<string, unknown>;
+    expect(item).toMatchObject({ status: 'done', reply: 'Cut 2–3 s' });
+    expect(item.cardRejected).toBeUndefined();
+  });
+
   it('refuses an item that is not there and leaves the file alone', async () => {
     const before = await fs.readFile(path.join(folder, 'feedback', 'feedback.json'), 'utf8');
     await expect(main([folder, '--done', '9'])).rejects.toThrow(FeedbackScriptError);

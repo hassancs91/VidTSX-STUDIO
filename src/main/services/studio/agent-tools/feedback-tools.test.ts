@@ -18,6 +18,7 @@ const { formatFeedbackList, FEEDBACK_LIST_CAP } = await import('./feedback-listi
 
 interface ToolLike {
   name: string;
+  description?: string;
   handler: (args: Record<string, unknown>, extra: unknown) => Promise<{ content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>; isError?: boolean }>;
 }
 
@@ -172,8 +173,8 @@ describe('answer_feedback', () => {
   it('leaves the item open, tied to the card, when a review card was made this turn', async () => {
     const { tools } = setup({ proposalId: 'prop_9' });
     answerFeedbackItem.mockResolvedValue({ doc: { items: [{ status: 'open' }] } });
-    const res = await tools.answer_feedback.handler({ id: 1, reply: 'Cut 3.2–5.0 s, waiting in the review card' }, {});
-    expect(answerFeedbackItem.mock.calls[0][3]).toEqual({ status: 'done', reply: 'Cut 3.2–5.0 s, waiting in the review card', card: 'prop_9' });
+    const res = await tools.answer_feedback.handler({ id: 1, reply: 'Cut 3.2–5.0 s' }, {});
+    expect(answerFeedbackItem.mock.calls[0][3]).toEqual({ status: 'done', reply: 'Cut 3.2–5.0 s', card: 'prop_9' });
     expect(res.content[0].text).toBe('Item #1 has your reply and stays open until the user applies the review card (a rejected card leaves it open). 1 open item left.');
   });
 
@@ -209,5 +210,20 @@ describe('what the assistant reads about an item that waits or was cut out', () 
     const res = await tools.view_feedback.handler({ id: 3 }, {});
     expect(res.content[0].text).toContain('no longer on the timeline');
     expect(res.content[0].text).toContain('do not act on it again');
+  });
+
+  it('says when the user rejected the review card that held the answer', async () => {
+    const rejected = item({ id: 4, time: 4, text: 'cut this', reply: 'Cut 3.2–5.0 s', cardRejected: true });
+    expect(formatFeedbackList([rejected], false)).toContain('#4 [open, the user rejected the review card with your answer]');
+    loadFeedback.mockResolvedValue({ ...FORMAT, items: [rejected] });
+    const { tools } = setup();
+    const res = await tools.view_feedback.handler({ id: 4 }, {});
+    expect(res.content[0].text).toContain('the user rejected that card');
+    expect(res.content[0].text).toContain('Reply so far: "Cut 3.2–5.0 s"');
+  });
+
+  it('tells the assistant to keep the state out of the reply', () => {
+    const { tools } = setup();
+    expect(tools.answer_feedback.description).toContain('says only WHAT changed');
   });
 });

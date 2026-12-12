@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { StudioFeedbackItem } from '@shared/types/studio-feedback';
 import type { StudioProposal, StudioProposalItem } from '../types';
-import { feedbackCardChanges, waitsInCard } from './feedback-card';
+import { feedbackCardChanges, feedbackReplyLabel, waitsInCard } from './feedback-card';
 
 const item = (over: Partial<StudioFeedbackItem>): StudioFeedbackItem => ({
   id: 1, time: 0, frame: 0, text: '', status: 'open', createdAt: '', updatedAt: '', card: 'p1', ...over,
@@ -11,6 +11,19 @@ const item = (over: Partial<StudioFeedbackItem>): StudioFeedbackItem => ({
 const part = (over: Partial<StudioProposalItem>): StudioProposalItem => ({ id: 'c', status: 'accepted', ...over });
 const card = (status: StudioProposal['status'], items: StudioProposalItem[] = [part({})]): StudioProposal => ({
   id: 'p1', kind: 'cut-plan', status, createdAt: '', items,
+});
+
+describe('feedbackReplyLabel', () => {
+  it('names the state the reply stands in', () => {
+    expect(feedbackReplyLabel(item({ status: 'done', reply: 'Cut 2–4 s' }))).toBe('Done');
+    expect(feedbackReplyLabel(item({ reply: 'Cut 2–4 s' }))).toBe('Waits for you to apply the review card');
+    expect(feedbackReplyLabel(item({ card: undefined, cardRejected: true, reply: 'Cut 2–4 s' }))).toBe('You rejected this in the review card');
+    expect(feedbackReplyLabel(item({ card: undefined, reply: 'Could not find the logo' }))).toBe('Reply');
+  });
+
+  it('shows nothing for an open item nobody answered', () => {
+    expect(feedbackReplyLabel(item({ card: undefined }))).toBeNull();
+  });
 });
 
 describe('feedbackCardChanges', () => {

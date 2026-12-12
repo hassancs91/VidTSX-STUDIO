@@ -121,10 +121,14 @@ moved on) or the media file with the time inside it.
 - `card` on an open item: the Studio's assistant answered it with a change
   that waits in a review card. It closes when the person applies the card.
   Leave such an item alone unless you are asked to do it yourself.
+- `cardRejected: true` on an open item: the person rejected that review card.
+  Nothing changed, and the `reply` is what was proposed, not what was done.
 - **Answer every item you act on** with `--done` and a one-line reply saying
-  what you changed. If you did not do what was asked, say why in the reply.
+  what you changed. The reply says only WHAT changed ("Moved the logo up"),
+  never the state ("done", "waiting"): the Studio shows the state itself. If
+  you did not do what was asked, say why in the reply.
 - If you write `feedback.json` yourself, change only `status`, `reply` and
-  `updatedAt` of the item (and remove `card` when you answer it), and use the same temp-file-then-rename write.
+  `updatedAt` of the item (and remove `card` and `cardRejected` when you answer it), and use the same temp-file-then-rename write.
   Never delete items or pictures: the person does that in the Studio.
 
 ## The Studio's own assistant
@@ -137,7 +141,7 @@ of the timeline with their times, so it can cut by what is on screen) and
 `answer_feedback`. "Cut this" over a range of footage becomes `propose_cuts`
 with `exact: true`: the seconds as given, no transcript needed, waiting in the
 review card. An item answered that way stays open until the card is applied;
-a rejected card leaves it open. It is told how many
+a rejected card leaves it open and marks it `cardRejected`. It is told how many
 items are open at the start of each turn and acts on them when asked ("apply
 my feedback"). Its answers and yours land in the same `status` and `reply`
 fields.
