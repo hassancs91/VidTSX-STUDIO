@@ -135,6 +135,15 @@ describe('feedback store refusals', () => {
     await expect(saveFeedbackItem('proj', FORMAT, { id: 7, text: 'x' })).rejects.toThrow(/#7 is no longer there/);
   });
 
+  it('drops the picture when the marks change, so it never shows other marks', async () => {
+    const { id } = await saveFeedbackItem('proj', FORMAT, { time: 3, drawing: { strokes: [STROKE] } });
+    await saveFeedbackImage('proj', FORMAT, id, PNG);
+    const { doc } = await saveFeedbackItem('proj', FORMAT, { id, drawing: { strokes: [STROKE, STROKE] } });
+    expect(doc.items[0].drawing?.strokes).toHaveLength(2);
+    expect(doc.items[0].image).toBeUndefined();
+    expect(await readFeedbackImage('proj', id)).toBeNull();
+  });
+
   it('refuses a picture that is not a PNG, or for an item with no drawing', async () => {
     const { id } = await saveFeedbackItem('proj', FORMAT, { time: 1 });
     await expect(saveFeedbackImage('proj', FORMAT, id, Buffer.from('<svg/>'))).rejects.toThrow(/not a PNG/);

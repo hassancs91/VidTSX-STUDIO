@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SerializedTimeline } from '@shared/studio';
 import type { StudioFeedbackStroke, StudioFeedbackTool } from '@shared/types/studio-feedback';
 import { FEEDBACK_COLORS, FEEDBACK_SIZES } from '../services/feedback-strokes';
+import { pictureOnFrame, previewSettled } from '../services/feedback-picture';
 import { anchorsAt, frameOf, snapToFrame } from '../services/feedback-view';
 import { useProjectFeedback } from './useProjectFeedback';
 import type { UsePlaybackResult } from './usePlayback';
@@ -24,7 +25,8 @@ interface DrawState {
 }
 
 const TOOL_KEYS: Record<string, StudioFeedbackTool> = { b: 'brush', a: 'arrow', c: 'circle', r: 'box' };
-const nextPaint = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+/** Keys that keep their own meaning while drawing; every other plain key stops there. */
+const PASS_KEYS = new Set(['tab', 'shift', 'control', 'alt', 'meta']);
 
 function isTextEntry(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
@@ -55,7 +57,7 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
   const frameRef = useRef<HTMLDivElement | null>(null);
   const live = useRef({ serialized, shots, assets, items: store.items, selectedId });
   live.current = { serialized, shots, assets, items: store.items, selectedId };
-  const { save, remove, capture } = store;
+  const { save, remove, capture, fail } = store;
 
   useEffect(() => {
     setSelectedId(null);
@@ -148,11 +150,43 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
       }
       return;
     }
-    await nextPaint();
-    const rect = frameRef.current?.getBoundingClientRect();
-    if (!rect || rect.width < 8 || rect.height < 8) return;
-    await capture(current.id, { x: rect.left, y: rect.top, width: rect.width, height: rect.height });
-  }, [remove, capture, setDraw]);
+    if (!item) return;
+    await pictureOnFrame({
+      onFrame: () => frameOf(playback.secondsRef.current, fps) === frameOf(item.time, fps),
+      goToFrame: () => {
+        playback.pause();
+        playback.seek(item.time);
+      },
+      settled: () => previewSettled(frameRef.current?.parentElement ?? null),
+      capture: async () => {
+        const rect = frameRef.current?.getBoundingClientRect();
+        if (!rect || rect.width < 8 || rect.height < 8) return false;
+        return capture(current.id, { x: rect.left, y: rect.top, width: rect.width, height: rect.height });
+      },
+      // Saving the marks again drops the picture that was kept with them.
+      discard: async () => {
+        await save({ id: current.id, drawing: { strokes: current.strokes } });
+        fail('The picture of the drawing could not be taken. Open the drawing again and press Done.');
+      },
+    });
+  }, [remove, capture, save, fail, setDraw, playback, fps]);
+
+  // A drawing belongs to one frame: while it is being made the preview stays
+  // there, whatever moves the playhead (the ruler, the Play button, a review).
+  const drawingId = draw?.id ?? null;
+  useEffect(() => {
+    if (drawingId === null) return;
+    return playback.subscribe(() => {
+      // After the publish that is running, so its other listeners hear it first.
+      queueMicrotask(() => {
+        const item = live.current.items.find((i) => i.id === drawingId);
+        if (!item || drawRef.current?.id !== drawingId) return;
+        if (frameOf(playback.secondsRef.current, fps) === frameOf(item.time, fps)) return;
+        playback.pause();
+        playback.seek(item.time);
+      });
+    });
+  }, [drawingId, playback, fps]);
 
   const removeItem = useCallback(
     async (id: number) => {
@@ -189,8 +223,10 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
         } else if (key === 'escape' || key === 'enter' || key === 'd') {
           handled();
           void finishDraw();
-        } else if (key === ' ') {
-          handled(); // playing would leave the frame the drawing is on
+        } else if (key === ' ' && event.target instanceof HTMLElement && event.target.closest('[data-feedback-bar] button')) {
+          event.stopPropagation(); // Space presses the focused tool button
+        } else if (!PASS_KEYS.has(key)) {
+          handled(); // arrows would leave the frame, Delete would remove a clip
         }
         return;
       }

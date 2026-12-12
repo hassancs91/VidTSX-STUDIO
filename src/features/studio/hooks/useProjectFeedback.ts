@@ -106,7 +106,7 @@ export function useProjectFeedback(projectId: string, format: StudioFeedbackForm
     [land],
   );
 
-  return { items, status, loadError, actionError, reload, save, remove, capture };
+  return { items, status, loadError, actionError, reload, save, remove, capture, fail: setActionError };
 }
 
 export type ProjectFeedback = ReturnType<typeof useProjectFeedback>;

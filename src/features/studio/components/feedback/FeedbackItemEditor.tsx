@@ -37,9 +37,15 @@ export function FeedbackItemEditor({ item, feedback, playheadSeconds }: Props) {
   useEffect(() => {
     flushRef.current();
     setText(item.text);
-    if (item.text === '') boxRef.current?.focus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.id]);
+  // An empty note wants its words. While drawing the keys belong to the
+  // drawing (tools, undo, Esc), so the box takes the cursor when it is done.
+  const isDrawing = feedback.draw !== null;
+  useEffect(() => {
+    if (!isDrawing && item.text === '') boxRef.current?.focus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.id, isDrawing]);
   useEffect(() => () => flushRef.current(), []);
 
   const onType = (value: string) => {
@@ -74,6 +80,11 @@ export function FeedbackItemEditor({ item, feedback, playheadSeconds }: Props) {
         maxLength={5000}
         onChange={(e) => onType(e.target.value)}
         onBlur={flush}
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return;
+          e.stopPropagation();
+          e.currentTarget.blur(); // gives the keys back to the preview
+        }}
         placeholder="What should change here?"
         data-feedback-text
         className={`w-full min-h-[72px] resize-y text-[12px] leading-relaxed px-2 py-1.5 ${LOOK.field}`}

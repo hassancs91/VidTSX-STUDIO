@@ -161,13 +161,12 @@ export async function saveFeedbackItem(projectId: string, format: unknown, patch
     if (change.anchors !== undefined) item.anchors = change.anchors;
     let dropImage = false;
     if (change.drawing !== undefined) {
-      if (change.drawing === null || change.drawing.strokes.length === 0) {
-        delete item.drawing;
-        delete item.image;
-        dropImage = true;
-      } else {
-        item.drawing = change.drawing;
-      }
+      // A picture of other marks misleads its reader: it goes with every
+      // change, and the Studio takes a new one when the drawing is finished.
+      delete item.image;
+      dropImage = true;
+      if (change.drawing === null || change.drawing.strokes.length === 0) delete item.drawing;
+      else item.drawing = change.drawing;
     }
     item.frame = Math.round(item.time * checkedFormat.fps);
     const saved = await writeDoc(projectId, { ...doc, items: [...doc.items.filter((i) => i.id !== item.id), item] });

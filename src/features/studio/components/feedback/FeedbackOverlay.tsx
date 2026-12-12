@@ -95,6 +95,8 @@ export function FeedbackOverlay({ feedback, isPlaying, subscribePlayhead }: Prop
         const point = at(event);
         if (!point) return;
         event.preventDefault();
+        // Drawing after typing in the note box: the keys go back to the drawing.
+        if (document.activeElement instanceof HTMLTextAreaElement) document.activeElement.blur();
         event.currentTarget.setPointerCapture(event.pointerId);
         setCurrent(startStroke(tool, color, size, point));
       }}
