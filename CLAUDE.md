@@ -132,6 +132,7 @@ pnpm exec vitest run       # Unit tests
 - **Phase 4+:** add unit tests for services (props-parser, queue-manager, caption-builder).
 - **IPC handlers:** test with mock electron IPC in vitest.
 - **Components:** only test complex interactive components (FileTree, Timeline). Skip simple display components.
+- **Never interrupt the user's work:** every app launch made for testing sets `VIDTSX_QUIET_WINDOWS=1` (windows off screen, no focus taken; `playwright.config.ts` sets it for the app tests). Show the app only when the user asks to see it.
 - **Driving the real app:** `docs/ui-automation-cdp.md` — dev launch recipe and the visibility rule that keeps automated clicks off hidden screens (every visited screen stays mounted).
 
 ## Package installation

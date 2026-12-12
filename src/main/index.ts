@@ -4,6 +4,7 @@ import { registerProcessCrashLogging } from './services/process-crash-logging';
 import { showSplash, type SplashHandle } from './splash-window';
 import { startedByWindows } from './services/background/start-rules';
 import { appUserModelId } from './services/app-identity';
+import { installQuietWindows } from './utils/quiet-windows';
 
 /**
  * Bootstrap. Keep this file's imports light: everything it imports statically
@@ -18,6 +19,9 @@ type AppMain = typeof import('./app-main');
 app.commandLine.appendSwitch('enable-gpu-rasterization');
 app.commandLine.appendSwitch('enable-zero-copy');
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
+
+// App tests on a PC in use: no window in front, no focus taken (development builds only).
+installQuietWindows();
 
 // Single-instance lock — second launches focus the existing window instead of spawning a duplicate
 // (matters here because a duplicate spawns a second Python sidecar and fights over the workspace).

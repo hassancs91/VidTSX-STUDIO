@@ -102,11 +102,14 @@ test('renders run from the main-process queue and every window sees them', async
     await app.evaluate(({ BrowserWindow }, preload) => {
       const main = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().includes('renderer/index.html'));
       if (!main) throw new Error('no main window');
+      // Hidden until show(): a window born visible appears before quiet windows can move it.
       const extra = new BrowserWindow({
+        show: false,
         width: 1280,
         height: 800,
         webPreferences: { preload, contextIsolation: true, nodeIntegration: false, webSecurity: false, webviewTag: true },
       });
+      extra.show();
       void extra.loadURL(main.webContents.getURL());
     }, join(ROOT, 'out', 'preload', 'preload.js'));
     const deadline = Date.now() + 30_000;
