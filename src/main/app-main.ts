@@ -24,6 +24,7 @@ import { migrateFlowsProjects } from './services/flows-projects-migrate';
 import { migrateDownloads } from './services/download-manager/download-state-migrate';
 import { initSystemMonitor } from './services/system-monitor';
 import { initDownloadEngine, restoreDownloads } from './services/download-manager';
+import { registerSourceRunIdentity } from './services/app-identity';
 import { initUpdater } from './services/updater/updater-service';
 import { getMainWindow, sendToMainWindow, setMainWindow } from './services/main-window';
 import { gracefulShutdown } from './services/shutdown';
@@ -328,6 +329,13 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
 
   // Start system resource monitor (always-on, sends push events every 2s)
   initSystemMonitor();
+
+  // Notifications of a copy run from source say "VidTSX Studio", not "Electron".
+  void registerSourceRunIdentity({
+    isPackaged: app.isPackaged,
+    platform: process.platform,
+    iconPath: path.join(__dirname, '../../resources/icon.png'),
+  }).catch((err: unknown) => logEngine.error('AppIdentity', 'Could not register the notification name and icon', err));
 
   // Auto-update: first check is delayed 30s so it never competes with startup.
   initUpdater();
