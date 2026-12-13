@@ -44,6 +44,7 @@ import { studioApi } from './api/studio';
 import { studioSyncCheckApi } from './api/studio-sync-check';
 import { updaterApi } from './api/updater';
 import { libraryApi } from './api/library';
+import { libraryFolderApi } from './api/library-folder';
 import { librarySearchApi } from './api/library-search';
 import { decisionsApi } from './api/decisions';
 import { memoryApi } from './api/memory';
@@ -102,6 +103,7 @@ const api = {
   ...studioSyncCheckApi,
   ...updaterApi,
   ...libraryApi,
+  ...libraryFolderApi,
   ...librarySearchApi,
   ...decisionsApi,
   ...memoryApi,

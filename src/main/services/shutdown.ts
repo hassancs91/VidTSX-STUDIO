@@ -55,6 +55,14 @@ async function runShutdown(): Promise<void> {
     logEngine.error('Shutdown', 'Could not close the door', err);
   }
 
+  // A library copy stops where it is; Settings offers to continue it.
+  try {
+    const { librarySwitch } = await import('./library/library-folder-app');
+    await librarySwitch.stop();
+  } catch (err) {
+    logEngine.error('Shutdown', 'Could not stop the library copy', err);
+  }
+
   stopSystemMonitor();
 
   // Stop update polling first — a check firing mid-teardown would push state to a

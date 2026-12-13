@@ -301,6 +301,11 @@ export async function installUpdate(opts: { force?: boolean } = {}): ReturnType<
   );
 }
 
+/** This quit is followed by a start at once: a downloaded update waits for the next one. */
+export function keepUpdateForLater(): void {
+  autoUpdater.autoInstallOnAppQuit = false;
+}
+
 export function initUpdater(): void {
   if (initialized) return;
   initialized = true;

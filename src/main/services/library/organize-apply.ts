@@ -3,6 +3,7 @@ import path from 'path';
 import { logEngine } from '../../../logging/log-engine';
 import type { LibraryIndexEntry } from '../../../shared/types/asset-library';
 import type { LibraryOrganizeMove } from '../../../shared/ipc/types/library';
+import { makeLibraryDir } from './library-dir';
 import { resolveLibraryPath } from './library-paths';
 import { scanLibrary } from './library-store';
 import { EMPTY_IN_USE, type InUseSet } from './organize-plan';
@@ -55,7 +56,7 @@ export async function applyMoves(
       // Never overwrite: the destination must be free at the moment of the
       // move, not merely when the plan was built.
       if (await exists(to)) throw new Error('Destination already exists');
-      await fs.mkdir(path.dirname(to), { recursive: true });
+      await makeLibraryDir(root, path.dirname(to));
       await fs.rename(from, to);
       moved += 1;
     } catch (err) {

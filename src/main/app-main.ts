@@ -236,6 +236,11 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   // is irrelevant — reads handle both forms transparently.
   migrateSensitiveSettings();
 
+  // A library folder change ends here, before anything reads the library
+  // (LIBRARY_FOLDER_DESIGN.md section 4). Never throws.
+  const { finishLibrarySwitchAtStartup } = await import('./services/library/library-folder-app');
+  await finishLibrarySwitchAtStartup();
+
   splash?.setStatus('Starting engines…');
 
   // Initialize LLM engine with saved provider configs

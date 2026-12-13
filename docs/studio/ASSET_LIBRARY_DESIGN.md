@@ -55,6 +55,8 @@
   **settings override for the assets root** ships with this slice (default
   unchanged; moving = move the folder + update the setting — the index
   travels inside the folder).
+  The setting is in Settings > General > Library; how a switch copies the
+  library and what a missing folder does is in LIBRARY_FOLDER_DESIGN.md.
 - **One overlay the disk can't hold**: `library/index.json` — per-asset
   metadata keyed by library-relative path, rename-resilient via content
   hash:

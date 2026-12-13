@@ -6,6 +6,7 @@
 import path from 'path';
 import fs from 'fs/promises';
 import { logEngine } from '../../../logging/log-engine';
+import { isFolder } from './library-dir';
 import { PRESETS_DIR, PRESET_JSON_NAME } from './preset-store';
 
 const log = logEngine.createLogger('PresetBuiltins');
@@ -65,6 +66,7 @@ export async function ensureBuiltinPresets(root: string, builtinDir: string): Pr
 }
 
 async function seedBuiltinPresets(root: string, builtinDir: string): Promise<string[]> {
+  if (!isFolder(root)) return []; // The library folder is missing: never make a new one.
   let entries;
   try {
     entries = await fs.readdir(builtinDir, { withFileTypes: true });

@@ -620,12 +620,24 @@ export interface ElectronAPI {
   onUpdaterState: (callback: (data: import('../../shared/ipc/types').UpdaterStateEvent) => void) => () => void;
   onUpdaterOpenConfirm: (callback: (data: import('../../shared/ipc/types').UpdaterOpenConfirmEvent) => void) => () => void;
 
-  // Asset library — index overlay, sizes, root override
+  // Asset library — index overlay, sizes
   libraryIndexGet: () => Promise<import('../../shared/ipc/types').LibraryIndexGetResponse>;
   libraryDescriptionSet: (data: import('../../shared/ipc/types').LibraryDescriptionSetRequest) => Promise<import('../../shared/ipc/types').LibraryDescriptionSetResponse>;
   librarySizesGet: () => Promise<import('../../shared/ipc/types').LibrarySizesGetResponse>;
-  libraryRootGet: () => Promise<import('../../shared/ipc/types').LibraryRootGetResponse>;
-  libraryRootSet: (data: import('../../shared/ipc/types').LibraryRootSetRequest) => Promise<import('../../shared/ipc/types').LibraryRootSetResponse>;
+
+  // Library folder setting
+  libraryFolderState: () => Promise<import('../../shared/ipc/types').LibraryFolderStateResponse>;
+  libraryFolderCheck: (data: import('../../shared/ipc/types').LibraryFolderPathRequest) => Promise<import('../../shared/ipc/types').LibraryFolderCheckResponse>;
+  libraryFolderCreate: (data: import('../../shared/ipc/types').LibraryFolderPathRequest) => Promise<import('../../shared/ipc/types').LibraryFolderCheckResponse>;
+  libraryFolderPick: () => Promise<import('../../shared/ipc/types').LibraryFolderPickResponse>;
+  libraryFolderSwitch: (data: import('../../shared/ipc/types').LibraryFolderSwitchRequest) => Promise<import('../../shared/ipc/types').LibraryFolderStateResponse>;
+  libraryFolderStop: () => Promise<import('../../shared/ipc/types').LibraryFolderStateResponse>;
+  libraryFolderContinue: () => Promise<import('../../shared/ipc/types').LibraryFolderStateResponse>;
+  libraryFolderCancel: () => Promise<import('../../shared/ipc/types').LibraryFolderStateResponse>;
+  libraryFolderOutcomeSeen: () => Promise<import('../../shared/ipc/types').LibraryFolderStateResponse>;
+  libraryFolderRestart: (data?: import('../../shared/ipc/types').LibraryFolderRestartRequest) => Promise<import('../../shared/ipc/types').LibraryFolderRestartResponse>;
+  libraryFolderOpen: () => Promise<import('../../shared/ipc/types').LibraryFolderSimpleResponse>;
+  onLibraryFolderEvent: (callback: (state: import('../../shared/types/library-folder').LibraryFolderState) => void) => () => void;
 
   // Asset library — brands (L3/D11)
   libraryBrandsGet: () => Promise<import('../../shared/ipc/types').LibraryBrandsGetResponse>;

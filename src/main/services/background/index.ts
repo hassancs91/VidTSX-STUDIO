@@ -35,6 +35,8 @@ let updaterModule: UpdaterModule | null = null;
 let readyUpdate: TrayUpdate = null;
 let controller: TrayController | null = null;
 let quitting = false;
+/** The app closes to start again at once (a library folder change): its question was already answered. */
+let restarting = false;
 let noticesShown = 0;
 /** This run was started by Windows with Start minimized on: no window until asked for. */
 let hiddenStart = false;
@@ -193,6 +195,11 @@ export function closeHeldByQuitQuestion(): boolean {
   return quitQuestionOpen();
 }
 
+/** The next quit is a restart the user confirmed, work running or not. */
+export function beginRestart(): void {
+  restarting = true;
+}
+
 export function isQuitting(): boolean {
   return quitting;
 }
@@ -267,7 +274,7 @@ export async function initBackground(access: WindowAccess): Promise<void> {
   const updater = updaterModule;
   configureQuitFlow({
     running: () => queueModule?.peekRunningWork() ?? { queue: 0, attached: 0 },
-    installing: () => updater.getUpdaterState().installing,
+    installing: () => restarting || updater.getUpdaterState().installing,
     window: () => windows?.getWindow() ?? null,
   });
   app.on('before-quit', (event) => {

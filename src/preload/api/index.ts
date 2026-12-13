@@ -39,6 +39,7 @@ export { videoApi } from './video';
 export { sttApi } from './stt';
 export { updaterApi } from './updater';
 export { libraryApi } from './library';
+export { libraryFolderApi } from './library-folder';
 export { librarySearchApi } from './library-search';
 export { decisionsApi } from './decisions';
 export { memoryApi } from './memory';

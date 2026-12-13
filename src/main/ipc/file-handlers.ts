@@ -3,7 +3,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { getProjectsDir } from '../utils/paths';
 import { showSaveDialogForSender } from '../utils/save-dialog';
-import { ensureLibraryRoot } from '../services/library/library-paths';
+import { ensureLibraryRoot, getConfiguredLibraryRoot, getLibraryRoot, libraryRelPathOf } from '../services/library/library-paths';
 import type {
   FileListRequest,
   FileListResponse,
@@ -104,6 +104,12 @@ async function readDirectoryAsTree(dirPath: string, filter: string[] | '*'): Pro
   }
 }
 
+/** The Assets screen keeps paths from before its drive went away: never make that folder again. */
+function refuseMissingLibrary(target: string): void {
+  const root = getConfiguredLibraryRoot();
+  if (path.relative(root, target) === '' || libraryRelPathOf(root, target) !== null) getLibraryRoot();
+}
+
 export async function handleFileList(
   _event: IpcMainInvokeEvent,
   data?: FileListRequest
@@ -163,6 +169,7 @@ export async function handleFileCreateFolder(
   data: FileCreateFolderRequest
 ): Promise<FileCreateFolderResponse> {
   try {
+    refuseMissingLibrary(data.path);
     await fs.mkdir(data.path, { recursive: true });
     return { success: true };
   } catch (err) {
@@ -348,9 +355,12 @@ export async function handleFileGetProjectsDir(): Promise<FileGetProjectsDirResp
 }
 
 export async function handleFileGetAssetsDir(): Promise<FileGetAssetsDirResponse> {
-  // Honors the assets-root override (library-paths); the default is still
-  // userData/assets via getAssetsDir().
-  return { path: await ensureLibraryRoot() };
+  // Follows the library folder setting (library-paths).
+  try {
+    return { path: await ensureLibraryRoot() };
+  } catch (err) {
+    return { path: '', error: err instanceof Error ? err.message : 'Failed to find the library folder' };
+  }
 }
 
 export const fileHandlers = {

@@ -16,6 +16,7 @@ import type { RenderQualityLevel, ResolutionPresetId } from '@shared/render-pres
 import { CrashReportingRow } from './rows/CrashReportingRow';
 import { ProxyGpuEncoderRow } from './rows/ProxyGpuEncoderRow';
 import { NewsRow } from './rows/NewsRow';
+import { LibraryFolderRow } from './rows/LibraryFolderRow';
 import { LibrarySearchRow } from './rows/LibrarySearchRow';
 import { DecisionsRow } from './rows/DecisionsRow';
 import { UpdateSection } from './UpdateSection';
@@ -144,6 +145,7 @@ export function GeneralSettingsContent({
 
       <SectionHeader>Library</SectionHeader>
       <div className="flex flex-col gap-2">
+        <LibraryFolderRow />
         <LibrarySearchRow />
         <DecisionsRow />
       </div>

@@ -16,6 +16,7 @@ export * from './frame-extractor';
 export * from './home';
 export * from './image-studio';
 export * from './library';
+export * from './library-folder';
 export * from './library-search';
 export * from './decisions';
 export * from './llm';

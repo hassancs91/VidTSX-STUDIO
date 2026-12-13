@@ -5,6 +5,7 @@
 
 import path from 'path';
 import fs from 'fs/promises';
+import { makeLibraryDir } from './library-dir';
 import { resolveLibraryPath } from './library-paths';
 
 /** Default folder for generate_image output (L5). */
@@ -85,7 +86,7 @@ export async function reserveLibraryFile(
   ext: string,
 ): Promise<{ relPath: string; absPath: string }> {
   const folderAbs = resolveLibraryPath(root, folderRel);
-  await fs.mkdir(folderAbs, { recursive: true });
+  await makeLibraryDir(root, folderAbs);
   for (let n = 1; ; n++) {
     const name = n === 1 ? `${baseName}${ext}` : `${baseName}-${n}${ext}`;
     const relPath = `${folderRel}/${name}`;

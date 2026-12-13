@@ -1,17 +1,18 @@
 import path from 'path';
-import fs from 'fs/promises';
+import { mkdirSync } from 'fs';
 import { getAssetsDir } from '../../utils/paths';
 import { getValue, setValue } from '../settings-db';
+import { isFolder, LibraryFolderMissingError } from './library-dir';
 
 /**
- * Assets-root resolution for the library (ASSET_LIBRARY_DESIGN.md L1).
- * Default is the app's existing `userData/assets`; a settings override
- * lets big media libraries live off C:. Moving = move the folder + update
- * the setting — the index travels inside the folder (`.vidtsx/`).
+ * Assets-root resolution for the library (ASSET_LIBRARY_DESIGN.md L1,
+ * LIBRARY_FOLDER_DESIGN.md). Default is the app's existing
+ * `userData/assets`; the "Library folder" setting lets big media libraries
+ * live off C:. The index travels inside the folder (`.vidtsx/`).
  *
- * The override is read straight from the settings KV store rather than a
- * typed getter in settings.ts — that file is owned by a parallel workstream
- * right now; fold a typed accessor in when it settles.
+ * The default folder is created when needed. A folder the user chose never
+ * is: when it can't be found (an unplugged drive), everything here that needs
+ * it throws `LibraryFolderMissingError` instead.
  */
 
 const ASSETS_ROOT_OVERRIDE_KEY = 'assetsRootOverride';
@@ -23,32 +24,61 @@ export function getDefaultLibraryRoot(): string {
   return getAssetsDir();
 }
 
-/** Effective assets root: the override when set, else `userData/assets`. */
+/** The folder in the settings, there or not. Use `getLibraryRoot` to work in it. */
+export function getConfiguredLibraryRoot(): string {
+  return getLibraryRootOverride() ?? getDefaultLibraryRoot();
+}
+
+type MissingListener = (root: string) => void;
+const missingListeners = new Set<MissingListener>();
+
+/** Told each time something needed the chosen library folder and it was not there. */
+export function onLibraryFolderMissing(listener: MissingListener): () => void {
+  missingListeners.add(listener);
+  return () => {
+    missingListeners.delete(listener);
+  };
+}
+
+/** The library folder, ready to use: it exists, or this throws. */
 export function getLibraryRoot(): string {
-  const override = getValue<string>(ASSETS_ROOT_OVERRIDE_KEY);
-  return override && override.trim() !== '' ? override : getDefaultLibraryRoot();
+  const root = getConfiguredLibraryRoot();
+  if (isFolder(root)) return root;
+  if (getLibraryRootOverride() === undefined) {
+    try {
+      mkdirSync(root, { recursive: true });
+    } catch {
+      // The caller's own read or write reports it, with its file.
+    }
+    return root;
+  }
+  for (const listener of [...missingListeners]) listener(root);
+  throw new LibraryFolderMissingError(root);
 }
 
 /** Where installed packs live inside the assets root — beside brands/, so they
  *  travel with the library and follow the root override. Caption packs and
- *  transition packs share it (PACKS_DESIGN.md, TRANSITION_PACKS_DESIGN.md). */
+ *  transition packs share it (PACKS_DESIGN.md, TRANSITION_PACKS_DESIGN.md).
+ *  Never throws: with the library folder missing, the scans find no installed
+ *  pack and the built-in ones still work. Whoever installs a pack calls
+ *  `getLibraryRoot()` first. */
 export function getInstalledPacksDir(): string {
-  return path.join(getLibraryRoot(), 'packs');
+  return path.join(getConfiguredLibraryRoot(), 'packs');
 }
 
 export function getLibraryRootOverride(): string | undefined {
-  return getValue<string>(ASSETS_ROOT_OVERRIDE_KEY);
+  const override = getValue<string>(ASSETS_ROOT_OVERRIDE_KEY);
+  return typeof override === 'string' && override.trim() !== '' ? override : undefined;
 }
 
-/** Set (absolute path) or clear (null) the assets-root override. */
+/** Set (absolute path) or clear (null) the assets-root override. Only the
+ *  switch at startup calls this (library-switch-finish.ts). */
 export function setLibraryRootOverride(root: string | null): void {
   setValue(ASSETS_ROOT_OVERRIDE_KEY, root === null ? undefined : root);
 }
 
 export async function ensureLibraryRoot(): Promise<string> {
-  const root = getLibraryRoot();
-  await fs.mkdir(root, { recursive: true });
-  return root;
+  return getLibraryRoot();
 }
 
 export function getLibraryIndexPath(root: string): string {

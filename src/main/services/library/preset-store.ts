@@ -18,6 +18,7 @@ import {
 } from '../../../shared/studio/preset';
 import { loadAgentSkills, type AgentSkill } from '../agents/agent-skills';
 import { reserveProjectFolder } from '../tsx-jobs/project-store';
+import { assertLibraryFolder, makeLibraryDir } from './library-dir';
 import { resolveLibraryPath } from './library-paths';
 
 const log = logEngine.createLogger('PresetStore');
@@ -32,16 +33,16 @@ export function getPresetFolder(root: string, presetId: string): string {
 }
 
 /** Atomic write (tmp + rename), the brand.json pattern. */
-async function writeAtomic(filePath: string, content: string): Promise<void> {
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
+async function writeAtomic(root: string, filePath: string, content: string): Promise<void> {
+  await makeLibraryDir(root, path.dirname(filePath));
   const tmpPath = `${filePath}.tmp`;
   await fs.writeFile(tmpPath, content, 'utf-8');
   await fs.rename(tmpPath, filePath);
 }
 
-async function writePresetFiles(folder: string, preset: StudioPreset, body: string): Promise<void> {
-  await writeAtomic(path.join(folder, PRESET_JSON_NAME), JSON.stringify(preset, null, 2));
-  await writeAtomic(path.join(folder, PRESET_BODY_NAME), body);
+async function writePresetFiles(root: string, folder: string, preset: StudioPreset, body: string): Promise<void> {
+  await writeAtomic(root, path.join(folder, PRESET_JSON_NAME), JSON.stringify(preset, null, 2));
+  await writeAtomic(root, path.join(folder, PRESET_BODY_NAME), body);
 }
 
 /** All presets under presets/, sorted by name; corrupt folders skipped. */
@@ -118,11 +119,12 @@ export async function createPreset(root: string, input: StudioPresetInput): Prom
   if (errors.length > 0) throw new Error(errors.join(' '));
 
   const presetsDir = path.join(root, PRESETS_DIR);
+  assertLibraryFolder(root);
   const { name: presetId, folderPath } = await reserveProjectFolder(input.name, presetsDir);
   const now = new Date().toISOString();
   const preset: StudioPreset = { id: presetId, ...fromInput(input), createdAt: now, updatedAt: now };
   const body = normalizePresetBody(input.body);
-  await writePresetFiles(folderPath, preset, body);
+  await writePresetFiles(root, folderPath, preset, body);
   return { ...preset, body };
 }
 
@@ -144,7 +146,7 @@ export async function updatePreset(
     updatedAt: new Date().toISOString(),
   };
   const body = normalizePresetBody(input.body);
-  await writePresetFiles(getPresetFolder(root, presetId), preset, body);
+  await writePresetFiles(root, getPresetFolder(root, presetId), preset, body);
   return { ...preset, body };
 }
 
@@ -171,7 +173,7 @@ export async function applyPresetLearning(
   };
   const joined = oldBody.trim() === '' ? change.bodyAppend.trim() : `${oldBody.trimEnd()}\n\n${change.bodyAppend.trim()}`;
   const body = normalizePresetBody(joined);
-  await writePresetFiles(getPresetFolder(root, presetId), preset, body);
+  await writePresetFiles(root, getPresetFolder(root, presetId), preset, body);
   return { ...preset, body };
 }
 

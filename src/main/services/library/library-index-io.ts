@@ -3,6 +3,7 @@ import fs from 'fs/promises';
 import { logEngine } from '../../../logging/log-engine';
 import { LIBRARY_INDEX_REV, type LibraryIndexFile } from '../../../shared/types/asset-library';
 import { mediaKindOf } from '../../../shared/media-kinds';
+import { makeLibraryDir } from './library-dir';
 import { getLibraryIndexPath } from './library-paths';
 import { invalidateLibrarySizes } from './library-sizes';
 import { notifyLibraryIndexWritten } from './library-index-events';
@@ -102,7 +103,7 @@ async function ensureBackup(root: string): Promise<void> {
 /** Atomic write (tmp + rename), mirroring project-store's writeProjectFile. Always `version: 1, rev: 2`. */
 export async function writeIndex(root: string, index: LibraryIndexFile): Promise<void> {
   const finalPath = getLibraryIndexPath(root);
-  await fs.mkdir(path.dirname(finalPath), { recursive: true });
+  await makeLibraryDir(root, path.dirname(finalPath));
   await ensureBackup(root);
   const { version: _v, rev: _r, ...rest } = index;
   const out = { version: 1, rev: LIBRARY_INDEX_REV, ...rest };

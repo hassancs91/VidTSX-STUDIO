@@ -24,6 +24,7 @@ import { videoEngine } from '../../../video-engine';
 import type { MediaInput, VideoJobRecord } from '../../../video-engine';
 import type { VideoResolution } from '../../../shared/presets/video-models';
 import type { AiFeatureSource } from '../../../shared/types/ai-usage';
+import { makeLibraryDir } from './library-dir';
 import { ensureLibraryRoot, resolveLibraryPath } from './library-paths';
 import { upsertEntry } from './library-store';
 import { readBrand } from './brand-store';
@@ -130,7 +131,7 @@ export async function fileVideoAsset(
   try {
     await fs.access(absPath);
   } catch {
-    await fs.mkdir(path.dirname(absPath), { recursive: true });
+    await makeLibraryDir(root, path.dirname(absPath));
     await fs.copyFile(record.result.filePath, absPath);
     filed = true;
   }

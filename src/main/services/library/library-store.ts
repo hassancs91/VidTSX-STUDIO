@@ -10,6 +10,7 @@ import type {
 import { isTimedMediaKind, mediaKindOf } from '../../../shared/media-kinds';
 import { hashFileHead } from '../studio/media-import';
 import { reconcileIndex, type DiskFileStat, type ProbeOf } from './library-reconcile';
+import { assertLibraryFolder } from './library-dir';
 import { LIBRARY_META_DIR, resolveLibraryPath, toLibraryRelPath } from './library-paths';
 import { loadIndex, serialize, writeIndex } from './library-index-io';
 import { probeLibraryFile } from './library-probe';
@@ -58,7 +59,10 @@ async function listDiskFiles(root: string, dir = root): Promise<DiskFileStat[]> 
   let entries;
   try {
     entries = await fs.readdir(dir, { withFileTypes: true });
-  } catch {
+  } catch (err) {
+    // A library that can't be read is not an empty one: listing it as empty
+    // would drop every file from the index.
+    if (dir === root) throw err;
     return out;
   }
   const names = new Set(entries.map((e) => e.name.toLowerCase()));
@@ -87,6 +91,7 @@ async function listDiskFiles(root: string, dir = root): Promise<DiskFileStat[]> 
  */
 export function scanLibrary(root: string): Promise<LibraryIndexEntry[]> {
   return serialize(root, async () => {
+    assertLibraryFolder(root);
     const index = await loadIndex(root);
     const diskFiles = await listDiskFiles(root);
     const next = await reconcileIndex(

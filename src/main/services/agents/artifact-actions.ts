@@ -18,6 +18,7 @@ import type {
   AgentArtifactActionResponse,
 } from '../../../shared/ipc/types';
 import type { AgentArtifact } from '../../../shared/types/agents';
+import { makeLibraryDir } from '../library/library-dir';
 import { ensureLibraryRoot, resolveLibraryPath } from '../library/library-paths';
 import { upsertEntry } from '../library/library-store';
 import { sanitizeFolder, slugify, GENERATED_FOLDER } from '../library/library-filing';
@@ -63,7 +64,7 @@ async function saveToLibrary(
   const folder = sanitizeFolder(input.libraryFolder, GENERATED_FOLDER);
   const relPath = `${folder}/${slugify(input.artifact.title, input.artifact.kind)}${extensionFor(input.artifact)}`;
   const target = resolveLibraryPath(root, relPath);
-  await fs.mkdir(path.dirname(target), { recursive: true });
+  await makeLibraryDir(root, path.dirname(target));
   await fs.copyFile(absPath, target);
   // P3 part 4: a composition's files ride beside it as `<slug>.assets/`.
   if (input.artifact.kind === 'composition') await copyVersionAssets(absPath, target.replace(/\.tsx$/i, '.assets'));

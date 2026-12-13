@@ -12,6 +12,7 @@ import type { StudioBrand } from '../../../shared/types/asset-library';
 import { normalizeBrand, sanitizeBrandPalette, validateBrandInput, type StudioBrandInput } from '../../../shared/studio/brand';
 import { normalizeBrandVocabulary } from '../../../shared/studio/brand-vocabulary';
 import { reserveProjectFolder } from '../tsx-jobs/project-store';
+import { assertLibraryFolder, makeLibraryDir } from './library-dir';
 import { resolveLibraryPath } from './library-paths';
 
 const log = logEngine.createLogger('BrandStore');
@@ -24,8 +25,8 @@ function getBrandFilePath(root: string, brandId: string): string {
 }
 
 /** Atomic write (tmp + rename), the project.json pattern. */
-async function writeBrandFile(filePath: string, brand: StudioBrand): Promise<void> {
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
+async function writeBrandFile(root: string, filePath: string, brand: StudioBrand): Promise<void> {
+  await makeLibraryDir(root, path.dirname(filePath));
   const tmpPath = `${filePath}.tmp`;
   await fs.writeFile(tmpPath, JSON.stringify(brand, null, 2), 'utf-8');
   await fs.rename(tmpPath, filePath);
@@ -66,6 +67,7 @@ export async function createBrand(root: string, input: StudioBrandInput): Promis
   if (errors.length > 0) throw new Error(errors.join(' '));
 
   const brandsDir = path.join(root, BRANDS_DIR);
+  assertLibraryFolder(root);
   const { name: brandId, folderPath } = await reserveProjectFolder(input.name, brandsDir);
   const now = new Date().toISOString();
   const brand: StudioBrand = {
@@ -80,7 +82,7 @@ export async function createBrand(root: string, input: StudioBrandInput): Promis
   };
   const vocabulary = normalizeBrandVocabulary(input.vocabulary);
   if (vocabulary.length > 0) brand.vocabulary = vocabulary;
-  await writeBrandFile(path.join(folderPath, 'brand.json'), brand);
+  await writeBrandFile(root, path.join(folderPath, 'brand.json'), brand);
   return brand;
 }
 
@@ -110,7 +112,7 @@ export async function updateBrand(
   const vocabulary = normalizeBrandVocabulary(input.vocabulary);
   if (vocabulary.length > 0) brand.vocabulary = vocabulary;
   else delete brand.vocabulary;
-  await writeBrandFile(getBrandFilePath(root, brandId), brand);
+  await writeBrandFile(root, getBrandFilePath(root, brandId), brand);
   return brand;
 }
 
