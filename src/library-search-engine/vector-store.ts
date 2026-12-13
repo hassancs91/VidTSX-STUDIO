@@ -169,6 +169,8 @@ export class VectorStore {
     const body: VectorFileShape = { version: VECTOR_FILE_VERSION, modelId: this.expect.modelId, dims: this.dims, pooling: this.expect.pooling, prefixVersion: this.expect.prefixVersion, items };
     const tmp = `${this.file}.tmp`;
     try {
+      // `<library>/.vidtsx/search/`: with the library folder gone (an unplugged drive) this fails, and makes nothing.
+      await fs.access(path.resolve(this.file, '..', '..', '..'));
       await fs.mkdir(path.dirname(this.file), { recursive: true });
       await fs.writeFile(tmp, JSON.stringify(body), 'utf8');
       await fs.rename(tmp, this.file);

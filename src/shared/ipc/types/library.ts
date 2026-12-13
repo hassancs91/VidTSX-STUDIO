@@ -9,7 +9,7 @@ import type { StudioBrandInput } from '../../studio/brand';
 import type { StudioPresetInput } from '../../studio/preset';
 import type { StudioPresetEntry } from '../../types/studio-preset';
 
-// ─── Asset library — index overlay, sizes, root override ───
+// ─── Asset library — index overlay, sizes ───
 
 /** library:index:get — scans the assets root, reconciles the index, returns it. */
 export interface LibraryIndexGetResponse {
@@ -35,26 +35,6 @@ export interface LibraryDescriptionSetResponse {
 export interface LibrarySizesGetResponse {
   success: boolean;
   sizes?: LibrarySizes;
-  error?: string;
-}
-
-/** library:root:get — effective assets root + whether it's an override. */
-export interface LibraryRootGetResponse {
-  success: boolean;
-  root?: string;
-  defaultRoot?: string;
-  isOverride?: boolean;
-  error?: string;
-}
-
-/** library:root:set — set or clear (null) the assets-root override. */
-export interface LibraryRootSetRequest {
-  root: string | null;
-}
-
-export interface LibraryRootSetResponse {
-  success: boolean;
-  root?: string;
   error?: string;
 }
 

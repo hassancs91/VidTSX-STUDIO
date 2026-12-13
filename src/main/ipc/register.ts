@@ -45,6 +45,7 @@ import { registerNewsIpc } from './registrations/news';
 import { registerLicenceAcksIpc } from './registrations/licence-acks';
 import { registerUpdaterIpc } from './registrations/updater';
 import { registerLibraryIpc } from './registrations/library';
+import { registerLibraryFolderIpc } from './registrations/library-folder';
 import { registerLibrarySearchIpc } from './registrations/library-search';
 import { registerDecisionsIpc } from './registrations/decisions';
 import { registerAgentsIpc } from './registrations/agents';
@@ -102,6 +103,7 @@ export function registerAllIPC(): void {
   registerLicenceAcksIpc();
   registerUpdaterIpc();
   registerLibraryIpc();
+  registerLibraryFolderIpc();
   registerLibrarySearchIpc();
   registerDecisionsIpc();
   registerAgentsIpc();

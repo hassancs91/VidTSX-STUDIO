@@ -110,7 +110,9 @@ export interface FileGetProjectsDirResponse {
 // ─── File: get assets dir ───
 // File get assets dir
 export interface FileGetAssetsDirResponse {
+  /** Empty when the library folder can't be found; `error` then says so. */
   path: string;
+  error?: string;
 }
 
 // ─── Binary file read (for GLB, images, etc.) ───

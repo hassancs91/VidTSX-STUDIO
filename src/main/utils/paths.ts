@@ -27,6 +27,7 @@ export function getTsxBuildsDir(): string {
   return path.join(app.getPath('userData'), 'tsx-builds');
 }
 
+/** The DEFAULT library folder. The one in use is `getLibraryRoot()` (library-paths.ts). */
 export function getAssetsDir(): string {
   return path.join(app.getPath('userData'), 'assets');
 }
@@ -155,11 +156,6 @@ export async function ensureFontCacheDir(): Promise<void> {
 
 export async function ensureProjectsDir(): Promise<void> {
   const dir = getProjectsDir();
-  await fs.mkdir(dir, { recursive: true });
-}
-
-export async function ensureAssetsDir(): Promise<void> {
-  const dir = getAssetsDir();
   await fs.mkdir(dir, { recursive: true });
 }
 

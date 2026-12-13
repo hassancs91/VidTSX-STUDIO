@@ -62,8 +62,13 @@ export function useAssetLibrary(): UseAssetLibraryResult {
     let cancelled = false;
     (async () => {
       try {
-        const { path } = await window.api.fileGetAssetsDir();
+        const { path, error: rootError } = await window.api.fileGetAssetsDir();
         if (cancelled) return;
+        if (rootError) {
+          setError(rootError);
+          setLoading(false);
+          return;
+        }
         setRootPath(path);
         setCurrentPath(path);
         await loadDir(path);

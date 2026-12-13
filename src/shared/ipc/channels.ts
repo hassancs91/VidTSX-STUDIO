@@ -614,8 +614,19 @@ export const IPC = {
   LIBRARY_INDEX_GET: 'library:index:get',
   LIBRARY_DESCRIPTION_SET: 'library:description:set',
   LIBRARY_SIZES_GET: 'library:sizes:get',
-  LIBRARY_ROOT_GET: 'library:root:get',
-  LIBRARY_ROOT_SET: 'library:root:set',
+  // The library folder setting (docs/studio/LIBRARY_FOLDER_DESIGN.md). LIBRARY_FOLDER_EVENT is push-only: the state.
+  LIBRARY_FOLDER_STATE: 'library:folder:state',
+  LIBRARY_FOLDER_CHECK: 'library:folder:check',
+  LIBRARY_FOLDER_CREATE: 'library:folder:create',
+  LIBRARY_FOLDER_PICK: 'library:folder:pick',
+  LIBRARY_FOLDER_SWITCH: 'library:folder:switch',
+  LIBRARY_FOLDER_STOP: 'library:folder:stop',
+  LIBRARY_FOLDER_CONTINUE: 'library:folder:continue',
+  LIBRARY_FOLDER_CANCEL: 'library:folder:cancel',
+  LIBRARY_FOLDER_OUTCOME_SEEN: 'library:folder:outcome-seen',
+  LIBRARY_FOLDER_RESTART: 'library:folder:restart',
+  LIBRARY_FOLDER_OPEN: 'library:folder:open',
+  LIBRARY_FOLDER_EVENT: 'library:folder:event',
 
   // Asset library — brands (L3/D11)
   LIBRARY_BRANDS_GET: 'library:brands:get',

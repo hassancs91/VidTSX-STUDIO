@@ -42,6 +42,11 @@ async function countActiveDownloads(): Promise<number> {
   return getAllDownloads().filter((download) => ACTIVE_DOWNLOAD_STATUSES.has(download.status)).length;
 }
 
+async function countLibraryCopies(): Promise<number> {
+  const { librarySwitch } = await import('../library/library-folder-app');
+  return librarySwitch.isCopying() ? 1 : 0;
+}
+
 /**
  * Collects reasons a restart would interrupt the user. Empty array = safe to restart.
  *
@@ -54,6 +59,7 @@ export async function getUpdateBlockers(): Promise<string[]> {
     { label: 'render', run: countActiveRenders },
     { label: 'AI generation job', run: countActiveTsxJobs },
     { label: 'download', run: countActiveDownloads },
+    { label: 'library copy', run: countLibraryCopies },
   ];
 
   const blockers: string[] = [];

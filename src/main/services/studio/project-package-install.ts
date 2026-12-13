@@ -212,6 +212,13 @@ export async function installCaptionPacks(
       out.push({ packId, installed: false, reason: 'The embedded pack has no pack.json.' });
       continue;
     }
+    try {
+      getLibraryRoot();
+    } catch (err) {
+      // The project still imports; its pack can be added later.
+      out.push({ packId, installed: false, reason: err instanceof Error ? err.message : String(err) });
+      continue;
+    }
     await moveTree(source, dest);
     out.push({ packId, installed: true });
   }

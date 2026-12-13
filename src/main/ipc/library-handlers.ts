@@ -1,5 +1,3 @@
-import fs from 'fs/promises';
-import path from 'path';
 import type {
   LibraryBrandDefaultSetRequest,
   LibraryBrandDefaultSetResponse,
@@ -13,9 +11,6 @@ import type {
   LibraryDescriptionSetRequest,
   LibraryDescriptionSetResponse,
   LibraryIndexGetResponse,
-  LibraryRootGetResponse,
-  LibraryRootSetRequest,
-  LibraryRootSetResponse,
   LibrarySizesGetResponse,
 } from '@shared/ipc/types';
 import { prefetchBrandFonts } from '../services/brand-fonts';
@@ -28,12 +23,7 @@ import {
   readBrand,
   updateBrand,
 } from '../services/library/brand-store';
-import {
-  ensureLibraryRoot,
-  getDefaultLibraryRoot,
-  getLibraryRootOverride,
-  setLibraryRootOverride,
-} from '../services/library/library-paths';
+import { ensureLibraryRoot } from '../services/library/library-paths';
 import { scanLibrary, setDescription } from '../services/library/library-store';
 import { getLibrarySizes } from '../services/library/library-sizes';
 
@@ -69,20 +59,6 @@ export async function handleLibrarySizesGet(): Promise<LibrarySizesGetResponse> 
   try {
     const root = await ensureLibraryRoot();
     return { success: true, sizes: await getLibrarySizes(root) };
-  } catch (err) {
-    return { success: false, error: errorMessage(err) };
-  }
-}
-
-export async function handleLibraryRootGet(): Promise<LibraryRootGetResponse> {
-  try {
-    const root = await ensureLibraryRoot();
-    return {
-      success: true,
-      root,
-      defaultRoot: getDefaultLibraryRoot(),
-      isOverride: getLibraryRootOverride() !== undefined,
-    };
   } catch (err) {
     return { success: false, error: errorMessage(err) };
   }
@@ -154,32 +130,6 @@ export async function handleLibraryBrandDefaultSet(
     }
     setDefaultBrandId(data.brandId);
     return { success: true };
-  } catch (err) {
-    return { success: false, error: errorMessage(err) };
-  }
-}
-
-/**
- * Set or clear (null) the assets-root override. The folder must already
- * exist — changing the root never moves files (the user moves the folder,
- * then points the setting at it; the index travels inside).
- */
-export async function handleLibraryRootSet(
-  _event: Electron.IpcMainInvokeEvent,
-  data: LibraryRootSetRequest
-): Promise<LibraryRootSetResponse> {
-  try {
-    if (data.root !== null) {
-      if (!path.isAbsolute(data.root)) {
-        return { success: false, error: 'Assets root must be an absolute path' };
-      }
-      const stat = await fs.stat(data.root).catch(() => null);
-      if (!stat?.isDirectory()) {
-        return { success: false, error: 'Assets root must be an existing folder' };
-      }
-    }
-    setLibraryRootOverride(data.root);
-    return { success: true, root: await ensureLibraryRoot() };
   } catch (err) {
     return { success: false, error: errorMessage(err) };
   }

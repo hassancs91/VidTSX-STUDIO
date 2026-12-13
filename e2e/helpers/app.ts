@@ -2,8 +2,9 @@
 // profile (never a copy that is already running), wait for its main window,
 // close it, and call the preload API the way the screens do.
 import { expect, _electron as electron, type ElectronApplication, type Page } from '@playwright/test';
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 
 export const ROOT = resolve(__dirname, '..', '..');
 
@@ -17,7 +18,19 @@ function launchEnv(extra: Record<string, string> = {}): Record<string, string> {
   return { ...env, VIDTSX_E2E_QUIT_ANSWER: 'quit', ...extra };
 }
 
+/**
+ * A fresh profile keeps its Studio projects inside itself. Without this the app
+ * opens on the default folder in Videos, which holds the developer's own
+ * projects. The app imports settings.json once, on its first start.
+ */
+function ownProjectsFolder(profile: string): void {
+  mkdirSync(profile, { recursive: true });
+  if (readdirSync(profile).some((name) => name === 'settings.json' || name.endsWith('.db'))) return;
+  writeFileSync(join(profile, 'settings.json'), JSON.stringify({ studioProjectsRoot: join(profile, 'studio') }), 'utf8');
+}
+
 export async function launch(profile: string, env: Record<string, string> = {}): Promise<ElectronApplication> {
+  ownProjectsFolder(profile);
   return electron.launch({
     // The app FOLDER, as `electron .` runs it: app.getAppPath() is then the
     // repo, so a Studio export's bundle resolves `@shared/...` from src/

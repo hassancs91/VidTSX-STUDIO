@@ -139,6 +139,25 @@ export async function handleStudioProjectList(): Promise<StudioProjectListRespon
   }
 }
 
+/** A new project works without the library, unless it asks for a preset from it. */
+function libraryRootFor(presetId: string | undefined): string | null {
+  try {
+    return getLibraryRoot();
+  } catch (err) {
+    if (presetId) throw err;
+    return null;
+  }
+}
+
+/** With the library folder missing, a moved file is reported as missing; the project still opens. */
+async function findInLibrary(hash: string): Promise<string | null> {
+  try {
+    return await findLibraryFileByHash(getLibraryRoot(), hash);
+  } catch {
+    return null;
+  }
+}
+
 export async function handleStudioProjectCreate(
   _event: IpcMainInvokeEvent,
   data: StudioProjectCreateRequest,
@@ -152,14 +171,14 @@ export async function handleStudioProjectCreate(
     // defaultBrandId (when that brand exists) wins over the library default —
     // the preset is the more specific choice. It only sets the project's
     // brandId; the brand itself (vocabulary included) is never touched.
-    const libraryRoot = getLibraryRoot();
-    const preset = data.presetId ? await readPreset(libraryRoot, data.presetId) : null;
+    const libraryRoot = libraryRootFor(data.presetId);
+    const preset = data.presetId && libraryRoot ? await readPreset(libraryRoot, data.presetId) : null;
     const presetId = preset ? preset.id : undefined;
     // D11: snapshot the Studio default brand into the new project — validated
     // against the library so a stale default (deleted brand) copies nothing.
     const wantedBrandId = preset?.defaultBrandId || getDefaultBrandId();
     const brandId =
-      wantedBrandId && (await readBrand(libraryRoot, wantedBrandId)) ? wantedBrandId : undefined;
+      wantedBrandId && libraryRoot && (await readBrand(libraryRoot, wantedBrandId)) ? wantedBrandId : undefined;
     const project = await createProject(data.name, data.width, data.height, data.fps, brandId, presetId);
     return { success: true, project };
   } catch (err) {
@@ -340,7 +359,7 @@ export async function handleStudioMediaPrepare(
       try {
         await fs.access(sourcePath);
       } catch {
-        const found = asset.hash ? await findLibraryFileByHash(getLibraryRoot(), asset.hash) : null;
+        const found = asset.hash ? await findInLibrary(asset.hash) : null;
         if (found && classifyMediaKind(found) === asset.kind) {
           healed.push({ assetId: asset.id, path: found });
           sourcePath = found;

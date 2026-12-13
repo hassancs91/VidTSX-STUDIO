@@ -15,7 +15,7 @@ import type {
 } from '../../shared/ipc/types';
 import { packPackageExtensions, packPackageFormat } from '../../shared/studio/pack-package';
 import { takePendingPackage } from '../services/packages/pending-open';
-import { getInstalledPacksDir } from '../services/library/library-paths';
+import { getInstalledPacksDir, getLibraryRoot } from '../services/library/library-paths';
 import { inspectPackPackage, PackageReadError, type PackPackageDeps } from '../services/studio/pack-package';
 import { installPackPackage } from '../services/studio/pack-install';
 import { getBuiltinPacksDir } from '../utils/paths';
@@ -26,6 +26,7 @@ const log = logEngine.createLogger('PackImport');
 const NOT_A_PACKAGE = 'That file is not a pack package (.vidtsxpack, .vidtsxtransition or .vidtsxfilter).';
 
 function deps(): PackPackageDeps {
+  getLibraryRoot(); // Throws when the library folder is missing: a pack never makes a new one.
   return { appVersion: app.getVersion(), builtinRoot: getBuiltinPacksDir(), installedRoot: getInstalledPacksDir() };
 }
 

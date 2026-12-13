@@ -125,6 +125,7 @@ async function presetWith(style: StudioPresetStyle): Promise<void> {
 beforeAll(async () => {
   env.tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'vidtsx-preset-tools-'));
   env.root = path.join(env.tmp, 'assets');
+  await fs.mkdir(env.root); // a missing library folder is refused, never made
   env.cacheDir = path.join(env.tmp, 'cache');
   await fs.mkdir(path.join(env.cacheDir, 'waveforms'), { recursive: true });
   await fs.writeFile(

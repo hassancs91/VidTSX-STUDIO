@@ -32,13 +32,24 @@ import type { AssetEntry } from '../types';
 import { useLibrarySearch } from '../hooks/useLibrarySearch';
 import { mergeSmartResults } from '../services/smart-search-merge';
 import { SmartSearchMarker } from './SmartSearchMarker';
+import { useLibraryFolder } from '@renderer/hooks/useLibraryFolder';
+import { missingText } from '@renderer/services/library-folder-text';
+import { LibraryMissingPanel } from '@renderer/components/LibraryFolder/LibraryMissingPanel';
 
 // The screen title. The batch-5 mockup draws it as large display type (18 px,
 // the one size exception the restyle allows for a screen's main title); it was
 // `text-[14px] font-medium` in the body font. One constant, cheap to flip.
 const ASSETS_TITLE_CLASS = 'font-display text-[18px] font-semibold tracking-[-0.02em] text-text-primary';
 
+/** The library, or why it can't be shown: with its folder missing there is nothing to list or import into. */
 export function AssetLibraryScreen() {
+  const { state, refresh } = useLibraryFolder();
+  const missing = missingText(state);
+  if (missing) return <LibraryMissingPanel {...missing} onRetry={() => void refresh()} />;
+  return <AssetLibraryContent />;
+}
+
+function AssetLibraryContent() {
   const { rootPath, currentPath, entries, nodes, loading, error, navigate, refresh } =
     useAssetLibrary();
   const { metaByRelPath, sizes, refreshIndex, saveDescription, applyDescription } =

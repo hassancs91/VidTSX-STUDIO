@@ -30,14 +30,11 @@ import type {
   LibraryPresetSaveRequest,
   LibraryPresetSaveResponse,
   LibraryPresetsGetResponse,
-  LibraryRootGetResponse,
-  LibraryRootSetRequest,
-  LibraryRootSetResponse,
   LibrarySizesGetResponse,
 } from '../../shared/ipc/types';
 
 export const libraryApi = {
-  // ─── Asset library — index overlay, sizes, root override ───
+  // ─── Asset library — index overlay, sizes ───
   libraryIndexGet: (): Promise<LibraryIndexGetResponse> =>
     ipcRenderer.invoke(IPC.LIBRARY_INDEX_GET),
   libraryDescriptionSet: (
@@ -46,10 +43,6 @@ export const libraryApi = {
     ipcRenderer.invoke(IPC.LIBRARY_DESCRIPTION_SET, data),
   librarySizesGet: (): Promise<LibrarySizesGetResponse> =>
     ipcRenderer.invoke(IPC.LIBRARY_SIZES_GET),
-  libraryRootGet: (): Promise<LibraryRootGetResponse> =>
-    ipcRenderer.invoke(IPC.LIBRARY_ROOT_GET),
-  libraryRootSet: (data: LibraryRootSetRequest): Promise<LibraryRootSetResponse> =>
-    ipcRenderer.invoke(IPC.LIBRARY_ROOT_SET, data),
 
   // ─── AI descriptions — availability, consent, batch job (L2) ───
   libraryDescribeAvailability: (): Promise<LibraryDescribeAvailabilityResponse> =>
