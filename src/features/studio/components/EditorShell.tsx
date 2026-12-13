@@ -96,6 +96,7 @@ import { InspectorPanel } from './InspectorPanel';
 import { AgentPanel } from './AgentPanel';
 import { ScriptPanel } from './ScriptPanel';
 import { NotesPanel } from './NotesPanel';
+import { usePreviewSpeed } from '../hooks/usePreviewSpeed';
 import { useFeedbackVisibility } from '../hooks/useFeedbackVisibility';
 import { useFeedbackSession } from '../hooks/useFeedbackSession';
 import { useFeedbackSync } from '../hooks/useFeedbackSync';
@@ -115,8 +116,6 @@ interface Props {
 
 type RightTab = 'inspector' | 'assistant' | 'script' | 'notes' | 'feedback';
 
-/** Preview monitoring speeds — a watch-speed aid, never part of the document. */
-const PLAYBACK_RATES = [0.5, 1, 1.5, 2];
 /** Text-based editing — a dev-preview flag: on in dev builds, off in production until proven. */
 const TEXT_EDIT_ENABLED = isFeatureEnabled('studio-text-edit');
 // Per-clip filters (FILTER_PACKS_DESIGN.md): the tabs, the Inspector section and
@@ -461,19 +460,18 @@ export function EditorShell({ projectId, onBack }: Props) {
   }, [rangeIn, rangeOut, project]);
 
   // ----- Preview playback rate (A1) -------------------------------------
-  // Session-only watch speed. Auditions judge cuts by ear, so they pin the
+  // A watch speed (usePreviewSpeed). Auditions judge cuts by ear, so they pin the
   // Player back to 1× for their duration; "Preview result" does the same.
-  const [playbackRate, setPlaybackRate] = useState(1);
+  const { speed: previewSpeed, setSpeed: setPreviewSpeed, step: stepPreviewSpeed } = usePreviewSpeed();
   const [auditioning, setAuditioning] = useState(false);
   const ratePinned = auditioning || (activeProposal !== null && previewResult);
-  const effectiveRate = ratePinned ? 1 : playbackRate;
-  const cycleRate = useCallback((direction: 1 | -1) => {
-    setPlaybackRate((current) => {
-      const index = PLAYBACK_RATES.indexOf(current);
-      const count = PLAYBACK_RATES.length;
-      return PLAYBACK_RATES[(Math.max(0, index) + direction + count) % count];
-    });
-  }, []);
+  const effectiveRate = ratePinned ? 1 : previewSpeed;
+  const handleStepSpeed = useCallback(
+    (direction: 1 | -1) => {
+      if (!ratePinned) stepPreviewSpeed(direction);
+    },
+    [ratePinned, stepPreviewSpeed],
+  );
 
   // A fresh proposal pulls the review list into view — unless the user is
   // mid-conversation in the Assistant tab (the chat links to the review, and
@@ -1504,7 +1502,7 @@ export function EditorShell({ projectId, onBack }: Props) {
             proxyProgress={proxyProgress}
             playbackRate={effectiveRate}
             ratePinned={ratePinned}
-            onCycleRate={cycleRate}
+            onSetRate={setPreviewSpeed}
             {...(FEEDBACK_ENABLED ? {
                   toolbar: <FeedbackBar feedback={feedback} />,
                   feedbackInPreview: feedbackView.shown,
@@ -1713,6 +1711,7 @@ export function EditorShell({ projectId, onBack }: Props) {
         rangeIn={rangeIn}
         rangeOut={rangeOut}
         onRangeChange={handleRangeChange}
+        onStepSpeed={handleStepSpeed}
         {...(FEEDBACK_ENABLED ? { rulerExtras: feedbackPins } : {})}
         missingAssetIds={missingAssetIds}
         heightPx={timelinePane.size}

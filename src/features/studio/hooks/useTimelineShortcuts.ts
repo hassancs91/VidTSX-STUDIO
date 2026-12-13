@@ -27,6 +27,8 @@ interface Options {
   onAddMarker: () => void;
   /** I / O set the export range point at the playhead; Shift+I / Shift+O clear it. */
   onSetRangePoint: (edge: 'in' | 'out', clear: boolean) => void;
+  /** Shift+, and Shift+. step the preview speed. */
+  onStepSpeed: (direction: 1 | -1) => void;
 }
 
 function isTextEntry(target: EventTarget | null): boolean {
@@ -58,10 +60,21 @@ export function useTimelineShortcuts({
   onZoomToFit,
   onAddMarker,
   onSetRangePoint,
+  onStepSpeed,
 }: Options): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (containerRef.current?.offsetParent === null) return;
+
+      // By key position: shifted, these two print different signs per layout.
+      // They also work from a slider, where the open speed panel puts the focus.
+      const onSlider = event.target instanceof HTMLInputElement && event.target.type === 'range';
+      if (event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey && (event.code === 'Comma' || event.code === 'Period')) {
+        if (isTextEntry(event.target) && !onSlider) return;
+        event.preventDefault();
+        onStepSpeed(event.code === 'Period' ? 1 : -1);
+        return;
+      }
       if (isTextEntry(event.target)) return;
 
       if (event.ctrlKey || event.metaKey) {
@@ -186,5 +199,6 @@ export function useTimelineShortcuts({
     onZoomToFit,
     onAddMarker,
     onSetRangePoint,
+    onStepSpeed,
   ]);
 }

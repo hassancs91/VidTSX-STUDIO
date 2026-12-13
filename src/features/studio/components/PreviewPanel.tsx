@@ -11,6 +11,7 @@ import type { ShotModuleLoader } from '../services/shot-module-loader';
 import type { ShotComponent } from '../hooks/useShotModuleLoader';
 import { useFilterDefinitions } from '../hooks/useFilters';
 import { useTransitionComponents } from '../hooks/useTransitions';
+import { PreviewSpeedControl } from './PreviewSpeedControl';
 
 interface Props {
   timeline: SerializedTimeline;
@@ -29,7 +30,7 @@ interface Props {
   playbackRate: number;
   /** True while an audition (or "Preview result") pins the speed to 1×. */
   ratePinned: boolean;
-  onCycleRate: (direction: 1 | -1) => void;
+  onSetRate: (speed: number) => void;
   /** Canvas-manipulation overlay (absolute inset-0) — rendered over the
    *  Player inside the aspect box, so its rect IS the composition's rect. */
   overlay?: React.ReactNode;
@@ -71,7 +72,7 @@ export function PreviewPanel({
   proxyProgress,
   playbackRate,
   ratePinned,
-  onCycleRate,
+  onSetRate,
   overlay,
   toolbar,
   transitionRetryKey,
@@ -156,19 +157,7 @@ export function PreviewPanel({
         <TransportButton label={isPlaying ? 'Pause (Space)' : 'Play (Space)'} onClick={onTogglePlay}>
           {isPlaying ? <Pause size={13} strokeWidth={1.5} /> : <Play size={13} strokeWidth={1.5} />}
         </TransportButton>
-        <button
-          onClick={(event) => onCycleRate(event.shiftKey ? -1 : 1)}
-          disabled={ratePinned}
-          title={
-            ratePinned
-              ? 'Speed pinned to 1× while auditioning'
-              : 'Preview speed — monitoring only, the export is unaffected (Shift+click for slower)'
-          }
-          aria-label="Cycle preview playback speed"
-          className="h-[22px] px-1.5 rounded-[6px] text-[10px] font-mono tabular-nums text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors disabled:opacity-40 disabled:cursor-default"
-        >
-          {playbackRate}×
-        </button>
+        <PreviewSpeedControl speed={playbackRate} pinned={ratePinned} onChange={onSetRate} />
         {onToggleFiltersInPreview && (
           <button
             onClick={onToggleFiltersInPreview}

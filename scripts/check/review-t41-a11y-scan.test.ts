@@ -20,8 +20,12 @@ describe('review T41: the check runs an automated accessibility scan', () => {
     const scanner = Object.keys(deps).find((d) => d === 'axe-core' || d === '@axe-core/playwright');
     expect(scanner, 'no accessibility scanner in package.json').toBeDefined();
 
+    // The scan itself is in a helper the specs share; it must really scan.
+    const helper = readFileSync(join(ROOT, 'e2e', 'helpers', 'a11y.ts'), 'utf8');
+    expect(helper, 'the scan helper does not run the scanner').toMatch(/new AxeBuilder\([\s\S]*\.analyze\(\)/);
+
     const specs = readdirSync(join(ROOT, 'e2e')).filter((f) => f.endsWith('.spec.ts'));
-    const scanning = specs.filter((f) => /AxeBuilder|axe\.run\(/.test(readFileSync(join(ROOT, 'e2e', f), 'utf8')));
+    const scanning = specs.filter((f) => /expect\(await seriousViolations\(/.test(readFileSync(join(ROOT, 'e2e', f), 'utf8')));
     expect(scanning.length, 'no app test runs the scanner').toBeGreaterThan(0);
   });
 });

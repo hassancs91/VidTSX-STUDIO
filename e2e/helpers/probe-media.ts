@@ -34,11 +34,12 @@ export function solidPng(size: number, rgb: [number, number, number]): Buffer {
   ]);
 }
 
-/** One second of a 440 Hz tone, 16-bit mono 44.1 kHz. */
-export function toneWav(): Buffer {
+/** A 440 Hz tone (one second unless told), 16-bit mono 44.1 kHz. */
+export function toneWav(seconds = 1): Buffer {
   const rate = 44100;
-  const data = Buffer.alloc(rate * 2);
-  for (let i = 0; i < rate; i++) data.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 440 * i) / rate) * 12000), i * 2);
+  const samples = Math.round(rate * seconds);
+  const data = Buffer.alloc(samples * 2);
+  for (let i = 0; i < samples; i++) data.writeInt16LE(Math.round(Math.sin((2 * Math.PI * 440 * i) / rate) * 12000), i * 2);
   const head = Buffer.alloc(44);
   head.write('RIFF', 0, 'ascii');
   head.writeUInt32LE(36 + data.length, 4);

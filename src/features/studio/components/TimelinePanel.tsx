@@ -56,6 +56,8 @@ interface Props {
   /** Drawn on the ruler by the editor, given the current zoom (feedback pins). */
   rulerExtras?: (pxPerSecond: number) => React.ReactNode;
   onRangeChange: (edge: 'in' | 'out', seconds: number | null) => void;
+  /** Shift+, and Shift+. : one step slower or faster in the preview. */
+  onStepSpeed: (direction: 1 | -1) => void;
   /** Assets whose source file is missing (Slice F) — clips get a warning tint. */
   missingAssetIds: ReadonlySet<string>;
   /** Panel height in px — user-resizable via the divider above (EditorShell). */
@@ -85,6 +87,7 @@ export function TimelinePanel({
   rangeOut,
   rulerExtras,
   onRangeChange,
+  onStepSpeed,
   missingAssetIds,
   heightPx,
   joinStatuses,
@@ -436,6 +439,7 @@ export function TimelinePanel({
     onZoomToFit: zoomToFit,
     onAddMarker: addMarkerAtPlayhead,
     onSetRangePoint: setRangePoint,
+    onStepSpeed,
   });
 
   const clipLabel = useCallback(

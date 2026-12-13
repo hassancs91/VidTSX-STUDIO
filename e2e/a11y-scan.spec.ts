@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { launch, mainWindow, closeApp, killApp, callApi, listJobs, openQueue } from './helpers/app';
 import { doorCall, openDoor, testPort } from './helpers/door';
-import { AxeBuilder } from '@axe-core/playwright';
+import { seriousViolations } from './helpers/a11y';
 
 const TSX = `import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
@@ -23,16 +23,6 @@ export default Shot;
 `;
 
 const SCRIPT = `console.log('ran ' + process.argv.slice(2).join(' '));\n`;
-
-/** Serious and critical violations in what is shown, as "rule (impact): target - summary". */
-async function seriousViolations(page: Page): Promise<string[]> {
-  // Legacy mode: the default opens a blank page to merge frame results, which an
-  // Electron window cannot do ("Target.createTarget: Not supported").
-  const result = await new AxeBuilder({ page }).setLegacyMode(true).analyze();
-  return result.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .flatMap((v) => v.nodes.map((n) => `${v.id} (${v.impact}): ${n.target.join(' ')} - ${(n.failureSummary ?? '').replace(/\s+/g, ' ').slice(0, 200)}`));
-}
 
 /** The main window at the size the release screens were designed for. */
 async function size1440(app: ElectronApplication): Promise<void> {
