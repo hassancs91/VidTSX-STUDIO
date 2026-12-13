@@ -42,6 +42,10 @@ export interface StudioProjectSummary {
   posterPath?: string;
   /** W6: the project's library brand, so a placeholder can use its palette. */
   brandId?: string;
+  /** The project's editing preset. */
+  presetId?: string;
+  /** Free-text tags; empty when it has none. */
+  tags: string[];
 }
 
 export interface StudioRootGetResponse {
@@ -149,6 +153,21 @@ export interface StudioProjectDeleteRequest {
 
 export interface StudioProjectDeleteResponse {
   success: boolean;
+  error?: string;
+}
+
+/** Replace the tags of a project that is not open in the editor. */
+export interface StudioProjectTagsSetRequest {
+  id: string;
+  tags: string[];
+}
+
+export interface StudioProjectTagsSetResponse {
+  success: boolean;
+  /** The tags as saved: cleaned, without repeats. */
+  tags?: string[];
+  reason?: 'bad-input' | 'not-found' | 'failed';
+  /** A plain sentence for the user. */
   error?: string;
 }
 

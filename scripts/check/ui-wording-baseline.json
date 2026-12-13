@@ -88,7 +88,7 @@
   "src/features/studio/components/PresetUpdateCard.tsx": 6,
   "src/features/studio/components/PreviewPanel.tsx": 3,
   "src/features/studio/components/ProjectBrowser.tsx": 1,
-  "src/features/studio/components/ProjectCard.tsx": 4,
+  "src/features/studio/components/ProjectCard.tsx": 1,
   "src/features/studio/components/ProjectCutStyleFields.tsx": 1,
   "src/features/studio/components/RenderPrepChip.tsx": 1,
   "src/features/studio/components/RestoreVersionDialog.tsx": 1,

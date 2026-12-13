@@ -1,6 +1,12 @@
 # Studio: project tags and search, finer preview speed, hide feedback
 
-Status: plan written 2026-12-13 from Hasan's decisions of the same day. Nothing is built. Building waits for his go. No release is chosen yet.
+Status: plan written 2026-12-13 from Hasan's decisions of the same day. All three were built 2026-12-13 on the branch `studio-tags-and-preview`, which waits for his go to merge. No release is chosen yet.
+
+Where the build differs from the plan:
+
+- Setting tags lives in `project-writer.ts` (`setTags`), not in `project-store.ts`. A closed editor's last save can still be on its way to disk; the writer puts the tags into that save, so neither one undoes the other.
+- Scale check: `listProjects` with 300 projects of 150 KB took 175 to 210 ms, and 85 to 105 ms when asked from the app (about 1.2 s the first time, right after the files were written). Under the 300 ms line, so the files are still read one after another and the cards ask for their cache size as before.
+- While the picture of a finished drawing is being taken, its marks are painted even when feedback is hidden, so the kept picture always has them.
 
 Three small Studio updates, independent of each other:
 

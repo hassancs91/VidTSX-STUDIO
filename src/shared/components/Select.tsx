@@ -12,6 +12,8 @@ interface SelectProps {
   options: SelectOption[];
   placeholder?: string;
   disabled?: boolean;
+  /** Said by a screen reader when no visible label is tied to the field. */
+  label?: string;
   size?: 'sm' | 'md';
   className?: string;
 }
@@ -22,6 +24,7 @@ export function Select({
   options,
   placeholder,
   disabled,
+  label,
   size = 'sm',
   className = '',
 }: SelectProps) {
@@ -31,6 +34,7 @@ export function Select({
     <div className={`relative ${className}`}>
       <select
         value={value}
+        aria-label={label}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         className={`

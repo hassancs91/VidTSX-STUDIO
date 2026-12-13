@@ -100,3 +100,19 @@ describe('saveProject on Windows file locks (B5 Problem 5)', () => {
     expect((await loadProject(created.id)).name).toBe('Always Locked');
   });
 });
+
+describe('project tags', () => {
+  const base = { schemaVersion: 1, name: 'T', settings: { width: 1, height: 1, fps: 1 } };
+
+  it('survive a save and a load', async () => {
+    const created = await createProject('Tags', 1920, 1080, 30);
+    expect('tags' in created).toBe(false);
+    await saveProject({ ...created, tags: ['Client A', 'promo'] });
+    expect((await loadProject(created.id)).tags).toEqual(['Client A', 'promo']);
+  });
+
+  it('a file with bad tags loads with clean ones; one without tags stays without', () => {
+    expect(migrateProject({ ...base, tags: [' a ', 'A', 3, '', 'b'] }, 't').tags).toEqual(['a', 'b']);
+    for (const tags of [undefined, 'a', [], [null]]) expect('tags' in migrateProject({ ...base, tags }, 't')).toBe(false);
+  });
+});

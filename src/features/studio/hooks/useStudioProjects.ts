@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StudioProjectCreateRequest, StudioProjectSummary } from '@shared/ipc/types';
 
 type Status = 'loading' | 'ready' | 'error';
@@ -17,6 +17,9 @@ export function useStudioProjects() {
     root: '',
     error: null,
   });
+
+  const projectsRef = useRef(state.projects);
+  projectsRef.current = state.projects;
 
   const refresh = useCallback(async () => {
     const res = await window.api.studioProjectList();
@@ -63,6 +66,22 @@ export function useStudioProjects() {
     return true;
   }, []);
 
+  /** Shows at once; a refused save puts the old tags back and says why. */
+  const setTags = useCallback(async (id: string, tags: string[]): Promise<boolean> => {
+    const before = projectsRef.current.find((p) => p.id === id)?.tags ?? [];
+    const put = (next: string[], error: string | null) =>
+      setState((prev) => ({ ...prev, error, projects: prev.projects.map((p) => (p.id === id ? { ...p, tags: next } : p)) }));
+    put(tags, null);
+    try {
+      const res = await window.api.studioProjectTagsSet({ id, tags });
+      if (res.success) return true;
+      put(before, res.error ?? 'The tags could not be saved. Try again.');
+    } catch {
+      put(before, 'The tags could not be saved. Try again.');
+    }
+    return false;
+  }, []);
+
   const changeRoot = useCallback(async (): Promise<boolean> => {
     const picked = await window.api.dialogOpenFolder();
     if (picked.canceled || !picked.folderPath) return false;
@@ -83,6 +102,7 @@ export function useStudioProjects() {
     refresh,
     create,
     remove,
+    setTags,
     changeRoot,
   };
 }

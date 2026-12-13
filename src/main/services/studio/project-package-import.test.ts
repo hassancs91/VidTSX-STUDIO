@@ -121,6 +121,7 @@ function makeProject(): StudioProject {
     name: 'Demo Project',
     createdAt: '2026-08-01T00:00:00.000Z',
     updatedAt: '2026-08-26T00:00:00.000Z',
+    tags: ['Client A', 'promo'],
     settings: { width: 1920, height: 1080, fps: 30, agent: {}, brandId: 'acme', presetId: 'shorts' },
     assets: [
       {
@@ -213,6 +214,7 @@ describe('importPackage — the round trip', () => {
     expect(report.kind).toBe('project');
 
     const imported = await loadImported(report.projectId);
+    expect(imported.tags).toEqual(['Client A', 'promo']);
     const asset = imported.assets[0];
     expect(path.isAbsolute(asset.path)).toBe(true);
     expect(asset.path.startsWith(path.join(projectsDir(), report.projectId, 'media'))).toBe(true);

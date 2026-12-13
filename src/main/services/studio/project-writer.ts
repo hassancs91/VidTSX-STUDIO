@@ -20,6 +20,7 @@ import type { StudioProject } from '../../../shared/types/studio';
 import { nodeProjectFs, writeProjectFileWith, type ProjectFs } from './project-file';
 import { ProjectChangedOutsideError, changedOutside, keepDiskMark, readDiskMark } from './project-disk-state';
 import { recoverProjectTmp } from './project-recovery';
+import { normalizeTags } from '../../../shared/studio/project-tags';
 import { migrateProject } from './project-store';
 import { getProjectDir, getProjectFilePath } from './studio-paths';
 
@@ -56,6 +57,9 @@ export interface ProjectWriter {
   save(project: StudioProject): Promise<string>;
   /** Take over an unsaved document from a closing editor. Returns at once. */
   handOff(project: StudioProject): void;
+  /** Set the tags of a project no editor has open. `updatedAt` stays, so
+   *  tagging does not move the project in the list. Returns the saved tags. */
+  setTags(id: string, tags: unknown): Promise<string[]>;
   /** Open a project: a pending hand-off or a newer `.tmp` wins over project.json. */
   load(id: string): Promise<ProjectLoadResult>;
   /** Quit: retry pending hand-offs now, for at most `timeoutMs`; returns the
@@ -193,6 +197,35 @@ export function createProjectWriter(options: ProjectWriterOptions = {}): Project
       };
       pending.set(project.id, entry);
       void attempt(project.id, entry);
+    },
+
+    async setTags(id, rawTags) {
+      const tags = normalizeTags(rawTags);
+      const dir = await projectDir(id);
+      const withTags = (project: StudioProject): StudioProject => {
+        const { tags: _old, ...rest } = project;
+        return tags.length > 0 ? { ...rest, tags } : rest;
+      };
+      return serialize(id, async () => {
+        // A closed editor's last save may still be waiting for the file: the
+        // tags go into that document, or its write would undo them.
+        const waiting = pending.get(id);
+        if (waiting) {
+          waiting.project = withTags(waiting.project);
+          return tags;
+        }
+        // Edits a lost write left in the .tmp are taken first, as on open.
+        const found = await recoverProjectTmp(pfs, dir, id, log);
+        if (found.kind === 'loaded') {
+          await write(withTags(found.project));
+          return tags;
+        }
+        const raw = JSON.parse(await pfs.readFile(getProjectFilePath(dir))) as StudioProject;
+        migrateProject(raw, id); // throws when this is not a usable project
+        // The file as it is, with only its tags changed.
+        await writeProjectFileWith(pfs, dir, withTags(raw));
+        return tags;
+      });
     },
 
     async load(id) {

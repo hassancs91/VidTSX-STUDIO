@@ -5,6 +5,7 @@ import type { PresetOption } from '../hooks/usePresetList';
 import type { ProjectBrandState } from '../hooks/useProjectBrand';
 import type { ResolvedCutStyleState } from '../hooks/useResolvedCutStyle';
 import { ProjectFormatFields } from './ProjectFormatFields';
+import { ProjectTagFields } from './ProjectTagFields';
 import { ProjectBrandFields } from './ProjectBrandFields';
 import { ProjectCutStyleFields } from './ProjectCutStyleFields';
 import { LOOK } from './prism-look';
@@ -31,7 +32,7 @@ function SectionTitle({ children }: { children: string }) {
 
 /**
  * Project settings (video-10 feedback item 7.4), opened from the top bar next
- * to Export: the project-level settings in one place: name, frame size, fps,
+ * to Export: the project-level settings in one place: name, frame size, fps, tags,
  * STT model, the Brand + Preset that used to hide in the media pool, and the
  * cut style those resolve to (B2, read-only).
  * Every change lands in the document at once (autosaved); the frame size is
@@ -56,6 +57,7 @@ export function ProjectSettingsDialog({
         <section className="flex flex-col gap-2">
           <SectionTitle>Project</SectionTitle>
           <ProjectFormatFields project={project} onUpdate={onUpdate} onSetFrameSize={onSetFrameSize} />
+          <ProjectTagFields tags={project.tags ?? []} onUpdate={onUpdate} />
         </section>
         <section className="flex flex-col gap-2">
           <SectionTitle>Brand and preset</SectionTitle>
