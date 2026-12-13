@@ -1,6 +1,6 @@
 import { useMemo, type ComponentType } from 'react';
 import { Player, type PlayerRef } from '@remotion/player';
-import { Palette, Pause, Play, SkipBack } from 'lucide-react';
+import { MessageSquare, MessageSquareOff, Palette, Pause, Play, SkipBack } from 'lucide-react';
 import { TimelineComposition, type SerializedTimeline } from '@shared/studio';
 import type { AnalysisTracks } from '@shared/studio/face-track';
 import { referencedFilterKinds } from '@shared/studio/filter-pack';
@@ -11,6 +11,7 @@ import type { ShotModuleLoader } from '../services/shot-module-loader';
 import type { ShotComponent } from '../hooks/useShotModuleLoader';
 import { useFilterDefinitions } from '../hooks/useFilters';
 import { useTransitionComponents } from '../hooks/useTransitions';
+import { PreviewSpeedControl } from './PreviewSpeedControl';
 
 interface Props {
   timeline: SerializedTimeline;
@@ -29,7 +30,7 @@ interface Props {
   playbackRate: number;
   /** True while an audition (or "Preview result") pins the speed to 1×. */
   ratePinned: boolean;
-  onCycleRate: (direction: 1 | -1) => void;
+  onSetRate: (speed: number) => void;
   /** Canvas-manipulation overlay (absolute inset-0) — rendered over the
    *  Player inside the aspect box, so its rect IS the composition's rect. */
   overlay?: React.ReactNode;
@@ -46,6 +47,10 @@ interface Props {
   filtersInPreview?: boolean;
   /** Present = show the toggle beside the transport (flag `studio-filters`). */
   onToggleFiltersInPreview?: () => void;
+  /** Feedback notes and drawings are painted over the picture. */
+  feedbackInPreview?: boolean;
+  /** Present = show the toggle beside the transport (flag `studio-feedback`). */
+  onToggleFeedbackInPreview?: () => void;
   /** Analysis tracks by asset id (FILTER_PACKS_DESIGN.md "Analysis tracks") — what a face filter reads per frame. */
   tracks?: Readonly<Record<string, AnalysisTracks>>;
 }
@@ -67,13 +72,15 @@ export function PreviewPanel({
   proxyProgress,
   playbackRate,
   ratePinned,
-  onCycleRate,
+  onSetRate,
   overlay,
   toolbar,
   transitionRetryKey,
   filterRetryKey,
   filtersInPreview = true,
   onToggleFiltersInPreview,
+  feedbackInPreview = true,
+  onToggleFeedbackInPreview,
   tracks,
 }: Props) {
   const { components } = useShotModuleSnapshot(shotLoader);
@@ -150,19 +157,7 @@ export function PreviewPanel({
         <TransportButton label={isPlaying ? 'Pause (Space)' : 'Play (Space)'} onClick={onTogglePlay}>
           {isPlaying ? <Pause size={13} strokeWidth={1.5} /> : <Play size={13} strokeWidth={1.5} />}
         </TransportButton>
-        <button
-          onClick={(event) => onCycleRate(event.shiftKey ? -1 : 1)}
-          disabled={ratePinned}
-          title={
-            ratePinned
-              ? 'Speed pinned to 1× while auditioning'
-              : 'Preview speed — monitoring only, the export is unaffected (Shift+click for slower)'
-          }
-          aria-label="Cycle preview playback speed"
-          className="h-[22px] px-1.5 rounded-[6px] text-[10px] font-mono tabular-nums text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors disabled:opacity-40 disabled:cursor-default"
-        >
-          {playbackRate}×
-        </button>
+        <PreviewSpeedControl speed={playbackRate} pinned={ratePinned} onChange={onSetRate} />
         {onToggleFiltersInPreview && (
           <button
             onClick={onToggleFiltersInPreview}
@@ -179,6 +174,20 @@ export function PreviewPanel({
             }`}
           >
             <Palette size={13} strokeWidth={1.5} />
+          </button>
+        )}
+        {onToggleFeedbackInPreview && (
+          <button
+            onClick={onToggleFeedbackInPreview}
+            aria-pressed={feedbackInPreview}
+            title={`Feedback in preview: ${feedbackInPreview ? 'on' : 'off'}`}
+            aria-label={`Feedback in preview: ${feedbackInPreview ? 'on' : 'off'}`}
+            data-feedback-preview={feedbackInPreview ? 'on' : 'off'}
+            className={`flex items-center justify-center w-[26px] h-[22px] rounded-[6px] transition-colors ${
+              feedbackInPreview ? 'text-accent bg-app-active' : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
+            }`}
+          >
+            {feedbackInPreview ? <MessageSquare size={13} strokeWidth={1.5} /> : <MessageSquareOff size={13} strokeWidth={1.5} />}
           </button>
         )}
         <div className="flex-1" />

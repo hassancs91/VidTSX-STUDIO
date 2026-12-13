@@ -5,10 +5,14 @@ import { ErrorBanner } from '@shared/components/ErrorBanner';
 import { useProjectPosters } from '@renderer/hooks/useProjectPosters';
 import { useStudioProjects } from '../hooks/useStudioProjects';
 import { useBrandList } from '../hooks/useBrandList';
+import { usePresetList } from '../hooks/usePresetList';
+import { useProjectFilter } from '../hooks/useProjectFilter';
+import { collectTags, libraryOptions } from '../services/project-filter';
 import { NewProjectDialog } from './NewProjectDialog';
 import { ExportPackageDialog } from './ExportPackageDialog';
 import { ImportPackageDialog } from './ImportPackageDialog';
 import { ProjectCard } from './ProjectCard';
+import { ProjectFilterBar } from './ProjectFilterBar';
 import { LOOK, PATH_BESIDE_TITLE } from './prism-look';
 
 interface Props {
@@ -21,13 +25,18 @@ interface Props {
 }
 
 export function ProjectBrowser({ onOpen, newProjectToken, onNewProjectShown }: Props) {
-  const { status, projects, root, error, create, remove, refresh, changeRoot } = useStudioProjects();
+  const { status, projects, root, error, create, remove, setTags, refresh, changeRoot } = useStudioProjects();
   const [showNew, setShowNew] = useState(false);
   // W6: posters read like asset thumbnails; the placeholder paints with the
   // project brand's palette (the library IPC is the one crossing point).
   const { getPoster } = useProjectPosters(projects);
   const brands = useBrandList();
   const palettes = useMemo(() => new Map(brands.map((b) => [b.id, b.palette])), [brands]);
+
+  const presets = usePresetList();
+  const { query, sort, shown, filtering, setQuery, setSort, clear } = useProjectFilter(projects);
+  const tagCounts = useMemo(() => collectTags(projects, query.tags), [projects, query.tags]);
+  const knownTags = useMemo(() => collectTags(projects).map((t) => t.tag), [projects]);
 
   useEffect(() => {
     if (!newProjectToken) return;
@@ -98,6 +107,22 @@ export function ProjectBrowser({ onOpen, newProjectToken, onNewProjectShown }: P
         </div>
       </div>
 
+      {projects.length > 0 && (
+        <ProjectFilterBar
+          query={query}
+          sort={sort}
+          tags={tagCounts}
+          brands={libraryOptions(brands, [...projects.map((p) => p.brandId), query.brandId])}
+          presets={libraryOptions(presets, [...projects.map((p) => p.presetId), query.presetId])}
+          filtering={filtering}
+          shown={shown.length}
+          total={projects.length}
+          onQuery={setQuery}
+          onSort={setSort}
+          onClear={clear}
+        />
+      )}
+
       <div className="flex-1 overflow-y-auto p-4">
         {error && <ErrorBanner message={error} />}
         {status === 'loading' && (
@@ -123,9 +148,17 @@ export function ProjectBrowser({ onOpen, newProjectToken, onNewProjectShown }: P
             </div>
           </div>
         )}
-        {projects.length > 0 && (
+        {projects.length > 0 && shown.length === 0 && (
+          <div className="flex flex-col items-center gap-3 text-center pt-24 px-8" data-no-match>
+            <div className="font-display text-[15px] font-semibold tracking-[-0.01em] text-text-primary">No projects match</div>
+            <Button variant="primary" onClick={clear}>
+              Clear filters
+            </Button>
+          </div>
+        )}
+        {shown.length > 0 && (
           <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
-            {projects.map((project) => (
+            {shown.map((project) => (
               <ProjectCard
                 key={project.id}
                 project={project}
@@ -133,6 +166,8 @@ export function ProjectBrowser({ onOpen, newProjectToken, onNewProjectShown }: P
                 palette={(project.brandId && palettes.get(project.brandId)) || null}
                 onOpen={() => onOpen(project.id)}
                 onDelete={() => void remove(project.id)}
+                knownTags={knownTags}
+                onSetTags={(tags) => void setTags(project.id, tags)}
                 onExport={() => setExportTarget({ id: project.id, name: project.name })}
               />
             ))}

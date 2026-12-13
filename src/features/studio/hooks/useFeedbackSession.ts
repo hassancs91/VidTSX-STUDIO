@@ -46,6 +46,8 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
   // can land before React renders, and the second must build on the first.
   const [draw, setDrawState] = useState<DrawState | null>(null);
   const drawRef = useRef<DrawState | null>(null);
+  /** The picture of a finished drawing is being taken. */
+  const [picturing, setPicturing] = useState(false);
   const setDraw = useCallback((next: DrawState | null) => {
     drawRef.current = next;
     setDrawState(next);
@@ -162,6 +164,7 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
       return;
     }
     if (!item) return;
+    setPicturing(true);
     await pictureOnFrame({
       onFrame: () => frameOf(playback.secondsRef.current, fps) === frameOf(item.time, fps),
       goToFrame: () => {
@@ -179,7 +182,7 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
         await save({ id: current.id, drawing: { strokes: current.strokes } });
         fail('The picture of the drawing could not be taken. Open the drawing again and press Done.');
       },
-    });
+    }).finally(() => setPicturing(false));
   }, [remove, capture, save, fail, setDraw, playback, fps]);
 
   // A drawing belongs to one frame: while it is being made the preview stays
@@ -271,6 +274,7 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
       addNote,
       removeItem,
       draw,
+      picturing,
       startDraw,
       startDrawOn,
       finishDraw,
@@ -285,7 +289,7 @@ export function useFeedbackSession({ projectId, serialized, shots, assets, playb
       setSize,
       frameRef,
     }),
-    [fps, store.items, store.status, store.loadError, store.actionError, store.reload, save, sync, setEnd, selectedId, select, addNote, removeItem, draw, startDraw, startDrawOn, finishDraw, commitStroke, undoStroke, clearStrokes, tool, color, size],
+    [fps, store.items, store.status, store.loadError, store.actionError, store.reload, save, sync, setEnd, selectedId, select, addNote, removeItem, draw, picturing, startDraw, startDrawOn, finishDraw, commitStroke, undoStroke, clearStrokes, tool, color, size],
   );
 }
 

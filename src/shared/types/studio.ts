@@ -461,4 +461,7 @@ export interface StudioProject {
    *  Absent = none; capped at STUDIO_SCRIPT_MAX_CHARS; no schema bump (the
    *  captions precedent — optional field, older readers ignore it). */
   script?: string;
+  /** Free-text tags to find the project by (project-tags.ts holds the rules).
+   *  Absent = none; no schema bump (the captions precedent). */
+  tags?: string[];
 }

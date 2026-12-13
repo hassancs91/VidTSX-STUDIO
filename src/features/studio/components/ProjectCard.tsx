@@ -1,100 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
-import { FolderOpen, Package, Trash2 } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
+import { Package, Tag, Trash2 } from 'lucide-react';
 import type { StudioProjectSummary } from '@shared/ipc/types';
 import { ProjectPoster, type PosterPalette } from '@shared/components/ProjectPoster';
 import { formatDate } from '../services/format-time';
+import { LOOK } from './prism-look';
+import { ProjectCacheRow } from './ProjectCacheRow';
+import { ProjectTagsPopover } from './ProjectTagsPopover';
 
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-}
-
-/**
- * Per-project cache footer: size readout + Open in Explorer + two-step Clear.
- * Lives on the browser card (never in the editor) so a clear can only happen
- * while the project is closed — reopening regenerates proxies/waveforms;
- * transcripts come back on an explicit re-run (verified 2026-08-13 sweep).
- */
-function CacheRow({ projectId }: { projectId: string }) {
-  const [sizeBytes, setSizeBytes] = useState<number | null>(null);
-  const [confirming, setConfirming] = useState(false);
-  const [clearing, setClearing] = useState(false);
-
-  const refresh = useCallback(async () => {
-    const res = await window.api.studioCacheInfo({ projectId });
-    if (res.success && res.sizeBytes !== undefined) setSizeBytes(res.sizeBytes);
-  }, [projectId]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  const handleClear = async () => {
-    setClearing(true);
-    try {
-      const res = await window.api.studioCacheClear({ projectId });
-      if (res.success) await refresh();
-    } finally {
-      setClearing(false);
-      setConfirming(false);
-    }
-  };
-
-  return (
-    <div
-      data-cache-row={projectId}
-      className="flex items-center gap-1.5 mt-1 text-[9px] text-text-dim"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <span data-cache-size={projectId} className="cursor-default">
-        Cache {sizeBytes === null ? '…' : formatBytes(sizeBytes)}
-      </span>
-      <span className="flex-1" />
-      {confirming ? (
-        <>
-          <button
-            data-cache-clear-confirm={projectId}
-            onClick={() => void handleClear()}
-            disabled={clearing}
-            title="Proxies and waveforms rebuild when the project opens; transcripts need an explicit re-run"
-            className="text-accent-red hover:underline disabled:opacity-50"
-          >
-            {clearing ? 'Clearing…' : 'Really clear?'}
-          </button>
-          <button
-            onClick={() => setConfirming(false)}
-            disabled={clearing}
-            className="text-text-muted hover:underline disabled:opacity-50"
-          >
-            Cancel
-          </button>
-        </>
-      ) : (
-        <>
-          <button
-            data-cache-open={projectId}
-            onClick={() => void window.api.studioCacheOpen({ projectId })}
-            title="Open the cache folder (proxies, waveforms, transcripts, thumbnails) in Explorer"
-            className="flex items-center gap-0.5 text-text-secondary hover:text-text-primary opacity-0 group-hover:opacity-100 transition-opacity"
-          >
-            <FolderOpen size={10} strokeWidth={1.5} />
-            Open
-          </button>
-          <button
-            data-cache-clear={projectId}
-            onClick={() => setConfirming(true)}
-            title="Delete all derived files — everything regenerates (transcripts need a re-run)"
-            className="text-text-secondary hover:text-accent-red opacity-0 group-hover:opacity-100 transition-opacity"
-          >
-            Clear
-          </button>
-        </>
-      )}
-    </div>
-  );
-}
+/** Tags shown on the card's one line; the rest become a count. */
+const TAGS_ON_CARD = 3;
 
 interface Props {
   project: StudioProjectSummary;
@@ -105,12 +19,18 @@ interface Props {
   onOpen: () => void;
   onDelete: () => void;
   onExport: () => void;
+  /** Tags used by any project, to suggest. */
+  knownTags: readonly string[];
+  onSetTags: (tags: string[]) => void;
 }
 
-/** One browser card: the poster (orientation preserved), name, meta, cache
- *  row, and the hover actions (export as package, delete). */
-export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onExport }: Props) {
+/** One browser card: the poster (orientation preserved), name, meta, tags,
+ *  cache row, and the hover actions (tags, export as package, delete). */
+export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onExport, knownTags, onSetTags }: Props) {
   const [confirming, setConfirming] = useState(false);
+  const [editingTags, setEditingTags] = useState(false);
+  const closeTags = useCallback(() => setEditingTags(false), []);
+  const tagsButtonRef = useRef<HTMLButtonElement>(null);
 
   return (
     <div
@@ -133,11 +53,12 @@ export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onE
           {project.width}×{project.height} · {project.fps} fps · {project.assetCount} asset
           {project.assetCount === 1 ? '' : 's'} · {formatDate(project.updatedAt)}
         </div>
-        <CacheRow projectId={project.id} />
+        {project.tags.length > 0 && <TagRow tags={project.tags} />}
+        <ProjectCacheRow projectId={project.id} />
       </div>
 
       <div
-        className="absolute top-1.5 right-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+        className={`absolute top-1.5 right-1.5 group-hover:opacity-100 focus-within:opacity-100 transition-opacity ${editingTags ? 'opacity-100' : 'opacity-0'}`}
         onClick={(e) => e.stopPropagation()}
       >
         {confirming ? (
@@ -158,6 +79,18 @@ export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onE
         ) : (
           <div className="flex items-center gap-1">
             <button
+              ref={tagsButtonRef}
+              onClick={() => setEditingTags((v) => !v)}
+              data-edit-tags={project.id}
+              title="Edit tags"
+              aria-label={`Edit tags of ${project.name}`}
+              aria-haspopup="dialog"
+              aria-expanded={editingTags}
+              className="flex items-center justify-center w-[22px] h-[22px] rounded-[7px] bg-app-deep/75 text-text-secondary hover:text-text-primary transition-colors"
+            >
+              <Tag size={12} strokeWidth={1.5} aria-hidden />
+            </button>
+            <button
               onClick={onExport}
               data-export-package={project.id}
               title="Export as a .vidtsx package — one file carrying the timeline, shots, transcripts and media"
@@ -175,6 +108,30 @@ export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onE
           </div>
         )}
       </div>
+      {editingTags && tagsButtonRef.current && (
+        <ProjectTagsPopover
+          projectName={project.name}
+          tags={project.tags}
+          known={knownTags}
+          anchor={tagsButtonRef.current}
+          onChange={onSetTags}
+          onClose={closeTags}
+        />
+      )}
+    </div>
+  );
+}
+
+function TagRow({ tags }: { tags: readonly string[] }) {
+  const more = tags.length - TAGS_ON_CARD;
+  return (
+    <div className="flex items-center gap-1 mt-1 overflow-hidden" title={tags.join(', ')} data-card-tags>
+      {tags.slice(0, TAGS_ON_CARD).map((tag) => (
+        <span key={tag} dir="auto" className={`min-w-0 truncate px-1.5 rounded-[5px] text-[10px] leading-[16px] ${LOOK.chipNeutral}`}>
+          {tag}
+        </span>
+      ))}
+      {more > 0 && <span className="shrink-0 text-[10px] text-text-muted">+{more}</span>}
     </div>
   );
 }

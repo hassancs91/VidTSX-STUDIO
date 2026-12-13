@@ -36,6 +36,7 @@ describe('mergeContinueItems', () => {
     createdAt: updatedAt,
     updatedAt,
     assetCount: 0,
+    tags: [],
     folderPath: `C:/p/${id}`,
   });
   it('interleaves the three stores newest first and caps the row', () => {

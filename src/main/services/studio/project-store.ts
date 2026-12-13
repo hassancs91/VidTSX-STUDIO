@@ -9,6 +9,7 @@ import {
   type StudioProject,
 } from '../../../shared/types/studio';
 import type { StudioProjectSummary } from '../../../shared/ipc/types/studio';
+import { normalizeTags } from '../../../shared/studio/project-tags';
 import { normalizeShots } from '../../../shared/studio/shots';
 import { normalizeCaptionLayer } from '../../../shared/studio/caption-layer';
 import { POSTER_REL_PATH } from './project-poster-paths';
@@ -45,6 +46,7 @@ export function migrateProject(raw: unknown, folderId: string): StudioProject {
   // uninstalled templateId survives on purpose — reinstalling the pack must
   // bring the captions back (PACKS_DESIGN.md graceful degrade).
   const captions = normalizeCaptionLayer(doc.captions);
+  const tags = normalizeTags(doc.tags);
   return {
     schemaVersion: STUDIO_SCHEMA_VERSION,
     id: folderId,
@@ -63,6 +65,7 @@ export function migrateProject(raw: unknown, folderId: string): StudioProject {
     ...(typeof doc.script === 'string' && doc.script.trim() !== ''
       ? { script: doc.script.slice(0, STUDIO_SCRIPT_MAX_CHARS) }
       : {}),
+    ...(tags.length > 0 ? { tags } : {}),
   };
 }
 
@@ -85,6 +88,8 @@ function toSummary(project: StudioProject, folderPath: string, hasPoster: boolea
     // W6: the poster is folder-as-truth too — present means the file exists.
     ...(hasPoster ? { posterPath: POSTER_REL_PATH } : {}),
     ...(project.settings.brandId ? { brandId: project.settings.brandId } : {}),
+    ...(project.settings.presetId ? { presetId: project.settings.presetId } : {}),
+    tags: project.tags ?? [],
   };
 }
 

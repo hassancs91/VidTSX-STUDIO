@@ -496,6 +496,7 @@ export interface ElectronAPI {
   // Studio (AI video editor) — projects & media
   studioRootGet: () => Promise<import('../../shared/ipc/types').StudioRootGetResponse>;
   studioRootSet: (data: import('../../shared/ipc/types').StudioRootSetRequest) => Promise<import('../../shared/ipc/types').StudioRootSetResponse>;
+  studioProjectTagsSet: (data: import('../../shared/ipc/types').StudioProjectTagsSetRequest) => Promise<import('../../shared/ipc/types').StudioProjectTagsSetResponse>;
   studioProjectList: () => Promise<import('../../shared/ipc/types').StudioProjectListResponse>;
   studioProjectCreate: (data: import('../../shared/ipc/types').StudioProjectCreateRequest) => Promise<import('../../shared/ipc/types').StudioProjectCreateResponse>;
   studioProjectLoad: (data: import('../../shared/ipc/types').StudioProjectLoadRequest) => Promise<import('../../shared/ipc/types').StudioProjectLoadResponse>;

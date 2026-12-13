@@ -84,6 +84,7 @@ import {
 } from '../studio-proxy-encoder-handlers';
 import { registerFlushAck } from '../flush-guard';
 import { handleStudioProjectHandoff } from '../studio-project-handoff-handlers';
+import { handleStudioProjectTagsSet } from '../studio-project-tags-handlers';
 import { handleStudioProjectDiskCheck } from '../studio-project-disk-handlers';
 import { handleStudioExportSyncCheck, handleStudioExportSyncCheckCancel } from '../studio-sync-check-handlers';
 import { studioMediaJobs } from '../../services/studio/media-jobs';
@@ -104,6 +105,7 @@ export function registerStudioIpc(): void {
   ipcMain.handle(IPC.STUDIO_PROJECT_LOAD, handleStudioProjectLoad);
   ipcMain.handle(IPC.STUDIO_PROJECT_SAVE, handleStudioProjectSave);
   ipcMain.handle(IPC.STUDIO_PROJECT_DELETE, handleStudioProjectDelete);
+  ipcMain.handle(IPC.STUDIO_PROJECT_TAGS_SET, handleStudioProjectTagsSet);
   ipcMain.handle(IPC.STUDIO_PROJECT_CLOSE, handleStudioProjectClose);
   ipcMain.handle(IPC.STUDIO_PROJECT_HANDOFF, handleStudioProjectHandoff);
   ipcMain.handle(IPC.STUDIO_PROJECT_DISK_CHECK, handleStudioProjectDiskCheck);
