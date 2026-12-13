@@ -96,6 +96,7 @@ import { InspectorPanel } from './InspectorPanel';
 import { AgentPanel } from './AgentPanel';
 import { ScriptPanel } from './ScriptPanel';
 import { NotesPanel } from './NotesPanel';
+import { useFeedbackVisibility } from '../hooks/useFeedbackVisibility';
 import { useFeedbackSession } from '../hooks/useFeedbackSession';
 import { useFeedbackSync } from '../hooks/useFeedbackSync';
 import { FeedbackBar } from './feedback/FeedbackBar';
@@ -1038,6 +1039,7 @@ export function EditorShell({ projectId, onBack }: Props) {
     enabled: FEEDBACK_ENABLED,
     onOpenPanel: openFeedbackTab,
   });
+  const feedbackView = useFeedbackVisibility(feedback.draw !== null);
   // Feedback follows the video, and an answer that waits in a review card is
   // closed when the card is applied. Always against the edit itself.
   useFeedbackSync({
@@ -1503,7 +1505,11 @@ export function EditorShell({ projectId, onBack }: Props) {
             playbackRate={effectiveRate}
             ratePinned={ratePinned}
             onCycleRate={cycleRate}
-            {...(FEEDBACK_ENABLED ? { toolbar: <FeedbackBar feedback={feedback} /> } : {})}
+            {...(FEEDBACK_ENABLED ? {
+                  toolbar: <FeedbackBar feedback={feedback} />,
+                  feedbackInPreview: feedbackView.shown,
+                  onToggleFeedbackInPreview: feedbackView.toggle,
+                } : {})}
             overlay={
               <>
               {canvasEnabled && !feedback.draw ? (
@@ -1518,7 +1524,7 @@ export function EditorShell({ projectId, onBack }: Props) {
                 />
               ) : null}
               {FEEDBACK_ENABLED && (
-                <FeedbackOverlay feedback={feedback} isPlaying={playback.isPlaying} subscribePlayhead={playback.subscribe} />
+                <FeedbackOverlay feedback={feedback} hidden={!feedbackView.shown} isPlaying={playback.isPlaying} subscribePlayhead={playback.subscribe} />
               )}
               </>
             }

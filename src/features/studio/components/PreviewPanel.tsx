@@ -1,6 +1,6 @@
 import { useMemo, type ComponentType } from 'react';
 import { Player, type PlayerRef } from '@remotion/player';
-import { Palette, Pause, Play, SkipBack } from 'lucide-react';
+import { MessageSquare, MessageSquareOff, Palette, Pause, Play, SkipBack } from 'lucide-react';
 import { TimelineComposition, type SerializedTimeline } from '@shared/studio';
 import type { AnalysisTracks } from '@shared/studio/face-track';
 import { referencedFilterKinds } from '@shared/studio/filter-pack';
@@ -46,6 +46,10 @@ interface Props {
   filtersInPreview?: boolean;
   /** Present = show the toggle beside the transport (flag `studio-filters`). */
   onToggleFiltersInPreview?: () => void;
+  /** Feedback notes and drawings are painted over the picture. */
+  feedbackInPreview?: boolean;
+  /** Present = show the toggle beside the transport (flag `studio-feedback`). */
+  onToggleFeedbackInPreview?: () => void;
   /** Analysis tracks by asset id (FILTER_PACKS_DESIGN.md "Analysis tracks") — what a face filter reads per frame. */
   tracks?: Readonly<Record<string, AnalysisTracks>>;
 }
@@ -74,6 +78,8 @@ export function PreviewPanel({
   filterRetryKey,
   filtersInPreview = true,
   onToggleFiltersInPreview,
+  feedbackInPreview = true,
+  onToggleFeedbackInPreview,
   tracks,
 }: Props) {
   const { components } = useShotModuleSnapshot(shotLoader);
@@ -179,6 +185,20 @@ export function PreviewPanel({
             }`}
           >
             <Palette size={13} strokeWidth={1.5} />
+          </button>
+        )}
+        {onToggleFeedbackInPreview && (
+          <button
+            onClick={onToggleFeedbackInPreview}
+            aria-pressed={feedbackInPreview}
+            title={`Feedback in preview: ${feedbackInPreview ? 'on' : 'off'}`}
+            aria-label={`Feedback in preview: ${feedbackInPreview ? 'on' : 'off'}`}
+            data-feedback-preview={feedbackInPreview ? 'on' : 'off'}
+            className={`flex items-center justify-center w-[26px] h-[22px] rounded-[6px] transition-colors ${
+              feedbackInPreview ? 'text-accent bg-app-active' : 'text-text-muted hover:bg-app-hover hover:text-text-secondary'
+            }`}
+          >
+            {feedbackInPreview ? <MessageSquare size={13} strokeWidth={1.5} /> : <MessageSquareOff size={13} strokeWidth={1.5} />}
           </button>
         )}
         <div className="flex-1" />

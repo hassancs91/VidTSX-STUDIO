@@ -12,13 +12,16 @@ import { frameOf, inkItemsOnFrame, notesInView } from '../../services/feedback-v
 
 interface Props {
   feedback: FeedbackSession;
+  /** Feedback is off in the preview: no notes and no saved drawings. The
+   *  overlay stays mounted, because pictures are measured from its box. */
+  hidden?: boolean;
   isPlaying: boolean;
   /** usePlayback.subscribe: the playhead is not React state. */
   subscribePlayhead: (listener: (seconds: number) => void) => () => void;
 }
 
-export function FeedbackOverlay({ feedback, isPlaying, subscribePlayhead }: Props) {
-  const { items, draw, fps, frameRef, tool, color, size, commitStroke } = feedback;
+export function FeedbackOverlay({ feedback, hidden = false, isPlaying, subscribePlayhead }: Props) {
+  const { items, draw, picturing, fps, frameRef, tool, color, size, commitStroke } = feedback;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [box, setBox] = useState({ width: 0, height: 0 });
   const [frame, setFrame] = useState(0);
@@ -58,7 +61,7 @@ export function FeedbackOverlay({ feedback, isPlaying, subscribePlayhead }: Prop
 
   const shown: StudioFeedbackStroke[] = draw
     ? [...draw.strokes, ...(current ? [current] : [])]
-    : isPlaying
+    : isPlaying || (hidden && !picturing) // the picture of a drawing always has its marks
       ? []
       : inkItemsOnFrame(items, frame, fps).flatMap((i) => i.drawing?.strokes ?? []);
 
@@ -82,7 +85,7 @@ export function FeedbackOverlay({ feedback, isPlaying, subscribePlayhead }: Prop
 
   // Notes are named only while the video plays. Paused, the Feedback tab shows
   // them, and the picture of a drawing is taken from this box with nothing over it.
-  const notes = draw || !isPlaying ? [] : items.filter((i) => inView.includes(i.id));
+  const notes = draw || hidden || !isPlaying ? [] : items.filter((i) => inView.includes(i.id));
 
   return (
     <div
