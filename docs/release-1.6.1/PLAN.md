@@ -170,11 +170,11 @@ the merges of 2026-12-12 and 2026-12-13, so expect to fix things here.
 
 His list, before the tag. Nothing is published here.
 
-- [ ] Export `first-ai-agent-full-video`
-- [ ] Feedback: a note, a drawing, "apply my feedback"
-- [ ] Tags, search and filters on the project screen
-- [ ] Preview speed (slider and Shift+comma / Shift+period)
-- [ ] Library folder: move to another folder and back, with a copy of a small library
+- [x] Export `first-ai-agent-full-video`
+- [x] Feedback: a note, a drawing, "apply my feedback"
+- [x] Tags, search and filters on the project screen
+- [x] Preview speed (slider and Shift+comma / Shift+period)
+- [x] Library folder: move to another folder and back, with a copy of a small library
 
 ## Step 5. Push, tag, CI
 
@@ -197,11 +197,11 @@ If CI fails, fix on main and move the tag only with Hasan's word.
 
 This replaces the pre-release period, so do not skip it.
 
-- [ ] Extract the installer with 7-Zip and start the app on its own profile. Never install over Hasan's copy.
-- [ ] The app says 1.6.1; one render from TSX Creator and one Studio export finish.
-- [ ] A shot that shows code in a template literal exports.
-- [ ] With outside access turned on in that profile, one outside render finishes. Use a free port: 47700 to 48500 refused to open on the old laptop.
-- [ ] **Update from 1.5.4**, on a test machine or a separate Windows account: install 1.5.4, add settings, a project and queued jobs, then update to the draft build. Everything is still there. This is also the open box of `docs/release-1.6/tasks/T43-release-1-6-0.md`. A local update feed was used for this on the Vagon box on 2026-12-09. Vagon is started only by Hasan.
+- [x] Extract the installer with 7-Zip and start the app on its own profile. Never install over Hasan's copy.
+- [x] The app says 1.6.1; one render from TSX Creator and one Studio export finish.
+- [x] A shot that shows code in a template literal exports.
+- [x] With outside access turned on in that profile, one outside render finishes. Use a free port: 47700 to 48500 refused to open on the old laptop.
+- [x] **Update from 1.5.4**, on a test machine or a separate Windows account: install 1.5.4, add settings, a project and queued jobs, then update to the draft build. Everything is still there. This is also the open box of `docs/release-1.6/tasks/T43-release-1-6-0.md`. A local update feed was used for this on the Vagon box on 2026-12-09. Vagon is started only by Hasan.
 
 ## Step 7. Publish as Latest
 
