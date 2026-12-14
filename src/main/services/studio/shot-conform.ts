@@ -17,10 +17,11 @@
 import fs from 'fs/promises';
 import path from 'path';
 import type { StudioShot } from '../../../shared/types/studio';
-import { classifyShotImport, describeImportFailure } from '../../../shared/studio/shot-import';
+import { describeImportFailure } from '../../../shared/studio/shot-import';
 import { logEngine } from '../../../logging/log-engine';
 import { parseCompositionConfig } from '../composition-config-parser';
 import { ShotCancelledError, shotDefaults, shotGenerator, validateShotCode } from './shot-generator';
+import { classifyShotSource } from '../source-lint';
 import { bundleShotInPlace, keepOriginal } from './shot-bundle-in-place';
 import { shotJobEvents } from './shot-job-events';
 import { loadProject } from './project-store';
@@ -115,7 +116,7 @@ export async function conformShot(request: ConformShotRequest): Promise<ConformS
   }
 
   const gateError = gate.error ?? 'Failed the shot gate';
-  const classification = classifyShotImport(source, { syntaxError: gate.syntaxError === true });
+  const classification = await classifyShotSource(source, { syntaxError: gate.syntaxError === true });
   if (!classification.canConform) {
     return { shotId, error: describeImportFailure(classification, gateError, bundled.reason) };
   }

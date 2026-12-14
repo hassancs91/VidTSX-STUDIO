@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
-import { lintShotSource } from '../../../shared/studio/shot-lint';
+import { checkShotSource } from '../source-lint';
 import { parseCompositionConfig } from '../composition-config-parser';
 import { bundleShotSource, resolveShotMedia } from './shot-bundle';
 import { finishShotBundle, shotAssetKey } from './shot-bundle-finish';
@@ -52,7 +52,7 @@ afterAll(async () => {
 describe('bundleShotSource', () => {
   it('turns a multi-file shot into one file the shot lint accepts', async () => {
     const result = await bundleShotSource(path.join(root, 'project/src/shots/B2NameCard.tsx'));
-    expect(lintShotSource(result.code)).toEqual({ ok: true, errors: [] });
+    expect(await checkShotSource(result.code)).toEqual({ ok: true, errors: [] });
     expect(parseCompositionConfig(result.code)).toMatchObject({ id: 'B2NameCard', durationInFrames: 90, fps: 30, width: 1920, height: 1080 });
     expect(result.inlinedFiles).toEqual(['../lib/Card.tsx', '../lib/theme.ts']);
     expect(result.inlinedPackages).toEqual([]);
@@ -89,7 +89,7 @@ describe('bundleShotSource', () => {
     );
     const bundled = await bundleShotSource(file, { nodePaths: [path.resolve(__dirname, '../../../../node_modules')] });
     expect(bundled.inlinedPackages).toContain('roughjs');
-    expect(lintShotSource(bundled.code).errors).toEqual([]);
+    expect((await checkShotSource(bundled.code)).errors).toEqual([]);
   }, 30_000);
 
   it('serves require("react") inside CommonJS dependencies from the shared react, never a dynamic require', async () => {
@@ -106,7 +106,7 @@ describe('bundleShotSource', () => {
     const bundled = await bundleShotSource(file, { nodePaths: [path.resolve(__dirname, '../../../../node_modules')] });
     expect(bundled.code).not.toMatch(/__require\("(react|remotion)"\)/);
     expect(bundled.code).not.toContain('process.env.NODE_ENV');
-    expect(lintShotSource(bundled.code).errors).toEqual([]);
+    expect((await checkShotSource(bundled.code)).errors).toEqual([]);
   }, 30_000); // bundles R3F + shapes for real: ~1 s alone, slower under the full suite
 
   it('inlines the built-in @vidtsx/sim from its embedded source, with no node_modules to search', async () => {
@@ -126,7 +126,7 @@ describe('bundleShotSource', () => {
     expect(bundled.inlinedPackages).toEqual(['@vidtsx/sim']);
     expect(bundled.code).not.toContain('@vidtsx/sim"');
     expect(bundled.code).toContain('function createFrameSim');
-    expect(lintShotSource(bundled.code).errors).toEqual([]);
+    expect((await checkShotSource(bundled.code)).errors).toEqual([]);
   });
 
   it('inlines @vidtsx/assets, and @vidtsx/three-assets with three and its loaders, mapping the built-in import between them', async () => {
@@ -148,7 +148,7 @@ describe('bundleShotSource', () => {
     expect(bundled.code).toMatch(/GLTFLoader = class/);
     expect(bundled.code).toContain('setMeshoptDecoder');
     expect(bundled.media.map((m) => m.ref).sort()).toEqual(['data.json', 'robot.glb', 'studio.hdr']);
-    expect(lintShotSource(bundled.code).errors).toEqual([]);
+    expect((await checkShotSource(bundled.code)).errors).toEqual([]);
   }, 30_000);
 
   // P3 part 8 (D10): what Convert for Studio used to send to a model — chroma-js and the
@@ -186,7 +186,7 @@ describe('bundleShotSource', () => {
       expect.arrayContaining(['chroma-js', '@remotion/paths', '@remotion/transitions', '@remotion/google-fonts']),
     );
     expect(bundled.code).not.toMatch(/from "(chroma-js|@remotion\/)/);
-    expect(lintShotSource(bundled.code).errors).toEqual([]);
+    expect((await checkShotSource(bundled.code)).errors).toEqual([]);
     expect(parseCompositionConfig(bundled.code)).toMatchObject({ id: 'Creator2d', durationInFrames: 60, fps: 30, width: 1080, height: 1080 });
   }, 30_000);
 
@@ -210,7 +210,7 @@ describe('bundleShotSource', () => {
     const noReactImport = bundled.code.search(/^import [^;]*from "remotion\/no-react";/m);
     expect(noReactImport).toBeGreaterThanOrEqual(0);
     expect(noReactImport).toBeLessThan(bundled.code.indexOf('function __vidtsxInit()'));
-    expect(lintShotSource(bundled.code).errors).toEqual([]);
+    expect((await checkShotSource(bundled.code)).errors).toEqual([]);
   }, 30_000);
 
   it('refuses tone by name (not in the library set: a shot has no synthesized audio)', async () => {
@@ -310,7 +310,7 @@ describe('the kit, inlined for the builder', () => {
     expect(result.inlinedPackages).toContain('@vidtsx/kit');
     // The kit's own files are a package, not the piece's files.
     expect(result.inlinedFiles).toEqual([]);
-    expect(lintShotSource(result.code).ok).toBe(true);
+    expect((await checkShotSource(result.code)).ok).toBe(true);
     expect(parseCompositionConfig(result.code)?.id).toBe('KitShot');
   });
 

@@ -45,8 +45,9 @@ export (`prepareShotSource` in `src/main/services/studio/export-entry.ts`).
 
 ### What was measured while planning
 
-`docs/release-1.6.1/import-check-probe.mjs` compares today's check with one
-that reads the imports from esbuild's parser:
+A probe script compared the old check ("Today") with one that reads the imports
+from esbuild's parser. It was deleted with the fix: the same cases are now tests
+in `src/main/services/source-import-reader.test.ts` and `source-lint.test.ts`.
 
 | Source | Today | Parsed |
 |---|---|---|
@@ -58,9 +59,7 @@ that reads the imports from esbuild's parser:
 | `import{a}from'three'`, second statement on a line | **missed** | found |
 
 So today's check is wrong in both directions. Parsing costs about 35 to 40 ms
-a shot. Run it again with:
-`node docs/release-1.6.1/import-check-probe.mjs <project folder>`.
-Delete the probe when the fix has its own tests.
+a shot.
 
 ### Design
 
@@ -128,12 +127,12 @@ Look at, in the same change:
 
 ### Done when
 
-- [ ] Text in a multi-line template literal, a string, a comment or JSX text is never an import
-- [ ] Still refused: static (also multi-line), bare, re-export, `import()`, `require()`, and both of those inside `${...}`
+- [x] Text in a multi-line template literal, a string, a comment or JSX text is never an import
+- [x] Still refused: static (also multi-line), bare, re-export, `import()`, `require()`, and both of those inside `${...}`
 - [ ] Tests cover each line of the table above, a syntax error, and the preview and export giving the same answer
-- [ ] All existing tests of the check still pass
+- [x] All existing tests of the check still pass
 - [ ] A shot that will be refused shows its warning before export, reachable by keyboard
-- [ ] `first-ai-agent-full-video` (`D:\Scratch\first-ai-agent\projects\`) gets past the export check. Work on a copy, never on his project
+- [x] `first-ai-agent-full-video` (`D:\Scratch\first-ai-agent\projects\`) gets past the export check. Work on a copy, never on his project
 
 ## Step 2. Notes and version
 

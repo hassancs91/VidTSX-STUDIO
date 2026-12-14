@@ -3,15 +3,15 @@
 // webpack reach-outs (require.context, import.meta, AMD define, ...), and
 // packages only from the ones the app ships, named by a plain package path
 // (no `..`, `.`, backslash, query or loader prefix). Imports are read from the
-// parsed source (esbuild, every import marked external so no file is read),
-// so layout (multi-line, `from'x'`) cannot hide one. The message names the
-// import. The render bundle enforces the same rule on resolved files
+// parsed source (../source-import-reader.ts, shared with Studio's checks), so
+// layout (multi-line, `from'x'`) cannot hide one. The message names the import.
+// The render bundle enforces the same rule on resolved files
 // (bundle-confine.ts); this check gives the caller a clear answer before
 // anything is stored.
 
 import { randomBytes } from 'crypto';
-import * as esbuild from 'esbuild';
 import { isShippedPackage } from './shipped-packages';
+import { readSourceImports } from '../source-import-reader';
 import { compileRefusal } from './source-compile';
 
 /** Webpack features that read files without an import statement. */
@@ -41,35 +41,10 @@ async function readImports(code: string): Promise<{ ok: true; specs: string[]; r
   const nonce = randomBytes(6).toString('hex');
   const marker = (i: number) => `__vidtsx_reach_${nonce}_${i}__`;
   const define = Object.fromEntries(REACH_OUTS.map((name, i) => [name, marker(i)]));
-  const specs: string[] = [];
-  try {
-    const result = await esbuild.build({
-      stdin: { contents: code, loader: 'tsx', sourcefile: 'source.tsx' },
-      bundle: true,
-      write: false,
-      format: 'esm',
-      jsx: 'automatic',
-      logLevel: 'silent',
-      // Keep imports whose names go unused; only `import type` is dropped.
-      tsconfigRaw: { compilerOptions: { verbatimModuleSyntax: true } },
-      define,
-      plugins: [
-        {
-          name: 'door-collect-imports',
-          setup(build) {
-            build.onResolve({ filter: /.*/ }, (args) => {
-              specs.push(args.path);
-              return { path: args.path, external: true };
-            });
-          },
-        },
-      ],
-    });
-    const out = result.outputFiles?.[0]?.text ?? '';
-    return { ok: true, specs, reachOuts: REACH_OUTS.filter((_, i) => out.includes(marker(i))) };
-  } catch (err) {
-    return compileRefusal(err, 'read imports');
-  }
+  // `automatic`: an `@jsxImportSource` comment names an import too.
+  const read = await readSourceImports(code, { jsx: 'automatic', define });
+  if (!read.ok) return compileRefusal(read.cause, 'read imports');
+  return { ok: true, specs: read.specifiers, reachOuts: REACH_OUTS.filter((_, i) => read.output.includes(marker(i))) };
 }
 
 /** null when every import is allowed, else a message naming the first bad one. */

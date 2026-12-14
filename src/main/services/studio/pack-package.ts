@@ -15,8 +15,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import * as esbuild from 'esbuild';
 import { openZipPackage, PackageReadError, type OpenedZipPackage, type ZipReaderSpec } from '../packages/zip-reader';
-import { lintShotSource } from '../../../shared/studio/shot-lint';
-import { lintFilterSource } from '../../../shared/studio/filter-lint';
+import { checkFilterSource, checkShotSource } from '../source-lint';
 import { namespacedId } from '../../../shared/studio/caption-pack';
 import { IMPORTED_PACK_ID } from '../../../shared/studio/transition-pack';
 import {
@@ -59,7 +58,7 @@ export interface PackPackageDeps {
  * compile, so a file that will never load is refused at the door.
  */
 export const defaultTransitionGate: PackGate = async (source) => {
-  const lint = lintShotSource(source, { requireCompositionConfig: false });
+  const lint = await checkShotSource(source, { requireCompositionConfig: false });
   if (!lint.ok) return lint.errors.join(' ');
   return compiles(source, 'tsx');
 };
@@ -70,7 +69,7 @@ export const defaultTransitionGate: PackGate = async (source) => {
  * at every resolve — plus a compile of the bundle.
  */
 export const defaultFilterGate: PackGate = async (source) => {
-  const lint = lintFilterSource(source);
+  const lint = await checkFilterSource(source);
   if (!lint.ok) return lint.errors.join(' ');
   return compiles(source, 'js');
 };

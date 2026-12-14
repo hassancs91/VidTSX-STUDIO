@@ -7,14 +7,14 @@
 // pipeline deps that lived here went with the one-shot pipeline (P3 part 8).
 
 import type { TsxValidateResponse } from '../../../shared/ipc/types';
-import { lintShotSource } from '../../../shared/studio/shot-lint';
 import { validateTsxCode } from '../../ipc/tsx-handlers';
 import { parseCompositionConfig } from '../composition-config-parser';
+import { checkShotSource } from '../source-lint';
 
 export async function validateAgentCompositionCode(code: string): Promise<TsxValidateResponse> {
   const transpile = await validateTsxCode(code);
   if (!transpile.success) return transpile;
-  const lint = lintShotSource(code);
+  const lint = await checkShotSource(code);
   if (!lint.ok) return { success: false, error: lint.errors.join(' ') };
   if (parseCompositionConfig(code) === null) {
     return {

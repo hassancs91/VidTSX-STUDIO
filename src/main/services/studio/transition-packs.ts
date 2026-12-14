@@ -16,7 +16,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { logEngine } from '../../../logging/log-engine';
 import { mergePacks, namespacedId } from '../../../shared/studio/caption-pack';
-import { lintShotSource } from '../../../shared/studio/shot-lint';
+import { checkShotSource } from '../source-lint';
 import {
   TRANSITIONS_SUBDIR,
   parseTransitionKind,
@@ -132,7 +132,7 @@ export async function readTransitionSource(item: TransitionItem): Promise<Transi
   } catch {
     return { ok: false, error: `Transition "${item.name}" (${item.kind}): the file is missing on disk.` };
   }
-  const lint = lintShotSource(source, { requireCompositionConfig: false });
+  const lint = await checkShotSource(source, { requireCompositionConfig: false });
   if (!lint.ok) {
     return { ok: false, error: `Transition "${item.name}" (${item.kind}): ${lint.errors.join(' ')}` };
   }

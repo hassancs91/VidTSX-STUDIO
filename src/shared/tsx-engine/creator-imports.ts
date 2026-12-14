@@ -11,8 +11,6 @@
 // `@vidtsx/kit` is deliberately absent: the Creator render path has no alias
 // for it. 2D and 3D share one list because the pipeline picks the mode itself.
 
-import { collectImportSpecifiers } from '../studio/shot-lint';
-
 export const CREATOR_IMPORT_PACKAGES: readonly string[] = [
   'react',
   'remotion',
@@ -40,11 +38,11 @@ export function isCreatorImport(spec: string): boolean {
   return CREATOR_IMPORT_PACKAGES.some((pkg) => spec === pkg || spec.startsWith(`${pkg}/`));
 }
 
-/** Gate errors for a Creator composition's imports; empty when all are fine. */
-export function lintCreatorImports(code: string): string[] {
+/** Gate errors for the modules a Creator composition imports; empty when all are fine. */
+export function lintCreatorImports(specifiers: readonly string[]): string[] {
   const errors: string[] = [];
   const seen = new Set<string>();
-  for (const spec of collectImportSpecifiers(code)) {
+  for (const spec of specifiers) {
     if (seen.has(spec)) continue;
     seen.add(spec);
     if (isRelativeOrAbsolute(spec)) {

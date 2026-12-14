@@ -96,12 +96,6 @@ export function kitEntryDirName(projectId: string, kitVersion: string): string {
   return `studio-entry-${projectId}-kit-${kitVersion}`;
 }
 
-/** Point a copy's '@vidtsx/kit' import at the pinned kit copy beside it, so
- *  the export bundles the exact kit the project was built against. */
-export function rewriteKitImport(source: string, kitDirName: string): string {
-  return source.replace(/from\s*['"]@vidtsx\/kit['"]/g, `from './${kitDirName}/index.tsx'`);
-}
-
 export function buildShotEntryParts(refs: ShotEntryRef[]): {
   imports: string;
   componentsLiteral: string;

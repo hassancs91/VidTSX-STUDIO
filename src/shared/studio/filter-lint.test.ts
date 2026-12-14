@@ -18,20 +18,20 @@ export {
 
 describe('lintFilterSource', () => {
   it('accepts a bundled filter, including its own canvas creation', () => {
-    expect(lintFilterSource(BUNDLE)).toEqual({ ok: true, errors: [] });
-    expect(lintFilterSource('export default { id: "x", render() {} };').ok).toBe(true);
+    expect(lintFilterSource(BUNDLE, [])).toEqual({ ok: true, errors: [] });
+    expect(lintFilterSource('export default { id: "x", render() {} };', []).ok).toBe(true);
   });
 
   it('refuses every import, react and remotion included', () => {
-    for (const line of ["import React from 'react';", "import { x } from './core/canvas.js';", "const m = await import('x');", "const fs = require('fs');"]) {
-      const result = lintFilterSource(`${line}\n${BUNDLE}`);
+    for (const specifier of ['react', './core/canvas.js', 'x', 'fs']) {
+      const result = lintFilterSource(BUNDLE, [specifier]);
       expect(result.ok).toBe(false);
       expect(result.errors.join(' ')).toContain('no imports at all');
     }
   });
 
   it('requires a default export', () => {
-    const result = lintFilterSource('export const filter = { render() {} };');
+    const result = lintFilterSource('export const filter = { render() {} };', []);
     expect(result.errors).toEqual(['The filter must have a default export (its FilterDefinition).']);
   });
 
@@ -47,7 +47,7 @@ describe('lintFilterSource', () => {
       ['new Worker("w.js");', 'workers'],
       ['eval("1");', 'eval / new Function'],
     ]) {
-      const result = lintFilterSource(`${BUNDLE}\n${snippet}`);
+      const result = lintFilterSource(`${BUNDLE}\n${snippet}`, []);
       expect(result.ok).toBe(false);
       expect(result.errors.join(' ')).toContain(what);
     }
@@ -55,6 +55,6 @@ describe('lintFilterSource', () => {
 
   it('caps the size', () => {
     const big = `${BUNDLE}\n// ${'x'.repeat(FILTER_SOURCE_MAX_BYTES)}`;
-    expect(lintFilterSource(big).errors[0]).toMatch(/at most 512 KB/);
+    expect(lintFilterSource(big, []).errors[0]).toMatch(/at most 512 KB/);
   });
 });

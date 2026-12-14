@@ -8,21 +8,20 @@ import { getAppRoot } from '../../utils/paths';
 import { serializeTimeline } from '../../../shared/studio/serialize';
 import { timelineDurationInFrames } from '../../../shared/studio/time-math';
 import { referencedShotIds } from '../../../shared/studio/shots';
-import { lintShotSource } from '../../../shared/studio/shot-lint';
 import {
   buildShotEntryParts,
   captionEntryRef,
   kitEntryDirName,
-  rewriteKitImport,
   shotEntryRef,
 } from '../../../shared/studio/shot-export';
-import { copyKitPinTo, resolveKitPinForExport, shotUsesKit } from './shot-kit-pin';
+import { copyKitPinTo, resolveKitPinForExport, rewriteKitImport, shotUsesKit } from './shot-kit-pin';
 import type { CaptionSerializeContext } from '../../../shared/studio/serialize';
 import type { SourceWord } from '../../../shared/studio/caption-words';
 import { masterLane } from '../../../shared/studio/caption-words';
 import type { StudioProject, StudioShot } from '../../../shared/types/studio';
 import { validateTsxCode } from '../../ipc/tsx-handlers';
 import { parseCompositionConfig } from '../composition-config-parser';
+import { checkShotSource } from '../source-lint';
 import { rewriteFontUrls } from '../font-proxy';
 import { collectEntryFontUrls } from '../font-proxy-rewrite';
 import { resolveProjectBrand } from './project-brand';
@@ -102,7 +101,7 @@ async function prepareShotSource(
   if (!transpile.success) {
     throw new Error(`${label} failed export validation: ${transpile.error ?? 'transpile error'}`);
   }
-  const lint = lintShotSource(source);
+  const lint = await checkShotSource(source);
   if (!lint.ok) {
     throw new Error(`${label} failed export validation: ${lint.errors.join(' ')}`);
   }
@@ -183,7 +182,7 @@ async function prepareCaptionTemplate(
   if (!transpile.success) {
     throw new Error(`${label} failed export validation: ${transpile.error ?? 'transpile error'}`);
   }
-  const lint = lintShotSource(source, { requireCompositionConfig: false });
+  const lint = await checkShotSource(source, { requireCompositionConfig: false });
   if (!lint.ok) {
     throw new Error(`${label} failed export validation: ${lint.errors.join(' ')}`);
   }
@@ -284,29 +283,26 @@ export async function createExportEntry(
   const analysisTracks = await prepareAnalysisTracks(project.id, serialized);
 
   let kitDirName = '';
-  if (
-    preparedShots.some(shotUsesKit) ||
-    (caption !== null && shotUsesKit(caption.source)) ||
-    transitions.some((t) => shotUsesKit(t.source))
-  ) {
+  const copies = [...preparedShots, ...(caption ? [caption.source] : []), ...transitions.map((t) => t.source)];
+  if ((await Promise.all(copies.map(shotUsesKit))).some(Boolean)) {
     const pin = await resolveKitPinForExport(project.id);
     kitDirName = kitEntryDirName(project.id, pin.version);
     await copyKitPinTo(pin, path.join(dir, kitDirName));
     log.debug('Copied pinned kit beside the shot copies', { kitDirName });
   }
-  const pinKit = (source: string) => (kitDirName ? rewriteKitImport(source, kitDirName) : source);
+  const pinKit = async (source: string) => (kitDirName ? rewriteKitImport(source, kitDirName) : source);
 
   for (let i = 0; i < usedShots.length; i++) {
-    await fs.writeFile(path.join(dir, shotRefs[i].fileName), pinKit(preparedShots[i]), 'utf-8');
+    await fs.writeFile(path.join(dir, shotRefs[i].fileName), await pinKit(preparedShots[i]), 'utf-8');
   }
 
   // The caption template copy rides beside the shot copies (same TTL sweep).
   if (caption) {
-    await fs.writeFile(path.join(dir, caption.fileName), pinKit(caption.source), 'utf-8');
+    await fs.writeFile(path.join(dir, caption.fileName), await pinKit(caption.source), 'utf-8');
   }
   // So do the pack transitions' (TRANSITION_PACKS_DESIGN.md "Delivery").
   for (const t of transitions) {
-    await fs.writeFile(path.join(dir, t.ref.fileName), pinKit(t.source), 'utf-8');
+    await fs.writeFile(path.join(dir, t.ref.fileName), await pinKit(t.source), 'utf-8');
   }
   // Pack filters are bundled `.js` modules copied VERBATIM — no font rewrite,
   // no kit pin, no transpile (FILTER_PACKS_DESIGN.md "Delivery"): the entry

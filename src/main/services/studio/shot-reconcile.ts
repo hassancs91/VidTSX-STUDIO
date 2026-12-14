@@ -33,9 +33,10 @@
 import fs from 'fs/promises';
 import path from 'path';
 import type { StudioShot } from '../../../shared/types/studio';
-import { classifyShotImport, describeImportFailure } from '../../../shared/studio/shot-import';
+import { describeImportFailure } from '../../../shared/studio/shot-import';
 import { isValidShotId } from '../../../shared/studio/shots';
 import { validateShotCode } from './shot-generator';
+import { classifyShotSource } from '../source-lint';
 import { bundleShotInPlace } from './shot-bundle-in-place';
 import { buildImportedShot } from './shot-import';
 import { shotJobEvents } from './shot-job-events';
@@ -196,7 +197,7 @@ async function runScan(
       continue;
     }
     seen.add(shotId);
-    const classification = classifyShotImport(code, { syntaxError: gate.syntaxError === true });
+    const classification = await classifyShotSource(code, { syntaxError: gate.syntaxError === true });
     failures.push({
       shotId,
       sourcePath: candidate.filePath,

@@ -8,6 +8,10 @@
 // safe (no relative imports to break). The lint runs inside the generation
 // acceptance gate, so a violation is a fix-loop error the pipeline repairs —
 // never a latent export failure.
+//
+// Pure rules only: the caller passes the specifiers the source really imports,
+// read by esbuild in main (main/services/source-import-reader.ts). Never look
+// for imports in the text here: a shot may show code on screen.
 
 const ALLOWED_IMPORTS: ReadonlySet<string> = new Set(['react', 'remotion', '@vidtsx/kit']);
 
@@ -24,49 +28,6 @@ export const REMOTION_SUBPATHS: readonly string[] = ['remotion/no-react', 'remot
 /** What a shot may import: the three shared modules and remotion's own subpaths. */
 export function isShotModuleSpecifier(spec: string): boolean {
   return ALLOWED_IMPORTS.has(spec) || REMOTION_SUBPATHS.includes(spec);
-}
-
-/** Static `import ... from 'x'` / bare `import 'x'` / `export ... from 'x'`. */
-const STATIC_IMPORT_PATTERN =
-  /(?:^|\n)\s*(?:import|export)\s+(?:[^'"\n]*?\sfrom\s+)?['"]([^'"]+)['"]/g;
-/** Dynamic `import('x')` and CommonJS `require('x')`. */
-const DYNAMIC_IMPORT_PATTERN = /\b(?:import|require)\s*\(\s*['"]([^'"]+)['"]\s*\)/g;
-
-/**
- * True when `index` sits inside a string literal or a // comment that opened
- * earlier on the same line. A bundled library can mention `require("fs")` in a
- * message (opentype.js does, in a deprecation warning); that is text, not an
- * import. One line only, and a regex literal holding a quote earlier on the
- * line can fool it (a multi-line template literal is not tracked either).
- */
-function inStringOnLine(code: string, index: number): boolean {
-  const lineStart = code.lastIndexOf('\n', index - 1) + 1;
-  let quote: string | null = null;
-  for (let i = lineStart; i < index; i++) {
-    const c = code[i];
-    if (quote) {
-      if (c === '\\') i++;
-      else if (c === quote) quote = null;
-    } else if (c === '"' || c === "'" || c === '`') {
-      quote = c;
-    } else if (c === '/' && code[i + 1] === '/') {
-      return true;
-    }
-  }
-  return quote !== null;
-}
-
-/** Every module specifier the source references, static or dynamic. */
-export function collectImportSpecifiers(code: string): string[] {
-  const specifiers: string[] = [];
-  STATIC_IMPORT_PATTERN.lastIndex = 0;
-  let match: RegExpExecArray | null;
-  while ((match = STATIC_IMPORT_PATTERN.exec(code)) !== null) specifiers.push(match[1]);
-  DYNAMIC_IMPORT_PATTERN.lastIndex = 0;
-  while ((match = DYNAMIC_IMPORT_PATTERN.exec(code)) !== null) {
-    if (!inStringOnLine(code, match.index)) specifiers.push(match[1]);
-  }
-  return specifiers;
 }
 
 export interface ShotLintResult {
@@ -92,10 +53,14 @@ export interface ShotLintOptions {
   requireCompositionConfig?: boolean;
 }
 
-export function lintShotSource(code: string, options: ShotLintOptions = {}): ShotLintResult {
+export function lintShotSource(
+  code: string,
+  specifiers: readonly string[],
+  options: ShotLintOptions = {},
+): ShotLintResult {
   const errors: string[] = [];
 
-  for (const spec of collectImportSpecifiers(code)) {
+  for (const spec of specifiers) {
     if (spec.startsWith('.') || spec.startsWith('/') || /^[a-zA-Z]:[\\/]/.test(spec)) {
       errors.push(
         `Import "${spec}" is not allowed: a composition is single-file — inline everything, no relative imports.`,

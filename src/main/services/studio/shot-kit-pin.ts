@@ -8,9 +8,10 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { logEngine } from '../../../logging/log-engine';
-import { collectImportSpecifiers } from '../../../shared/studio/shot-lint';
 import { getShotKitDir } from '../../utils/paths';
 import { readKitPackVersion } from '../kit-bundler';
+import { readSourceImports } from '../source-import-reader';
+import { rewriteSourceSpecifier } from '../source-specifier-rewrite';
 import { getProjectDir } from './studio-paths';
 
 const log = logEngine.createLogger('ShotKitPin');
@@ -18,8 +19,18 @@ const log = logEngine.createLogger('ShotKitPin');
 export const KIT_SPECIFIER = '@vidtsx/kit';
 const VERSION_DIR_PATTERN = /^\d+\.\d+\.\d+$/;
 
-export function shotUsesKit(source: string): boolean {
-  return collectImportSpecifiers(source).includes(KIT_SPECIFIER);
+/** Throws when the source does not parse: callers validate it first. */
+export async function shotUsesKit(source: string): Promise<boolean> {
+  if (!source.includes(KIT_SPECIFIER)) return false; // the common case, without a parse
+  const read = await readSourceImports(source);
+  if (!read.ok) throw read.cause;
+  return read.specifiers.includes(KIT_SPECIFIER);
+}
+
+/** Point a copy's kit import at the pinned kit copy beside it, so the export
+ *  bundles the exact kit the project was built against. */
+export function rewriteKitImport(source: string, kitDirName: string): Promise<string> {
+  return rewriteSourceSpecifier(source, KIT_SPECIFIER, `./${kitDirName}/index.tsx`);
 }
 
 export interface KitPin {

@@ -31,11 +31,12 @@ import {
   VIDTSX_PACKAGE_FORMAT_VERSION,
   type VidtsxManifest,
 } from '../../../shared/studio/project-package';
-import { classifyShotImport, describeImportFailure } from '../../../shared/studio/shot-import';
+import { describeImportFailure } from '../../../shared/studio/shot-import';
 import { getTempDir } from '../../utils/paths';
 import { reserveProjectFolder } from '../tsx-jobs/project-store';
 import { parseCompositionConfig } from '../composition-config-parser';
 import { validateShotCode } from './shot-generator';
+import { classifyShotSource } from '../source-lint';
 import { bundleShotInPlace } from './shot-bundle-in-place';
 import { migrateProject, saveProject } from './project-store';
 import {
@@ -249,7 +250,7 @@ async function gateShots(
       continue;
     }
 
-    const classification = classifyShotImport(source, { syntaxError: gate.syntaxError === true });
+    const classification = await classifyShotSource(source, { syntaxError: gate.syntaxError === true });
     const error = describeImportFailure(classification, gate.error ?? 'Failed the shot gate', bundled.reason);
     reports.push({
       shotId: shot.id,

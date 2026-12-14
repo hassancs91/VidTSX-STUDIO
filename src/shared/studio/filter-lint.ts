@@ -2,11 +2,12 @@
 // "Pack container and loader" → Gate). A pack filter is a bundled module that
 // runs in the renderer, so the rules are the add-ons' AUTHORING contract made
 // enforceable: one self-contained file, a default export, no wall clock, no
-// randomness, no network. Textual and heuristic, like the shot lint — the
-// trust model is unchanged (install is the act of trust); this catches the
-// honest mistakes. The esbuild compile and the size cap run in main.
+// randomness, no network. The imports come from main's parser, like the shot
+// lint's; the other rules are textual and heuristic. The trust model is
+// unchanged (install is the act of trust); this catches the honest mistakes.
+// The esbuild compile and the size cap run in main.
 
-import { collectImportSpecifiers, type ShotLintResult } from './shot-lint';
+import type { ShotLintResult } from './shot-lint';
 
 /** A bundled filter is a few KB; anything near this is not a filter. */
 export const FILTER_SOURCE_MAX_BYTES = 512 * 1024;
@@ -34,13 +35,13 @@ const BANNED: readonly [RegExp, string][] = [
  * Rules: no imports of any kind (a bundle needs none — `react` and `remotion`
  * included), a default export, none of the banned globals, under the size cap.
  */
-export function lintFilterSource(code: string): ShotLintResult {
+export function lintFilterSource(code: string, specifiers: readonly string[]): ShotLintResult {
   const errors: string[] = [];
   const bytes = new TextEncoder().encode(code).length;
   if (bytes > FILTER_SOURCE_MAX_BYTES) {
     errors.push(`The filter is ${Math.round(bytes / 1024)} KB; a bundled filter may be at most ${FILTER_SOURCE_MAX_BYTES / 1024} KB.`);
   }
-  for (const spec of collectImportSpecifiers(code)) {
+  for (const spec of specifiers) {
     errors.push(`Import "${spec}" is not allowed: filters are bundled single files with no imports at all.`);
   }
   if (!DEFAULT_EXPORT_PATTERN.test(code)) {

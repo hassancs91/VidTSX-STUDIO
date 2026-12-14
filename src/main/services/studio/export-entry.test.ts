@@ -1,0 +1,91 @@
+import fs from 'fs/promises';
+import os from 'os';
+import path from 'path';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { StudioProject, StudioShot } from '../../../shared/types/studio';
+
+const dirs = vi.hoisted(() => ({ app: '', library: '' }));
+
+vi.mock('electron', () => ({
+  app: { isPackaged: false, getAppPath: () => dirs.app, getPath: () => dirs.app, getVersion: () => '1.6.1', on: vi.fn() },
+  ipcMain: { handle: vi.fn(), on: vi.fn() },
+  BrowserWindow: { getAllWindows: () => [] },
+}));
+vi.mock('../../../logging/log-engine', () => ({
+  logEngine: { createLogger: () => ({ error: vi.fn(), warn: vi.fn(), info: vi.fn(), debug: vi.fn() }) },
+}));
+vi.mock('../settings', () => ({ getStudioProjectsRoot: async () => dirs.library }));
+vi.mock('../settings-db', () => ({ getValue: () => undefined, setValue: vi.fn() }));
+vi.mock('./project-brand', () => ({ resolveProjectBrand: async () => null }));
+
+import { createExportEntry } from './export-entry';
+
+const CONFIG = `export const compositionConfig = { id: 'shot', fps: 30, width: 1280, height: 720, durationInFrames: 60 };`;
+const shotCode = (shown: string, head = '') =>
+  `import React from 'react';\n${head}\n${CONFIG}\nconst code = \`\n${shown}\n\`;\nexport default function Shot() { return <pre>{code}</pre>; }\n`;
+
+const shot = (id: string): StudioShot =>
+  ({ id, name: id, kind: 'motion', status: 'ready', activeVersion: 1, config: { fps: 30, width: 1280, height: 720, durationInFrames: 60 } }) as unknown as StudioShot;
+
+async function project(sources: Record<string, string>): Promise<StudioProject> {
+  for (const [id, source] of Object.entries(sources)) {
+    const dir = path.join(dirs.library, 'projects', 'p', 'shots', id);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'v1.tsx'), source, 'utf-8');
+  }
+  return {
+    schemaVersion: 1,
+    id: 'p',
+    name: 'p',
+    createdAt: '',
+    updatedAt: '',
+    settings: { width: 1280, height: 720, fps: 30, agent: {} },
+    assets: [],
+    timeline: {
+      tracks: [
+        {
+          id: 'v1',
+          kind: 'video',
+          name: 'V1',
+          clips: Object.keys(sources).map((id, i) => ({ id: `c${i}`, kind: 'tsx', tsx: { shotId: id, mode: 'cutaway' }, timelineStart: i * 2, duration: 2, sourceIn: 0 })),
+        },
+      ],
+    },
+    proposals: [],
+    shots: Object.keys(sources).map(shot),
+  } as unknown as StudioProject;
+}
+
+beforeAll(async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vidtsx-export-entry-'));
+  dirs.app = path.join(root, 'app');
+  dirs.library = path.join(root, 'library');
+  const kit = path.join(dirs.app, 'resources', 'shot-kit', 'core');
+  await fs.mkdir(kit, { recursive: true });
+  await fs.writeFile(path.join(kit, 'index.tsx'), 'export const EASINGS = {};\n');
+  await fs.writeFile(path.join(kit, 'pack.json'), JSON.stringify({ schemaVersion: 1, id: 'core', version: '1.0.0' }));
+});
+
+afterAll(async () => {
+  await fs.rm(path.dirname(dirs.app), { recursive: true, force: true });
+});
+
+describe('createExportEntry: the import check on each shot', () => {
+  it('exports a shot that shows imports on screen, and leaves the shown text as written', async () => {
+    const shown = "import fs from 'node:fs'\nconst x = require('fs')\nimport { EASINGS } from '@vidtsx/kit';";
+    const entry = await createExportEntry(
+      await project({ shown: shotCode(shown), kit: shotCode(shown, "import { EASINGS } from '@vidtsx/kit';") }),
+      'http://127.0.0.1:1',
+    );
+    const dir = path.dirname(entry.entryPath);
+    const copies = await Promise.all(['shown', 'kit'].map((id) => fs.readFile(path.join(dir, `studio-entry-p-shot-${id}-v1.tsx`), 'utf-8')));
+    for (const copy of copies) expect(copy).toContain(shown);
+    expect(copies[0]).not.toContain('kit-1.0.0');
+    expect(copies[1]).toContain("import { EASINGS } from './studio-entry-p-kit-1.0.0/index.tsx';");
+  });
+
+  it('refuses a real import, naming the shot and the import', async () => {
+    const refused = createExportEntry(await project({ three: shotCode('hi', "import {\n  Mesh,\n} from 'three';") }), 'http://127.0.0.1:1');
+    await expect(refused).rejects.toThrow(/Shot "three" \(v1\) failed export validation: Import "three" is not allowed/);
+  });
+});

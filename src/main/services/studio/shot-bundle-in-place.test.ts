@@ -11,11 +11,11 @@ const NODE_MODULES = path.resolve(__dirname, '../../../../node_modules');
 
 // The gate without the transpile worker: the same lint + config parse the shot gate runs.
 vi.mock('./shot-generator', async () => {
-  const { lintShotSource } = await import('../../../shared/studio/shot-lint');
+  const { checkShotSource } = await import('../source-lint');
   const { parseCompositionConfig } = await import('../composition-config-parser');
   return {
     validateShotCode: async (code: string) => {
-      const lint = lintShotSource(code);
+      const lint = await checkShotSource(code);
       if (!lint.ok) return { success: false, error: lint.errors.join(' ') };
       return parseCompositionConfig(code) ? { success: true } : { success: false, error: 'compositionConfig could not be parsed' };
     },
@@ -31,7 +31,7 @@ vi.mock('./media-import', () => ({
 }));
 
 import { bundleShotInPlace, keepOriginal } from './shot-bundle-in-place';
-import { lintShotSource } from '../../../shared/studio/shot-lint';
+import { checkShotSource } from '../source-lint';
 
 let root = '';
 const CONFIG = "export const compositionConfig = { id: 'Shot', durationInFrames: 30, fps: 30, width: 1080, height: 1080 };";
@@ -64,7 +64,7 @@ describe('bundleShotInPlace', () => {
     expect(outcome).toMatchObject({ ok: true, version: 2, assetRefs: {}, report: { inlinedPackages: ['chroma-js'] } });
     const v2 = await fs.readFile(path.join(dir, 'v2.tsx'), 'utf-8');
     expect(outcome.ok && outcome.code).toBe(v2);
-    expect(lintShotSource(v2).errors).toEqual([]);
+    expect((await checkShotSource(v2)).errors).toEqual([]);
     expect(await fs.readFile(path.join(dir, 'v1.tsx'), 'utf-8')).toBe(source);
     expect(await fs.readFile(path.join(dir, 'original.tsx'), 'utf-8')).toBe(source);
   }, 30_000);

@@ -25,7 +25,6 @@
 import fs from 'fs/promises';
 import path from 'path';
 import {
-  classifyShotImport,
   deriveImportName,
   describeImportFailure,
 } from '../../../shared/studio/shot-import';
@@ -38,6 +37,7 @@ import { buildImportedShot, bundleNodePaths, writeImportedShot } from './shot-im
 import { convertImport, dropInVersion } from './shot-import-convert';
 import { bundleShotSource } from './shot-bundle';
 import { validateShotCode } from './shot-generator';
+import { classifyShotSource } from '../source-lint';
 import { shotJobEvents } from './shot-job-events';
 import { getProjectDir } from './studio-paths';
 import { logEngine } from '../../../logging/log-engine';
@@ -196,7 +196,7 @@ export async function importShot(req: ImportShotRequest): Promise<ImportShotOutc
   }
 
   // A syntax error is not an import problem — never bundle it or offer Convert.
-  const classification = classifyShotImport(source, { syntaxError: gate.syntaxError === true });
+  const classification = await classifyShotSource(source, { syntaxError: gate.syntaxError === true });
   if (classification.syntaxError) return { error: gate.error ?? 'The file could not be compiled.' };
 
   // The mechanical step first (gap 2, D10): local files and the library set

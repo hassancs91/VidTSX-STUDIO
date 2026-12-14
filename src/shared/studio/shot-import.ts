@@ -17,7 +17,7 @@
 // the file), and a source that imports local files (Convert edits one file
 // and would never see them).
 
-import { collectImportSpecifiers, isShotModuleSpecifier, lintShotSource } from './shot-lint';
+import { isShotModuleSpecifier, lintShotSource } from './shot-lint';
 
 function isLocalSpecifier(spec: string): boolean {
   return spec.startsWith('.') || spec.startsWith('/') || /^[a-zA-Z]:[\\/]/.test(spec);
@@ -42,18 +42,22 @@ export interface ShotImportClassification {
  * whether it failed on a syntax error); this decides the message and whether
  * Convert is offered.
  */
-export function classifyShotImport(code: string, gate: { syntaxError?: boolean } = {}): ShotImportClassification {
+export function classifyShotImport(
+  code: string,
+  specifiers: readonly string[],
+  gate: { syntaxError?: boolean } = {},
+): ShotImportClassification {
   const packages = new Set<string>();
   const localFiles = new Set<string>();
-  for (const spec of collectImportSpecifiers(code)) {
+  for (const spec of specifiers) {
     if (isShotModuleSpecifier(spec)) continue; // what the shot preview resolves natively
     if (isLocalSpecifier(spec)) localFiles.add(spec);
     else packages.add(spec);
   }
-  // Import complaints are re-derived above; the rest of the lint (default
-  // export, compositionConfig) is what's left. An imported shot is a
+  // The imports are sorted above, so the lint is asked about the rest only
+  // (default export, compositionConfig). An imported shot is a
   // standalone composition, so D13's opt-out never applies here.
-  const otherErrors = gate.syntaxError ? [] : lintShotSource(code).errors.filter((e) => !e.startsWith('Import "'));
+  const otherErrors = gate.syntaxError ? [] : lintShotSource(code, []).errors;
   const syntaxError = gate.syntaxError === true;
   return {
     packages: [...packages],

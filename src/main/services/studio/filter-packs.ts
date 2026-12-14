@@ -17,7 +17,8 @@ import fs from 'fs/promises';
 import path from 'path';
 import { logEngine } from '../../../logging/log-engine';
 import { mergePacks, namespacedId } from '../../../shared/studio/caption-pack';
-import { FILTER_SOURCE_MAX_BYTES, lintFilterSource } from '../../../shared/studio/filter-lint';
+import { FILTER_SOURCE_MAX_BYTES } from '../../../shared/studio/filter-lint';
+import { checkFilterSource } from '../source-lint';
 import {
   FILTERS_SUBDIR,
   FILTER_FILE_EXTENSION,
@@ -138,7 +139,7 @@ export async function readFilterSource(item: FilterItem): Promise<FilterSource> 
   } catch {
     return { ok: false, error: `Filter "${item.name}" (${item.kind}): the file is missing on disk.` };
   }
-  const lint = lintFilterSource(source);
+  const lint = await checkFilterSource(source);
   if (!lint.ok) {
     return { ok: false, error: `Filter "${item.name}" (${item.kind}): ${lint.errors.join(' ')}` };
   }

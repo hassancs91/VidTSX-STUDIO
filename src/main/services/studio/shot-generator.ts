@@ -40,10 +40,10 @@ import type {
   TsxValidateResponse,
 } from '../../../shared/ipc/types';
 import type { StudioAgentSettings, StudioClipOrigin, StudioShot, StudioShotKind } from '../../../shared/types/studio';
-import { lintShotSource } from '../../../shared/studio/shot-lint';
 import { sliceAnchorWords, type ShotAnchorWord } from '../../../shared/studio/shot-words';
 import { validateTsxCode } from '../../ipc/tsx-handlers';
 import { parseCompositionConfig } from '../composition-config-parser';
+import { checkShotSource } from '../source-lint';
 import { reserveProjectFolder } from '../tsx-jobs/project-store';
 import { startBuildAndWait } from '../tsx-jobs/build-and-wait';
 import { getBuildEngine } from '../tsx-jobs/build-engine';
@@ -162,8 +162,10 @@ type Listener = (event: StudioShotJobEvent) => void;
 export async function validateShotCode(code: string): Promise<TsxValidateResponse & { syntaxError?: boolean }> {
   const transpile = await validateTsxCode(code);
   if (!transpile.success) return { ...transpile, syntaxError: true };
-  const lint = lintShotSource(code);
-  if (!lint.ok) return { success: false, error: lint.errors.join(' ') };
+  const lint = await checkShotSource(code);
+  if (!lint.ok) {
+    return { success: false, error: lint.errors.join(' '), ...(lint.unreadable ? { syntaxError: true } : {}) };
+  }
   if (parseCompositionConfig(code) === null) {
     return {
       success: false,
