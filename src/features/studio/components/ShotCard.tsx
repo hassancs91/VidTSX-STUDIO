@@ -4,6 +4,7 @@ import type { ShotJobProgress } from '../hooks/useShotJobs';
 import { describeShotUsage } from '../services/asset-usage';
 import type { PoolDensity } from './DensityToggle';
 import { LOOK } from './prism-look';
+import { ShotExportWarning } from './ShotExportWarning';
 
 const SHOT_KIND_STYLE: Record<string, string> = {
   cutaway: LOOK.chipLilac,
@@ -17,6 +18,8 @@ interface Props {
   progress: ShotJobProgress | null;
   /** Clips playing the shot (feedback item 6). */
   used: number;
+  /** Why export will refuse the shot; absent when it exports. */
+  exportProblem?: string;
   onAdd: () => void;
   onRemove: () => void;
   /** Stop its build, queued or running (P3 part 5): a new shot leaves the pool, a retake or edit keeps the shot as it was. */
@@ -37,9 +40,12 @@ function statusLine(shot: StudioShot, progress: ShotJobProgress | null, generati
  * video-10 feedback item 5). Double-click or + adds it at the playhead; the X
  * asks first when the shot is on the timeline.
  */
-export function ShotCard({ shot, density, progress, used, onAdd, onRemove, onCancel }: Props) {
+export function ShotCard({ shot, density, progress, used, exportProblem, onAdd, onRemove, onCancel }: Props) {
   const generating = shot.status === 'generating' || progress?.status === 'generating';
   const status = statusLine(shot, progress, generating);
+  const exportWarning = exportProblem && shot.status === 'ready' && !generating && (
+    <ShotExportWarning shotId={shot.id} shotName={shot.name} reason={exportProblem} />
+  );
   const kindChip = (
     <span
       className={`text-[8px] font-bold uppercase tracking-wide px-[5px] py-[1px] rounded-full shrink-0 ${SHOT_KIND_STYLE[shot.kind] ?? ''}`}
@@ -133,6 +139,7 @@ export function ShotCard({ shot, density, progress, used, onAdd, onRemove, onCan
         <div className="px-1 py-[3px] min-w-0">
           <div className="text-[9px] leading-tight text-text-primary truncate">{shot.name}</div>
           {!generating && <div className="text-[8px] leading-tight text-text-muted truncate">{status}</div>}
+          {exportWarning}
         </div>
       </div>
     );
@@ -147,6 +154,7 @@ export function ShotCard({ shot, density, progress, used, onAdd, onRemove, onCan
           {usageBadge}
         </span>
         <span className="text-[9px] text-text-muted truncate">{status}</span>
+        {exportWarning}
       </div>
       {kindChip}
       {actions}

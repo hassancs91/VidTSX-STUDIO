@@ -47,7 +47,7 @@ export function useShotModuleLoader(
   const loader = useMemo(
     () =>
       createShotModuleLoader<ShotComponent>({
-        load: (req) => loadShotComponent(projectId, req),
+        load: (req, onExportProblem) => loadShotComponent(projectId, req, onExportProblem),
         placeholder: (req) => () => createElement(ShotPlaceholder, { label: req.label, detail: 'Loading…' }),
         failed: (req, detail) => () => createElement(ShotPlaceholder, { label: req.label, detail }),
       }),
@@ -90,7 +90,11 @@ export function useShotModuleLoader(
   return loader;
 }
 
-async function loadShotComponent(projectId: string, req: ShotLoadRequest): Promise<ShotComponent> {
+async function loadShotComponent(
+  projectId: string,
+  req: ShotLoadRequest,
+  onExportProblem: (reason: string) => void,
+): Promise<ShotComponent> {
   // The request goes out first, so main prepares the module while the editor
   // is still mounting; the import waits for both. Pinning the app's own
   // React/Remotion instances onto the virtual-module globals BEFORE any shot
@@ -102,6 +106,7 @@ async function loadShotComponent(projectId: string, req: ShotLoadRequest): Promi
     setupVirtualModuleGlobals(),
   ]);
   markOpen(`shot:ipc-end:${req.shotId}`);
+  if (res.exportProblem) onExportProblem(res.exportProblem);
   if (!res.success || !res.moduleUrl) {
     throw new Error(res.error ?? 'Failed to prepare shot module');
   }

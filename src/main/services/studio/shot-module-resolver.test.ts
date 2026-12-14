@@ -8,6 +8,7 @@ import os from 'os';
 let tmpRoot: string;
 let fingerprint = 'fp-1';
 const transpile = vi.fn();
+const check = vi.fn();
 
 vi.mock('./studio-paths', () => ({
   getShotVersionPath: (projectId: string, shotId: string, version: number) =>
@@ -19,6 +20,10 @@ vi.mock('../transpiler-fingerprint', () => ({
 }));
 vi.mock('../tsx-transpiler', () => ({
   transpileTsxCached: (filePath: string, baseUrl: string) => transpile(filePath, baseUrl),
+}));
+
+vi.mock('./shot-export-check', () => ({
+  checkShotForExport: (source: string, shot: string) => check(source, shot),
 }));
 
 import { clearShotModuleMemo, resolveShotModule } from './shot-module-resolver';
@@ -61,6 +66,8 @@ beforeEach(async () => {
   fingerprint = 'fp-1';
   clearShotModuleMemo();
   transpile.mockReset();
+  check.mockReset();
+  check.mockResolvedValue({ problem: null, checked: true });
   transpile.mockImplementation(async (filePath: string, baseUrl: string) => {
     const source = await fs.readFile(filePath, 'utf-8');
     return {
@@ -88,13 +95,15 @@ describe('shot module cache entries', () => {
 
   it('is usable only when format, transpiler, size and mtime all match', () => {
     const key = { transpiler: 'fp', sourceSize: 10, sourceMtimeMs: 5 };
-    const entry = { format: SHOT_MODULE_CACHE_FORMAT, ...key, hash: 'h', componentName: 'C', config: {}, code: 'x' };
+    const entry = { format: SHOT_MODULE_CACHE_FORMAT, ...key, hash: 'h', componentName: 'C', config: {}, code: 'x', exportProblem: null };
     expect(isEntryUsable(entry, key)).toBe(true);
     expect(isEntryUsable({ ...entry, transpiler: 'old' }, key)).toBe(false);
     expect(isEntryUsable({ ...entry, sourceSize: 11 }, key)).toBe(false);
     expect(isEntryUsable({ ...entry, sourceMtimeMs: 6 }, key)).toBe(false);
     expect(isEntryUsable({ ...entry, format: SHOT_MODULE_CACHE_FORMAT + 1 }, key)).toBe(false);
     expect(isEntryUsable({ ...entry, code: undefined }, key)).toBe(false);
+    expect(isEntryUsable({ ...entry, exportProblem: 'No.' }, key)).toBe(true);
+    expect(isEntryUsable({ ...entry, exportProblem: undefined }, key)).toBe(false);
     expect(isEntryUsable(null, key)).toBe(false);
   });
 
@@ -109,6 +118,7 @@ describe('shot module cache entries', () => {
       hash: 'h-3',
       config: { id: 'Shot', durationInFrames: 90, fps: 30, width: 1920, height: 1080 },
       componentName: 'Shot',
+      exportProblem: null,
     };
     const target = shotModuleCachePath(cacheDir, 'intro', 1);
     await writeShotModuleCache(cacheDir, 'intro', 1, key, result, BASE);
@@ -203,5 +213,69 @@ describe('resolveShotModule', () => {
     transpile.mockResolvedValueOnce({ success: false, error: 'Unexpected token' });
     expect(await resolveShotModule(PROJECT, 'broken', 1, BASE)).toEqual({ success: false, error: 'Unexpected token' });
     expect(await resolveShotModule(PROJECT, 'broken', 1, BASE)).toMatchObject({ source: 'transpile' });
+  });
+});
+
+describe('the export check kept with the module', () => {
+  const REFUSED = { problem: 'It uses "three", which export does not support.', checked: true };
+  const entryPath = () => shotModuleCachePath(path.join(tmpRoot, PROJECT, 'cache'), 'intro', 1);
+
+  it('gives a refused shot its module and the reason, checked once for memory and disk', async () => {
+    check.mockResolvedValue(REFUSED);
+    await writeShot('intro', 1, 'one');
+    const expected = { success: true, hash: 'h-3', exportProblem: REFUSED.problem };
+    expect(await resolveShotModule(PROJECT, 'intro', 1, BASE)).toMatchObject({ ...expected, source: 'transpile' });
+    expect(await resolveShotModule(PROJECT, 'intro', 1, BASE)).toMatchObject({ ...expected, source: 'memory' });
+    await waitForFile(entryPath());
+    clearShotModuleMemo();
+    expect(await resolveShotModule(PROJECT, 'intro', 1, BASE)).toMatchObject({ ...expected, source: 'disk' });
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(check).toHaveBeenCalledWith('one', 'intro@1');
+  });
+
+  it('never reuses an entry written before the check was kept, even with every key equal', async () => {
+    await writeShot('intro', 1, 'one');
+    await resolveShotModule(PROJECT, 'intro', 1, BASE);
+    await waitForFile(entryPath());
+    const { exportProblem: _none, ...old } = JSON.parse(await fs.readFile(entryPath(), 'utf-8')) as Record<string, unknown>;
+    await fs.writeFile(entryPath(), JSON.stringify({ ...old, format: 1 }), 'utf-8');
+    clearShotModuleMemo();
+
+    check.mockResolvedValue(REFUSED);
+    expect(await resolveShotModule(PROJECT, 'intro', 1, BASE)).toMatchObject({ source: 'transpile', exportProblem: REFUSED.problem });
+  });
+
+  it('checks again when a new build changes only the check', async () => {
+    // The fingerprint hashes the whole main bundle, the check included.
+    const bundle = path.join(tmpRoot, 'out-main');
+    await fs.mkdir(bundle, { recursive: true });
+    const { computeFingerprint } = await vi.importActual<typeof import('../transpiler-fingerprint')>('../transpiler-fingerprint');
+    await fs.writeFile(path.join(bundle, 'app-main.js'), 'transpile(); checkV1();');
+    fingerprint = await computeFingerprint(bundle);
+    await writeShot('intro', 1, 'one');
+    await resolveShotModule(PROJECT, 'intro', 1, BASE);
+    await waitForFile(entryPath());
+    clearShotModuleMemo();
+
+    await fs.writeFile(path.join(bundle, 'app-main.js'), 'transpile(); checkV2();');
+    fingerprint = await computeFingerprint(bundle);
+    check.mockResolvedValue(REFUSED);
+    expect(await resolveShotModule(PROJECT, 'intro', 1, BASE)).toMatchObject({ source: 'transpile', exportProblem: REFUSED.problem });
+  });
+
+  it('plays the shot without a warning when the check could not run, and asks again next time', async () => {
+    check.mockResolvedValueOnce({ problem: 'The app could not check its code.', checked: false });
+    await writeShot('intro', 1, 'one');
+    expect(await resolveShotModule(PROJECT, 'intro', 1, BASE)).toMatchObject({ success: true, exportProblem: null });
+    check.mockResolvedValue(REFUSED);
+    expect(await resolveShotModule(PROJECT, 'intro', 1, BASE)).toMatchObject({ source: 'transpile', exportProblem: REFUSED.problem });
+  });
+
+  it('says why export refuses a shot that does not compile, or whose file is gone', async () => {
+    await writeShot('broken', 1, 'nope');
+    transpile.mockResolvedValueOnce({ success: false, error: 'Unexpected token' });
+    check.mockResolvedValue({ problem: 'Its code has an error on line 1.', checked: true });
+    expect(await resolveShotModule(PROJECT, 'broken', 1, BASE)).toMatchObject({ success: false, exportProblem: 'Its code has an error on line 1.' });
+    expect(await resolveShotModule(PROJECT, 'ghost', 1, BASE)).toMatchObject({ success: false, exportProblem: expect.stringContaining('Its file is missing.') });
   });
 });

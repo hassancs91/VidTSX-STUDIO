@@ -3,6 +3,9 @@ import { FolderInput, Sparkles } from 'lucide-react';
 import type { StudioShot } from '../types';
 import type { ShotJobProgress } from '../hooks/useShotJobs';
 import { useShotImport, type ShotImportFailure } from '../hooks/useShotImport';
+import { useShotExportProblems } from '../hooks/useShotExportProblems';
+import type { ShotComponent } from '../hooks/useShotModuleLoader';
+import type { ShotModuleLoader } from '../services/shot-module-loader';
 import { useStoredChoice } from '../hooks/useStoredChoice';
 import { describeShotUsage } from '../services/asset-usage';
 import { RemoveConfirmCard } from './RemoveConfirmCard';
@@ -13,6 +16,8 @@ import { GenerateShotForm, type GenerateShotSpec } from './GenerateShotForm';
 
 interface Props {
   shots: StudioShot[];
+  /** The preview's loader: it knows which shots export will refuse. */
+  shotLoader: ShotModuleLoader<ShotComponent>;
   getShotProgress: (shotId: string) => ShotJobProgress | null;
   /** Clips playing a shot, for the badge + the confirm before a remove (item 6). */
   getShotUsage: (shotId: string) => number;
@@ -40,6 +45,7 @@ const HEADER_BUTTON =
  */
 export function ShotsPanel({
   shots,
+  shotLoader,
   getShotProgress,
   getShotUsage,
   onAddShot,
@@ -52,6 +58,7 @@ export function ShotsPanel({
   onReconcileFailureShown,
 }: Props) {
   const [density, setDensity] = useStoredChoice('studio.shots.density', POOL_DENSITIES, 'grid');
+  const exportProblems = useShotExportProblems(shotLoader);
   const [formOpen, setFormOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   // The shot whose X was clicked while its clips are on the timeline.
@@ -160,6 +167,7 @@ export function ShotsPanel({
                   density={density}
                   progress={getShotProgress(shot.id)}
                   used={used}
+                  exportProblem={exportProblems[shot.id]}
                   onAdd={() => onAddShot(shot)}
                   onRemove={() => (used > 0 ? setConfirmShotId(shot.id) : onRemoveShot(shot.id))}
                   onCancel={() => void window.api.studioShotCancel({ projectId, shotId: shot.id })}

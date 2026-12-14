@@ -20,6 +20,11 @@ import {
 } from '@shared/render-presets';
 import { NativeSelect } from '@renderer/components/NativeSelect';
 import { estimateExport, formatEstimate, heavyFootageOf, measuredExportRate } from '../services/export-estimate';
+import { useShotExportProblems } from '../hooks/useShotExportProblems';
+import type { ShotComponent } from '../hooks/useShotModuleLoader';
+import { refusedShots } from '../services/refused-shots';
+import type { ShotModuleLoader } from '../services/shot-module-loader';
+import { ExportRefusedShots } from './ExportRefusedShots';
 import { ExportOutputSection } from './ExportOutputSection';
 import { LOOK } from './prism-look';
 
@@ -51,6 +56,8 @@ interface Props {
   /** The document as it will be exported (live timeline), for "copies N %" (D4). */
   project: StudioProject | null;
   range?: { rangeIn: number; rangeOut: number };
+  /** The preview's loader: it knows which shots export will refuse. */
+  shotLoader: ShotModuleLoader<ShotComponent>;
   /** The render queue's jobs (in memory) — the measured estimate reads this project's last export. */
   jobs?: readonly RenderQueueJob[];
   /** Resolves when the job is queued (or failed with a toast); the dialog closes on true. */
@@ -67,7 +74,8 @@ interface Props {
  * only appear in dev builds when the `vidtsx:export-verify` localStorage
  * flag is set.
  */
-export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, jobs, onExport }: Props) {
+export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, shotLoader, jobs, onExport }: Props) {
+  const exportProblems = useShotExportProblems(shotLoader);
   const [engines, setEngines] = useState<StudioExportEngineStatus[]>([]);
   const [selected, setSelected] = useState<ExportEngineId>(DEFAULT_EXPORT_ENGINE_ID);
   const [resolution, setResolution] = useState<ResolutionPresetId>('original');
@@ -95,6 +103,7 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, jobs
     const compositePlan = planExportSpans(doc, frames, { compositeShots: true });
     const heavy = heavyFootageOf(doc);
     return {
+      doc,
       plan,
       fps,
       copied: copiedPercent(plan),
@@ -104,6 +113,8 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, jobs
       proxies: proxySourceAvailability(doc),
     };
   }, [isOpen, project, range]);
+
+  const refused = useMemo(() => (analysis ? refusedShots(analysis.doc, exportProblems) : []), [analysis, exportProblems]);
 
   const sizeOptions = useMemo(
     () => (project ? resolutionOptions(project.settings.width, project.settings.height, EXPORT_RESOLUTION_PRESETS, 'Full') : []),
@@ -210,6 +221,7 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, jobs
         {rangeLabel && (
           <p className="text-[11px] text-text-dim leading-snug">Exports {rangeLabel} of the timeline.</p>
         )}
+        <ExportRefusedShots shots={refused} />
         <div className="text-[11px] text-text-muted">How to render</div>
         {loading && <div className="text-[11px] text-text-dim">Loading…</div>}
         {engines.map((status) => {

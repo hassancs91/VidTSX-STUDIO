@@ -388,6 +388,11 @@ export async function transpileTsxCached(
   return result;
 }
 
+/** True when this exact source already compiled in this process (transpileTsxCached). */
+export function hasCompiled(content: string): boolean {
+  return transpileCache.has(createHash('md5').update(content).digest('hex'));
+}
+
 /**
  * Clear the transpile cache
  */

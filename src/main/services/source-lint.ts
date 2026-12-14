@@ -2,6 +2,7 @@
 // (source-import-reader.ts) and hands them to the pure rules. A source that
 // cannot be read is refused with a plain message, never taken as "no imports".
 
+import type { BuildFailure } from 'esbuild';
 import { logEngine } from '../../logging/log-engine';
 import { lintFilterSource } from '../../shared/studio/filter-lint';
 import { classifyShotImport, type ShotImportClassification } from '../../shared/studio/shot-import';
@@ -15,6 +16,10 @@ const log = logEngine.createLogger('SourceLint');
 export interface SourceLintResult extends ShotLintResult {
   /** The imports could not be read: `errors` holds that one reason. */
   unreadable?: boolean;
+  /** Where the unreadable source breaks, when the compiler says. */
+  errorLine?: number;
+  /** The compiler itself did not run: nothing is known about the source. */
+  compilerFailed?: boolean;
 }
 
 async function lintWith(
@@ -24,9 +29,12 @@ async function lintWith(
 ): Promise<SourceLintResult> {
   const read = await readSourceImports(code, { loader });
   if (!read.ok) {
-    if (isCompileFailure(read.cause)) return { ok: false, errors: [firstCompileError(read.cause)], unreadable: true };
+    if (isCompileFailure(read.cause)) {
+      const errorLine = (read.cause as BuildFailure).errors[0].location?.line;
+      return { ok: false, errors: [firstCompileError(read.cause)], unreadable: true, ...(errorLine ? { errorLine } : {}) };
+    }
     log.error('The TSX compiler failed for a reason other than the source', read.cause);
-    return { ok: false, errors: [COMPILER_DID_NOT_RUN], unreadable: true };
+    return { ok: false, errors: [COMPILER_DID_NOT_RUN], unreadable: true, compilerFailed: true };
   }
   const errors = rules(read.specifiers);
   return { ok: errors.length === 0, errors };

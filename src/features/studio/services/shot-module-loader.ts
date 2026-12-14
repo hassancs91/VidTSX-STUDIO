@@ -28,10 +28,13 @@ export interface ShotModuleSnapshot<C> {
   total: number;
   settled: number;
   failed: number;
+  /** Why export will refuse a shot, by shot id (the same object while unchanged). */
+  exportProblems: Readonly<Record<string, string>>;
 }
 
 export interface ShotModuleLoaderOptions<C> {
-  load: (req: ShotLoadRequest) => Promise<C>;
+  /** `onExportProblem`: call it when main says export will refuse the shot, loaded or not. */
+  load: (req: ShotLoadRequest, onExportProblem: (reason: string) => void) => Promise<C>;
   placeholder: (req: ShotLoadRequest) => C;
   failed: (req: ShotLoadRequest, message: string) => C;
   concurrency?: number;
@@ -57,6 +60,12 @@ interface Entry<C> {
   req: ShotLoadRequest;
   status: EntryStatus;
   component: C;
+  exportProblem?: string;
+}
+
+function sameEntries(a: Readonly<Record<string, string>>, b: Readonly<Record<string, string>>): boolean {
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
 }
 
 export const DEFAULT_SHOT_LOAD_CONCURRENCY = 6;
@@ -76,7 +85,7 @@ export function createShotModuleLoader<C>(options: ShotModuleLoaderOptions<C>): 
   let flushTimer: unknown = null;
   let publishedOnce = false;
   const listeners = new Set<() => void>();
-  let snapshot: ShotModuleSnapshot<C> = { synced: false, components: {}, total: 0, settled: 0, failed: 0 };
+  let snapshot: ShotModuleSnapshot<C> = { synced: false, components: {}, total: 0, settled: 0, failed: 0, exportProblems: {} };
 
   const flush = () => {
     flushTimer = null;
@@ -84,14 +93,23 @@ export function createShotModuleLoader<C>(options: ShotModuleLoaderOptions<C>): 
     const components: Record<string, C> = {};
     let settled = 0;
     let failed = 0;
+    const exportProblems: Record<string, string> = {};
     for (const req of wanted) {
       const entry = entries.get(req.key);
       if (!entry) continue;
       components[req.shotId] = entry.component;
       if (entry.status === 'ready' || entry.status === 'failed') settled += 1;
       if (entry.status === 'failed') failed += 1;
+      if (entry.exportProblem) exportProblems[req.shotId] = entry.exportProblem;
     }
-    snapshot = { synced: true, components, total: wanted.length, settled, failed };
+    snapshot = {
+      synced: true,
+      components,
+      total: wanted.length,
+      settled,
+      failed,
+      exportProblems: sameEntries(snapshot.exportProblems, exportProblems) ? snapshot.exportProblems : exportProblems,
+    };
     publishedOnce = true;
     for (const listener of [...listeners]) listener();
   };
@@ -122,7 +140,9 @@ export function createShotModuleLoader<C>(options: ShotModuleLoaderOptions<C>): 
     let component: C;
     let status: EntryStatus;
     try {
-      component = await options.load(entry.req);
+      component = await options.load(entry.req, (reason) => {
+        entry.exportProblem = reason;
+      });
       status = 'ready';
     } catch (err) {
       component = options.failed(entry.req, err instanceof Error ? err.message : String(err));

@@ -40,7 +40,7 @@ export async function handleStudioShotModule(
     // which is what triggers the renderer's re-import.
     const result = await resolveShotModule(data.projectId, data.shotId, data.version, baseUrl);
     if (!result.success) {
-      return { success: false, error: result.error };
+      return { success: false, error: result.error, ...(result.exportProblem ? { exportProblem: result.exportProblem } : {}) };
     }
 
     const moduleUrl = storeTranspileResult(result);
@@ -56,6 +56,8 @@ export async function handleStudioShotModule(
         height: result.config.height,
       },
       ...(assets && Object.keys(assets).length > 0 ? { assets } : {}),
+      // Only a warning: the shot plays here, and export refuses it.
+      ...(result.exportProblem ? { exportProblem: result.exportProblem } : {}),
     };
   } catch (err) {
     return {

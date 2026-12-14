@@ -6,24 +6,31 @@
 // app build never serves an old module (shot-module-cache.ts has the why).
 // A transpile writes the disk entry in the background; the caller never waits
 // on the cache.
+//
+// The export check (shot-export-check.ts) runs with the transpile and its answer
+// is kept under the same key, so the editor can warn early and reopening a
+// project checks nothing again. A refused shot still gets its module.
 
 import fs from 'fs/promises';
-import { transpileTsxCached, type TranspileOutput, type TranspileResult } from '../tsx-transpiler';
+import { transpileTsxCached, type TranspileOutput } from '../tsx-transpiler';
 import { getTranspilerFingerprint } from '../transpiler-fingerprint';
 import { getProjectCacheDir, getShotVersionPath } from './studio-paths';
+import { checkShotForExport } from './shot-export-check';
+import { SHOT_FILE_MISSING_REASON } from './shot-refusal-reason';
 import {
   readShotModuleCache,
   writeShotModuleCache,
+  type CheckedShotModule,
   type ShotModuleCacheKey,
 } from './shot-module-cache';
 
 export type ShotModuleSource = 'memory' | 'disk' | 'transpile';
 
 export type ResolvedShotModule =
-  | (TranspileResult & { source: ShotModuleSource })
-  | { success: false; error: string; missing?: boolean };
+  | (CheckedShotModule & { source: ShotModuleSource })
+  | { success: false; error: string; missing?: boolean; exportProblem?: string };
 
-const memo = new Map<string, { key: ShotModuleCacheKey; result: TranspileResult }>();
+const memo = new Map<string, { key: ShotModuleCacheKey; result: CheckedShotModule }>();
 
 const sameKey = (a: ShotModuleCacheKey, b: ShotModuleCacheKey): boolean =>
   a.transpiler === b.transpiler && a.sourceSize === b.sourceSize && a.sourceMtimeMs === b.sourceMtimeMs;
@@ -39,7 +46,7 @@ export async function resolveShotModule(
   try {
     stat = await fs.stat(filePath);
   } catch {
-    return { success: false, error: `Shot source missing: ${shotId} v${version}`, missing: true };
+    return { success: false, error: `Shot source missing: ${shotId} v${version}`, missing: true, exportProblem: SHOT_FILE_MISSING_REASON };
   }
   const key: ShotModuleCacheKey = {
     transpiler: await getTranspilerFingerprint(),
@@ -61,10 +68,18 @@ export async function resolveShotModule(
   }
 
   const output: TranspileOutput = await transpileTsxCached(filePath, baseUrl);
-  if (!output.success) return { success: false, error: output.error };
-  memo.set(memoKey, { key, result: output });
-  void writeShotModuleCache(cacheDir, shotId, version, key, output, baseUrl);
-  return { ...output, source: 'transpile' };
+  const { problem, checked } = await checkShotForExport(await fs.readFile(filePath, 'utf-8'), `${shotId}@${version}`);
+  // An answer the app could not work out is neither shown nor kept.
+  const exportProblem = checked ? problem : null;
+  if (!output.success) {
+    return { success: false, error: output.error, ...(exportProblem ? { exportProblem } : {}) };
+  }
+  const result: CheckedShotModule = { ...output, exportProblem };
+  if (checked) {
+    memo.set(memoKey, { key, result });
+    void writeShotModuleCache(cacheDir, shotId, version, key, result, baseUrl);
+  }
+  return { ...result, source: 'transpile' };
 }
 
 /** Test seam: forget this process's memo. */

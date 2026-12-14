@@ -177,3 +177,33 @@ describe('createShotModuleLoader', () => {
     expect(h.notifications()).toBe(n);
   });
 });
+
+describe('export problems', () => {
+  it('lists why export refuses a shot, loaded or failed, and forgets it with the version', async () => {
+    const loader = createShotModuleLoader<string>({
+      load: async (r, onExportProblem) => {
+        if (r.version === 1 && r.shotId !== 'good') onExportProblem(`${r.shotId} is refused.`);
+        if (r.shotId === 'broken') throw new Error('Unexpected token');
+        return `module:${r.key}`;
+      },
+      placeholder: () => 'placeholder',
+      failed: () => 'failed',
+      flushDelayMs: 0,
+    });
+    const settle = () => new Promise((r) => setTimeout(r, 20));
+    loader.sync([req('good'), req('three'), req('broken')]);
+    await settle();
+    const first = loader.getSnapshot();
+    expect(first.exportProblems).toEqual({ three: 'three is refused.', broken: 'broken is refused.' });
+    expect(first.components).toMatchObject({ three: 'module:three@1', broken: 'failed' });
+
+    // Another module arriving does not change the answers: the same object.
+    loader.sync([req('good', 2), req('three'), req('broken')]);
+    await settle();
+    expect(loader.getSnapshot().exportProblems).toBe(first.exportProblems);
+
+    loader.sync([req('good', 2), req('three', 2)]);
+    await settle();
+    expect(loader.getSnapshot().exportProblems).toEqual({});
+  });
+});

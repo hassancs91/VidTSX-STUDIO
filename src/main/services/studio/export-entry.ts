@@ -14,13 +14,14 @@ import {
   kitEntryDirName,
   shotEntryRef,
 } from '../../../shared/studio/shot-export';
+import { checkShotForExport } from './shot-export-check';
+import { SHOT_FILE_MISSING_REASON } from './shot-refusal-reason';
 import { copyKitPinTo, resolveKitPinForExport, rewriteKitImport, shotUsesKit } from './shot-kit-pin';
 import type { CaptionSerializeContext } from '../../../shared/studio/serialize';
 import type { SourceWord } from '../../../shared/studio/caption-words';
 import { masterLane } from '../../../shared/studio/caption-words';
 import type { StudioProject, StudioShot } from '../../../shared/types/studio';
 import { validateTsxCode } from '../../ipc/tsx-handlers';
-import { parseCompositionConfig } from '../composition-config-parser';
 import { checkShotSource } from '../source-lint';
 import { rewriteFontUrls } from '../font-proxy';
 import { collectEntryFontUrls } from '../font-proxy-rewrite';
@@ -77,8 +78,8 @@ export interface StudioExportEntry {
 }
 
 /**
- * Export pre-flight for one shot (D6 Rev 3): re-validate (transpile + import
- * lint + config parse) and return the font-normalized source for the entry
+ * Export pre-flight for one shot (D6 Rev 3): re-validate (shot-export-check,
+ * the same check the preview ran) and return the font-normalized source for the entry
  * copy. Throws a pointed, readable error — the export blocks instead of
  * failing later inside webpack or rendering silently divergent fonts.
  */
@@ -95,19 +96,10 @@ async function prepareShotSource(
       'utf-8',
     );
   } catch {
-    throw new Error(`${label}: source file is missing on disk — regenerate the shot or remove its clips.`);
+    throw new Error(`${label} cannot be exported. ${SHOT_FILE_MISSING_REASON}`);
   }
-  const transpile = await validateTsxCode(source);
-  if (!transpile.success) {
-    throw new Error(`${label} failed export validation: ${transpile.error ?? 'transpile error'}`);
-  }
-  const lint = await checkShotSource(source);
-  if (!lint.ok) {
-    throw new Error(`${label} failed export validation: ${lint.errors.join(' ')}`);
-  }
-  if (parseCompositionConfig(source) === null) {
-    throw new Error(`${label} failed export validation: compositionConfig could not be parsed.`);
-  }
+  const { problem } = await checkShotForExport(source, `${shot.id}@${shot.activeVersion}`);
+  if (problem) throw new Error(`${label} cannot be exported. ${problem}`);
   // Same normalization the preview transpiler applies per served file —
   // without it brand fonts hit gstatic.com from headless Chrome at export.
   return rewriteFontUrls(source, assetUrlBase);

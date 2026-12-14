@@ -129,9 +129,9 @@ Look at, in the same change:
 
 - [x] Text in a multi-line template literal, a string, a comment or JSX text is never an import
 - [x] Still refused: static (also multi-line), bare, re-export, `import()`, `require()`, and both of those inside `${...}`
-- [ ] Tests cover each line of the table above, a syntax error, and the preview and export giving the same answer
+- [x] Tests cover each line of the table above, a syntax error, and the preview and export giving the same answer
 - [x] All existing tests of the check still pass
-- [ ] A shot that will be refused shows its warning before export, reachable by keyboard
+- [x] A shot that will be refused shows its warning before export, reachable by keyboard
 - [x] `first-ai-agent-full-video` (`D:\Scratch\first-ai-agent\projects\`) gets past the export check. Work on a copy, never on his project
 
 ## Step 2. Notes and version

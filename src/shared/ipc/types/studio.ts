@@ -722,6 +722,11 @@ export interface StudioShotModuleResponse {
    * part 6, D8). The shot's own `assetRefs` win for the same key.
    */
   assets?: Record<string, string>;
+  /**
+   * Why export will refuse this shot, in words for the screen. Absent = it
+   * exports. Independent of `success`: a refused shot usually still plays.
+   */
+  exportProblem?: string;
   error?: string;
 }
 

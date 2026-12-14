@@ -26,9 +26,17 @@ import { renameWithRetry } from '../../utils/rename-retry';
 const log = logEngine.createLogger('ShotModuleCache');
 
 export const SHOT_MODULE_CACHE_DIR = 'shot-modules';
-/** Bump when the ENTRY shape changes (the fingerprint covers the transpiler). */
-export const SHOT_MODULE_CACHE_FORMAT = 1;
+/**
+ * Bump when the ENTRY shape changes. Code changes need no bump: the fingerprint
+ * hashes the whole main bundle, so a build that changes only the transpiler, or
+ * only the export check, misses every entry.
+ * 2: entries carry the export check's answer (`exportProblem`).
+ */
+export const SHOT_MODULE_CACHE_FORMAT = 2;
 export const MODULE_BASE_TOKEN = '__VIDTSX_MODULE_BASE__';
+
+/** A preview module with the export check's answer for the same source. */
+export type CheckedShotModule = TranspileResult & { exportProblem: string | null };
 
 /** What an entry must match to be served. */
 export interface ShotModuleCacheKey {
@@ -42,6 +50,8 @@ export interface ShotModuleCacheEntry extends ShotModuleCacheKey {
   hash: string;
   componentName: string;
   config: CompositionConfig;
+  /** Why export refuses the shot (shot-export-check.ts); null = it exports. */
+  exportProblem: string | null;
   /** Transpiled code with the module-server base URL replaced by the token. */
   code: string;
 }
@@ -61,6 +71,7 @@ export function isEntryUsable(entry: unknown, key: ShotModuleCacheKey): entry is
     typeof e.code === 'string' &&
     typeof e.hash === 'string' &&
     typeof e.componentName === 'string' &&
+    (e.exportProblem === null || typeof e.exportProblem === 'string') &&
     !!e.config &&
     typeof e.config === 'object'
   );
@@ -80,7 +91,7 @@ export async function readShotModuleCache(
   version: number,
   key: ShotModuleCacheKey,
   baseUrl: string,
-): Promise<TranspileResult | null> {
+): Promise<CheckedShotModule | null> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(await fs.readFile(shotModuleCachePath(cacheDir, shotId, version), 'utf-8'));
@@ -94,6 +105,7 @@ export async function readShotModuleCache(
     hash: parsed.hash,
     config: parsed.config,
     componentName: parsed.componentName,
+    exportProblem: parsed.exportProblem,
   };
 }
 
@@ -102,7 +114,7 @@ export async function writeShotModuleCache(
   shotId: string,
   version: number,
   key: ShotModuleCacheKey,
-  result: TranspileResult,
+  result: CheckedShotModule,
   baseUrl: string,
 ): Promise<void> {
   const target = shotModuleCachePath(cacheDir, shotId, version);
@@ -112,6 +124,7 @@ export async function writeShotModuleCache(
     hash: result.hash,
     componentName: result.componentName,
     config: result.config,
+    exportProblem: result.exportProblem,
     code: tokenizeBaseUrl(result.code, baseUrl),
   };
   // Write-then-rename so a crash mid-write never leaves a torn entry behind.

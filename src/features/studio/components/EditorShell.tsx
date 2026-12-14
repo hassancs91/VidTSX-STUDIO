@@ -1406,6 +1406,7 @@ export function EditorShell({ projectId, onBack }: Props) {
             shots={
               <ShotsPanel
                 shots={tl.shots}
+                shotLoader={shotLoader}
                 getShotProgress={shotJobs.getShotProgress}
                 getShotUsage={getShotUsage}
                 onAddShot={handleAddShot}
@@ -1793,6 +1794,7 @@ export function EditorShell({ projectId, onBack }: Props) {
         }
         project={project ? { ...project, timeline: tl.timeline } : null}
         range={exportDialog?.range}
+        shotLoader={shotLoader}
         jobs={queueJobs}
         onExport={(choice) => handleExport(choice, exportDialog?.range)}
       />

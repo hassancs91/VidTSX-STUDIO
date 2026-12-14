@@ -18,6 +18,8 @@ vi.mock('../settings', () => ({ getStudioProjectsRoot: async () => dirs.library 
 vi.mock('../settings-db', () => ({ getValue: () => undefined, setValue: vi.fn() }));
 vi.mock('./project-brand', () => ({ resolveProjectBrand: async () => null }));
 
+import type { IpcMainInvokeEvent } from 'electron';
+import { handleStudioShotModule } from '../../ipc/studio-shot-module-handler';
 import { createExportEntry } from './export-entry';
 
 const CONFIG = `export const compositionConfig = { id: 'shot', fps: 30, width: 1280, height: 720, durationInFrames: 60 };`;
@@ -86,6 +88,35 @@ describe('createExportEntry: the import check on each shot', () => {
 
   it('refuses a real import, naming the shot and the import', async () => {
     const refused = createExportEntry(await project({ three: shotCode('hi', "import {\n  Mesh,\n} from 'three';") }), 'http://127.0.0.1:1');
-    await expect(refused).rejects.toThrow(/Shot "three" \(v1\) failed export validation: Import "three" is not allowed/);
+    await expect(refused).rejects.toThrow(/^Shot "three" \(v1\) cannot be exported\. It uses "three", which export does not support\./);
+  });
+});
+
+describe('the preview warns about exactly what the export refuses', () => {
+  const noConfig = (head: string) => shotCode('hi', head).replace(CONFIG, '');
+  const cases: Array<[id: string, refused: boolean, source: string | null]> = [
+    ['same-shown', false, shotCode("import fs from 'node:fs'")],
+    ['same-import', true, shotCode('hi', "import { Mesh } from 'three';")],
+    ['same-inside', true, shotCode("${require('three').REVISION}")],
+    ['same-config', true, noConfig('')],
+    ['same-default', true, shotCode('hi').replace('export default', 'export')],
+    ['same-syntax', true, `${shotCode('hi')}\nconst = 1;`],
+    ['same-constant', true, shotCode('hi', 'const a = 1;\nconst set = () => { a = 2; };')],
+    ['same-missing', true, null],
+  ];
+
+  it.each(cases)('%s', async (id, refused, source) => {
+    const doc = await project({ [id]: source ?? '' });
+    if (source === null) await fs.rm(path.join(dirs.library, 'projects', 'p', 'shots', id, 'v1.tsx'));
+    const preview = await handleStudioShotModule({} as IpcMainInvokeEvent, { projectId: 'p', shotId: id, version: 1 });
+    const exported = await createExportEntry(doc, 'http://127.0.0.1:1').then(() => null, (err: Error) => err.message);
+
+    expect(exported !== null).toBe(refused);
+    expect(exported).toBe(preview.exportProblem ? `Shot "${id}" (v1) cannot be exported. ${preview.exportProblem}` : null);
+    // Refused for its imports or its length: it still plays in the preview.
+    if (source !== null && id !== 'same-syntax') {
+      expect(preview.success, preview.error).toBe(true);
+      expect(preview.moduleUrl).toMatch(/^http/);
+    }
   });
 });
