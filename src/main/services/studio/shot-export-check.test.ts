@@ -34,6 +34,7 @@ describe('checkShotForExport', () => {
     ['require() inside ${...}', shot({ body: "<p>{`${require('three').REVISION}`}</p>" })],
     ['import() inside ${...}', shot({ body: "<p>{`${import('three')}`}</p>" })],
     ['a static import over several lines', shot({ head: "import {\n  Mesh,\n} from 'three';" })],
+    ['behind a switched-off constant', shot({ head: 'const DEBUG = false;', body: "<p>{DEBUG ? require('three') : null}</p>" })],
     ['no spaces, second statement on the line', shot({ head: "const a = 1; import{Mesh}from'three'" })],
   ])('refuses a real import: %s', async (_where, source) => {
     expect(await checkShotForExport(source, 'intro@1')).toEqual({

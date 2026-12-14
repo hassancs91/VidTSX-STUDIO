@@ -236,6 +236,7 @@ describe('the export check kept with the module', () => {
   it.each([
     ['before the check was kept', 1],
     ['by the check that could read other files', 2],
+    ['by the check that missed imports behind a constant', 3],
   ])('never reuses an entry written %s, even with every key equal', async (_when, format) => {
     await writeShot('intro', 1, 'one');
     await resolveShotModule(PROJECT, 'intro', 1, BASE);

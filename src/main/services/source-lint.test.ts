@@ -126,6 +126,13 @@ describe('checkShotSource: code shown on screen', () => {
     expect(await classifyShotSource(source)).toMatchObject({ syntaxError: false, localFiles: ['./parts/*'], packages: [], canConform: false });
   });
 
+  it('refuses an import behind a switched-off constant, which the render bundle still follows', async () => {
+    const withDebug = (specifier: string) =>
+      VALID_SHOT.replace('const frame', `const DEBUG = false;\n  const debug = DEBUG ? require('${specifier}') : null;\n  const frame`);
+    expect((await checkShotSource(withDebug('not-there-pkg'))).errors).toEqual([expect.stringContaining('Import "not-there-pkg" is not allowed')]);
+    expect(await classifyShotSource(withDebug('./debug-panel'))).toMatchObject({ localFiles: ['./debug-panel'], canConform: false });
+  });
+
   it('answers a source that does not parse with a plain syntax message, never "no imports"', async () => {
     const result = await checkShotSource(`${VALID_SHOT}\nconst = 1;`);
     expect(result).toMatchObject({ ok: false, unreadable: true });

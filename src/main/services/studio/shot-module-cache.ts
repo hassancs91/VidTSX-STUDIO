@@ -32,8 +32,9 @@ export const SHOT_MODULE_CACHE_DIR = 'shot-modules';
  * that changes only the transpiler, or only the export check, misses every entry.
  * 2: entries carry the export check's answer (`exportProblem`).
  * 3: format 2 could keep an answer read from files in the app's start folder.
+ * 4: format 3 could call a shot fine whose import stood behind a constant.
  */
-export const SHOT_MODULE_CACHE_FORMAT = 3;
+export const SHOT_MODULE_CACHE_FORMAT = 4;
 export const MODULE_BASE_TOKEN = '__VIDTSX_MODULE_BASE__';
 
 /** A preview module with the export check's answer for the same source. */

@@ -60,6 +60,29 @@ describe('readSourceImports', () => {
   });
 
   it.each([
+    ['a constant in a component', "export default function A() { const DEBUG = false; return <div>{DEBUG ? require('fs') : null}</div>; }"],
+    ['a constant at the top of the file', "const DEBUG = false; export const a = () => DEBUG && import('fs');"],
+    ['a constant text', "const m = 'a'; if (m === 'b') require('fs');"],
+    ['a constant number', "const N = 3; if (N > 5) require('fs');"],
+    ['a break', "a: { break a; require('fs'); }"],
+    ['a function nobody calls', "(() => { require('fs') });"],
+    ['a return', "function f() { return 1; require('fs'); }"],
+  ])('finds an import the render bundle follows behind %s', async (_label, code) => {
+    expect(await specifiers(code)).toEqual(['fs']);
+  });
+
+  it('lists a path joined from constant strings once', async () => {
+    expect(await specifiers("require('f' + 's'); import(`f${'s'}`);")).toEqual(['fs']);
+    expect(await specifiers("export const a = 1; require(`f${'s'}`);")).toEqual(['fs']);
+  });
+
+  it('answers for thousands of require() calls on one long line', async () => {
+    const found = await specifiers("require('react');".repeat(20_000));
+    expect(new Set(found)).toEqual(new Set(['react']));
+    expect(await specifiers("import 'remotion';")).toEqual(['remotion']);
+  }, 30_000);
+
+  it.each([
     ['import() with ${}', 'import(`./parts/${n}.tsx`)', './parts/*'],
     ['import() with +', "import('./parts/' + n)", './parts/*'],
     ['require() with +', "require('./img/' + n + '.png')", './img/*'],

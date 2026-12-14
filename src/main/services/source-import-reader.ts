@@ -29,8 +29,9 @@ export interface ReadImportsOptions {
 
 export type ReadImportsResult =
   /**
-   * In source order. A path put together at run time is listed when it starts
-   * as a file path, with `*` for the rest: `./parts/*`.
+   * In source order, then the paths only known once constant strings are joined.
+   * A path put together at run time is listed when it starts as a file path,
+   * with `*` for the rest: `./parts/*`.
    */
   | { ok: true; specifiers: string[]; output: string }
   /** `cause` is esbuild's error: the source's own, or the compiler not running. */
@@ -64,8 +65,11 @@ function specifierAt(code: string, position: number): string | null {
   return STARTS_AS_FILE.test(start.text) ? `${start.text}*` : null;
 }
 
-/** Every import of a compiled text in which each real `require` call is `<marker><number>(`. */
-function collectSpecifiers(code: string, marker: string): string[] {
+/**
+ * Every import of a compiled text in which each real `require` call is
+ * `<marker><number>(`; null for a call whose path cannot be told.
+ */
+function collectSpecifiers(code: string, marker: string): Array<string | null> {
   const found: Array<{ at: number; specifier: string | null }> = [];
   for (const entry of parse(code)[0]) {
     if (entry.d === -2) continue; // import.meta
@@ -75,7 +79,7 @@ function collectSpecifiers(code: string, marker: string): string[] {
   for (const call of code.matchAll(new RegExp(`${marker}\\d+\\(`, 'g'))) {
     found.push({ at: call.index, specifier: specifierAt(code, call.index + call[0].length) });
   }
-  return found.sort((a, b) => a.at - b.at).flatMap(({ specifier }) => (specifier === null ? [] : [specifier]));
+  return found.sort((a, b) => a.at - b.at).map(({ specifier }) => specifier);
 }
 
 export async function readSourceImports(code: string, options: ReadImportsOptions = {}): Promise<ReadImportsResult> {
@@ -85,8 +89,15 @@ export async function readSourceImports(code: string, options: ReadImportsOption
     await init;
     // Most shots call neither: one pass over a text of several MB is enough.
     const hasCalls = output.includes(marker) || parse(output)[0].some((entry) => entry.d >= 0);
-    const readable = hasCalls ? await dropDeadCode(await markRequires(await compile(code, options, 'require'), marker)) : output;
-    return { ok: true, specifiers: collectSpecifiers(readable, marker), output };
+    const readable = hasCalls ? await markRequires(await compile(code, options, 'require'), marker) : output;
+    const asWritten = collectSpecifiers(readable, marker);
+    // Joining only ADDS paths: it also drops branches behind a constant
+    // (`const DEBUG = false; DEBUG && require('x')`), which the render bundle
+    // follows. It is slow on a very long text, so only when a path is unknown.
+    const joined = asWritten.includes(null) ? collectSpecifiers(await joinConstantStrings(readable), marker) : [];
+    const known = new Set(asWritten);
+    const specifiers = [...asWritten, ...joined.filter((specifier) => !known.has(specifier))];
+    return { ok: true, specifiers: specifiers.filter((specifier) => specifier !== null), output };
   } catch (cause) {
     return { ok: false, cause };
   }
@@ -103,8 +114,14 @@ async function compile(code: string, options: ReadImportsOptions, requireName: s
     jsx: automatic ? 'automatic' : 'transform',
     // Writes `require(a ? 'x' : 'y')` as two calls with one path each.
     format: 'esm',
-    // Both throw when they run; a bundling build refuses them.
-    logOverride: { 'assign-to-constant': 'error', 'assign-to-import': 'error' },
+    logOverride: {
+      // Both throw when they run; a bundling build refuses them.
+      'assign-to-constant': 'error',
+      'assign-to-import': 'error',
+      // One warning per `require`, each with its whole line: thousands on one
+      // long line are more than esbuild can send back, and it stops answering.
+      'unsupported-require-call': 'silent',
+    },
     define: { ...options.define, 'module.require': requireName, ...(requireName === 'require' ? {} : { require: requireName }) },
   });
 }
@@ -117,7 +134,7 @@ async function markRequires(code: string, marker: string): Promise<string> {
   return marked.replaceAll(marker, () => `${marker}${count++}`);
 }
 
-/** Without the code that can never run (`if (false) ...`), and with constant strings joined. */
-function dropDeadCode(code: string): Promise<string> {
+/** With constant strings joined (`${'a'}b`). Imports can go missing here: never the only text to read. */
+function joinConstantStrings(code: string): Promise<string> {
   return compileAlone(code, 'js', { minifySyntax: true });
 }

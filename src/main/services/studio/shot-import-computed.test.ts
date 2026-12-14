@@ -1,6 +1,7 @@
 // A React file that loads its own files by a computed path (`require('./parts/'
 // + n)`) still imports as one shot: the gate calls it a relative import, so the
-// real bundler gets it and puts those files inside.
+// real bundler gets it and puts those files inside. The same goes for a file
+// it loads behind a switched-off constant, which the bundler follows too.
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import fs from 'fs/promises';
 import os from 'os';
@@ -38,4 +39,17 @@ it('bundles the files a computed path can name into the shot', async () => {
   const code = await fs.readFile(path.join(root, 'shots', outcome.shotId!, 'v1.tsx'), 'utf-8');
   expect(code).toContain('first part');
   expect(code).toContain('second part');
+}, 30_000);
+
+it('bundles a file loaded behind a switched-off constant into the shot', async () => {
+  const source = `import React from 'react';
+export const compositionConfig = { id: 'debug', durationInFrames: 30, fps: 30, width: 100, height: 100 };
+export default function Multi() { const DEBUG = false; return <div>{DEBUG ? require('./debug-panel').label : null}</div>; }
+`;
+  await fs.writeFile(path.join(root, 'downloads', 'debug.tsx'), source);
+  await fs.writeFile(path.join(root, 'downloads', 'debug-panel.ts'), "export const label = 'debug text';\n");
+  const outcome = await importShot({ projectId: 'p1', sourcePath: path.join(root, 'downloads', 'debug.tsx') });
+  expect(outcome.error).toBeUndefined();
+  const code = await fs.readFile(path.join(root, 'shots', outcome.shotId!, 'v1.tsx'), 'utf-8');
+  expect(code).not.toContain('./debug-panel');
 }, 30_000);
