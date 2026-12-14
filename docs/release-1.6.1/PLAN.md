@@ -138,21 +138,21 @@ Look at, in the same change:
 
 `docs/release-notes/1.6.1.md` is drafted. Change it:
 
-- [ ] Remove the DRAFT comment at the top.
-- [ ] **Add a short summary of 1.6.0.** 1.6.0 was only a pre-release, so most
+- [x] Remove the DRAFT comment at the top.
+- [x] **Add a short summary of 1.6.0.** 1.6.0 was only a pre-release, so most
       people come from 1.5.4 and get the render queue, the tray, outside
       access and own-command renders with this update. "A small release on top
       of 1.6.0" is wrong for them. Say that outside access and the tray are off
       until turned on.
-- [ ] Add the export fix from step 1.
-- [ ] Add what is in main but missing from the notes:
+- [x] Add the export fix from step 1.
+- [x] Add what is in main but missing from the notes:
   - H.264 renders no longer fail on a PC without an NVIDIA driver; they use the CPU (9e9b2736)
   - the render browser (about 130 MB) downloads in the background at startup (4c290e4b)
   - the app asks before a package from another publisher replaces an agent (57849925)
   - plainer text on the privacy, safety, update and quit screens (9cbceceb)
   - TSX Creator supports `@react-three/postprocessing` (f9f78809)
-- [ ] Make the known-issues link a full GitHub URL; a relative link does not work on the release page.
-- [ ] Set `package.json` to 1.6.1 (it holds the only version number to change).
+- [x] Make the known-issues link a full GitHub URL; a relative link does not work on the release page.
+- [x] Set `package.json` to 1.6.1 (it holds the only version number to change).
 
 ## Step 3. Full check
 
