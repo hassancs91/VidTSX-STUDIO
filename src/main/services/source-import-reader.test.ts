@@ -46,9 +46,36 @@ describe('readSourceImports', () => {
     ['a require in an unused function', "function f() { return require('fs'); }"],
     ['a require after a regex holding a quote', "const r = /'/; export const z = require('fs');"],
     ['a require the render bundle takes and a development build skips', "if (process.env.NODE_ENV === 'production') require('fs');"],
+    ['module.require in a module', "export const a = 1; module.require('fs');"],
+    ['module.require in a file without exports', "module.require('fs'); module.exports = 1;"],
     ['a require inside JSX', "export const a = <p>{require('fs')}</p>;"],
   ])('finds %s', async (_label, code) => {
     expect(await specifiers(code)).toEqual(['fs']);
+  });
+
+  it('lists both paths of a conditional, and skips code that can never run', async () => {
+    expect(await specifiers("require(a ? 'x' : b ? 'y' : 'z'); import(a ? 'p' : 'q');")).toEqual(['x', 'y', 'z', 'p', 'q']);
+    expect(await specifiers("require(a ? 'fs' : 'fs')")).toEqual(['fs', 'fs']);
+    expect(await specifiers("if (false) require('fs'); true ? 1 : require('fs');")).toEqual([]);
+  });
+
+  it.each([
+    ['import() with ${}', 'import(`./parts/${n}.tsx`)', './parts/*'],
+    ['import() with +', "import('./parts/' + n)", './parts/*'],
+    ['require() with +', "require('./img/' + n + '.png')", './img/*'],
+    ['a parent folder', "require('../' + n)", '../*'],
+    ['many parent folders', 'import(`../../../../../../${n}`)', '../../../../../../*'],
+    ['concat()', "require('./img/'.concat(n))", './img/*'],
+    ['a comment before the path', "import(/* it's ( here */ './parts/' + n)", './parts/*'],
+    ['one side of a conditional', "require(a ? './img/' + n : './b')", './img/*'],
+    ['an absolute path', "require('/img/' + n)", '/img/*'],
+    ['a drive path', "require('C:\\\\img\\\\' + n)", 'C:\\img\\*'],
+  ])('lists a computed file path with a star: %s', async (_label, code, expected) => {
+    expect((await specifiers(`export const a = (n) => ${code};`))[0]).toBe(expected);
+  });
+
+  it('does not guess a computed name that is not a file path', async () => {
+    expect(await specifiers("require('three/' + n); import(`${n}/a`); require(n); require(); require(...n);")).toEqual([]);
   });
 
   it('drops type-only imports, which are gone before anything loads', async () => {

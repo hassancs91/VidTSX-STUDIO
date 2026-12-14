@@ -167,7 +167,7 @@ export function ShotsPanel({
                   density={density}
                   progress={getShotProgress(shot.id)}
                   used={used}
-                  exportProblem={exportProblems[shot.id]}
+                  exportProblem={Object.hasOwn(exportProblems, shot.id) ? exportProblems[shot.id] : undefined}
                   onAdd={() => onAddShot(shot)}
                   onRemove={() => (used > 0 ? setConfirmShotId(shot.id) : onRemoveShot(shot.id))}
                   onCancel={() => void window.api.studioShotCancel({ projectId, shotId: shot.id })}

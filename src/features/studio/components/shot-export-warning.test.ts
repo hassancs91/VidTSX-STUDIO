@@ -54,8 +54,8 @@ describe('ExportDialog', () => {
       }],
     },
   } as unknown as StudioProject;
-  const dialog = (exportProblems: Record<string, string>, range?: { rangeIn: number; rangeOut: number }) => {
-    const snapshot = { synced: true, components: {}, total: 0, settled: 0, failed: 0, exportProblems };
+  const dialog = (exportProblems: Record<string, string>, range?: { rangeIn: number; rangeOut: number }, loaded = { settled: 0, total: 0 }) => {
+    const snapshot = { synced: true, components: {}, ...loaded, failed: 0, exportProblems };
     const shotLoader = { subscribe: () => nothing, getSnapshot: () => snapshot } as unknown as ShotModuleLoader<never>;
     return renderToStaticMarkup(
       createElement(ExportDialog, { isOpen: true, onClose: nothing, rangeLabel: null, project, shotLoader, onExport: async () => true, ...(range ? { range } : {}) }),
@@ -81,5 +81,13 @@ describe('ExportDialog', () => {
 
   it('shows no list when every shot exports', () => {
     expect(dialog({})).not.toContain('data-export-refused');
+  });
+
+  it('says so while shots are still being checked, with or without a list, and stops when all are', () => {
+    expect(dialog({}, undefined, { settled: 1, total: 4 })).toContain('Checking your shots…');
+    const both = dialog({ bad: REASON }, undefined, { settled: 2, total: 4 });
+    expect(both).toContain('This shot stops the export');
+    expect(both).toContain('Checking your shots…');
+    expect(dialog({ bad: REASON }, undefined, { settled: 4, total: 4 })).not.toContain('Checking your shots…');
   });
 });

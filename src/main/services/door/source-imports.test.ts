@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { badSourceImport } from './source-imports';
+import { badSourceImport, sourceImportRefusal } from './source-imports';
 
 describe('badSourceImport', () => {
   it('accepts a self-contained file with shipped packages only', async () => {
@@ -18,5 +18,13 @@ describe('badSourceImport', () => {
     expect(await badSourceImport("import gsap from 'gsap';")).toBe('The import "gsap" is not a package the app ships.');
     expect(await badSourceImport("const fs = require('fs');")).toContain('"fs"');
     expect(await badSourceImport("const m = await import('child_process');")).toContain('"child_process"');
+  });
+
+  it('names a file path put together at run time, as the source\'s own fault', async () => {
+    for (const code of ['export const a = (n) => import(`./parts/${n}.tsx`);', "export const a = (n) => require('./parts/' + n);"]) {
+      const refusal = await sourceImportRefusal(code);
+      expect(refusal?.error).toContain('The import "./parts/*" points to another file.');
+      expect(refusal?.status).toBeUndefined();
+    }
   });
 });

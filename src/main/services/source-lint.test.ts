@@ -116,6 +116,16 @@ describe('checkShotSource: code shown on screen', () => {
     expect(result.errors[0]).toContain('Import "three" is not allowed');
   });
 
+  it.each([
+    ['import() with ${}', 'import(`./parts/${n}.tsx`)'],
+    ['require() with +', "require('./parts/' + n + '.ts')"],
+  ])('calls a computed file import a relative import, not a compile error: %s', async (_label, call) => {
+    const source = `${VALID_SHOT}\nexport const load = (n) => ${call};`;
+    const result = await checkShotSource(source);
+    expect(result).toEqual({ ok: false, errors: [expect.stringContaining('Import "./parts/*" is not allowed: a composition is single-file')] });
+    expect(await classifyShotSource(source)).toMatchObject({ syntaxError: false, localFiles: ['./parts/*'], packages: [], canConform: false });
+  });
+
   it('answers a source that does not parse with a plain syntax message, never "no imports"', async () => {
     const result = await checkShotSource(`${VALID_SHOT}\nconst = 1;`);
     expect(result).toMatchObject({ ok: false, unreadable: true });

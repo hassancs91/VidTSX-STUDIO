@@ -21,6 +21,7 @@ import {
 import { NativeSelect } from '@renderer/components/NativeSelect';
 import { estimateExport, formatEstimate, heavyFootageOf, measuredExportRate } from '../services/export-estimate';
 import { useShotExportProblems } from '../hooks/useShotExportProblems';
+import { useShotsBeingChecked } from '../hooks/useShotsBeingChecked';
 import type { ShotComponent } from '../hooks/useShotModuleLoader';
 import { refusedShots } from '../services/refused-shots';
 import type { ShotModuleLoader } from '../services/shot-module-loader';
@@ -76,6 +77,7 @@ interface Props {
  */
 export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, shotLoader, jobs, onExport }: Props) {
   const exportProblems = useShotExportProblems(shotLoader);
+  const checkingShots = useShotsBeingChecked(shotLoader);
   const [engines, setEngines] = useState<StudioExportEngineStatus[]>([]);
   const [selected, setSelected] = useState<ExportEngineId>(DEFAULT_EXPORT_ENGINE_ID);
   const [resolution, setResolution] = useState<ResolutionPresetId>('original');
@@ -221,7 +223,7 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, shot
         {rangeLabel && (
           <p className="text-[11px] text-text-dim leading-snug">Exports {rangeLabel} of the timeline.</p>
         )}
-        <ExportRefusedShots shots={refused} />
+        <ExportRefusedShots shots={refused} checking={checkingShots} />
         <div className="text-[11px] text-text-muted">How to render</div>
         {loading && <div className="text-[11px] text-text-dim">Loading…</div>}
         {engines.map((status) => {

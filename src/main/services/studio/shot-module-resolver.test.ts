@@ -233,12 +233,16 @@ describe('the export check kept with the module', () => {
     expect(check).toHaveBeenCalledWith('one', 'intro@1');
   });
 
-  it('never reuses an entry written before the check was kept, even with every key equal', async () => {
+  it.each([
+    ['before the check was kept', 1],
+    ['by the check that could read other files', 2],
+  ])('never reuses an entry written %s, even with every key equal', async (_when, format) => {
     await writeShot('intro', 1, 'one');
     await resolveShotModule(PROJECT, 'intro', 1, BASE);
     await waitForFile(entryPath());
-    const { exportProblem: _none, ...old } = JSON.parse(await fs.readFile(entryPath(), 'utf-8')) as Record<string, unknown>;
-    await fs.writeFile(entryPath(), JSON.stringify({ ...old, format: 1 }), 'utf-8');
+    const { exportProblem, ...old } = JSON.parse(await fs.readFile(entryPath(), 'utf-8')) as Record<string, unknown>;
+    const kept = format === 1 ? {} : { exportProblem };
+    await fs.writeFile(entryPath(), JSON.stringify({ ...old, ...kept, format }), 'utf-8');
     clearShotModuleMemo();
 
     check.mockResolvedValue(REFUSED);

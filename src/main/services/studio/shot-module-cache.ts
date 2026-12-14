@@ -27,12 +27,13 @@ const log = logEngine.createLogger('ShotModuleCache');
 
 export const SHOT_MODULE_CACHE_DIR = 'shot-modules';
 /**
- * Bump when the ENTRY shape changes. Code changes need no bump: the fingerprint
- * hashes the whole main bundle, so a build that changes only the transpiler, or
- * only the export check, misses every entry.
+ * Bump when the ENTRY shape changes, or when kept answers were wrong. Other code
+ * changes need no bump: the fingerprint hashes the whole main bundle, so a build
+ * that changes only the transpiler, or only the export check, misses every entry.
  * 2: entries carry the export check's answer (`exportProblem`).
+ * 3: format 2 could keep an answer read from files in the app's start folder.
  */
-export const SHOT_MODULE_CACHE_FORMAT = 2;
+export const SHOT_MODULE_CACHE_FORMAT = 3;
 export const MODULE_BASE_TOKEN = '__VIDTSX_MODULE_BASE__';
 
 /** A preview module with the export check's answer for the same source. */
