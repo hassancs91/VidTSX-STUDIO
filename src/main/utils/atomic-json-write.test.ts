@@ -93,7 +93,12 @@ describe('writeJsonFileAtomic (T144)', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] });
     try {
       const file = path.join(dir, 'a.json');
+      let firstTry = (): void => {};
+      const tried = new Promise<void>((resolve) => {
+        firstTry = resolve;
+      });
       const renameImpl = vi.fn(async () => {
+        firstTry();
         throw errno('EBUSY');
       });
       let settled = false;
@@ -102,7 +107,9 @@ describe('writeJsonFileAtomic (T144)', () => {
         .finally(() => {
           settled = true;
         });
-      // The temp write is real I/O, so step the clock until the save gives up.
+      // The temp write is real I/O of unknown length: step the clock only once
+      // the first rename was refused, or a slow disk uses up every step.
+      await Promise.race([tried, done]);
       for (let i = 0; i < 200 && !settled; i += 1) {
         await new Promise((resolve) => setImmediate(resolve));
         await vi.advanceTimersByTimeAsync(50);
