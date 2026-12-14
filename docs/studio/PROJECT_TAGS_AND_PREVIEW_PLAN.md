@@ -1,6 +1,6 @@
 # Studio: project tags and search, finer preview speed, hide feedback
 
-Status: plan written 2026-12-13 from Hasan's decisions of the same day. All three were built 2026-12-13 on the branch `studio-tags-and-preview`, which waits for his go to merge. No release is chosen yet.
+Status: plan written 2026-12-13 from Hasan's decisions of the same day. All three were built and merged into main 2026-12-13, and shipped in 1.6.1 (2026-12-14).
 
 Where the build differs from the plan:
 

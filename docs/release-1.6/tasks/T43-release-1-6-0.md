@@ -14,7 +14,9 @@ None
 - [ ] `origin/main` holds the merge before the tag is made
 - [ ] The packaged build starts from a 7-Zip extraction on its own profile, renders one job from the app and one through the door
 - [ ] v1.6.0 is published as a pre-release; it becomes Latest only after Hasan says `latest`
-- [ ] The update feed offers 1.6.0 to a 1.5.3 install, and the update keeps the queue
+- [x] The update feed offers 1.6.0 to a 1.5.3 install, and the update keeps the queue. Shown 2026-12-14 with 1.5.4 to 1.6.1 instead, because 1.6.0 stayed a pre-release; 1.5.3 to 1.6.0 itself was not run.
+  - The update, on a test machine with a local feed holding the release files: an installed 1.5.4 downloaded 1.6.1, installed it and reopened by itself. Settings, a saved key, the project and the queue rows were kept, and 3 waiting renders finished in order. One waiting Studio export ended with an error; exporting the project again worked.
+  - The offer, from the public GitHub feed after 1.6.1 became Latest: a 1.5.4 build found 1.6.1 in its own check about 30 seconds after the start, and Settings showed "Version 1.6.1 available". Nothing was downloaded or installed in this part.
 
 ## How to test
 - App test: the packaged smoke above. Never install over Hasan's own copy.

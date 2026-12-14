@@ -4,7 +4,8 @@ Goal: every text a user sees is short, plain and useful. It does not name our
 tools, show a raw error, or read like AI wrote it.
 
 The findings are in [AUDIT.md](AUDIT.md) (about 340 items, by screen).
-Status: planned 2026-12-12, decisions made the same day. P0 and P1 built on branch `plain-wording` (not merged).
+Status: planned 2026-12-12, decisions made the same day. P0 and P1 are merged and shipped in 1.6.1 (2026-12-14).
+P2 is not built. Hasan moved it to the release after 1.6.1 (2026-12-14), which changes D5 below.
 
 ## Wording rules
 

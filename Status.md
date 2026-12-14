@@ -7,6 +7,18 @@
 
 ---
 
+## 2026-12-14 — 1.6.1 RELEASED as Latest
+
+- **What:** Studio feedback on the preview, project tags and search, finer preview speed, a library folder you can choose, plain wording
+  P0 and P1, crash reports to our own server, and the fix for exports refused because a shot only shows code on screen, with a warning
+  before export. Most people come from 1.5.4, so it also brings them 1.6.0. Notes: `docs/release-notes/1.6.1.md`.
+- **Release:** tag v1.6.1 on 9754d77d, published 2026-12-14; 1.6.0 stays a pre-release. The full `pnpm run check` passed on that commit, the
+  packaged build was tested on its own profile, and a real 1.5.4 updated to it with settings, project and waiting renders kept.
+- **Open:** look for new crash groups again on 2026-12-15. A Studio export still waiting during an update fails (it is in the notes); the
+  real fix is for a later release. Plain wording P2 moves to the release after this one. Details: `docs/release-1.6.1/PLAN.md`.
+
+---
+
 ## 2026-12-09 — 1.6.0, the render box (T43, pre-release)
 
 - **What:** version 1.6.0 = release-1.6 (docs/release-1.6/PLAN.md steps 1-6: queue in main, queue options incl. pausing a running

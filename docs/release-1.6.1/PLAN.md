@@ -1,8 +1,10 @@
 # Release 1.6.1: plan
 
 > Written 2026-12-14 for a new session to carry out from start to finish.
+> **State: released as Latest on 2026-12-14** (tag v1.6.1 on 9754d77d). Still open:
+> the GlitchTip check of the day after, see the result under step 7.
 > State at writing: `main` = 337523bc, 3 commits ahead of `origin/main`
-> (db0f7402). `package.json` still says 1.6.0. Nothing below is built yet.
+> (db0f7402), `package.json` at 1.6.0, nothing built.
 
 ## Decided by Hasan, 2026-12-14
 
@@ -11,7 +13,8 @@
   **wait for a later release**.
 - The false refusal at export (step 1) **is in 1.6.1**.
 
-Needs his answer before the release:
+Answered by Hasan, 2026-12-14: P2 moves to the release after 1.6.1, as recommended.
+The question was:
 
 - **Error messages (plain-wording P2).** Decision D5 in
   `docs/plain-wording/PLAN.md` put P0 to P2 in "the next release". P0 and P1
@@ -213,6 +216,16 @@ On Hasan's `latest`:
 4. An installed 1.5.4 is offered 1.6.1.
 5. Check GlitchTip for new crash groups the same day and the day after.
 6. Update STATUS.md, T43, and the status lines of `docs/plain-wording/PLAN.md` and `docs/studio/PROJECT_TAGS_AND_PREVIEW_PLAN.md`, which still say "not merged".
+
+### Result, 2026-12-14
+
+- [x] Published as Latest at 19:10 UTC. `/releases/latest` opens v1.6.1, and `latest.yml` says 1.6.1, both without signing in.
+- [x] The public installer, downloaded without signing in, matches the size (415,591,990 bytes) and sha512 in `latest.yml`.
+- [x] v1.6.0 is still a pre-release.
+- [x] A 1.5.4 build (unpacked, own profile) was offered 1.6.1 from the public GitHub feed, by its own check and in Settings. It was stopped there. The download and install were tested in step 6 from a local feed, not from GitHub.
+- [x] GlitchTip, the same day: no crash groups from 1.6.1. This was minutes after publishing, so it says little yet.
+- [ ] GlitchTip, the day after (2026-12-15).
+- [x] STATUS.md, T43 and the two plans are updated.
 
 There is no way back to an older version for people who have updated. A bad
 1.6.1 is fixed by a 1.6.2.
