@@ -39,6 +39,8 @@ export function CopyDetailsButton({ details, className = '' }: CopyDetailsButton
       type="button"
       onClick={handleCopy}
       data-copy-details
+      aria-label="Copy error details"
+      aria-live="polite"
       className={`rounded-[6px] border border-border-hover px-1.5 py-0.5 text-[10px] text-text-secondary hover:bg-app-hover hover:text-text-primary transition-colors shrink-0 ${className}`}
     >
       {copied ? 'Copied' : 'Copy details'}

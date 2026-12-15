@@ -10,7 +10,7 @@ import { dialog, type IpcMainInvokeEvent } from 'electron';
 import path from 'path';
 import { IPC } from '../../shared/ipc/channels';
 import { logEngine } from '../../logging/log-engine';
-import { failWith } from '../../shared/errors';
+import { failWith, toUserMessage } from '../../shared/errors';
 import type {
   StudioPackageEvent,
   StudioPackageImportRequest,
@@ -45,10 +45,6 @@ import {
 } from '../services/studio/project-package';
 
 const log = logEngine.createLogger('StudioPackageIpc');
-
-function errorMessage(err: unknown, fallback: string): string {
-  return failWith(log, err, fallback);
-}
 
 function toSummary(plan: PackagePlan): StudioPackagePlanSummary {
   return {
@@ -91,8 +87,10 @@ export async function handleStudioPackagePlan(
     });
     return { success: true, plan: toSummary(plan) };
   } catch (err) {
-    log.error('Package plan failed', err, { projectId: data?.project?.id });
-    return { success: false, error: errorMessage(err, 'Could not size the package') };
+    return {
+      success: false,
+      error: failWith(log, err, 'Could not size the package', { projectId: data?.project?.id }),
+    };
   }
 }
 
@@ -144,8 +142,10 @@ export async function handleStudioPackageExport(
       warnings: written.warnings,
     };
   } catch (err) {
-    log.error('Package export failed', err, { projectId: data?.project?.id });
-    return { success: false, error: errorMessage(err, 'Could not write the package') };
+    return {
+      success: false,
+      error: failWith(log, err, 'Could not write the package', { projectId: data?.project?.id }),
+    };
   }
 }
 
@@ -193,7 +193,7 @@ export async function handleStudioPackageInspect(
     };
   } catch (err) {
     log.warn('Package inspect failed', { error: String(err) });
-    return { success: false, error: errorMessage(err, 'Could not read that package') };
+    return { success: false, error: toUserMessage(err, 'Could not read that package') };
   }
 }
 
@@ -238,8 +238,10 @@ export async function handleStudioPackageImport(
     send({ op: 'import', percent: 100, message: 'Project imported' });
     return { success: true, report };
   } catch (err) {
-    log.error('Package import failed', err, { filePath: data?.filePath });
-    return { success: false, error: errorMessage(err, 'Could not import that package') };
+    return {
+      success: false,
+      error: failWith(log, err, 'Could not import that package', { filePath: data?.filePath }),
+    };
   }
 }
 
@@ -258,8 +260,13 @@ export async function handleStudioShotConform(
     if (outcome.error) return { success: false, shotId: outcome.shotId, error: outcome.error };
     return { success: true, shotId: outcome.shotId, ...(outcome.version ? { version: outcome.version } : {}) };
   } catch (err) {
-    log.error('Shot conform failed', err, { projectId: data?.projectId, shotId: data?.shotId });
-    return { success: false, error: errorMessage(err, 'Could not convert that shot') };
+    return {
+      success: false,
+      error: failWith(log, err, 'Could not convert that shot', {
+        projectId: data?.projectId,
+        shotId: data?.shotId,
+      }),
+    };
   }
 }
 

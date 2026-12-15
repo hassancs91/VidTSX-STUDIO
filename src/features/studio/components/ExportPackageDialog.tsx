@@ -111,7 +111,10 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
           });
           if (cancelled) return;
           if (res.success && res.plan) next[candidate] = res.plan;
-          else if (res.error) setError(res.error);
+          else if (res.error) {
+            setError(res.error);
+            setErrorDetails(null);
+          }
         }
         if (cancelled) return;
         setPlans(next);

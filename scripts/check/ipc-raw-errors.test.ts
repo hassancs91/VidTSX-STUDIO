@@ -18,9 +18,18 @@ describe('the IPC raw-error scan', () => {
         try { return { success: true }; }
         catch (problem) { return { success: false, error: problem instanceof Error ? problem.message : 'failed' }; }
       }`;
+    const badOr = `
+      export async function handleBadOr(flag: boolean) {
+        try { return { success: true }; }
+        catch (err) {
+          if (err instanceof UserError || flag) return { success: false, error: (err as Error).message };
+          return { success: false, error: 'fallback' };
+        }
+      }`;
     expect(rawErrorHits('a.ts', badCatch)).toHaveLength(1);
     expect(rawErrorHits('b.ts', badHelper)).toHaveLength(1);
     expect(rawErrorHits('c.ts', badCustomVar)).toHaveLength(1);
+    expect(rawErrorHits('d.ts', badOr)).toHaveLength(1);
   });
 
   it('allows logging, UserError guards, failWith, and non-error .message fields', () => {

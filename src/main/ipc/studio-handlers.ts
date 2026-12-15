@@ -692,7 +692,11 @@ export async function handleStudioCacheOpen(
     const cacheDir = await getProjectCacheDir(data.projectId);
     // openPath returns an error string on failure, '' on success.
     const result = await shell.openPath(cacheDir);
-    return result ? { success: false, error: result } : { success: true };
+    if (result) {
+      log.warn('Could not open cache folder', { cacheDir, error: result });
+      return { success: false, error: 'Could not open the cache folder.' };
+    }
+    return { success: true };
   } catch (err) {
     return { success: false, error: errorMessage(err, 'Failed to open cache folder') };
   }

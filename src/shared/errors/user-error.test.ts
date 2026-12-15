@@ -39,7 +39,14 @@ describe('src/shared/errors', () => {
     expect(toUserMessage(withCode('EPERM'), 'Fallback.')).toContain('Permission denied');
     expect(toUserMessage(withCode('ENOENT'), 'Fallback.')).toContain("couldn't be found");
     expect(toUserMessage(new Error('HTTP 401 Unauthorized'), 'Fallback.')).toContain('API key was refused');
+    expect(toUserMessage(Object.assign(new Error('rejected'), { status: 401 }), 'Fallback.')).toContain('API key was refused');
     expect(toUserMessage(new Error('429 Too Many Requests'), 'Fallback.')).toContain('Too many requests');
+    expect(toUserMessage(Object.assign(new Error('slow down'), { statusCode: 429 }), 'Fallback.')).toContain('Too many requests');
+  });
+
+  it('does not falsely match bare numbers 401 or 429 in unrelated errors', () => {
+    expect(toUserMessage(new Error('ffprobe failed at frame 401'), 'Could not import media.')).toBe('Could not import media.');
+    expect(toUserMessage(new Error('Unexpected JSON token at byte 429'), 'Could not read project.')).toBe('Could not read project.');
   });
 
   it('strips Electron IPC invoke wrapper before matching or returning details', () => {

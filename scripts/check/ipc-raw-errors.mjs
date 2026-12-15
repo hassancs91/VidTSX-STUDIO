@@ -51,11 +51,11 @@ function isUserErrorCheck(expr, identName) {
         USER_ERROR_CLASSES.has(expr.right.text)
       );
     }
-    if (
-      expr.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken ||
-      expr.operatorToken.kind === ts.SyntaxKind.BarBarToken
-    ) {
+    if (expr.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
       return isUserErrorCheck(expr.left, identName) || isUserErrorCheck(expr.right, identName);
+    }
+    if (expr.operatorToken.kind === ts.SyntaxKind.BarBarToken) {
+      return isUserErrorCheck(expr.left, identName) && isUserErrorCheck(expr.right, identName);
     }
   }
   if (ts.isCallExpression(expr) && ts.isIdentifier(expr.expression) && expr.expression.text === 'isUserError') {
@@ -80,6 +80,18 @@ function isGuardedByUserError(node, identName) {
   return false;
 }
 
+function unwrapIdent(expr) {
+  let cur = expr;
+  while (cur) {
+    if (ts.isParenthesizedExpression(cur) || ts.isAsExpression(cur) || ts.isNonNullExpression(cur)) {
+      cur = cur.expression;
+      continue;
+    }
+    return ts.isIdentifier(cur) ? cur.text : null;
+  }
+  return null;
+}
+
 /** Find raw error `.message` reads in one IPC source file: [{ line, text }]. */
 export function rawErrorHits(fileName, source) {
   const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -92,13 +104,16 @@ export function rawErrorHits(fileName, source) {
       nextCatchVars.add(node.variableDeclaration.name.text);
     }
 
-    if (
-      ts.isPropertyAccessExpression(node) &&
-      node.name.text === 'message' &&
-      ts.isIdentifier(node.expression)
-    ) {
-      const identName = node.expression.text;
+    const isMessageRead =
+      (ts.isPropertyAccessExpression(node) && node.name.text === 'message') ||
+      (ts.isElementAccessExpression(node) &&
+        ts.isStringLiteralLike(node.argumentExpression) &&
+        node.argumentExpression.text === 'message');
+
+    if (isMessageRead) {
+      const identName = unwrapIdent(node.expression);
       if (
+        identName &&
         (nextCatchVars.has(identName) || ERR_IDENT.test(identName)) &&
         !isInsideLogCall(node) &&
         !isGuardedByUserError(node, identName)

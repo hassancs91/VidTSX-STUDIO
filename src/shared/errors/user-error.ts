@@ -54,6 +54,7 @@ export function rawErrorMessage(err: unknown): string {
 
 const COMMON_CAUSES: ReadonlyArray<{
   codes?: readonly string[];
+  statuses?: readonly number[];
   pattern?: RegExp;
   message: string;
 }> = [
@@ -88,14 +89,23 @@ const COMMON_CAUSES: ReadonlyArray<{
     message: "A needed file couldn't be found. It may have been moved or deleted.",
   },
   {
-    pattern: /\b401\b|invalid api key|invalid x-api-key|authentication failed|\bunauthorized\b/i,
+    statuses: [401],
+    pattern: /(?:http(?:\s+status)?|status(?:\s+code)?)\s*[:=]?\s*401\b|\b401\s+unauthorized\b|invalid api key|invalid x-api-key|authentication failed|\bunauthorized\b/i,
     message: 'Your API key was refused. Check it in Settings.',
   },
   {
-    pattern: /\b429\b|rate limit|too many requests/i,
+    statuses: [429],
+    pattern: /(?:http(?:\s+status)?|status(?:\s+code)?)\s*[:=]?\s*429\b|\b429\s+too\s+many\s+requests\b|rate limit|too many requests/i,
     message: 'Too many requests. Wait a moment and try again.',
   },
 ];
+
+function httpStatusOf(err: unknown): number | undefined {
+  if (typeof err !== 'object' || err === null) return undefined;
+  const candidate = (err as { status?: unknown; statusCode?: unknown }).status ??
+    (err as { statusCode?: unknown }).statusCode;
+  return typeof candidate === 'number' ? candidate : undefined;
+}
 
 /**
  * Turns any thrown value into a short plain sentence for the screen:
@@ -113,10 +123,12 @@ export function toUserMessage(err: unknown, fallback: string): string {
     typeof err === 'object' && err !== null && typeof (err as NodeJS.ErrnoException).code === 'string'
       ? (err as NodeJS.ErrnoException).code
       : '';
+  const status = httpStatusOf(err);
   const raw = rawErrorMessage(err);
 
   for (const entry of COMMON_CAUSES) {
     if (code && entry.codes?.includes(code)) return entry.message;
+    if (status !== undefined && entry.statuses?.includes(status)) return entry.message;
     if (raw && entry.pattern?.test(raw)) return entry.message;
   }
 
