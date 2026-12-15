@@ -58,7 +58,7 @@ async function queueChecked(
   if (submit.source !== undefined) {
     if (!deps.storeSource) return fail('source', '"source" is not accepted yet.');
     // The composition is checked before anything is stored.
-    composition = compositionIn(submit.source, submit.compositionId);
+    composition = await compositionIn(submit.source, submit.compositionId);
     if (!composition.ok) return fail(composition.field, composition.error);
     const stored = await deps.storeSource(submit);
     if (!stored.ok) return fail(stored.field, stored.error, stored.status);

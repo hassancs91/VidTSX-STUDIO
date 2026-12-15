@@ -10,7 +10,7 @@ vi.mock('electron', () => ({
   app: { getPath: () => os.tmpdir(), isPackaged: false, getAppPath: () => os.tmpdir(), getVersion: () => '1.1.0' },
 }));
 
-import { parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 import { transpileTsx } from '../tsx-transpiler';
 import { loadTemplateState, saveTemplateState, stageTemplate } from './template-stage';
 import { scanTemplates } from './template-store';
@@ -105,13 +105,13 @@ describe('stageTemplate', () => {
     const portrait = await stageTemplate(template, 'portrait', workRoot);
     expect(path.basename(portrait.entryPath)).toBe('card-portrait.tsx');
     const staged = await fs.readFile(portrait.entryPath, 'utf-8');
-    expect(parseCompositionConfig(staged)).toMatchObject({ id: 'card', width: 1080, height: 1920 });
+    expect((await readCompositionShape(staged)).config).toMatchObject({ id: 'card', width: 1080, height: 1920 });
     expect(staged).toContain('__vidtsxAsset(logo)');
     expect(staged).toContain(JSON.stringify(portrait.workDir.replace(/\\/g, '/')));
 
     const landscape = await stageTemplate(template, 'landscape', workRoot);
     expect(landscape.entryPath).not.toBe(portrait.entryPath);
-    expect(parseCompositionConfig(await fs.readFile(landscape.entryPath, 'utf-8'))).toMatchObject({ width: 1920, height: 1080 });
+    expect((await readCompositionShape(await fs.readFile(landscape.entryPath, 'utf-8'))).config).toMatchObject({ width: 1920, height: 1080 });
 
     expect(await fs.readFile(path.join(dir, 'composition.tsx'), 'utf-8')).toBe(SOURCE);
     expect((await fs.readdir(dir)).sort()).toEqual(['assets', 'composition.tsx', 'template.json']);

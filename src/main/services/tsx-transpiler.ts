@@ -11,7 +11,7 @@ import { rewriteModuleSpecifiers } from './import-rewriter';
 import { virtualModuleFile } from './virtual-module-files';
 import {
   DEFAULT_CONFIG,
-  parseCompositionConfig,
+  readCompositionShape,
   type CompositionConfig,
 } from './composition-config-parser';
 
@@ -36,47 +36,6 @@ export interface TranspileError {
 }
 
 export type TranspileOutput = TranspileResult | TranspileError;
-
-/**
- * Find the component export name from the file content
- */
-function findComponentExport(content: string): string {
-  // Pattern 1: export default function Name
-  const defaultFuncMatch = content.match(/export\s+default\s+function\s+(\w+)/);
-  if (defaultFuncMatch) {
-    return defaultFuncMatch[1];
-  }
-
-  // Pattern 2: export default Name (where Name is defined elsewhere)
-  const defaultNameMatch = content.match(/export\s+default\s+(\w+)\s*;/);
-  if (defaultNameMatch) {
-    return defaultNameMatch[1];
-  }
-
-  // Pattern 3: export function Name (named export)
-  const namedFuncMatch = content.match(/export\s+function\s+(\w+)\s*\(/);
-  if (namedFuncMatch) {
-    return namedFuncMatch[1];
-  }
-
-  // Pattern 4: const Name = () => ... then export default Name
-  const componentMatch = content.match(/(?:const|let)\s+(\w+)(?:\s*:\s*React\.FC)?(?:<[^>]*>)?\s*=/);
-  if (componentMatch) {
-    const exportDefaultPattern = new RegExp(`export\\s+default\\s+${componentMatch[1]}\\b`);
-    if (exportDefaultPattern.test(content)) {
-      return componentMatch[1];
-    }
-  }
-
-  return 'UserComponent';
-}
-
-/**
- * Check if the file has a default export
- */
-function hasDefaultExport(content: string): boolean {
-  return /export\s+default\s+/.test(content);
-}
 
 // Packages that use React and need aliasing to share the same React instance
 const REACT_DEPENDENT_PACKAGES = new Set([
@@ -277,10 +236,11 @@ export async function transpileTsxSource(
     // Generate hash for caching
     const hash = createHash('md5').update(content).digest('hex').slice(0, 12);
 
-    // Parse config and find component
-    const config = parseCompositionConfig(content) ?? { ...DEFAULT_CONFIG };
-    const componentName = findComponentExport(content);
-    const isDefaultExport = hasDefaultExport(content);
+    // Parse config and exports by compiling with esbuild + es-module-lexer.
+    const shape = await readCompositionShape(content);
+    const config = shape.config ?? { ...DEFAULT_CONFIG };
+    const componentName = shape.componentName;
+    const isDefaultExport = shape.hasDefault;
 
     // Transpile with esbuild
     const result = await esbuild.transform(content, {

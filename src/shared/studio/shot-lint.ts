@@ -54,8 +54,8 @@ export interface ShotLintOptions {
 }
 
 export function lintShotSource(
-  code: string,
   specifiers: readonly string[],
+  exports: readonly string[],
   options: ShotLintOptions = {},
 ): ShotLintResult {
   const errors: string[] = [];
@@ -74,13 +74,13 @@ export function lintShotSource(
     }
   }
 
-  if (!/export\s+default\s/.test(code)) {
+  if (!exports.includes('default')) {
     errors.push('The composition must have a default export (its component).');
   }
 
   if (
     options.requireCompositionConfig !== false &&
-    !/export\s+const\s+compositionConfig\s*=/.test(code)
+    !exports.includes('compositionConfig')
   ) {
     errors.push(
       'The composition must export `const compositionConfig = { ... }` with literal values.',

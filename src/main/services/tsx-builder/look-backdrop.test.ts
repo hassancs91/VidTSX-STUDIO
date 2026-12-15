@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BACKDROP_PROP, backdropLine, backdropLookSource } from './look-backdrop';
 import { contactSheetSource } from './contact-sheet';
-import { parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 
 const config = { id: 'shot', width: 1920, height: 1080, fps: 30, durationInFrames: 150 };
 const PIECE = `import { AbsoluteFill } from 'remotion';
@@ -11,9 +11,9 @@ export default function LowerThird(props) { return null; }
 `;
 
 describe('backdropLookSource', () => {
-  it('mounts the piece over the footage from the backdrop start, under the piece config', () => {
+  it('mounts the piece over the footage from the backdrop start, under the piece config', async () => {
     const code = backdropLookSource(PIECE, config, 372);
-    expect(parseCompositionConfig(code)).toEqual(config);
+    expect((await readCompositionShape(code)).config).toEqual(config);
     // The piece keeps its own config under another name, references included.
     expect(code).toContain('const __vidtsxLookPieceConfig = {');
     expect(code).toContain('const S = __vidtsxLookPieceConfig.fps;');
@@ -30,7 +30,7 @@ describe('backdropLookSource', () => {
     expect(code).toContain('repeating-conic-gradient');
   });
 
-  it('wraps an anonymous default export too, and still makes a contact sheet', () => {
+  it('wraps an anonymous default export too, and still makes a contact sheet', async () => {
     const anon = PIECE.replace('export default function LowerThird(props) { return null; }', 'export default () => null;');
     const code = backdropLookSource(anon, config, 0);
     expect(code).toContain('const __vidtsxLookPiece = () => null;');
@@ -38,7 +38,7 @@ describe('backdropLookSource', () => {
     const sheet = contactSheetSource(code, config, [0, 75, 149]);
     expect(sheet.code.match(/export default/g)).toHaveLength(1);
     expect(sheet.code).toContain('function VidtsxBackdropLook(');
-    expect(parseCompositionConfig(sheet.code)?.id).toBe('VidtsxContactSheet');
+    expect((await readCompositionShape(sheet.code)).config?.id).toBe('VidtsxContactSheet');
   });
 
   it('refuses a build without the exports every gate requires', () => {

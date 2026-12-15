@@ -34,7 +34,7 @@ import {
 import { describeImportFailure } from '../../../shared/studio/shot-import';
 import { getTempDir } from '../../utils/paths';
 import { reserveProjectFolder } from '../tsx-jobs/project-store';
-import { parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 import { validateShotCode } from './shot-generator';
 import { classifyShotSource } from '../source-lint';
 import { bundleShotInPlace } from './shot-bundle-in-place';
@@ -234,7 +234,7 @@ async function gateShots(
       source,
     });
     if (bundled.ok) {
-      const config = parseCompositionConfig(bundled.code);
+      const config = (await readCompositionShape(bundled.code)).config;
       const ready: StudioShot = {
         ...shot,
         status: 'ready',

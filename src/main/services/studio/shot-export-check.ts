@@ -5,7 +5,7 @@
 
 import { logEngine } from '../../../logging/log-engine';
 import { validateTsxCode } from '../../ipc/tsx-handlers';
-import { hasCompositionConfigExport, parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 import { hasCompiled } from '../tsx-transpiler';
 import { checkShotSource, classifyShotSource } from '../source-lint';
 import { codeErrorReason, describeShotRefusal, SHOT_CHECK_DID_NOT_RUN_REASON } from './shot-refusal-reason';
@@ -45,12 +45,17 @@ export async function checkShotForExport(source: string, shot: string): Promise<
   const detail = lint.errors.join(' ');
   if (lint.compilerFailed) return couldNotCheck(shot, detail);
   if (lint.unreadable) return refuse(shot, codeErrorReason(lint.errorLine), detail);
+  const shape = await readCompositionShape(source);
   if (!lint.ok) {
-    return refuse(shot, describeShotRefusal(await classifyShotSource(source), hasCompositionConfigExport(source)), detail);
+    return refuse(shot, describeShotRefusal(await classifyShotSource(source), shape.hasConfig), detail);
   }
 
-  if (parseCompositionConfig(source) === null) {
-    return refuse(shot, describeShotRefusal({ packages: [], localFiles: [] }, false), 'compositionConfig could not be parsed.');
+  if (shape.config === null) {
+    return refuse(
+      shot,
+      describeShotRefusal({ packages: [], localFiles: [] }, false),
+      shape.configError ?? 'compositionConfig could not be parsed.',
+    );
   }
   return { problem: null, checked: true };
 }

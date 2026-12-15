@@ -22,7 +22,7 @@ import { bundleNodePaths } from '../studio/shot-import';
 import { getShotKitDir } from '../../utils/paths';
 import { validateTsxCode } from '../../ipc/tsx-handlers';
 import { checkBuiltSource } from '../source-lint';
-import { parseCompositionConfig, type CompositionConfig } from '../composition-config-parser';
+import { readCompositionShape, type CompositionConfig } from '../composition-config-parser';
 import { BUILD_ENTRY } from './constants';
 import { formatErrors } from './build-format';
 import { ASSETS_DIR, resolveBuildAssets, type BuildAsset } from './build-assets';
@@ -104,7 +104,7 @@ export async function checkBuild(workDir: string, expect?: BuildFormat): Promise
   const transpile = await validateTsxCode(bundled.code);
   if (!transpile.success) errors.push(`Transpile: ${transpile.error ?? 'failed'}`);
   else errors.push(...(await checkBuiltSource(bundled.code)).errors);
-  const config = parseCompositionConfig(bundled.code) ?? undefined;
+  const config = (await readCompositionShape(bundled.code)).config ?? undefined;
   if (!config) errors.push('compositionConfig could not be parsed after bundling.');
   if (config && expect) errors.push(...formatErrors(config, expect));
   const resolved = await resolveBuildAssets(

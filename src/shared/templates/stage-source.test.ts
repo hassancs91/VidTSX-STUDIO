@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { ASSET_HELPER_NAME, applyCanvasToConfig, rewriteStaticFiles, stageTemplateSource } from './stage-source';
-import { parseCompositionConfig } from '../../main/services/composition-config-parser';
+import { readCompositionShape } from '../../main/services/composition-config-parser';
 
 const ONE_LINE = "export const compositionConfig = { id: 'x', fps: 30, durationInFrames: 300, width: 1920, height: 1080 };";
 const MULTI_LINE = [
@@ -28,18 +28,18 @@ describe('applyCanvasToConfig', () => {
     );
   });
 
-  it('produces a literal the app’s own parser reads back', () => {
+  it('produces a literal the app’s own parser reads back', async () => {
     for (const source of [ONE_LINE, MULTI_LINE, `${ONE_LINE.slice(0, -1)} as const;`]) {
       const out = applyCanvasToConfig(source, { width: 1080, height: 1080 });
       expect(out).not.toBeNull();
-      const config = parseCompositionConfig(out as string);
+      const config = (await readCompositionShape(out as string)).config;
       expect(config).toMatchObject({ width: 1080, height: 1080, fps: 30, durationInFrames: 300 });
     }
   });
 
-  it('adds a missing key', () => {
+  it('adds a missing key', async () => {
     const out = applyCanvasToConfig("export const compositionConfig = { id: 'x', fps: 30, };", { width: 1080, height: 1920 });
-    expect(parseCompositionConfig(out as string)).toMatchObject({ id: 'x', width: 1080, height: 1920 });
+    expect((await readCompositionShape(out as string)).config).toMatchObject({ id: 'x', width: 1080, height: 1920 });
   });
 
   it('returns null when there is no plain config literal', () => {
@@ -104,13 +104,13 @@ describe('stageTemplateSource on the built-in templates', () => {
     }
   }
 
-  it.each(entries)('%s stages to a portrait canvas with no staticFile call left', (file) => {
+  it.each(entries)('%s stages to a portrait canvas with no staticFile call left', async (file) => {
     const staged = stageTemplateSource(fs.readFileSync(file, 'utf-8'), {
       canvas: { width: 1080, height: 1920 },
       assetDir: 'C:/work/t',
     });
     expect(staged).not.toBeNull();
-    expect(parseCompositionConfig(staged as string)).toMatchObject({ width: 1080, height: 1920 });
+    expect((await readCompositionShape(staged as string)).config).toMatchObject({ width: 1080, height: 1920 });
     expect(staged).not.toMatch(/(?<![.\w$])staticFile\s*\(/);
   });
 });

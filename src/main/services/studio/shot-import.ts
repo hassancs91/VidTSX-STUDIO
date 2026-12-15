@@ -102,7 +102,7 @@ async function importBundled(
   const { assets, assetRefs, report } = await registerBundleMedia(req.projectId, bundle);
 
   const { shotId } = await writeImportedShot(shotsDir, name, bundle.code, source);
-  const shot = buildImportedShot(shotId, name, bundle.code, 1, assetRefs);
+  const shot = await buildImportedShot(shotId, name, bundle.code, 1, assetRefs);
   shotJobEvents.emit({
     projectId: req.projectId,
     shotId,
@@ -126,7 +126,7 @@ async function adoptBundled(
   const { shotId } = dropIn;
   const bundled = await bundleShotInPlace({ projectId: req.projectId, folderPath: path.join(shotsDir, shotId), version: dropIn.version, source });
   if (!bundled.ok) return { reason: bundled.reason };
-  const shot = buildImportedShot(shotId, name, bundled.code, bundled.version, bundled.assetRefs);
+  const shot = await buildImportedShot(shotId, name, bundled.code, bundled.version, bundled.assetRefs);
   shotJobEvents.emit({
     projectId: req.projectId,
     shotId,
@@ -182,7 +182,7 @@ export async function importShot(req: ImportShotRequest): Promise<ImportShotOutc
       : undefined;
     // No early handshake (onReserved): a clean import returns whole, like a bundled one, so its
     // report (what was registered, what was copied) reaches the import panel (P3 part 6).
-    const shot = buildImportedShot(shotId, name, source, 1, versionMedia?.assetRefs);
+    const shot = await buildImportedShot(shotId, name, source, 1, versionMedia?.assetRefs);
     shotJobEvents.emit({
       projectId: req.projectId,
       shotId,

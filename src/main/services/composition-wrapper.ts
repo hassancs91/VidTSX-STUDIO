@@ -5,8 +5,7 @@ import { createHash } from 'crypto';
 import { rewriteFontUrls } from './font-proxy';
 import {
   DEFAULT_CONFIG,
-  hasCompositionConfigExport,
-  parseCompositionConfig,
+  readCompositionShape,
   type CompositionConfig,
 } from './composition-config-parser';
 
@@ -19,50 +18,6 @@ export interface WrapperResult {
   /** The file the wrapper imports: the user file or its normalized copy. */
   importedPath: string;
   config: CompositionConfig;
-}
-
-/**
- * Find the component export name from the file content
- */
-function findComponentExport(content: string): string {
-  // Pattern 1: export default function Name
-  const defaultFuncMatch = content.match(/export\s+default\s+function\s+(\w+)/);
-  if (defaultFuncMatch) {
-    return defaultFuncMatch[1];
-  }
-
-  // Pattern 2: export default Name (where Name is defined elsewhere)
-  const defaultNameMatch = content.match(/export\s+default\s+(\w+)\s*;/);
-  if (defaultNameMatch) {
-    return defaultNameMatch[1];
-  }
-
-  // Pattern 3: export function Name (named export, look for React component)
-  const namedFuncMatch = content.match(/export\s+function\s+(\w+)\s*\(/);
-  if (namedFuncMatch) {
-    return namedFuncMatch[1];
-  }
-
-  // Pattern 4: const Name: React.FC = ... then export default Name
-  // or const Name = () => ... then export default Name
-  const componentMatch = content.match(/(?:const|let)\s+(\w+)(?:\s*:\s*React\.FC)?(?:<[^>]*>)?\s*=/);
-  if (componentMatch) {
-    // Check if this component is exported as default
-    const exportDefaultPattern = new RegExp(`export\\s+default\\s+${componentMatch[1]}\\b`);
-    if (exportDefaultPattern.test(content)) {
-      return componentMatch[1];
-    }
-  }
-
-  // Fallback: use a generic name
-  return 'UserComponent';
-}
-
-/**
- * Check if the file has a default export
- */
-function hasDefaultExport(content: string): boolean {
-  return /export\s+default\s+/.test(content);
 }
 
 /**
@@ -261,15 +216,15 @@ export async function generateWrapper(
   const userFileName = path.basename(userFilePath, '.tsx');
   const userDir = path.dirname(userFilePath);
 
-  // Parse config and find component (using original content)
-  const parsedConfig = parseCompositionConfig(content);
-  const componentName = findComponentExport(content);
-  const hasDefault = hasDefaultExport(content);
-  const hasConfig = hasCompositionConfigExport(content);
+  // Parse config and exports by compiling with esbuild + es-module-lexer.
+  const shape = await readCompositionShape(content);
+  const componentName = shape.componentName;
+  const hasDefault = shape.hasDefault;
+  const hasConfig = shape.hasConfig;
 
-  // Build the final config (parsed or defaults). parseCompositionConfig already
+  // Build the final config (parsed or defaults). readCompositionShape already
   // normalizes durationInFrames from durationInSeconds, so config is fully populated.
-  const config: CompositionConfig = parsedConfig ?? { ...DEFAULT_CONFIG };
+  const config: CompositionConfig = shape.config ?? { ...DEFAULT_CONFIG };
 
   // Normalize user imports (fixes e.g. `import Tone from 'tone'` which webpack
   // cannot resolve correctly for ESM-only packages without default export).

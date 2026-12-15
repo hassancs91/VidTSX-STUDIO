@@ -20,7 +20,7 @@
 
 import fs from 'fs/promises';
 import path from 'path';
-import { parseCompositionConfig, type CompositionConfig } from '../composition-config-parser';
+import { readCompositionShape, type CompositionConfig } from '../composition-config-parser';
 import { ASSETS_DIR, BUILD_ENTRY, HAND_EDITS_FILE } from './constants';
 import { formatFromConfig } from './build-format';
 import { listVersionNumbers, sha256Text } from './build-store';
@@ -161,7 +161,7 @@ export async function seedWorkFromVersion(
   const { version, tsxPath } = await resolveEditVersion(editOf);
   const folderPath = editOf.folderPath;
   const code = await fs.readFile(tsxPath, 'utf-8');
-  const config = parseCompositionConfig(code);
+  const config = (await readCompositionShape(code)).config;
   const own = await readBuilderRecord(folderPath, version);
   const k = await builderSource(folderPath, version);
   if (k === null) {

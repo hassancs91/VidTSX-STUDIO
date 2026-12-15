@@ -232,7 +232,7 @@ export async function bundleShotSource(
     throw new Error(first ? `${first.text}${where}` : err instanceof Error ? err.message : 'Bundling failed');
   }
 
-  const finished = finishShotBundle(result.outputFiles[0].text);
+  const finished = await finishShotBundle(result.outputFiles[0].text);
 
   const inlinedFiles: string[] = [];
   const packages = new Set<string>();

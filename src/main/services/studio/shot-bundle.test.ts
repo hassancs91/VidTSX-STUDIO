@@ -8,7 +8,7 @@ import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import { checkShotSource } from '../source-lint';
-import { parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 import { bundleShotSource, resolveShotMedia } from './shot-bundle';
 import { finishShotBundle, shotAssetKey } from './shot-bundle-finish';
 
@@ -53,7 +53,7 @@ describe('bundleShotSource', () => {
   it('turns a multi-file shot into one file the shot lint accepts', async () => {
     const result = await bundleShotSource(path.join(root, 'project/src/shots/B2NameCard.tsx'));
     expect(await checkShotSource(result.code)).toEqual({ ok: true, errors: [] });
-    expect(parseCompositionConfig(result.code)).toMatchObject({ id: 'B2NameCard', durationInFrames: 90, fps: 30, width: 1920, height: 1080 });
+    expect((await readCompositionShape(result.code)).config).toMatchObject({ id: 'B2NameCard', durationInFrames: 90, fps: 30, width: 1920, height: 1080 });
     expect(result.inlinedFiles).toEqual(['../lib/Card.tsx', '../lib/theme.ts']);
     expect(result.inlinedPackages).toEqual([]);
     // No file path survives; the body runs lazily behind the assets prop.
@@ -187,7 +187,7 @@ describe('bundleShotSource', () => {
     );
     expect(bundled.code).not.toMatch(/from "(chroma-js|@remotion\/)/);
     expect((await checkShotSource(bundled.code)).errors).toEqual([]);
-    expect(parseCompositionConfig(bundled.code)).toMatchObject({ id: 'Creator2d', durationInFrames: 60, fps: 30, width: 1080, height: 1080 });
+    expect((await readCompositionShape(bundled.code)).config).toMatchObject({ id: 'Creator2d', durationInFrames: 60, fps: 30, width: 1080, height: 1080 });
   }, 30_000);
 
   it('keeps remotion/no-react external under @remotion/google-fonts: no inlined delayRender-handle reset (END_TO_END_PLAN T7)', async () => {
@@ -246,7 +246,7 @@ describe('helpers', () => {
     expect(resolveShotMedia(source, 'nope.png')).toBeNull();
   });
 
-  it('a module-scope media lookup follows a changed assets prop', () => {
+  it('a module-scope media lookup follows a changed assets prop', async () => {
     const bundled = [
       'import { staticFile } from "remotion";',
       'var compositionConfig = { id: "m", durationInFrames: 30, fps: 30, width: 10, height: 10 };',
@@ -258,7 +258,7 @@ describe('helpers', () => {
       '};',
     ].join('\n');
     // Run the finished module with a createElement that renders on the spot.
-    const runnable = finishShotBundle(bundled)
+    const runnable = (await finishShotBundle(bundled))
       .code.replace(/^import .*$/gm, '')
       .replace(/^export const /m, 'const ')
       .replace(/^export default (\w+);\s*$/m, 'return $1;');
@@ -270,7 +270,7 @@ describe('helpers', () => {
     expect(shot({ assets: {} })).toBe('');
   });
 
-  it('finishShotBundle counts a non-literal staticFile() as dynamic', () => {
+  it('finishShotBundle counts a non-literal staticFile() as dynamic', async () => {
     const bundled = [
       'import { staticFile } from "remotion";',
       'var compositionConfig = { id: "d", durationInFrames: 30, fps: 30, width: 10, height: 10 };',
@@ -281,7 +281,7 @@ describe('helpers', () => {
       '  Shot as default',
       '};',
     ].join('\n');
-    const finished = finishShotBundle(bundled);
+    const finished = await finishShotBundle(bundled);
     expect(finished.mediaRefs).toEqual([]);
     expect(finished.dynamicStaticFileCalls).toBe(1);
   });
@@ -311,7 +311,7 @@ describe('the kit, inlined for the builder', () => {
     // The kit's own files are a package, not the piece's files.
     expect(result.inlinedFiles).toEqual([]);
     expect((await checkShotSource(result.code)).ok).toBe(true);
-    expect(parseCompositionConfig(result.code)?.id).toBe('KitShot');
+    expect((await readCompositionShape(result.code)).config?.id).toBe('KitShot');
   });
 
   it('keeps the kit external without a kit folder (Import TSX)', async () => {

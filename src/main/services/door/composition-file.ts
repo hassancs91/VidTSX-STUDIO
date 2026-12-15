@@ -4,15 +4,15 @@
 
 import fs from 'fs/promises';
 import path from 'path';
-import { DEFAULT_CONFIG, parseCompositionConfig, type CompositionConfig } from '../composition-config-parser';
+import { DEFAULT_CONFIG, readCompositionShape, type CompositionConfig } from '../composition-config-parser';
 
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
 export type CompositionCheck = { ok: true; config: CompositionConfig } | { ok: false; field: string; error: string };
 
 /** The composition in TSX text, if it matches the asked id. */
-export function compositionIn(text: string, askedId: string | undefined, field = 'compositionId'): CompositionCheck {
-  const config = parseCompositionConfig(text) ?? DEFAULT_CONFIG;
+export async function compositionIn(text: string, askedId: string | undefined, field = 'compositionId'): Promise<CompositionCheck> {
+  const config = (await readCompositionShape(text)).config ?? DEFAULT_CONFIG;
   if (askedId !== undefined && askedId !== config.id) {
     return { ok: false, field, error: `There is no composition "${askedId.slice(0, 80)}" in this TSX (it has "${config.id}").` };
   }

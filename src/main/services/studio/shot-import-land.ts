@@ -7,7 +7,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import type { StudioShot } from '../../../shared/types/studio';
 import { getAppRoot } from '../../utils/paths';
-import { parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 import { reserveProjectFolder, writeNextVersion } from '../tsx-jobs/project-store';
 
 /** The pre-conversion source, kept for reference (D14). Never a version file, so
@@ -38,15 +38,15 @@ export async function writeImportedShot(
  * there is no brief behind an import, so the inspector's Regenerate is
  * correctly disabled while Edit works exactly as it does for generated shots.
  */
-export function buildImportedShot(
+export async function buildImportedShot(
   shotId: string,
   name: string,
   code: string,
   version = 1,
   /** key → project asset id, for a bundled import whose media was registered. */
   assetRefs?: Record<string, string>,
-): StudioShot {
-  const config = parseCompositionConfig(code);
+): Promise<StudioShot> {
+  const config = (await readCompositionShape(code)).config;
   return {
     id: shotId,
     name,

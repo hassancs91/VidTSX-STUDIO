@@ -168,7 +168,7 @@ async function runScan(
 
     const gate = await validateShotCode(code);
     if (gate.success) {
-      const shot = buildImportedShot(shotId, deriveDisplayName(shotId), code, candidate.version);
+      const shot = await buildImportedShot(shotId, deriveDisplayName(shotId), code, candidate.version);
       shotJobEvents.emit({ projectId, shotId, op: 'import', status: 'ready', shot });
       adopted.push(shot);
       reportedFailures.get(projectId)?.delete(shotId);
@@ -183,7 +183,7 @@ async function runScan(
     // The mechanical step first (P3 part 8, D10): bundled as vN+1 in the folder, then adopted.
     const bundled = await bundleShotInPlace({ projectId, folderPath: path.dirname(candidate.filePath), version: candidate.version, source: code });
     if (bundled.ok) {
-      const shot = buildImportedShot(shotId, deriveDisplayName(shotId), bundled.code, bundled.version, bundled.assetRefs);
+      const shot = await buildImportedShot(shotId, deriveDisplayName(shotId), bundled.code, bundled.version, bundled.assetRefs);
       shotJobEvents.emit({
         projectId,
         shotId,

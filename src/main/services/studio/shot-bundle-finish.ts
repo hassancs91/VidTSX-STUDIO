@@ -15,7 +15,7 @@
 //      written outside Studio) see the `assets` prop; the body runs again
 //      whenever that prop changes.
 
-import { parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 
 /** One rule for an asset key, at bundle time and at run time: the path
  *  without leading slashes or extension, non-identifier characters as `_`. */
@@ -64,17 +64,17 @@ function normaliseExports(code: string): string {
 }
 
 /** Throws with a message meant for the user when the bundle cannot become a shot. */
-export function finishShotBundle(bundled: string): FinishedShotBundle {
+export async function finishShotBundle(bundled: string): Promise<FinishedShotBundle> {
+  const shape = await readCompositionShape(bundled);
   let code = normaliseExports(bundled);
 
-  const configStatement = /export const compositionConfig = (\{[\s\S]*?\});/.exec(code);
-  const config = parseCompositionConfig(code);
-  if (!configStatement || !config) {
+  const config = shape.config;
+  if (!shape.hasConfig || !config) {
     throw new Error(
       'compositionConfig was not found, or is not a plain object of literal numbers — the bundle step cannot evaluate expressions.',
     );
   }
-  code = code.replace(configStatement[0], `var compositionConfig = ${configStatement[1]};`);
+  code = code.replace(/^export\s+const\s+compositionConfig\s*=/m, 'var compositionConfig =');
   const configLiteral = `export const compositionConfig = { id: ${JSON.stringify(config.id)}, durationInFrames: ${config.durationInFrames}, fps: ${config.fps}, width: ${config.width}, height: ${config.height} };`;
 
   const totalCalls = (code.match(/\bstaticFile\d*\(/g) ?? []).length;

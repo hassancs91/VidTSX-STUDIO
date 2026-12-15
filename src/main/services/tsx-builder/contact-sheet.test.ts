@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 import { contactSheetLayout, contactSheetSource, CONTACT_SHEET_MAX_SIDE, tileSheetSource } from './contact-sheet';
 import { FRAME_TEXT_ATTR } from './frame-text';
 
@@ -46,12 +46,12 @@ describe('contactSheetLayout', () => {
 });
 
 describe('contactSheetSource', () => {
-  it('exports only the sheet: its own literal config and default component', () => {
+  it('exports only the sheet: its own literal config and default component', async () => {
     const sheet = contactSheetSource(bundle, portrait, [0, 120, 239]);
     expect(sheet.code.match(/export\s+const\s+compositionConfig/g)).toHaveLength(1);
     expect(sheet.code.match(/export\s+default/g)).toHaveLength(1);
     expect(sheet.code).toContain('export default function VidtsxContactSheet(props)');
-    expect(parseCompositionConfig(sheet.code)).toMatchObject({
+    expect((await readCompositionShape(sheet.code)).config).toMatchObject({
       id: 'VidtsxContactSheet',
       width: sheet.layout.width,
       height: sheet.layout.height,
@@ -100,13 +100,13 @@ export default function Bounce() { return null; }
 });
 
 describe('tileSheetSource', () => {
-  it('draws the same grid and labels from rendered tiles, without the build', () => {
+  it('draws the same grid and labels from rendered tiles, without the build', async () => {
     const frames = [0, 30, 60, 90, 120, 150, 180, 210, 239, 20, 40, 100];
     const tiles = tileSheetSource(portrait, frames);
     const mounted = contactSheetSource(bundle, portrait, frames);
     expect(tiles.layout).toEqual(mounted.layout);
     expect(tiles.config).toEqual(mounted.config);
-    expect(parseCompositionConfig(tiles.code)).toMatchObject({ id: 'VidtsxContactSheet', width: tiles.layout.width });
+    expect((await readCompositionShape(tiles.code)).config).toMatchObject({ id: 'VidtsxContactSheet', width: tiles.layout.width });
     expect(tiles.code).toContain("h(__VidtsxImg, { src: props.tiles[i]");
     expect(tiles.code).not.toContain('__vidtsxShot');
     expect(tiles.code).not.toContain('__VidtsxFreeze');

@@ -8,7 +8,7 @@
 
 import type { TsxValidateResponse } from '../../../shared/ipc/types';
 import { validateTsxCode } from '../../ipc/tsx-handlers';
-import { parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 import { checkShotSource } from '../source-lint';
 
 export async function validateAgentCompositionCode(code: string): Promise<TsxValidateResponse> {
@@ -16,10 +16,12 @@ export async function validateAgentCompositionCode(code: string): Promise<TsxVal
   if (!transpile.success) return transpile;
   const lint = await checkShotSource(code);
   if (!lint.ok) return { success: false, error: lint.errors.join(' ') };
-  if (parseCompositionConfig(code) === null) {
+  const shape = await readCompositionShape(code);
+  if (shape.config === null) {
     return {
       success: false,
       error:
+        shape.configError ??
         'compositionConfig could not be parsed — it must be `export const compositionConfig = { ... }` with literal number values only (no expressions, comments are ok).',
     };
   }

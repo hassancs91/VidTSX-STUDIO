@@ -68,8 +68,8 @@ describe('writeImportedShot', () => {
 });
 
 describe('buildImportedShot', () => {
-  it('is a ready user-origin shot with NO brief (Regenerate stays disabled)', () => {
-    const shot = buildImportedShot('spinning-logo', 'Spinning Logo', SOURCE);
+  it('is a ready user-origin shot with NO brief (Regenerate stays disabled)', async () => {
+    const shot = await buildImportedShot('spinning-logo', 'Spinning Logo', SOURCE);
     expect(shot).toMatchObject({
       id: 'spinning-logo',
       name: 'Spinning Logo',
@@ -83,8 +83,8 @@ describe('buildImportedShot', () => {
     expect(shot.assetRefs).toBeUndefined();
   });
 
-  it('snapshots the source compositionConfig for clip defaults', () => {
-    const shot = buildImportedShot('spinning-logo', 'Spinning Logo', SOURCE);
+  it('snapshots the source compositionConfig for clip defaults', async () => {
+    const shot = await buildImportedShot('spinning-logo', 'Spinning Logo', SOURCE);
     expect(shot.config).toEqual({
       durationInFrames: 180,
       fps: 30,
@@ -93,7 +93,7 @@ describe('buildImportedShot', () => {
     });
   });
 
-  it('carries the version a conform pass wrote', () => {
-    expect(buildImportedShot('x', 'X', SOURCE, 2).activeVersion).toBe(2);
+  it('carries the version a conform pass wrote', async () => {
+    expect((await buildImportedShot('x', 'X', SOURCE, 2)).activeVersion).toBe(2);
   });
 });

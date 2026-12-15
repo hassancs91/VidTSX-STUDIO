@@ -12,12 +12,12 @@ const NODE_MODULES = path.resolve(__dirname, '../../../../node_modules');
 // The gate without the transpile worker: the same lint + config parse the shot gate runs.
 vi.mock('./shot-generator', async () => {
   const { checkShotSource } = await import('../source-lint');
-  const { parseCompositionConfig } = await import('../composition-config-parser');
+  const { readCompositionShape } = await import('../composition-config-parser');
   return {
     validateShotCode: async (code: string) => {
       const lint = await checkShotSource(code);
       if (!lint.ok) return { success: false, error: lint.errors.join(' ') };
-      return parseCompositionConfig(code) ? { success: true } : { success: false, error: 'compositionConfig could not be parsed' };
+      return (await readCompositionShape(code)).config ? { success: true } : { success: false, error: 'compositionConfig could not be parsed' };
     },
   };
 });

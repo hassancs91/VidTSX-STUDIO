@@ -42,7 +42,7 @@ import type {
 import type { StudioAgentSettings, StudioClipOrigin, StudioShot, StudioShotKind } from '../../../shared/types/studio';
 import { sliceAnchorWords, type ShotAnchorWord } from '../../../shared/studio/shot-words';
 import { validateTsxCode } from '../../ipc/tsx-handlers';
-import { parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 import { checkShotSource } from '../source-lint';
 import { reserveProjectFolder } from '../tsx-jobs/project-store';
 import { startBuildAndWait } from '../tsx-jobs/build-and-wait';
@@ -166,10 +166,12 @@ export async function validateShotCode(code: string): Promise<TsxValidateRespons
   if (!lint.ok) {
     return { success: false, error: lint.errors.join(' '), ...(lint.unreadable ? { syntaxError: true } : {}) };
   }
-  if (parseCompositionConfig(code) === null) {
+  const shape = await readCompositionShape(code);
+  if (shape.config === null) {
     return {
       success: false,
       error:
+        shape.configError ??
         'compositionConfig could not be parsed — it must be `export const compositionConfig = { ... }` with literal number values only (no expressions, comments are ok).',
     };
   }
@@ -184,8 +186,8 @@ export function shotDefaults(agent: StudioAgentSettings | undefined): { provider
 
 const runKey = (projectId: string, shotId: string) => `${projectId}:${shotId}`;
 
-function shotConfig(code: string): StudioShot['config'] | undefined {
-  const config = parseCompositionConfig(code);
+async function shotConfig(code: string): Promise<StudioShot['config'] | undefined> {
+  const config = (await readCompositionShape(code)).config;
   return config
     ? { durationInFrames: config.durationInFrames, fps: config.fps, width: config.width, height: config.height }
     : undefined;
@@ -434,7 +436,7 @@ class ShotGeneratorService {
         const code = await fs.readFile(job.versionPath, 'utf-8');
         const attached = await attachVersionMedia(req.projectId, job.versionPath, code, resolved?.refs ?? {});
         const assetRefs = { ...(resolved?.refs ?? {}), ...(attached?.assetRefs ?? {}) };
-        const config = shotConfig(code);
+        const config = await shotConfig(code);
         const { assetRefs: _requested, ...rest } = entry;
         const shot: StudioShot = {
           ...rest,
@@ -586,7 +588,7 @@ class ShotGeneratorService {
       });
       const code = await fs.readFile(job.versionPath, 'utf-8');
       const attached = await attachVersionMedia(req.projectId, job.versionPath, code, refs);
-      const config = shotConfig(code);
+      const config = await shotConfig(code);
       const assetRefs = { ...refs, ...(attached?.assetRefs ?? {}) };
       // An 'import' snapshot is adopted whole (status, version, refs): it carries every ref the shot keeps.
       const carriesRefs = op === 'import' || (attached !== null && Object.keys(attached.assetRefs).length > 0);

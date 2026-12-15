@@ -33,7 +33,7 @@ export type ReadImportsResult =
    * A path put together at run time is listed when it starts as a file path,
    * with `*` for the rest: `./parts/*`.
    */
-  | { ok: true; specifiers: string[]; output: string }
+  | { ok: true; specifiers: string[]; exports: string[]; output: string }
   /** `cause` is esbuild's error: the source's own, or the compiler not running. */
   | { ok: false; cause: unknown };
 
@@ -88,7 +88,9 @@ export async function readSourceImports(code: string, options: ReadImportsOption
     const output = await compile(code, options, marker);
     await init;
     // Most shots call neither: one pass over a text of several MB is enough.
-    const hasCalls = output.includes(marker) || parse(output)[0].some((entry) => entry.d >= 0);
+    const [rawImports, rawExports] = parse(output);
+    const exports = rawExports.map((e) => e.n);
+    const hasCalls = output.includes(marker) || rawImports.some((entry) => entry.d >= 0);
     const readable = hasCalls ? await markRequires(await compile(code, options, 'require'), marker) : output;
     const asWritten = collectSpecifiers(readable, marker);
     // Joining only ADDS paths: it also drops branches behind a constant
@@ -97,7 +99,7 @@ export async function readSourceImports(code: string, options: ReadImportsOption
     const joined = asWritten.includes(null) ? collectSpecifiers(await joinConstantStrings(readable), marker) : [];
     const known = new Set(asWritten);
     const specifiers = [...asWritten, ...joined.filter((specifier) => !known.has(specifier))];
-    return { ok: true, specifiers: specifiers.filter((specifier) => specifier !== null), output };
+    return { ok: true, specifiers: specifiers.filter((specifier) => specifier !== null), exports, output };
   } catch (cause) {
     return { ok: false, cause };
   }

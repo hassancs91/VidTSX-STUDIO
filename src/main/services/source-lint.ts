@@ -25,7 +25,7 @@ export interface SourceLintResult extends ShotLintResult {
 async function lintWith(
   code: string,
   loader: ReadImportsOptions['loader'],
-  rules: (specifiers: string[]) => string[],
+  rules: (specifiers: string[], exports: string[]) => string[],
 ): Promise<SourceLintResult> {
   const read = await readSourceImports(code, { loader });
   if (!read.ok) {
@@ -36,19 +36,19 @@ async function lintWith(
     log.error('The TSX compiler failed for a reason other than the source', read.cause);
     return { ok: false, errors: [COMPILER_DID_NOT_RUN], unreadable: true, compilerFailed: true };
   }
-  const errors = rules(read.specifiers);
+  const errors = rules(read.specifiers, read.exports);
   return { ok: errors.length === 0, errors };
 }
 
 /** The shot rules (react, remotion and the kit only, one file, default export, config). */
 export function checkShotSource(code: string, options: ShotLintOptions = {}): Promise<SourceLintResult> {
-  return lintWith(code, 'tsx', (specifiers) => lintShotSource(code, specifiers, options).errors);
+  return lintWith(code, 'tsx', (specifiers, exports) => lintShotSource(specifiers, exports, options).errors);
 }
 
 /** The shot rules plus the Creator's package list, for a built composition. */
 export function checkBuiltSource(code: string): Promise<SourceLintResult> {
-  return lintWith(code, 'tsx', (specifiers) => [
-    ...lintShotSource(code, specifiers).errors,
+  return lintWith(code, 'tsx', (specifiers, exports) => [
+    ...lintShotSource(specifiers, exports).errors,
     ...lintCreatorImports(specifiers),
   ]);
 }
@@ -64,5 +64,9 @@ export async function classifyShotSource(
   gate: { syntaxError?: boolean } = {},
 ): Promise<ShotImportClassification> {
   const read = await readSourceImports(code);
-  return classifyShotImport(code, read.ok ? read.specifiers : [], { syntaxError: gate.syntaxError === true || !read.ok });
+  return classifyShotImport(
+    read.ok ? read.specifiers : [],
+    read.ok ? read.exports : [],
+    { syntaxError: gate.syntaxError === true || !read.ok },
+  );
 }

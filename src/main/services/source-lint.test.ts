@@ -83,6 +83,21 @@ describe('checkShotSource (acceptance-gate table)', () => {
     expect(result.errors.join(' ')).toMatch(/compositionConfig/);
   });
 
+  it('rejects shown export default / compositionConfig in a template literal when no real export exists', async () => {
+    const fakeOnly = `
+      import React from 'react';
+      const demo = \`
+        export const compositionConfig = { id: 'fake', fps: 30, durationInFrames: 30, width: 100, height: 100 };
+        export default function Fake() { return null; }
+      \`;
+      export function Real() { return <pre>{demo}</pre>; }
+    `;
+    const result = await checkShotSource(fakeOnly);
+    expect(result.ok).toBe(false);
+    expect(result.errors.join(' ')).toMatch(/default export/);
+    expect(result.errors.join(' ')).toMatch(/compositionConfig/);
+  });
+
   it('collects multiple violations at once (one fix-loop round, all reasons)', async () => {
     const result = await checkShotSource(`import x from 'three';\nimport y from './y';\nconst nothing = 1;`);
     expect(result.ok).toBe(false);

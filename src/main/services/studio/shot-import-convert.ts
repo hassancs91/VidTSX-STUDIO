@@ -58,7 +58,7 @@ export async function convertImport(input: ConvertImportInput): Promise<{ shotId
     version = 1;
   }
 
-  const entry: StudioShot = { ...buildImportedShot(shotId, input.name, input.source, version), status: 'generating' };
+  const entry: StudioShot = { ...(await buildImportedShot(shotId, input.name, input.source, version)), status: 'generating' };
   shotJobEvents.emit({ projectId, shotId, op: 'import', status: 'generating', percent: 0, message: 'Converting…', shot: entry });
   input.onReserved?.(shotId);
 

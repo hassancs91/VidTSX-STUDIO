@@ -19,7 +19,7 @@ import path from 'path';
 import type { StudioShot } from '../../../shared/types/studio';
 import { describeImportFailure } from '../../../shared/studio/shot-import';
 import { logEngine } from '../../../logging/log-engine';
-import { parseCompositionConfig } from '../composition-config-parser';
+import { readCompositionShape } from '../composition-config-parser';
 import { ShotCancelledError, shotDefaults, shotGenerator, validateShotCode } from './shot-generator';
 import { classifyShotSource } from '../source-lint';
 import { bundleShotInPlace, keepOriginal } from './shot-bundle-in-place';
@@ -42,8 +42,8 @@ export interface ConformShotOutcome {
 }
 
 /** Registry entry for a version that passes as it is, or bundled — config re-parsed from its source. */
-function buildConformedShot(shot: StudioShot, code: string, version: number): StudioShot {
-  const config = parseCompositionConfig(code);
+async function buildConformedShot(shot: StudioShot, code: string, version: number): Promise<StudioShot> {
+  const config = (await readCompositionShape(code)).config;
   const next: StudioShot = {
     ...shot,
     activeVersion: version,
@@ -91,7 +91,7 @@ export async function conformShot(request: ConformShotRequest): Promise<ConformS
       shotId,
       op: 'import',
       status: 'ready',
-      shot: buildConformedShot(shot, source, shot.activeVersion),
+      shot: await buildConformedShot(shot, source, shot.activeVersion),
     });
     return { shotId, version: shot.activeVersion };
   }
@@ -101,7 +101,7 @@ export async function conformShot(request: ConformShotRequest): Promise<ConformS
   const folderPath = path.join(await getProjectDir(projectId), 'shots', shotId);
   const bundled = await bundleShotInPlace({ projectId, folderPath, version: shot.activeVersion, source });
   if (bundled.ok) {
-    const conformed = buildConformedShot(shot, bundled.code, bundled.version);
+    const conformed = await buildConformedShot(shot, bundled.code, bundled.version);
     if (Object.keys(bundled.assetRefs).length > 0) conformed.assetRefs = { ...shot.assetRefs, ...bundled.assetRefs };
     shotJobEvents.emit({
       projectId,

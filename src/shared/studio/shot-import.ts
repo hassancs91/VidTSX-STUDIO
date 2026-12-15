@@ -43,8 +43,8 @@ export interface ShotImportClassification {
  * Convert is offered.
  */
 export function classifyShotImport(
-  code: string,
   specifiers: readonly string[],
+  exports: readonly string[],
   gate: { syntaxError?: boolean } = {},
 ): ShotImportClassification {
   const packages = new Set<string>();
@@ -57,7 +57,7 @@ export function classifyShotImport(
   // The imports are sorted above, so the lint is asked about the rest only
   // (default export, compositionConfig). An imported shot is a
   // standalone composition, so D13's opt-out never applies here.
-  const otherErrors = gate.syntaxError ? [] : lintShotSource(code, []).errors;
+  const otherErrors = gate.syntaxError ? [] : lintShotSource([], exports).errors;
   const syntaxError = gate.syntaxError === true;
   return {
     packages: [...packages],
