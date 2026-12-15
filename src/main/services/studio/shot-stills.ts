@@ -11,7 +11,7 @@ import { makeCancelSignal, renderStill, selectComposition } from '@remotion/rend
 import { runQueued } from '../render-queue/queue-door';
 import { renderSourceOr } from '../render-queue/render-source';
 import { logEngine } from '../../../logging/log-engine';
-import { getAppRoot, getRemotionBinariesDir } from '../../utils/paths';
+import { getRemotionBinariesDir, getStudioExportEntriesDir } from '../../utils/paths';
 import type { StudioProject, StudioShot, StudioTimeline } from '../../../shared/types/studio';
 import { bundleComposition, ensureAssetServerUrl } from '../remotion-bundler';
 import { createExportEntry } from './export-entry';
@@ -128,7 +128,7 @@ export async function renderShotStills(
 
   // Own TTL-swept directory beside the entry copies (the sweep owns every
   // studio-entry-* directory in there).
-  const outDir = path.join(getAppRoot(), '.vidtsx-temp', 'studio', `studio-entry-${project.id}-stills`);
+  const outDir = path.join(getStudioExportEntriesDir(), `studio-entry-${project.id}-stills`);
   await fs.mkdir(outDir, { recursive: true });
 
   const frames = pickStillFrames(entry.durationInFrames, count);

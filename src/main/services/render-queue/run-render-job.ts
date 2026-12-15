@@ -29,6 +29,7 @@ import { cappedConcurrency } from './core-share';
 import { totalCores } from './queue-settings';
 import type { RenderPhase, RenderQueueJob, RenderStartRequest } from '../../../shared/ipc/types';
 import { renderQueuedStill } from './run-still';
+import { STUDIO_EXPORT_CONTEXT_MISSING } from '../../../shared/studio/export-entry-error';
 import { confinedBundleId, confinedOutcome } from '../confined-bundle';
 import { isDoorSourceEntry } from '../door-source-confine';
 
@@ -131,7 +132,11 @@ async function bundleTsx(data: RenderStartRequest, sink: RenderJobSink): Promise
   const tone = door ? {} : await extractTone(data, sink);
   const message = 'Bundling composition...';
   sink.progress(0, 'bundling', message);
-  const result = await bundleComposition(data.filePath, { toneAudioPath: tone.wav, onProgress: tick(sink)('bundling', message) });
+  const result = await bundleComposition(data.filePath, {
+    toneAudioPath: tone.wav,
+    onProgress: tick(sink)('bundling', message),
+    ...(data.exportEngine ? { isStudioExport: true } : {}),
+  });
   if (!result.success || !result.serveUrl) {
     if (tone.cleanup) tone.cleanup().catch(() => {});
     return result.error || 'Bundling failed';
@@ -200,7 +205,7 @@ async function renderBundled(jobId: string, data: JobRequest, bundled: Bundled, 
 
   if (data.exportEngine) {
     const context = await readExportContext(data.filePath);
-    if (!context) return { success: false, error: 'This export was prepared by an older version. Open the project and export again.' };
+    if (!context) return { success: false, error: STUDIO_EXPORT_CONTEXT_MISSING };
     // A Studio export never opens the render dialog, so the Settings default CPU usage applies.
     const own = data.cpuUsage !== undefined ? data.cpuUsage : renderCpuUsageConcurrency(await getRenderDefaultCpuUsage());
     const cpuUsage = cappedConcurrency(own, coreShare, totalCores());

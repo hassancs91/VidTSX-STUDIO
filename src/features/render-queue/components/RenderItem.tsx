@@ -14,6 +14,7 @@ import { SyncCheckPanel } from './SyncCheckPanel';
 import { formatResolution, formatFileSize } from '../services/queue-manager';
 import { isSyncCheckableJob } from '../services/sync-check';
 import { isRetryable } from '../services/queue-retry';
+import { isNonRetryableExportError } from '@shared/studio/export-entry-error';
 import { clampPercent } from '@shared/render-percent';
 import { useJobProgress } from '../contexts/RenderQueueContext';
 import { useExportSyncCheck } from '../hooks/useExportSyncCheck';
@@ -190,6 +191,11 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
           {job.status === 'queued' && waitReasonLabel(job.waitReason, job.waitDrive) && (
             <div className="text-[10px] text-text-secondary break-words" data-render-wait={job.waitReason}>
               {waitReasonLabel(job.waitReason, job.waitDrive)}
+            </div>
+          )}
+          {job.status === 'error' && isNonRetryableExportError(job.error) && (
+            <div className="text-[10px] text-accent-red break-words" data-render-no-retry>
+              {job.error}
             </div>
           )}
         </div>

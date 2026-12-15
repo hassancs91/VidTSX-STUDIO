@@ -180,6 +180,8 @@ export interface BundleOptions {
   toneAudioPath?: string;
   /** Abort kills the webpack worker (the TSX builder's cancel and caps). */
   signal?: AbortSignal;
+  /** True for Studio export jobs so a missing entry gets the Studio message. */
+  isStudioExport?: boolean;
 }
 
 /**
@@ -237,7 +239,9 @@ export async function bundleComposition(
 ): Promise<BundleResult> {
   try {
     // Validate file exists: a missing entry is the project's state, so warn + plain message
-    const missingEntry = await missingBundleEntryMessage(entryFilePath);
+    const missingEntry = await missingBundleEntryMessage(entryFilePath, {
+      isStudioExport: options?.isStudioExport,
+    });
     if (missingEntry) {
       log.warn('Bundle entry file is missing', { entry: path.basename(entryFilePath) });
       return { success: false, error: missingEntry };

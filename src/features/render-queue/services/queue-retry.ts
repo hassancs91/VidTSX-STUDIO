@@ -1,10 +1,14 @@
 import type { RenderQueueJob } from '@shared/ipc/types';
+import { isNonRetryableExportError } from '@shared/studio/export-entry-error';
 
 /** A row the user can send back to the queue: a failed or a cancelled render.
  *  A feature's own work (a flow's render, builder stills) is started again
- *  from that feature, not from here (T22/T23). */
-export function isRetryable(job: Pick<RenderQueueJob, 'status'> & { attached?: boolean }): boolean {
-  return !job.attached && (job.status === 'error' || job.status === 'cancelled');
+ *  from that feature, not from here (T22/T23). A Studio export whose prepared
+ *  files are gone cannot be retried either. */
+export function isRetryable(job: Pick<RenderQueueJob, 'status' | 'error'> & { attached?: boolean }): boolean {
+  if (job.attached) return false;
+  if (isNonRetryableExportError(job.error)) return false;
+  return job.status === 'error' || job.status === 'cancelled';
 }
 
 /**

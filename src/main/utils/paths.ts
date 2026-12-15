@@ -299,3 +299,9 @@ export function getDoorSourcesDir(): string {
 export function getBundleCacheDir(): string {
   return path.join(app.getPath('userData'), 'bundle-cache');
 }
+
+/** `{userData}/studio-exports` — prepared Studio export entries and sidecars,
+ *  outside the program folder so waiting exports survive app updates. */
+export function getStudioExportEntriesDir(): string {
+  return path.join(app.getPath('userData'), 'studio-exports');
+}

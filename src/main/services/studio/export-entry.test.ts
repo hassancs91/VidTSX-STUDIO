@@ -4,10 +4,16 @@ import path from 'path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { StudioProject, StudioShot } from '../../../shared/types/studio';
 
-const dirs = vi.hoisted(() => ({ app: '', library: '' }));
+const dirs = vi.hoisted(() => ({ app: '', userData: '', library: '' }));
 
 vi.mock('electron', () => ({
-  app: { isPackaged: false, getAppPath: () => dirs.app, getPath: () => dirs.app, getVersion: () => '1.6.1', on: vi.fn() },
+  app: {
+    isPackaged: false,
+    getAppPath: () => dirs.app,
+    getPath: (name: string) => (name === 'userData' ? dirs.userData : dirs.app),
+    getVersion: () => '1.6.1',
+    on: vi.fn(),
+  },
   ipcMain: { handle: vi.fn(), on: vi.fn() },
   BrowserWindow: { getAllWindows: () => [] },
 }));
@@ -19,7 +25,10 @@ vi.mock('../settings-db', () => ({ getValue: () => undefined, setValue: vi.fn() 
 vi.mock('./project-brand', () => ({ resolveProjectBrand: async () => null }));
 
 import type { IpcMainInvokeEvent } from 'electron';
+import { bundle } from '@remotion/bundler';
 import { handleStudioShotModule } from '../../ipc/studio-shot-module-handler';
+import { makeWebpackOverride } from '../bundle-webpack-override';
+import { cleanupWrapper, generateWrapper } from '../composition-wrapper';
 import { createExportEntry } from './export-entry';
 
 const CONFIG = `export const compositionConfig = { id: 'shot', fps: 30, width: 1280, height: 720, durationInFrames: 60 };`;
@@ -61,6 +70,8 @@ async function project(sources: Record<string, string>): Promise<StudioProject> 
 beforeAll(async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vidtsx-export-entry-'));
   dirs.app = path.join(root, 'app');
+  // Separate userData folder with spaces and non-English letters (Item 1).
+  dirs.userData = path.join(root, 'User Data Çalışma');
   dirs.library = path.join(root, 'library');
   const kit = path.join(dirs.app, 'resources', 'shot-kit', 'core');
   await fs.mkdir(kit, { recursive: true });
@@ -80,6 +91,9 @@ describe('createExportEntry: the import check on each shot', () => {
       'http://127.0.0.1:1',
     );
     const dir = path.dirname(entry.entryPath);
+    expect(dir).toBe(path.join(dirs.userData, 'studio-exports'));
+    await expect(fs.stat(`${entry.entryPath}.json`)).resolves.toBeTruthy();
+    await expect(fs.stat(path.join(dirs.app, '.vidtsx-temp', 'studio'))).rejects.toThrow();
     const copies = await Promise.all(['shown', 'kit'].map((id) => fs.readFile(path.join(dir, `studio-entry-p-shot-${id}-v1.tsx`), 'utf-8')));
     for (const copy of copies) expect(copy).toContain(shown);
     expect(copies[0]).not.toContain('kit-1.0.0');
@@ -119,4 +133,29 @@ describe('the preview warns about exactly what the export refuses', () => {
       expect(preview.moduleUrl).toMatch(/^http/);
     }
   });
+});
+
+describe('real Remotion bundle from userData/studio-exports with spaces and non-ASCII path', () => {
+  it('bundles a generated Studio export entry outside the app root', async () => {
+    const repoRoot = path.resolve(__dirname, '..', '..', '..', '..');
+    const entry = await createExportEntry(
+      await project({ hello: shotCode('hello world') }),
+      'http://127.0.0.1:1',
+    );
+    expect(path.dirname(entry.entryPath)).toBe(path.join(dirs.userData, 'studio-exports'));
+    const wrapper = await generateWrapper(entry.entryPath);
+    const outDir = path.join(dirs.userData, 'bundle-out');
+    try {
+      await bundle({
+        entryPoint: wrapper.wrapperPath,
+        outDir,
+        rootDir: repoRoot,
+        enableCaching: false,
+        webpackOverride: makeWebpackOverride({ appPath: repoRoot }),
+      });
+      await expect(fs.stat(path.join(outDir, 'index.html'))).resolves.toBeTruthy();
+    } finally {
+      await cleanupWrapper(wrapper.wrapperPath);
+    }
+  }, 120_000);
 });

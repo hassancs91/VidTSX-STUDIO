@@ -14,6 +14,7 @@ import type { RenderJobOutcome } from './run-render-job';
 import type { RenderQueueJob } from '../../../shared/ipc/types';
 import type { QueueEmitter } from './queue-emitter';
 import { recoverAfterRestart } from './recover';
+import { STUDIO_EXPORT_ENTRY_MISSING } from '../../../shared/studio/export-entry-error';
 
 const memoryStore = (): JobStoreLike => memoryJobStore();
 
@@ -76,5 +77,14 @@ describe('retry (review T12)', () => {
     await Promise.all([queue.retry('b'), queue.retry('b')]);
     expect(runs).toEqual(['b']);
     expect(store.get('b')?.status).toBe('rendering');
+  });
+
+  it('refuses to retry a Studio export whose prepared files are gone', async () => {
+    const { queue, store, runs } = harness();
+    store.put({ ...failedJob('c', 0), error: STUDIO_EXPORT_ENTRY_MISSING });
+    const res = await queue.retry('c');
+    expect(res).toEqual({ success: false, error: STUDIO_EXPORT_ENTRY_MISSING });
+    expect(runs).toEqual([]);
+    expect(store.get('c')?.status).toBe('error');
   });
 });

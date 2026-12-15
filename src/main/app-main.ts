@@ -350,7 +350,22 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
   // never competes with the window's first paint.
   setTimeout(() => {
     void import('./services/render-queue')
-      .then(({ startRenderQueue }) => startRenderQueue())
+      .then(({ startRenderQueue, getRenderQueue }) => {
+        startRenderQueue();
+        // Sweep expired prepared Studio export entries once the queue is loaded,
+        // keeping everything a queued, running or retryable job still names.
+        const jobs = getRenderQueue().list();
+        void Promise.all([
+          import('./utils/paths'),
+          import('./services/studio/export-entry-prune'),
+        ])
+          .then(([{ getStudioExportEntriesDir }, { protectedStudioExportPaths, pruneStudioExportEntries }]) =>
+            pruneStudioExportEntries(getStudioExportEntriesDir(), {
+              keepPaths: protectedStudioExportPaths(jobs),
+            }),
+          )
+          .catch(() => {});
+      })
       // Commands waiting for the user's yes: ask, and time out after 24 h (T37).
       .then(() => import('./services/own-command/approvals-app'))
       .then(({ startApprovalWatch }) => startApprovalWatch())

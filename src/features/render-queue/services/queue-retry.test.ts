@@ -2,6 +2,10 @@ import { describe, it, expect } from 'vitest';
 import type { RenderQueueJob } from '@shared/ipc/types';
 import { isRetryable, retryJobInList } from './queue-retry';
 import { clampPercent } from '@shared/render-percent';
+import {
+  STUDIO_EXPORT_CONTEXT_MISSING,
+  STUDIO_EXPORT_ENTRY_MISSING,
+} from '@shared/studio/export-entry-error';
 
 function job(id: string, status: RenderQueueJob['status'], extra: Partial<RenderQueueJob> = {}): RenderQueueJob {
   return {
@@ -30,6 +34,9 @@ describe('retry in the render queue (Q2)', () => {
     expect(isRetryable(job('b', 'error'))).toBe(true);
     // A flow's render or builder stills is started again from there (T22/T23).
     expect(isRetryable({ ...job('c', 'error'), attached: true })).toBe(false);
+    // A Studio export whose prepared files are gone cannot be retried.
+    expect(isRetryable(job('d', 'error', { error: STUDIO_EXPORT_ENTRY_MISSING }))).toBe(false);
+    expect(isRetryable(job('e', 'error', { error: STUDIO_EXPORT_CONTEXT_MISSING }))).toBe(false);
   });
 
   it('queued, rendering and done rows are not retryable', () => {

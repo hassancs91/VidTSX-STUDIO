@@ -2,7 +2,8 @@ import fs from 'fs/promises';
 import path from 'path';
 import { createHash } from 'crypto';
 import { logEngine } from '../../../logging/log-engine';
-import { getAppRoot } from '../../utils/paths';
+import { getStudioExportEntriesDir } from '../../utils/paths';
+import { protectedStudioExportPaths, pruneStudioExportEntries } from './export-entry-prune';
 // Imported from the leaf modules, not the barrel: the barrel re-exports
 // TimelineComposition and would drag React + remotion into the main bundle.
 import { serializeTimeline } from '../../../shared/studio/serialize';
@@ -41,11 +42,8 @@ import { proxySourcePaths, resolveAlphaFlags } from './export-alpha';
 
 const log = logEngine.createLogger('StudioExport');
 
-/** Generated entries are disposable; anything older than this is swept. */
-const ENTRY_TTL_MS = 24 * 60 * 60 * 1000;
-
 function entryDir(): string {
-  return path.join(getAppRoot(), '.vidtsx-temp', 'studio');
+  return getStudioExportEntriesDir();
 }
 
 export interface StudioExportEntry {
@@ -250,7 +248,7 @@ export async function createExportEntry(
 
   const dir = entryDir();
   await fs.mkdir(dir, { recursive: true });
-  await pruneOldEntries(dir);
+  await sweepOldEntries(dir);
 
   // Prepare everything BEFORE writing: whether any copy imports @vidtsx/kit
   // decides the kit pin, and the pin's version names the folder the copies'
@@ -376,25 +374,12 @@ export default function StudioTimelineExport(props: { layer?: 'shots' }) {
   return entry;
 }
 
-async function pruneOldEntries(dir: string): Promise<void> {
+async function sweepOldEntries(dir: string): Promise<void> {
   try {
-    const now = Date.now();
-    const entries = await fs.readdir(dir, { withFileTypes: true });
-    await Promise.all(
-      entries
-        // Entry files, pinned-kit copy folders, the filters' .js copies AND
-        // the mask blobs' .bin copies — everything the entry step writes
-        // carries the studio-entry- prefix precisely so this sweep owns it.
-        .filter((e) => e.name.startsWith('studio-entry-') && (e.isDirectory() || /\.(tsx|json|js|bin)$/.test(e.name)))
-        .map(async (entry) => {
-          const full = path.join(dir, entry.name);
-          const stat = await fs.stat(full).catch(() => null);
-          if (stat && now - stat.mtimeMs > ENTRY_TTL_MS) {
-            await fs.rm(full, { force: true, recursive: entry.isDirectory() }).catch(() => {});
-          }
-        }),
-    );
+    const { peekQueueJobs } = await import('../render-queue-db');
+    const keepPaths = protectedStudioExportPaths(peekQueueJobs());
+    await pruneStudioExportEntries(dir, { keepPaths });
   } catch {
-    // Sweeping is best-effort.
+    // When the queue cannot be read, prune nothing so waiting exports are never lost.
   }
 }

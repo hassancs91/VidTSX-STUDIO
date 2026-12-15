@@ -7,8 +7,20 @@
  */
 import fs from 'fs/promises';
 import path from 'path';
+import {
+  isStudioExportEntryPath,
+  STUDIO_EXPORT_ENTRY_MISSING,
+} from '../../shared/studio/export-entry-error';
 
-export async function missingBundleEntryMessage(entryFilePath: string): Promise<string | null> {
+export interface MissingBundleEntryOptions {
+  /** True when the caller knows this render is a Studio export. */
+  isStudioExport?: boolean;
+}
+
+export async function missingBundleEntryMessage(
+  entryFilePath: string,
+  options?: MissingBundleEntryOptions,
+): Promise<string | null> {
   try {
     const st = await fs.stat(entryFilePath);
     if (st.isFile()) return null;
@@ -16,6 +28,9 @@ export async function missingBundleEntryMessage(entryFilePath: string): Promise<
     const code = (err as NodeJS.ErrnoException).code;
     if (code !== 'ENOENT' && code !== 'ENOTDIR') throw err;
   }
+  if (options?.isStudioExport || isStudioExportEntryPath(entryFilePath)) {
+    return STUDIO_EXPORT_ENTRY_MISSING;
+  }
   const name = path.basename(entryFilePath);
-  return `The composition file "${name}" is missing from its project folder. It may have been moved, renamed or deleted: restore it, or open the project again.`;
+  return `The file "${name}" is missing from its project folder. It may have been moved, renamed or deleted. Put it back, or open the project again.`;
 }
