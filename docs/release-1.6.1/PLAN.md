@@ -224,7 +224,7 @@ On Hasan's `latest`:
 - [x] v1.6.0 is still a pre-release.
 - [x] A 1.5.4 build (unpacked, own profile) was offered 1.6.1 from the public GitHub feed, by its own check and in Settings. It was stopped there. The download and install were tested in step 6 from a local feed, not from GitHub.
 - [x] GlitchTip, the same day: no crash groups from 1.6.1. This was minutes after publishing, so it says little yet.
-- [ ] GlitchTip, the day after (2026-12-15).
+- [x] GlitchTip, the day after (2026-12-15): reachable; 13 unresolved issues logged 08:45–10:25 UTC (11 tagged `vidtsx-studio@1.6.1`: WebGL2/shader/driver reset errors on `SET_HOSP`/`SET_STREET`, Chrome Headless Shell download errors, `"crf" option is not supported with hardware acceleration`, `Page crashed!`, `write EPIPE`, dynamic module fetch failure; plus 2 untagged: `<untitled>` fatal and `link error`). Recorded in 1.6.2 run notes.
 - [x] STATUS.md, T43 and the two plans are updated.
 
 There is no way back to an older version for people who have updated. A bad
