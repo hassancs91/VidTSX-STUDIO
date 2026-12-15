@@ -14,6 +14,7 @@ const project: StudioProjectSummary = {
   id: 'a', name: 'A', width: 1, height: 1, fps: 30, createdAt: '', updatedAt: '', assetCount: 0, folderPath: '', tags: ['old'],
 };
 const studioProjectTagsSet = vi.fn();
+const studioProjectDoneSet = vi.fn();
 
 async function ready() {
   const view = renderHookOnce(useStudioProjects);
@@ -23,10 +24,15 @@ async function ready() {
 
 beforeEach(() => {
   studioProjectTagsSet.mockReset();
+  studioProjectDoneSet.mockReset();
   vi.stubGlobal('window', {
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
-    api: { studioProjectList: async () => ({ success: true, projects: [project], root: 'C:/p' }), studioProjectTagsSet },
+    api: {
+      studioProjectList: async () => ({ success: true, projects: [project], root: 'C:/p' }),
+      studioProjectTagsSet,
+      studioProjectDoneSet,
+    },
   });
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -52,5 +58,22 @@ describe('setTags', () => {
     const view = await ready();
     expect(await view.rerender().setTags('a', ['new'])).toBe(false);
     expect(view.rerender()).toMatchObject({ error: 'The tags could not be saved. Try again.', projects: [{ tags: ['old'] }] });
+  });
+});
+
+describe('setDone', () => {
+  it('updates optimistically, syncs doneAt from main, and rolls back on failure', async () => {
+    studioProjectDoneSet.mockResolvedValueOnce({ success: true, doneAt: '2026-12-15T12:00:00.000Z' });
+    const view = await ready();
+    expect(await view.rerender().setDone('a', true)).toBe(true);
+    expect(studioProjectDoneSet).toHaveBeenCalledWith({ id: 'a', done: true });
+    expect(view.rerender().projects[0].doneAt).toBe('2026-12-15T12:00:00.000Z');
+
+    studioProjectDoneSet.mockResolvedValueOnce({ success: false, reason: 'failed', error: 'Could not update this project. Try again.' });
+    expect(await view.rerender().setDone('a', false)).toBe(false);
+    expect(view.rerender()).toMatchObject({
+      error: 'Could not update this project. Try again.',
+      projects: [{ doneAt: '2026-12-15T12:00:00.000Z' }],
+    });
   });
 });

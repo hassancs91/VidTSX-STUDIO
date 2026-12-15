@@ -46,6 +46,8 @@ export interface StudioProjectSummary {
   presetId?: string;
   /** Free-text tags; empty when it has none. */
   tags: string[];
+  /** ISO date when marked done; absent when not done. */
+  doneAt?: string;
 }
 
 export interface StudioRootGetResponse {
@@ -168,6 +170,21 @@ export interface StudioProjectTagsSetResponse {
   success: boolean;
   /** The tags as saved: cleaned, without repeats. */
   tags?: string[];
+  reason?: 'bad-input' | 'not-found' | 'failed';
+  /** A plain sentence for the user. */
+  error?: string;
+}
+
+/** Mark or unmark a closed project as done from its card. */
+export interface StudioProjectDoneSetRequest {
+  id: string;
+  done: boolean;
+}
+
+export interface StudioProjectDoneSetResponse {
+  success: boolean;
+  /** ISO timestamp when marked done; absent when marked not done. */
+  doneAt?: string;
   reason?: 'bad-input' | 'not-found' | 'failed';
   /** A plain sentence for the user. */
   error?: string;

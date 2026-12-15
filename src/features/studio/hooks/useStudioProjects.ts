@@ -82,6 +82,33 @@ export function useStudioProjects() {
     return false;
   }, []);
 
+  /** Shows at once; a refused save puts the old done state back and says why. */
+  const setDone = useCallback(async (id: string, done: boolean): Promise<boolean> => {
+    const before = projectsRef.current.find((p) => p.id === id)?.doneAt;
+    const put = (doneAt: string | undefined, error: string | null) =>
+      setState((prev) => ({
+        ...prev,
+        error,
+        projects: prev.projects.map((p) => {
+          if (p.id !== id) return p;
+          const { doneAt: _old, ...rest } = p;
+          return doneAt ? { ...rest, doneAt } : rest;
+        }),
+      }));
+    put(done ? new Date().toISOString() : undefined, null);
+    try {
+      const res = await window.api.studioProjectDoneSet({ id, done });
+      if (res.success) {
+        put(res.doneAt, null);
+        return true;
+      }
+      put(before, res.error ?? 'Could not update this project. Try again.');
+    } catch {
+      put(before, 'Could not update this project. Try again.');
+    }
+    return false;
+  }, []);
+
   const changeRoot = useCallback(async (): Promise<boolean> => {
     const picked = await window.api.dialogOpenFolder();
     if (picked.canceled || !picked.folderPath) return false;
@@ -103,6 +130,7 @@ export function useStudioProjects() {
     create,
     remove,
     setTags,
+    setDone,
     changeRoot,
   };
 }

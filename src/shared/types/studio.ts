@@ -464,4 +464,7 @@ export interface StudioProject {
   /** Free-text tags to find the project by (project-tags.ts holds the rules).
    *  Absent = none; no schema bump (the captions precedent). */
   tags?: string[];
+  /** ISO date when the project was marked done (project-done.ts).
+   *  Absent = not done; no schema bump. */
+  doneAt?: string;
 }

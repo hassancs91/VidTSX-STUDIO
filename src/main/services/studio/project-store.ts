@@ -10,6 +10,7 @@ import {
 } from '../../../shared/types/studio';
 import type { StudioProjectSummary } from '../../../shared/ipc/types/studio';
 import { normalizeTags } from '../../../shared/studio/project-tags';
+import { normalizeDoneAt } from '../../../shared/studio/project-done';
 import { normalizeShots } from '../../../shared/studio/shots';
 import { normalizeCaptionLayer } from '../../../shared/studio/caption-layer';
 import { POSTER_REL_PATH } from './project-poster-paths';
@@ -47,6 +48,7 @@ export function migrateProject(raw: unknown, folderId: string): StudioProject {
   // bring the captions back (PACKS_DESIGN.md graceful degrade).
   const captions = normalizeCaptionLayer(doc.captions);
   const tags = normalizeTags(doc.tags);
+  const doneAt = normalizeDoneAt(doc.doneAt);
   return {
     schemaVersion: STUDIO_SCHEMA_VERSION,
     id: folderId,
@@ -66,6 +68,7 @@ export function migrateProject(raw: unknown, folderId: string): StudioProject {
       ? { script: doc.script.slice(0, STUDIO_SCRIPT_MAX_CHARS) }
       : {}),
     ...(tags.length > 0 ? { tags } : {}),
+    ...(doneAt ? { doneAt } : {}),
   };
 }
 
@@ -90,6 +93,7 @@ function toSummary(project: StudioProject, folderPath: string, hasPoster: boolea
     ...(project.settings.brandId ? { brandId: project.settings.brandId } : {}),
     ...(project.settings.presetId ? { presetId: project.settings.presetId } : {}),
     tags: project.tags ?? [],
+    ...(project.doneAt ? { doneAt: project.doneAt } : {}),
   };
 }
 

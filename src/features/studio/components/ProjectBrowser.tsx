@@ -25,7 +25,7 @@ interface Props {
 }
 
 export function ProjectBrowser({ onOpen, newProjectToken, onNewProjectShown }: Props) {
-  const { status, projects, root, error, create, remove, setTags, refresh, changeRoot } = useStudioProjects();
+  const { status, projects, root, error, create, remove, setTags, setDone, refresh, changeRoot } = useStudioProjects();
   const [showNew, setShowNew] = useState(false);
   // W6: posters read like asset thumbnails; the placeholder paints with the
   // project brand's palette (the library IPC is the one crossing point).
@@ -168,6 +168,7 @@ export function ProjectBrowser({ onOpen, newProjectToken, onNewProjectShown }: P
                 onDelete={() => void remove(project.id)}
                 knownTags={knownTags}
                 onSetTags={(tags) => void setTags(project.id, tags)}
+                onSetDone={(done) => void setDone(project.id, done)}
                 onExport={() => setExportTarget({ id: project.id, name: project.name })}
               />
             ))}

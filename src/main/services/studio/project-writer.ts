@@ -63,6 +63,9 @@ export interface ProjectWriter {
   /** Set the tags of a project no editor has open. `updatedAt` stays, so
    *  tagging does not move the project in the list. Returns the saved tags. */
   setTags(id: string, tags: unknown): Promise<string[]>;
+  /** Mark or unmark a closed project as done. `updatedAt` stays unchanged.
+   *  Returns the saved `doneAt` ISO timestamp, or undefined when unmarked. */
+  setDone(id: string, done: boolean): Promise<string | undefined>;
   /** Open a project: a pending hand-off or a newer `.tmp` wins over project.json. */
   load(id: string): Promise<ProjectLoadResult>;
   /** Quit: retry pending hand-offs now, for at most `timeoutMs`; returns the
@@ -254,6 +257,32 @@ export function createProjectWriter(options: ProjectWriterOptions = {}): Project
         // The file as it is, with only its tags changed.
         await writeProjectFileWith(pfs, dir, withTags(raw));
         return tags;
+      });
+    },
+
+    async setDone(id, done) {
+      const doneAt = done ? new Date().toISOString() : undefined;
+      const dir = await projectDir(id);
+      const withDone = (project: StudioProject): StudioProject => {
+        const { doneAt: _old, ...rest } = project;
+        return doneAt ? { ...rest, doneAt } : rest;
+      };
+      return serialize(id, async () => {
+        // Keep a closing editor's pending hand-off in sync so it cannot undo this.
+        const waiting = pending.get(id);
+        if (waiting) {
+          waiting.project = withDone(waiting.project);
+          return doneAt;
+        }
+        const found = await recoverProjectTmp(pfs, dir, id, log);
+        if (found.kind === 'loaded') {
+          await write(withDone(found.project));
+          return doneAt;
+        }
+        const raw = JSON.parse(await pfs.readFile(getProjectFilePath(dir))) as StudioProject;
+        migrateProject(raw, id);
+        await writeProjectFileWith(pfs, dir, withDone(raw));
+        return doneAt;
       });
     },
 

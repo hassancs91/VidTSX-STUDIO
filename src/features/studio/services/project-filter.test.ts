@@ -8,7 +8,7 @@ const project = (id: string, over: Partial<StudioProjectSummary> = {}): StudioPr
 });
 
 const PROJECTS = [
-  project('a', { name: 'Race condition short', width: 1080, height: 1920, tags: ['Promo', 'Client A'], brandId: 'acme', presetId: 'shorts', updatedAt: '2026-03-01', createdAt: '2026-01-03' }),
+  project('a', { name: 'Race condition short', width: 1080, height: 1920, tags: ['Promo', 'Client A'], brandId: 'acme', presetId: 'shorts', updatedAt: '2026-03-01', createdAt: '2026-01-03', doneAt: '2026-12-12T10:00:00.000Z' }),
   project('b', { name: 'Episode 10', tags: ['promo'], brandId: 'acme', updatedAt: '2026-03-03', createdAt: '2026-01-01' }),
   project('c', { name: 'episode 2', width: 1080, height: 1080, presetId: 'gone', updatedAt: '2026-03-02', createdAt: '2026-01-02' }),
 ];
@@ -49,6 +49,13 @@ describe('filterProjects', () => {
   it('puts the filters together, down to no match', () => {
     expect(find({ text: 'race', tags: ['promo'], brandId: 'acme', presetId: 'shorts', format: 'portrait' })).toEqual(['a']);
     expect(find({ tags: ['promo'], format: 'square' })).toEqual([]);
+  });
+
+  it('hides done projects alone and combined with tags, and counts as filtering', () => {
+    expect(isFiltering({ ...EMPTY_QUERY, hideDone: true })).toBe(true);
+    expect(find({ hideDone: true })).toEqual(['b', 'c']);
+    expect(find({ hideDone: true, tags: ['promo'] })).toEqual(['b']);
+    expect(find({ hideDone: true, tags: ['client a'] })).toEqual([]);
   });
 });
 

@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { Package, Tag, Trash2 } from 'lucide-react';
+import { Check, CheckCircle2, Package, Tag, Trash2 } from 'lucide-react';
 import type { StudioProjectSummary } from '@shared/ipc/types';
 import { ProjectPoster, type PosterPalette } from '@shared/components/ProjectPoster';
-import { formatDate } from '../services/format-time';
+import { formatDate, formatDayMonth } from '../services/format-time';
 import { LOOK } from './prism-look';
 import { ProjectCacheRow } from './ProjectCacheRow';
 import { ProjectTagsPopover } from './ProjectTagsPopover';
@@ -22,21 +22,25 @@ interface Props {
   /** Tags used by any project, to suggest. */
   knownTags: readonly string[];
   onSetTags: (tags: string[]) => void;
+  onSetDone: (done: boolean) => void;
 }
 
 /** One browser card: the poster (orientation preserved), name, meta, tags,
- *  cache row, and the hover actions (tags, export as package, delete). */
-export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onExport, knownTags, onSetTags }: Props) {
+ *  cache row, and the hover actions (done, tags, export as package, delete). */
+export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onExport, knownTags, onSetTags, onSetDone }: Props) {
   const [confirming, setConfirming] = useState(false);
   const [editingTags, setEditingTags] = useState(false);
   const closeTags = useCallback(() => setEditingTags(false), []);
   const tagsButtonRef = useRef<HTMLButtonElement>(null);
+  const isDone = Boolean(project.doneAt);
+  const doneDay = project.doneAt ? formatDayMonth(project.doneAt) : '';
 
   return (
     <div
-      className="group relative flex flex-col rounded-[12px] border border-border bg-app-surface hover:border-border-hover hover:bg-app-raise transition-colors cursor-pointer overflow-hidden"
+      className={`group relative flex flex-col rounded-[12px] border border-border bg-app-surface hover:border-border-hover hover:bg-app-raise transition-colors cursor-pointer overflow-hidden ${isDone ? 'opacity-75 hover:opacity-100 focus-within:opacity-100' : ''}`}
       onClick={onOpen}
       data-project-card={project.id}
+      data-project-done={isDone ? 'true' : undefined}
     >
       <div className="h-[110px] flex items-center justify-center bg-app-deep px-2">
         <ProjectPoster
@@ -48,7 +52,19 @@ export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onE
         />
       </div>
       <div className="px-2.5 py-2">
-        <div className="text-[12px] font-semibold text-text-primary truncate">{project.name}</div>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <div className="text-[12px] font-semibold text-text-primary truncate flex-1">{project.name}</div>
+          {isDone && (
+            <span
+              data-done-chip
+              title={project.doneAt ? `Done ${formatDate(project.doneAt)}` : 'Done'}
+              className="shrink-0 inline-flex items-center gap-0.5 px-1.5 rounded-[5px] text-[10px] leading-[16px] bg-accent-green/15 text-accent-green"
+            >
+              <Check size={10} strokeWidth={2} aria-hidden />
+              {doneDay ? `Done ${doneDay}` : 'Done'}
+            </span>
+          )}
+        </div>
         <div className="text-[10px] text-text-muted mt-0.5">
           {project.width}×{project.height} · {project.fps} fps · {project.assetCount} asset
           {project.assetCount === 1 ? '' : 's'} · {formatDate(project.updatedAt)}
@@ -78,6 +94,19 @@ export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onE
           </div>
         ) : (
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => onSetDone(!isDone)}
+              data-toggle-done={project.id}
+              title={isDone ? 'Mark as not done' : 'Mark as done'}
+              aria-label={isDone ? `Mark ${project.name} as not done` : `Mark ${project.name} as done`}
+              aria-pressed={isDone}
+              className={`flex items-center justify-center w-[22px] h-[22px] rounded-[7px] bg-app-deep/75 transition-colors ${
+                isDone ? 'text-accent-green hover:text-text-primary' : 'text-text-secondary hover:text-text-primary'
+              }`}
+            >
+              <CheckCircle2 size={12} strokeWidth={1.5} aria-hidden />
+            </button>
             <button
               ref={tagsButtonRef}
               onClick={() => setEditingTags((v) => !v)}

@@ -355,8 +355,9 @@ export async function importPackage(request: ImportPackageRequest): Promise<Impo
     const settings = { ...document.settings };
     delete settings.brandId;
     delete settings.presetId; // machine-local too — only the offer's outcome applies
+    const { doneAt: _doneAt, ...documentBase } = document;
     const finished: StudioProject = {
-      ...document,
+      ...documentBase,
       id: reserved.name,
       name: wanted,
       assets,

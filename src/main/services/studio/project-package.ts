@@ -100,7 +100,9 @@ export function buildPackageProject(project: StudioProject, plan: PackagePlan): 
     delete next.waveform;
     return next;
   });
-  return { ...project, assets };
+  // `doneAt` is local workflow state: an imported package always starts as not done.
+  const { doneAt: _doneAt, ...rest } = project;
+  return { ...rest, assets };
 }
 
 function toManifestAsset(asset: PlannedAsset): PackageAssetEntry {

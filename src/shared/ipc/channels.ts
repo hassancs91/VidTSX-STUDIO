@@ -468,6 +468,8 @@ export const IPC = {
   STUDIO_PROJECT_DELETE: 'studio:project:delete',
   /** Tags of a project that is not open, set from its card. */
   STUDIO_PROJECT_TAGS_SET: 'studio:project:tags:set',
+  /** Done flag of a project that is not open, set from its card. */
+  STUDIO_PROJECT_DONE_SET: 'studio:project:done:set',
   // W6: the editor closed a project — write its poster now.
   STUDIO_PROJECT_CLOSE: 'studio:project:close',
   // B5 fix round 1: a closing editor hands its unsaved document to main.

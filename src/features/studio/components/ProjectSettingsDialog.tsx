@@ -58,6 +58,38 @@ export function ProjectSettingsDialog({
           <SectionTitle>Project</SectionTitle>
           <ProjectFormatFields project={project} onUpdate={onUpdate} onSetFrameSize={onSetFrameSize} />
           <ProjectTagFields tags={project.tags ?? []} onUpdate={onUpdate} />
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <div>
+              <div className="text-[11px] font-medium text-text-primary">Done</div>
+              <div className="text-[10px] text-text-muted">Hide finished projects from the Studio list when Hide done is on.</div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(project.doneAt)}
+              aria-label="Done"
+              data-project-done-toggle
+              onClick={() =>
+                onUpdate((prev) => {
+                  if (prev.doneAt) {
+                    const { doneAt: _old, ...rest } = prev;
+                    return rest;
+                  }
+                  return { ...prev, doneAt: new Date().toISOString() };
+                })
+              }
+              className={`shrink-0 inline-flex items-center w-[32px] h-[18px] rounded-full p-[2px] transition-colors ${
+                project.doneAt ? 'bg-accent' : 'bg-border-hover'
+              }`}
+            >
+              <span
+                aria-hidden
+                className={`w-[14px] h-[14px] rounded-full bg-white transition-transform ${
+                  project.doneAt ? 'translate-x-[14px]' : 'translate-x-0'
+                }`}
+              />
+            </button>
+          </div>
         </section>
         <section className="flex flex-col gap-2">
           <SectionTitle>Brand and preset</SectionTitle>

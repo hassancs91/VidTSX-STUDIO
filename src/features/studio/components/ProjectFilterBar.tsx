@@ -83,6 +83,33 @@ export function ProjectFilterBar({ query, sort, tags, brands, presets, filtering
         onChange={(value) => onQuery({ format: value === '' ? undefined : (value as ProjectFormat) })}
         options={FORMATS}
       />
+      <button
+        type="button"
+        role="switch"
+        aria-checked={query.hideDone === true}
+        aria-label="Hide done"
+        data-hide-done
+        onClick={() => onQuery({ hideDone: !query.hideDone })}
+        className={`flex items-center gap-1.5 h-[26px] px-2 rounded-[7px] border text-[11px] transition-colors ${
+          query.hideDone
+            ? 'border-accent bg-accent/15 text-text-primary'
+            : 'border-border bg-app-deep text-text-secondary hover:border-border-hover hover:text-text-primary'
+        }`}
+      >
+        <span
+          aria-hidden
+          className={`inline-block w-[22px] h-[12px] rounded-full relative transition-colors ${
+            query.hideDone ? 'bg-accent' : 'bg-border-hover'
+          }`}
+        >
+          <span
+            className={`absolute top-[2px] w-[8px] h-[8px] rounded-full bg-white transition-all ${
+              query.hideDone ? 'left-[12px]' : 'left-[2px]'
+            }`}
+          />
+        </span>
+        <span>Hide done</span>
+      </button>
       <span role="status" className="text-[11px] text-text-muted">
         {filtering ? `${shown} of ${total}` : ''}
       </span>

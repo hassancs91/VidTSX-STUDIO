@@ -69,6 +69,21 @@ describe('ProjectBrowser states', () => {
     const html = screen({ projects: [project] });
     expect(html).toContain('client a');
     expect(html).toContain('+2');
-    for (const name of ['Search projects', 'Brand', 'Preset', 'Format', 'Sort by', 'Edit tags of Race condition']) expect(html).toContain(`aria-label="${name}"`);
+    for (const name of ['Search projects', 'Brand', 'Preset', 'Format', 'Hide done', 'Sort by', 'Mark Race condition as done', 'Edit tags of Race condition']) {
+      expect(html).toContain(`aria-label="${name}"`);
+    }
+  });
+
+  it('done projects show a Done chip and "No projects match" when Hide done hides them all', () => {
+    const doneProject: StudioProjectSummary = { ...project, doneAt: '2026-12-12T10:00:00.000Z' };
+    const shownHtml = screen({ projects: [doneProject] });
+    expect(shownHtml).toContain('data-done-chip="true"');
+    expect(shownHtml).toContain('aria-label="Mark Race condition as not done"');
+
+    kept.query = { ...EMPTY_QUERY, hideDone: true };
+    const hiddenHtml = screen({ projects: [doneProject] });
+    expect(hiddenHtml).toContain('No projects match');
+    expect(hiddenHtml).toContain('Clear filters');
+    expect(hiddenHtml).not.toContain('data-project-card');
   });
 });

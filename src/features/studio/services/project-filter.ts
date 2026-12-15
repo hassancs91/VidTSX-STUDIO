@@ -16,6 +16,8 @@ export interface ProjectQuery {
   brandId?: string | null;
   presetId?: string | null;
   format?: ProjectFormat;
+  /** Hide projects marked as done (`doneAt` set). */
+  hideDone?: boolean;
 }
 
 export const EMPTY_QUERY: ProjectQuery = { text: '', tags: [] };
@@ -26,7 +28,8 @@ export function isFiltering(query: ProjectQuery): boolean {
     query.tags.length > 0 ||
     query.brandId !== undefined ||
     query.presetId !== undefined ||
-    query.format !== undefined
+    query.format !== undefined ||
+    query.hideDone === true
   );
 }
 
@@ -45,7 +48,8 @@ export function filterProjects(projects: readonly StudioProjectSummary[], query:
       wanted.every((tag) => tags.includes(tag)) &&
       (query.brandId === undefined || (project.brandId ?? null) === query.brandId) &&
       (query.presetId === undefined || (project.presetId ?? null) === query.presetId) &&
-      (query.format === undefined || projectFormat(project) === query.format)
+      (query.format === undefined || projectFormat(project) === query.format) &&
+      (!query.hideDone || !project.doneAt)
     );
   });
 }

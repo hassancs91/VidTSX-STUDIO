@@ -397,4 +397,13 @@ describe('writePackage (Q7a layout)', () => {
     ).rejects.toBeTruthy();
     await expect(fs.access(dest)).rejects.toBeTruthy();
   });
+
+  it('drops doneAt from the exported package project.json so imports start not done', async () => {
+    const dest = path.join(tmpDir, 'done-stripped.vidtsx');
+    const project = { ...makeProject(), doneAt: '2026-12-12T10:00:00.000Z' };
+    await writePackage({ project, destPath: dest, strategy: 'full' });
+    const entries = await readPackage(dest);
+    const exported = JSON.parse(entries.get('project.json')!.toString('utf-8')) as Record<string, unknown>;
+    expect('doneAt' in exported).toBe(false);
+  });
 });

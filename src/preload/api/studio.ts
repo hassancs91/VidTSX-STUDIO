@@ -49,6 +49,8 @@ import type {
   StudioProjectDeleteResponse,
   StudioProjectTagsSetRequest,
   StudioProjectTagsSetResponse,
+  StudioProjectDoneSetRequest,
+  StudioProjectDoneSetResponse,
   StudioProjectListResponse,
   StudioProjectLoadRequest,
   StudioProjectLoadResponse,
@@ -154,6 +156,8 @@ export const studioApi = {
     ipcRenderer.invoke(IPC.STUDIO_PROJECT_DELETE, data),
   studioProjectTagsSet: (data: StudioProjectTagsSetRequest): Promise<StudioProjectTagsSetResponse> =>
     ipcRenderer.invoke(IPC.STUDIO_PROJECT_TAGS_SET, data),
+  studioProjectDoneSet: (data: StudioProjectDoneSetRequest): Promise<StudioProjectDoneSetResponse> =>
+    ipcRenderer.invoke(IPC.STUDIO_PROJECT_DONE_SET, data),
   studioProjectClose: (data: StudioProjectCloseRequest): Promise<StudioProjectCloseResponse> =>
     ipcRenderer.invoke(IPC.STUDIO_PROJECT_CLOSE, data),
   studioProjectHandoff: (data: StudioProjectHandoffRequest): Promise<StudioProjectHandoffResponse> =>
