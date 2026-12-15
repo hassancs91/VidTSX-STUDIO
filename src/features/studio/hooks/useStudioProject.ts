@@ -222,6 +222,8 @@ export function useStudioProject(projectId: string) {
       await flush();
       const res = await window.api.studioProjectSnapshotRestore({ id: projectId, file });
       if (res.success && res.project) {
+        pendingKeptVersionRef.current = null;
+        setDiskReloadError(null);
         autosaveRef.current?.reset(res.project);
         setProject(res.project);
       }
