@@ -171,4 +171,74 @@ describe('readCompositionShape (1.6.2 Item 3)', () => {
     expect(shape.componentName).toBe('UserComponent');
     expect(shape.config).toMatchObject({ id: 'aliased', durationInFrames: 75 });
   });
+
+  it('handles regex literals after division and after if/while/for headers', async () => {
+    const afterDiv = `
+      const ratio = 10 / /foo"bar/.source.length;
+      export const compositionConfig = { id: 'div-re', fps: 30, durationInFrames: 90, width: 1920, height: 1080 };
+      export default function Shot() { return ratio; }
+    `;
+    const afterLoop = `
+      let cond = false;
+      const s = 'x';
+      while (cond) {
+        /foo"bar/.test(s);
+      }
+      function helper(flag: boolean) {
+        if (flag) {
+          /foo}bar/.test(s);
+        }
+      }
+      export const compositionConfig = { id: 'loop-re', fps: 30, durationInFrames: 120, width: 1920, height: 1080 };
+      export default function Shot() { helper(cond); return null; }
+    `;
+    const s1 = await readCompositionShape(afterDiv);
+    expect(s1.config).toMatchObject({ id: 'div-re', durationInFrames: 90 });
+    const s2 = await readCompositionShape(afterLoop);
+    expect(s2.config).toMatchObject({ id: 'loop-re', durationInFrames: 120 });
+  });
+
+  it('rejects trailing operators after a compositionConfig object literal', async () => {
+    const trailingOp = `
+      export const compositionConfig = { id: 'x', fps: 30, durationInFrames: 300, width: 1920, height: 1080 } + '';
+      export default function Shot() { return null; }
+    `;
+    const trailingParenOp = `
+      export const compositionConfig = ({ id: 'x', fps: 30, durationInFrames: 300, width: 1920, height: 1080 }) + '';
+      export default function Shot() { return null; }
+    `;
+    const s1 = await readCompositionShape(trailingOp);
+    expect(s1.ok).toBe(true);
+    expect(s1.config).toBeNull();
+    expect(s1.configError).toMatch(/plain object literal/);
+    const s2 = await readCompositionShape(trailingParenOp);
+    expect(s2.ok).toBe(true);
+    expect(s2.config).toBeNull();
+    expect(s2.configError).toMatch(/plain object literal/);
+  });
+
+  it('clones cached shapes so caller mutations do not poison the cache', async () => {
+    const src = `
+      export const compositionConfig = { id: 'cached', fps: 30, durationInFrames: 150, width: 1920, height: 1080 };
+      export default function CachedShot() { return null; }
+    `;
+    const first = await readCompositionShape(src);
+    expect(first.config?.durationInFrames).toBe(150);
+    first.config!.durationInFrames = 999;
+    first.exports.push('MUTATED');
+
+    const second = await readCompositionShape(src);
+    expect(second.config?.durationInFrames).toBe(150);
+    expect(second.exports).not.toContain('MUTATED');
+  });
+
+  it('prefers PascalCase component over ALL_CAPS constants when no default export exists', async () => {
+    const src = `
+      export const FPS = 30;
+      export function MyShot() { return null; }
+    `;
+    const shape = await readCompositionShape(src);
+    expect(shape.hasDefault).toBe(false);
+    expect(shape.componentName).toBe('MyShot');
+  });
 });

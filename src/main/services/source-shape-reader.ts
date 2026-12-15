@@ -10,11 +10,8 @@ import { createHash } from 'crypto';
 import * as esbuild from 'esbuild';
 import { init, parse, type ExportSpecifier } from 'es-module-lexer';
 import { firstCompileError, isCompileFailure } from './door/source-compile';
-import {
-  findTopLevelInitializer,
-  readObjectLiteral,
-  readSingleIdentifierAt,
-} from './js-literal-reader';
+import { readObjectLiteral } from './js-literal-reader';
+import { findTopLevelInitializer, readSingleIdentifierAt } from './js-source-scanner';
 
 export interface CompositionConfig {
   id: string;
@@ -57,21 +54,33 @@ export type CompositionShape =
 const MAX_CACHE_ENTRIES = 256;
 const shapeCache = new Map<string, CompositionShape>();
 
+function cloneShape(shape: CompositionShape): CompositionShape {
+  if (!shape.ok) {
+    return { ...shape, exports: [...shape.exports] };
+  }
+  return {
+    ...shape,
+    exports: [...shape.exports],
+    config: shape.config ? { ...shape.config } : null,
+  };
+}
+
 function cacheGet(key: string): CompositionShape | undefined {
   const hit = shapeCache.get(key);
   if (!hit) return undefined;
   // Refresh LRU order.
   shapeCache.delete(key);
   shapeCache.set(key, hit);
-  return hit;
+  return cloneShape(hit);
 }
 
-function cacheSet(key: string, value: CompositionShape): void {
+function cacheSet(key: string, value: CompositionShape): CompositionShape {
   if (shapeCache.size >= MAX_CACHE_ENTRIES) {
     const oldest = shapeCache.keys().next().value;
     if (oldest !== undefined) shapeCache.delete(oldest);
   }
   shapeCache.set(key, value);
+  return cloneShape(value);
 }
 
 function resolveComponentName(compiled: string, exports: readonly ExportSpecifier[]): string {
@@ -86,8 +95,9 @@ function resolveComponentName(compiled: string, exports: readonly ExportSpecifie
     return 'UserComponent';
   }
   const named = exports.map((e) => e.n).filter((n) => n !== 'compositionConfig' && n !== 'default');
-  const componentLike = named.find((n) => /^[A-Z]/.test(n));
-  return componentLike ?? named[0] ?? 'UserComponent';
+  const pascalComponent = named.find((n) => /^[A-Z][A-Za-z0-9_$]*[a-z]/.test(n));
+  const upperNamed = named.find((n) => /^[A-Z]/.test(n));
+  return pascalComponent ?? upperNamed ?? named[0] ?? 'UserComponent';
 }
 
 function toCompositionConfig(
@@ -165,22 +175,18 @@ export async function readCompositionShape(source: string): Promise<CompositionS
     const componentName = resolveComponentName(compiled, exportSpecifiers);
 
     if (!configExport) {
-      const shape: CompositionShape = {
+      return cacheSet(hash, {
         ok: true,
         exports,
         hasDefault,
         hasConfig: false,
         config: null,
         componentName,
-      };
-      cacheSet(hash, shape);
-      return shape;
+      });
     }
 
-    const localName = configExport.ln ?? 'compositionConfig';
-    const initPos = findTopLevelInitializer(compiled, localName);
-    if (initPos === null) {
-      const shape: CompositionShape = {
+    if (!configExport.ln) {
+      return cacheSet(hash, {
         ok: true,
         exports,
         hasDefault,
@@ -188,14 +194,25 @@ export async function readCompositionShape(source: string): Promise<CompositionS
         config: null,
         configError: 'compositionConfig must be a plain object literal.',
         componentName,
-      };
-      cacheSet(hash, shape);
-      return shape;
+      });
+    }
+
+    const initPos = findTopLevelInitializer(compiled, configExport.ln);
+    if (initPos === null) {
+      return cacheSet(hash, {
+        ok: true,
+        exports,
+        hasDefault,
+        hasConfig: true,
+        config: null,
+        configError: 'compositionConfig must be a plain object literal.',
+        componentName,
+      });
     }
 
     const literal = readObjectLiteral(compiled, initPos);
     if (!literal.ok) {
-      const shape: CompositionShape = {
+      return cacheSet(hash, {
         ok: true,
         exports,
         hasDefault,
@@ -203,9 +220,7 @@ export async function readCompositionShape(source: string): Promise<CompositionS
         config: null,
         configError: literal.reason,
         componentName,
-      };
-      cacheSet(hash, shape);
-      return shape;
+      });
     }
 
     const validated = toCompositionConfig(literal.value);
@@ -227,8 +242,7 @@ export async function readCompositionShape(source: string): Promise<CompositionS
           configError: validated.reason,
           componentName,
         };
-    cacheSet(hash, shape);
-    return shape;
+    return cacheSet(hash, shape);
   } catch (cause) {
     const isSourceErr = isCompileFailure(cause);
     const shape: CompositionShape = {
@@ -241,7 +255,6 @@ export async function readCompositionShape(source: string): Promise<CompositionS
       componentName: 'UserComponent',
       cause,
     };
-    if (isSourceErr) cacheSet(hash, shape);
-    return shape;
+    return isSourceErr ? cacheSet(hash, shape) : cloneShape(shape);
   }
 }

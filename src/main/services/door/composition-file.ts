@@ -12,7 +12,7 @@ export type CompositionCheck = { ok: true; config: CompositionConfig } | { ok: f
 
 /** The composition in TSX text, if it matches the asked id. */
 export async function compositionIn(text: string, askedId: string | undefined, field = 'compositionId'): Promise<CompositionCheck> {
-  const config = (await readCompositionShape(text)).config ?? DEFAULT_CONFIG;
+  const config = (await readCompositionShape(text)).config ?? { ...DEFAULT_CONFIG };
   if (askedId !== undefined && askedId !== config.id) {
     return { ok: false, field, error: `There is no composition "${askedId.slice(0, 80)}" in this TSX (it has "${config.id}").` };
   }

@@ -1,50 +1,20 @@
-// Pure JS tokenizer and literal-object reader for esbuild-compiled ESM modules.
+// Pure JS literal-object reader for esbuild-compiled ESM modules.
 // Reads `compositionConfig` values without `eval`, `new Function`, or regexes.
+
+import {
+  IDENT_PART,
+  IDENT_START,
+  isInitializerEnd,
+  readIdentifier,
+  skipBalanced,
+  skipWsAndComments,
+} from './js-source-scanner';
 
 export type LiteralObjectResult =
   | { ok: true; value: Record<string, unknown> }
   | { ok: false; reason: string };
 
-const IDENT_START = /[A-Za-z_$]/;
-const IDENT_PART = /[A-Za-z0-9_$]/;
-const REGEX_PREV_KEYWORDS = new Set([
-  'return', 'throw', 'case', 'yield', 'await', 'typeof', 'void', 'delete',
-  'in', 'instanceof', 'of', 'new', 'do', 'else',
-]);
-const DECL_KEYWORDS = new Set(['const', 'let', 'var']);
-// Keywords that can NEVER appear at depth 0 inside a var/const/let initializer expression.
-// (`function` and `class` CAN be expressions like `var a = function(){}, b = 1;`, so exclude them.)
-const STMT_KEYWORDS = new Set([
-  'export', 'import', 'if', 'for', 'while', 'switch', 'try', 'return',
-]);
-
-function isSpace(ch: string): boolean {
-  return ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n' || ch === '\f' || ch === '\v';
-}
-
-function skipWsAndComments(code: string, pos: number): number {
-  let i = pos;
-  const len = code.length;
-  while (i < len) {
-    if (isSpace(code[i])) {
-      i += 1;
-      continue;
-    }
-    if (code[i] === '/' && code[i + 1] === '/') {
-      i += 2;
-      while (i < len && code[i] !== '\n' && code[i] !== '\r') i += 1;
-      continue;
-    }
-    if (code[i] === '/' && code[i + 1] === '*') {
-      i += 2;
-      while (i < len && !(code[i] === '*' && code[i + 1] === '/')) i += 1;
-      i = i < len ? i + 2 : len;
-      continue;
-    }
-    break;
-  }
-  return i;
-}
+const SKIPPED_NESTED = Symbol('skipped-nested');
 
 function readEscape(code: string, pos: number): { value: string; next: number } | null {
   if (pos >= code.length) return null;
@@ -105,7 +75,6 @@ function readStringLiteral(code: string, start: number): { value: string; next: 
       continue;
     }
     if (quote === '`' && ch === '$' && code[i + 1] === '{') {
-      // Template literal with an interpolation is not a static literal.
       return null;
     }
     if (quote !== '`' && (ch === '\n' || ch === '\r')) return null;
@@ -113,136 +82,6 @@ function readStringLiteral(code: string, start: number): { value: string; next: 
     i += 1;
   }
   return null;
-}
-
-/** Skip a string literal (single/double quote) when scanning unrelated code. */
-function skipQuotedString(code: string, start: number): number {
-  const quote = code[start];
-  let i = start + 1;
-  while (i < code.length) {
-    if (code[i] === '\\') {
-      i += 2;
-      continue;
-    }
-    if (code[i] === quote) return i + 1;
-    i += 1;
-  }
-  return code.length;
-}
-
-/** Skip a template literal, including balanced `${...}` expressions inside it. */
-function skipTemplateLiteral(code: string, start: number): number {
-  let i = start + 1;
-  const len = code.length;
-  while (i < len) {
-    if (code[i] === '\\') {
-      i += 2;
-      continue;
-    }
-    if (code[i] === '`') return i + 1;
-    if (code[i] === '$' && code[i + 1] === '{') {
-      i = skipBalanced(code, i + 1, '{', '}');
-      continue;
-    }
-    i += 1;
-  }
-  return len;
-}
-
-/** Skip a regex literal `/pattern/flags`. */
-function skipRegexLiteral(code: string, start: number): number {
-  let i = start + 1;
-  let inClass = false;
-  const len = code.length;
-  while (i < len) {
-    const ch = code[i];
-    if (ch === '\\') {
-      i += 2;
-      continue;
-    }
-    if (ch === '[') inClass = true;
-    else if (ch === ']') inClass = false;
-    else if (ch === '/' && !inClass) {
-      i += 1;
-      while (i < len && IDENT_PART.test(code[i])) i += 1;
-      return i;
-    } else if (ch === '\n' || ch === '\r') {
-      return i;
-    }
-    i += 1;
-  }
-  return len;
-}
-
-/** Skip from an opening delimiter (`{`, `[`, `(`) through its matching closer. */
-function skipBalanced(code: string, start: number, open: string, close: string): number {
-  let depth = 1;
-  let i = start + 1;
-  let canRegex = true;
-  const len = code.length;
-  while (i < len && depth > 0) {
-    const ch = code[i];
-    if (isSpace(ch)) {
-      i += 1;
-      continue;
-    }
-    if (ch === '/' && code[i + 1] === '/') {
-      i = skipWsAndComments(code, i);
-      continue;
-    }
-    if (ch === '/' && code[i + 1] === '*') {
-      i = skipWsAndComments(code, i);
-      continue;
-    }
-    if (ch === '"' || ch === "'") {
-      i = skipQuotedString(code, i);
-      canRegex = false;
-      continue;
-    }
-    if (ch === '`') {
-      i = skipTemplateLiteral(code, i);
-      canRegex = false;
-      continue;
-    }
-    if (ch === '/' && canRegex) {
-      i = skipRegexLiteral(code, i);
-      canRegex = false;
-      continue;
-    }
-    if (IDENT_START.test(ch)) {
-      const wordStart = i;
-      while (i < len && IDENT_PART.test(code[i])) i += 1;
-      canRegex = REGEX_PREV_KEYWORDS.has(code.slice(wordStart, i));
-      continue;
-    }
-    if (ch === open) {
-      depth += 1;
-      canRegex = true;
-      i += 1;
-      continue;
-    }
-    if (ch === close) {
-      depth -= 1;
-      canRegex = false;
-      i += 1;
-      continue;
-    }
-    if ((ch === '+' && code[i + 1] === '+') || (ch === '-' && code[i + 1] === '-')) {
-      canRegex = false;
-      i += 2;
-      continue;
-    }
-    canRegex = '([{,;:=?!&|^~+-*%<>'.includes(ch);
-    i += 1;
-  }
-  return i;
-}
-
-function readIdentifier(code: string, start: number): { name: string; next: number } | null {
-  if (start >= code.length || !IDENT_START.test(code[start])) return null;
-  let i = start + 1;
-  while (i < code.length && IDENT_PART.test(code[i])) i += 1;
-  return { name: code.slice(start, i), next: i };
 }
 
 function readNumberLiteral(code: string, start: number): { value: number; next: number } | null {
@@ -266,143 +105,6 @@ function readNumberLiteral(code: string, start: number): { value: number; next: 
   if (!Number.isFinite(num)) return null;
   return { value: num, next };
 }
-
-/**
- * Find the start of the initializer expression (just after `=`) for a top-level
- * `const`/`let`/`var` binding named `localName`. Handles comma-separated declarators
- * produced by esbuild `minifySyntax: true` (`const a = 1, compositionConfig = {...};`).
- */
-export function findTopLevelInitializer(code: string, localName: string): number | null {
-  const len = code.length;
-  let i = 0;
-  let canRegex = true;
-  let afterDot = false;
-  let inDecl = false;
-  let expectBinding = false;
-
-  while (i < len) {
-    i = skipWsAndComments(code, i);
-    if (i >= len) break;
-    const ch = code[i];
-
-    if (ch === '"' || ch === "'") {
-      i = skipQuotedString(code, i);
-      canRegex = false;
-      afterDot = false;
-      continue;
-    }
-    if (ch === '`') {
-      i = skipTemplateLiteral(code, i);
-      canRegex = false;
-      afterDot = false;
-      continue;
-    }
-    if (ch === '/' && canRegex) {
-      i = skipRegexLiteral(code, i);
-      canRegex = false;
-      afterDot = false;
-      continue;
-    }
-    if (ch === '{') {
-      i = skipBalanced(code, i, '{', '}');
-      canRegex = false;
-      afterDot = false;
-      expectBinding = false;
-      continue;
-    }
-    if (ch === '[') {
-      i = skipBalanced(code, i, '[', ']');
-      canRegex = false;
-      afterDot = false;
-      expectBinding = false;
-      continue;
-    }
-    if (ch === '(') {
-      i = skipBalanced(code, i, '(', ')');
-      canRegex = false;
-      afterDot = false;
-      expectBinding = false;
-      continue;
-    }
-    if (ch === ';') {
-      inDecl = false;
-      expectBinding = false;
-      canRegex = true;
-      afterDot = false;
-      i += 1;
-      continue;
-    }
-    if (ch === ',' && inDecl) {
-      expectBinding = true;
-      canRegex = true;
-      afterDot = false;
-      i += 1;
-      continue;
-    }
-    if (IDENT_START.test(ch)) {
-      const ident = readIdentifier(code, i)!;
-      if (!afterDot && DECL_KEYWORDS.has(ident.name)) {
-        inDecl = true;
-        expectBinding = true;
-        canRegex = true;
-        afterDot = false;
-        i = ident.next;
-        continue;
-      }
-      if (!afterDot && STMT_KEYWORDS.has(ident.name)) {
-        inDecl = false;
-        expectBinding = false;
-        canRegex = REGEX_PREV_KEYWORDS.has(ident.name);
-        afterDot = false;
-        i = ident.next;
-        continue;
-      }
-      if (inDecl && expectBinding) {
-        expectBinding = false;
-        const afterName = skipWsAndComments(code, ident.next);
-        if (ident.name === localName && code[afterName] === '=' && code[afterName + 1] !== '=') {
-          return skipWsAndComments(code, afterName + 1);
-        }
-        i = ident.next;
-        canRegex = false;
-        afterDot = false;
-        continue;
-      }
-      canRegex = REGEX_PREV_KEYWORDS.has(ident.name);
-      afterDot = false;
-      i = ident.next;
-      continue;
-    }
-    if ((ch === '+' && code[i + 1] === '+') || (ch === '-' && code[i + 1] === '-')) {
-      canRegex = false;
-      afterDot = false;
-      i += 2;
-      continue;
-    }
-    canRegex = '([{,;:=?!&|^~+-*%<>'.includes(ch);
-    afterDot = ch === '.';
-    i += 1;
-  }
-
-  return null;
-}
-
-/**
- * If a top-level binding is simply initialized to a single identifier
- * (e.g. esbuild's `var source_default = MyComp;`), return that identifier name.
- */
-export function readSingleIdentifierAt(code: string, start: number): string | null {
-  const pos = skipWsAndComments(code, start);
-  const ident = readIdentifier(code, pos);
-  if (!ident) return null;
-  const after = skipWsAndComments(code, ident.next);
-  if (after >= code.length || code[after] === ';' || code[after] === ',' || code[after] === '\n') {
-    return ident.name;
-  }
-  return null;
-}
-
-const SKIPPED_NESTED = Symbol('skipped-nested');
 
 function readLiteralValue(
   code: string,
@@ -469,7 +171,7 @@ function readLiteralValue(
 /**
  * Parse a JS object literal starting at `start` (allowing optional outer parens).
  * Reads strings, numbers, booleans, null, undefined; skips nested objects/arrays.
- * Fails on spreads, computed keys, shorthand/methods, or non-literal expressions.
+ * Fails on spreads, computed keys, shorthand/methods, or non-literal/trailing expressions.
  */
 export function readObjectLiteral(code: string, start: number): LiteralObjectResult {
   let i = skipWsAndComments(code, start);
@@ -492,6 +194,9 @@ export function readObjectLiteral(code: string, start: number): LiteralObjectRes
         i = skipWsAndComments(code, i);
         if (code[i] !== ')') return { ok: false, reason: 'compositionConfig must be a plain object literal.' };
         i += 1;
+      }
+      if (!isInitializerEnd(code, i)) {
+        return { ok: false, reason: 'compositionConfig must be a plain object literal.' };
       }
       return { ok: true, value: result };
     }
@@ -538,7 +243,12 @@ export function readObjectLiteral(code: string, start: number): LiteralObjectRes
     }
 
     if (val.value !== SKIPPED_NESTED) {
-      result[key] = val.value;
+      Object.defineProperty(result, key, {
+        value: val.value,
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
     }
     if (code[i] === ',') i += 1;
   }
