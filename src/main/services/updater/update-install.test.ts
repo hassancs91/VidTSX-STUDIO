@@ -75,11 +75,13 @@ describe('update install gate', () => {
     expect(dialog).toContain('up to 10 on a slower computer');
 
     const nsh = readFileSync('resources/installer.nsh', 'utf8');
-    expect(nsh).toContain('!macro customInstallMode');
-    expect(nsh).toContain('!macro customInstall');
-    expect(nsh).toContain('!macro customUnInstall');
-    expect(nsh).toContain('${isUpdated}');
-    expect(nsh).toContain('!insertmacro StartApp');
-    expect(nsh).toContain('!insertmacro quitSuccess');
+    const nshCode = nsh.replace(/^;.*$/gm, '');
+    expect(nshCode).toContain('!macro customInstallMode');
+    expect(nshCode).toContain('!macro customInstall');
+    expect(nshCode).toContain('!macro customUnInstall');
+    expect(nshCode).toContain('${isUpdated}');
+    expect(nshCode).toContain('${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "--updated"');
+    expect(nshCode).not.toContain('!insertmacro StartApp');
+    expect(nshCode).toContain('!insertmacro quitSuccess');
   });
 });

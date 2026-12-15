@@ -26,12 +26,15 @@
 
 ; At the end of a non-silent in-app update, skip the Finish page and relaunch
 ; the app automatically (matching silent updates' --force-run behavior).
+; Note: invoke StdUtils.ExecShellAsUser directly instead of `!insertmacro StartApp`,
+; because installSection.nsh already expands StartApp (and its `Var /GLOBAL startAppArgs`)
+; later in the same section.
 !macro customInstall
   ${if} ${isUpdated}
   ${andIfNot} ${Silent}
     ${if} ${isForceRun}
       HideWindow
-      !insertmacro StartApp
+      ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "--updated"
     ${endIf}
     !insertmacro quitSuccess
   ${endIf}

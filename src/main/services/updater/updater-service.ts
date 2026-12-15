@@ -277,16 +277,32 @@ export async function setPrefs(prefs: {
   return state;
 }
 
-function showUpdatingNotification(): void {
-  if (!Notification.isSupported()) return;
-  try {
-    new Notification({
-      title: 'Updating VidTSX Studio',
-      body: 'It opens again by itself when done.',
-    }).show();
-  } catch {
-    // A notification failure must never stop the update from starting.
-  }
+const NOTIFY_HANDOFF_MS = 250;
+
+function showUpdatingNotification(): Promise<void> {
+  if (!Notification.isSupported()) return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, NOTIFY_HANDOFF_MS);
+    try {
+      const toast = new Notification({
+        title: 'Updating VidTSX Studio',
+        body: 'It opens again by itself when done.',
+      });
+      toast.once('show', finish);
+      toast.once('failed', finish);
+      toast.show();
+    } catch {
+      // A notification failure must never stop the update from starting.
+      finish();
+    }
+  });
 }
 
 /**
