@@ -107,6 +107,7 @@ import { FeedbackPins } from './feedback/FeedbackPins';
 import { useBrandFonts } from '../hooks/useBrandFonts';
 import { useGpuProxyOffer } from '../hooks/useGpuProxyOffer';
 import { GpuProxyOfferCard } from './GpuProxyOfferCard';
+import { OUTSIDE_CHANGE_UNREADABLE, outsideChangeReloadMessage } from '../services/outside-change-toast';
 import { LOOK } from './prism-look';
 
 interface Props {
@@ -402,13 +403,22 @@ export function EditorShell({ projectId, onBack }: Props) {
       captions: doc.captions ?? null,
       frame: { width: doc.settings.width, height: doc.settings.height },
     });
-    showToast('Project changed outside the Studio. Loaded it again.', 'info');
+    showToast(
+      outsideChangeReloadMessage(diskReload.keptVersion),
+      'info',
+      diskReload.keptVersion
+        ? { label: 'Open Versions', onClick: () => setRestoreOpen(true) }
+        : undefined,
+    );
   }, [diskReload, tl.dispatch, showToast]);
   useEffect(() => {
     // The reason is in the log; the user gets what to do. Nothing was overwritten:
     // main refuses this editor's saves until the file loads again.
     if (diskReloadError) {
-      showToast('project.json was changed outside the Studio and cannot be read. Fix the file; the Studio will not save over it.', 'error');
+      showToast(OUTSIDE_CHANGE_UNREADABLE, 'error', {
+        label: 'Open Versions',
+        onClick: () => setRestoreOpen(true),
+      });
     }
   }, [diskReloadError, showToast]);
 

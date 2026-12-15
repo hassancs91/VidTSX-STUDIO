@@ -14,10 +14,17 @@
  */
 
 type Cleanup = void | (() => void);
+type EffectEntry = { effect: () => Cleanup; deps?: readonly unknown[] };
 
 let slots: unknown[] = [];
 let cursor = 0;
-let effects: Array<() => Cleanup> = [];
+let effects: EffectEntry[] = [];
+
+function depsChanged(prev: readonly unknown[] | undefined, next: readonly unknown[] | undefined): boolean {
+  if (!prev || !next) return true;
+  if (prev.length !== next.length) return true;
+  return prev.some((v, i) => !Object.is(v, next[i]));
+}
 
 function nextSlot<T>(init: () => T): { index: number; value: T } {
   const index = cursor;
@@ -42,11 +49,16 @@ export const fakeReact = {
   useMemo<T>(factory: () => T): T {
     return factory();
   },
-  useCallback<T>(fn: T): T {
-    return fn;
+  useCallback<T>(fn: T, deps?: readonly unknown[]): T {
+    const slot = nextSlot<{ fn: T; deps?: readonly unknown[] }>(() => ({ fn, deps }));
+    if (depsChanged(slot.value.deps, deps)) {
+      slot.value.fn = fn;
+      slot.value.deps = deps;
+    }
+    return slot.value.fn;
   },
-  useEffect(effect: () => Cleanup): void {
-    effects.push(effect);
+  useEffect(effect: () => Cleanup, deps?: readonly unknown[]): void {
+    effects.push({ effect, deps });
   },
 };
 
@@ -59,13 +71,19 @@ export function renderHookOnce<R>(hook: () => R): {
   result: R;
   /** Call the hook again over the same slots (effects are not re-run). */
   rerender: () => R;
+  /** Call the hook again and re-run any effect whose dependencies changed. */
+  rerenderWithEffects: () => R;
   unmount: () => void;
 } {
   slots = [];
   cursor = 0;
   effects = [];
   const result = hook();
-  const cleanups = effects.map((effect) => effect()).filter((c): c is () => void => typeof c === 'function');
+  const prevDeps: Array<readonly unknown[] | undefined> = effects.map((e) => e.deps);
+  const cleanups: Array<(() => void) | undefined> = effects.map((e) => {
+    const c = e.effect();
+    return typeof c === 'function' ? c : undefined;
+  });
   return {
     result,
     rerender: () => {
@@ -73,8 +91,22 @@ export function renderHookOnce<R>(hook: () => R): {
       effects = [];
       return hook();
     },
+    rerenderWithEffects: () => {
+      cursor = 0;
+      effects = [];
+      const next = hook();
+      effects.forEach((e, i) => {
+        if (depsChanged(prevDeps[i], e.deps)) {
+          cleanups[i]?.();
+          const c = e.effect();
+          cleanups[i] = typeof c === 'function' ? c : undefined;
+          prevDeps[i] = e.deps;
+        }
+      });
+      return next;
+    },
     unmount: () => {
-      for (const cleanup of cleanups) cleanup();
+      for (const cleanup of cleanups) cleanup?.();
     },
   };
 }

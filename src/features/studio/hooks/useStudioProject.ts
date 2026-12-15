@@ -37,29 +37,39 @@ export function useStudioProject(projectId: string) {
   const [recovered, setRecovered] = useState(false);
   /** The document as loaded again after an outside change (content-creator
    *  gap 3); `seq` rises with each one. The caller resets what it derived. */
-  const [diskReload, setDiskReload] = useState<{ project: StudioProject; seq: number } | null>(null);
+  const [diskReload, setDiskReload] = useState<{ project: StudioProject; seq: number; keptVersion?: string } | null>(null);
   /** Why the changed file could not be loaded (its JSON is broken, say). */
   const [diskReloadError, setDiskReloadError] = useState<string | null>(null);
   const openIdRef = useRef(projectId);
   openIdRef.current = projectId;
   const reloadingRef = useRef(false);
+  const pendingKeptVersionRef = useRef<string | null>(null);
 
-  // project.json was written by something else: take the file as the truth.
-  // An edit the editor had not saved yet is dropped; main refuses to save it
-  // over the newer file either way.
-  const reloadFromDisk = useCallback(async () => {
+  // project.json was written by something else: flush any unsaved edit first so
+  // main keeps it under Versions, then take the file on disk as the truth.
+  const reloadFromDisk = useCallback(async (opts?: { skipFlush?: boolean }) => {
     if (reloadingRef.current) return;
     reloadingRef.current = true;
     const id = openIdRef.current;
     try {
+      if (!opts?.skipFlush) {
+        await autosaveRef.current?.flush();
+        if (openIdRef.current !== id) return;
+      }
       const res = await window.api.studioProjectLoad({ id });
       if (openIdRef.current !== id) return;
       if (res.success && res.project) {
         const doc = res.project;
+        const keptVersion = pendingKeptVersionRef.current ?? undefined;
+        pendingKeptVersionRef.current = null;
         autosaveRef.current?.reset(doc);
         setProject(doc);
         setDiskReloadError(null);
-        setDiskReload((prev) => ({ project: doc, seq: (prev?.seq ?? 0) + 1 }));
+        setDiskReload((prev) => ({
+          project: doc,
+          seq: (prev?.seq ?? 0) + 1,
+          ...(keptVersion ? { keptVersion } : {}),
+        }));
       } else {
         setDiskReloadError(res.error ?? 'The changed project file could not be read.');
       }
@@ -81,8 +91,13 @@ export function useStudioProject(projectId: string) {
     const autosave = createAutosave<StudioProject>({
       save: async (doc) => {
         const res = await window.api.studioProjectSave({ project: doc });
-        // Refused: the file is newer than this editor's copy. Load it.
-        if (res.changedOutside) void reloadFromDiskRef.current();
+        // Refused: the file is newer than this editor's copy. Remember any
+        // version main kept, load the newer file, and stop retrying the stale doc.
+        if (res.changedOutside) {
+          if (res.keptVersion) pendingKeptVersionRef.current = res.keptVersion;
+          if (!reloadingRef.current) void reloadFromDiskRef.current({ skipFlush: true });
+          return { success: false, error: res.error, stopRetry: true };
+        }
         return res;
       },
       onState: (state, err) => {
@@ -92,6 +107,7 @@ export function useStudioProject(projectId: string) {
       debounceMs: SAVE_DEBOUNCE_MS,
     });
     autosaveRef.current = autosave;
+    pendingKeptVersionRef.current = null;
     setStatus('loading');
     setProject(null);
     setRecovered(false);

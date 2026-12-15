@@ -40,10 +40,12 @@ function installApi(load: LoadReply, saveOk = false) {
   const api = {
     studioProjectLoad: vi.fn(async () => load),
     // project.json is held by another program: every save is refused.
-    studioProjectSave: vi.fn(async () => {
-      calls.push('save');
-      return saveOk ? { success: true } : { success: false, error: 'EPERM: operation not permitted, rename' };
-    }),
+    studioProjectSave: vi.fn(
+      async (): Promise<{ success: boolean; changedOutside?: boolean; keptVersion?: string; error?: string }> => {
+        calls.push('save');
+        return saveOk ? { success: true } : { success: false, error: 'EPERM: operation not permitted, rename' };
+      },
+    ),
     studioProjectHandoff: vi.fn(async (_req: { project: StudioProject }) => {
       calls.push('handoff');
       return { success: true };
@@ -52,6 +54,7 @@ function installApi(load: LoadReply, saveOk = false) {
       calls.push('close');
       return { success: true };
     }),
+    studioProjectDiskCheck: vi.fn(async () => ({ success: true, changed: false })),
     studioFlushAck: vi.fn(async () => {
       calls.push('ack');
       return { success: true };
@@ -69,6 +72,7 @@ function installApi(load: LoadReply, saveOk = false) {
     removeEventListener: () => {},
     dispatchEvent: () => true,
   });
+  vi.stubGlobal('document', { visibilityState: 'visible' });
   return { api, calls, requestFlush: () => flushListener?.() };
 }
 
@@ -146,5 +150,86 @@ describe('useStudioProject — the save wiring (B5 fix round 1)', () => {
     await vi.advanceTimersByTimeAsync(700);
     expect(view.rerender().recovered).toBe(false);
     expect(api.studioProjectSave).not.toHaveBeenCalled();
+  });
+
+  it('a dirty editor flushes before reloading when the disk check finds an outside change, and surfaces keptVersion', async () => {
+    const order: string[] = [];
+    const { api } = installApi({ success: true, project: makeProject('original'), folderPath: 'X' }, true);
+    const view = renderHookOnce(() => useStudioProject('p1'));
+    await vi.advanceTimersByTimeAsync(0);
+    view.rerenderWithEffects(); // status becomes 'ready' -> starts 1500ms disk check interval
+
+    // Advance to t=1300ms, then make an edit (600ms debounce would fire at t=1900ms,
+    // AFTER the 1500ms disk check).
+    await vi.advanceTimersByTimeAsync(1300);
+    view.result.updateProject((prev) => ({ ...prev, name: 'unsaved edit' }));
+
+    api.studioProjectSave.mockImplementationOnce(async () => {
+      order.push('save');
+      return {
+        success: false,
+        changedOutside: true,
+        keptVersion: 'project.2026-12-15T12-00-00-000Z.json',
+        error: 'The project was changed outside the Studio.',
+      };
+    });
+    api.studioProjectLoad.mockImplementationOnce(async () => {
+      order.push('load');
+      return { success: true, project: makeProject('from outside'), folderPath: 'X' };
+    });
+    api.studioProjectDiskCheck.mockResolvedValueOnce({ success: true, changed: true });
+
+    await vi.advanceTimersByTimeAsync(200); // t=1500ms: disk check fires before debounce
+    expect(order).toEqual(['save', 'load']);
+    expect(api.studioProjectSave).toHaveBeenCalledTimes(1);
+    const state = view.rerender();
+    expect(state.project?.name).toBe('from outside');
+    expect(state.diskReload?.keptVersion).toBe('project.2026-12-15T12-00-00-000Z.json');
+  });
+
+  it('a clean editor reloads on an outside change without saving and without keptVersion', async () => {
+    const { api } = installApi({ success: true, project: makeProject('original'), folderPath: 'X' }, true);
+    const view = renderHookOnce(() => useStudioProject('p1'));
+    await vi.advanceTimersByTimeAsync(0);
+    view.rerenderWithEffects();
+
+    api.studioProjectDiskCheck.mockResolvedValueOnce({ success: true, changed: true });
+    api.studioProjectLoad.mockResolvedValueOnce({ success: true, project: makeProject('from outside'), folderPath: 'X' });
+
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(api.studioProjectSave).not.toHaveBeenCalled();
+    const state = view.rerender();
+    expect(state.project?.name).toBe('from outside');
+    expect(state.diskReload?.keptVersion).toBeUndefined();
+  });
+
+  it('stops retrying autosave when a debounced save is refused for an outside change, and reloads with keptVersion', async () => {
+    const { api } = installApi({ success: true, project: makeProject('original'), folderPath: 'X' }, true);
+    const view = renderHookOnce(() => useStudioProject('p1'));
+    await vi.advanceTimersByTimeAsync(0);
+    view.rerender();
+
+    view.result.updateProject((prev) => ({ ...prev, name: 'typed edit' }));
+    api.studioProjectSave.mockResolvedValueOnce({
+      success: false,
+      changedOutside: true,
+      keptVersion: 'project.2026-12-15T12-00-02-000Z.json',
+      error: 'The project was changed outside the Studio.',
+    });
+    api.studioProjectLoad.mockResolvedValueOnce({
+      success: true,
+      project: makeProject('from outside'),
+      folderPath: 'X',
+    });
+
+    await vi.advanceTimersByTimeAsync(600);
+    expect(api.studioProjectSave).toHaveBeenCalledTimes(1);
+    const state = view.rerender();
+    expect(state.project?.name).toBe('from outside');
+    expect(state.diskReload?.keptVersion).toBe('project.2026-12-15T12-00-02-000Z.json');
+
+    // No further save retries happen after the refusal/reload.
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(api.studioProjectSave).toHaveBeenCalledTimes(1);
   });
 });

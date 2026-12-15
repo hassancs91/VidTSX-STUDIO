@@ -18,8 +18,9 @@
 import { logEngine } from '../../../logging/log-engine';
 import type { StudioProject } from '../../../shared/types/studio';
 import { nodeProjectFs, writeProjectFileWith, type ProjectFs } from './project-file';
-import { ProjectChangedOutsideError, changedOutside, keepDiskMark, readDiskMark } from './project-disk-state';
+import { ProjectChangedOutsideError, changedOutside, keepDiskMark, readDiskMark, sameProjectContent } from './project-disk-state';
 import { recoverProjectTmp } from './project-recovery';
+import { writeSnapshot } from './snapshot-store';
 import { normalizeTags } from '../../../shared/studio/project-tags';
 import { migrateProject } from './project-store';
 import { getProjectDir, getProjectFilePath } from './studio-paths';
@@ -35,6 +36,8 @@ export interface ProjectWriterLog {
 export interface ProjectWriterOptions {
   fs?: ProjectFs;
   projectDir?: (id: string) => Promise<string>;
+  /** Keeps a dropped unsaved document as a version on an outside change. */
+  writeSnapshot?: (project: StudioProject) => Promise<string>;
   log?: ProjectWriterLog;
   /** Waits between background tries of a hand-off; the last value repeats. */
   retryDelaysMs?: number[];
@@ -87,6 +90,7 @@ const errorText = (err: unknown) => (err instanceof Error ? err.message : String
 export function createProjectWriter(options: ProjectWriterOptions = {}): ProjectWriter {
   const pfs = options.fs ?? nodeProjectFs;
   const projectDir = options.projectDir ?? getProjectDir;
+  const saveSnapshot = options.writeSnapshot ?? writeSnapshot;
   const log = options.log ?? logEngine.createLogger('StudioProjectWriter');
   const delays = options.retryDelaysMs?.length ? options.retryDelaysMs : DEFAULT_RETRY_DELAYS_MS;
   const giveUpAfterMs = options.giveUpAfterMs ?? DEFAULT_GIVE_UP_AFTER_MS;
@@ -133,16 +137,37 @@ export function createProjectWriter(options: ProjectWriterOptions = {}): Project
     await writeProjectFileWith(pfs, await projectDir(project.id), project);
   }
 
+  /** Keep a dropped edit as a version when it actually differs from the file on disk. */
+  async function keepDroppedEdit(id: string, dropped: StudioProject): Promise<string | undefined> {
+    try {
+      const raw = await pfs.readFile(getProjectFilePath(await projectDir(id)));
+      const onDisk: unknown = JSON.parse(raw);
+      if (sameProjectContent(dropped, onDisk)) return undefined;
+    } catch {
+      // Unreadable, invalid JSON, or missing on disk: keep the editor's document.
+    }
+    try {
+      return await saveSnapshot(dropped);
+    } catch (err) {
+      log.warn('Could not keep unsaved project edits as a version', { id, error: errorText(err) });
+      return undefined;
+    }
+  }
+
   function attempt(id: string, entry: PendingWrite): Promise<void> {
     return serialize(id, async () => {
       if (pending.get(id) !== entry) return; // landed, superseded or taken back
       entry.timer = null;
       entry.attempts += 1;
       // Something else wrote the project after the editor's copy was read:
-      // that newer file wins over a closed editor's unsaved edit.
+      // that newer file wins over a closed editor's unsaved edit, which is kept as a version.
       if (await changedOutside(pfs, getProjectFilePath(await projectDir(id)))) {
         pending.delete(id);
-        log.warn('Dropped a handed-off project save: project.json was changed outside the Studio', { id });
+        const keptVersion = await keepDroppedEdit(id, entry.project);
+        log.warn('Dropped a handed-off project save: project.json was changed outside the Studio', {
+          id,
+          ...(keptVersion ? { keptVersion } : {}),
+        });
         return;
       }
       try {
@@ -178,8 +203,12 @@ export function createProjectWriter(options: ProjectWriterOptions = {}): Project
       take(project.id);
       return serialize(project.id, async () => {
         if (await changedOutside(pfs, getProjectFilePath(await projectDir(project.id)))) {
-          log.warn('Refused a project save: project.json was changed outside the Studio', { id: project.id });
-          throw new ProjectChangedOutsideError();
+          const keptVersion = await keepDroppedEdit(project.id, project);
+          log.warn('Refused a project save: project.json was changed outside the Studio', {
+            id: project.id,
+            ...(keptVersion ? { keptVersion } : {}),
+          });
+          throw new ProjectChangedOutsideError(keptVersion);
         }
         const updatedAt = new Date().toISOString();
         await write({ ...project, updatedAt });

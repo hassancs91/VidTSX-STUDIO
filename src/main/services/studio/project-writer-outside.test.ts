@@ -57,8 +57,20 @@ function setup() {
   const disk = fakeDisk();
   disk.writeOutside('original');
   const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
-  const writer = createProjectWriter({ fs: disk.pfs, projectDir: async () => DIR, log, retryDelaysMs: [10] });
-  return { ...disk, writer, log };
+  let snapSeq = 0;
+  const snapshots: StudioProject[] = [];
+  const writeSnapshot = vi.fn(async (project: StudioProject) => {
+    snapshots.push(project);
+    return `project.2026-12-15T12-00-0${++snapSeq}-000Z.json`;
+  });
+  const writer = createProjectWriter({
+    fs: disk.pfs,
+    projectDir: async () => DIR,
+    writeSnapshot,
+    log,
+    retryDelaysMs: [10],
+  });
+  return { ...disk, writer, log, writeSnapshot, snapshots };
 }
 
 describe('project.json changed outside the Studio', () => {
@@ -72,14 +84,21 @@ describe('project.json changed outside the Studio', () => {
     expect(await writer.changedOnDisk('p1')).toBe(false);
   });
 
-  it('refuses the editor\'s save after an outside write, and keeps the outside file', async () => {
-    const { writer, writeOutside, nameOnDisk, log } = setup();
+  it('refuses the editor\'s save after an outside write, keeps the outside file, and saves the dropped edit as a version', async () => {
+    const { writer, writeOutside, nameOnDisk, log, writeSnapshot, snapshots } = setup();
     const { project } = await writer.load('p1');
     writeOutside('from claude code');
     expect(await writer.changedOnDisk('p1')).toBe(true);
-    await expect(writer.save({ ...project, name: 'stale editor copy' })).rejects.toBeInstanceOf(ProjectChangedOutsideError);
+    const err = await writer.save({ ...project, name: 'stale editor copy' }).catch((e) => e);
+    expect(err).toBeInstanceOf(ProjectChangedOutsideError);
+    expect((err as ProjectChangedOutsideError).keptVersion).toBe('project.2026-12-15T12-00-01-000Z.json');
     expect(nameOnDisk()).toBe('from claude code');
-    expect(log.warn).toHaveBeenCalledWith(expect.stringMatching(/changed outside/), { id: 'p1' });
+    expect(writeSnapshot).toHaveBeenCalledTimes(1);
+    expect(snapshots[0].name).toBe('stale editor copy');
+    expect(log.warn).toHaveBeenCalledWith(expect.stringMatching(/changed outside/), {
+      id: 'p1',
+      keptVersion: 'project.2026-12-15T12-00-01-000Z.json',
+    });
   });
 
   it('saves again once the editor has loaded the outside change', async () => {
@@ -93,15 +112,59 @@ describe('project.json changed outside the Studio', () => {
     expect(nameOnDisk()).toBe('edit on top');
   });
 
-  it('drops a closing editor\'s unsaved edit when the file was changed outside', async () => {
-    const { writer, writeOutside, nameOnDisk, log } = setup();
+  it('drops a closing editor\'s unsaved edit when the file was changed outside, keeping it as a version', async () => {
+    const { writer, writeOutside, nameOnDisk, log, writeSnapshot, snapshots } = setup();
     const { project } = await writer.load('p1');
     writeOutside('from claude code');
     writer.handOff({ ...project, name: 'unsaved at close' });
     await writer.drain(200);
     expect(nameOnDisk()).toBe('from claude code');
     expect(writer.pendingIds()).toEqual([]);
-    expect(log.warn).toHaveBeenCalledWith(expect.stringMatching(/Dropped a handed-off/), { id: 'p1' });
+    expect(writeSnapshot).toHaveBeenCalledTimes(1);
+    expect(snapshots[0].name).toBe('unsaved at close');
+    expect(log.warn).toHaveBeenCalledWith(expect.stringMatching(/Dropped a handed-off/), {
+      id: 'p1',
+      keptVersion: 'project.2026-12-15T12-00-01-000Z.json',
+    });
+  });
+
+  it('writes no version when the refused document equals the file on disk (even with different updatedAt or key order)', async () => {
+    const { writer, pfs, writeSnapshot } = setup();
+    const { project } = await writer.load('p1');
+    // Rewrite project.json outside with reversed key order and a newer updatedAt, same content.
+    const sameContent = {
+      shots: project.shots,
+      proposals: project.proposals,
+      timeline: project.timeline,
+      assets: project.assets,
+      settings: project.settings,
+      updatedAt: '2026-12-15T15:00:00.000Z',
+      createdAt: project.createdAt,
+      name: project.name,
+      id: project.id,
+      schemaVersion: project.schemaVersion,
+    };
+    await pfs.writeFile(JSON_PATH, JSON.stringify(sameContent));
+
+    const err = await writer.save({ ...project }).catch((e) => e);
+    expect(err).toBeInstanceOf(ProjectChangedOutsideError);
+    expect((err as ProjectChangedOutsideError).keptVersion).toBeUndefined();
+    expect(writeSnapshot).not.toHaveBeenCalled();
+
+    writer.handOff({ ...project });
+    await writer.drain(200);
+    expect(writeSnapshot).not.toHaveBeenCalled();
+  });
+
+  it('still refuses to overwrite disk if keeping the version fails', async () => {
+    const { writer, writeOutside, nameOnDisk, writeSnapshot } = setup();
+    const { project } = await writer.load('p1');
+    writeSnapshot.mockRejectedValueOnce(new Error('ENOSPC'));
+    writeOutside('from claude code');
+    const err = await writer.save({ ...project, name: 'stale edit' }).catch((e) => e);
+    expect(err).toBeInstanceOf(ProjectChangedOutsideError);
+    expect((err as ProjectChangedOutsideError).keptVersion).toBeUndefined();
+    expect(nameOnDisk()).toBe('from claude code');
   });
 
   it('a project this app never opened is not reported as changed', async () => {

@@ -24,6 +24,8 @@ export type AutosaveState = 'saved' | 'pending' | 'error';
 export interface AutosaveResult {
   success: boolean;
   error?: string;
+  /** Do not re-dirty or schedule retries (e.g. refused because of an outside change). */
+  stopRetry?: boolean;
 }
 
 export interface AutosaveOptions<T> {
@@ -101,6 +103,8 @@ export function createAutosave<T>(options: AutosaveOptions<T>): Autosave<T> {
     }
     // Given away while this save ran: the new owner writes it.
     if (handedOff) return false;
+    // Caller handled the refusal (e.g. reloading an outside change): stop retrying.
+    if (result.stopRetry) return false;
     // project.json still holds an older document: stay dirty, try again.
     dirty = true;
     failures += 1;

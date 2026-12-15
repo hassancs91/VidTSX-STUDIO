@@ -111,6 +111,8 @@ export interface StudioProjectSaveResponse {
   /** Refused: project.json was changed outside the Studio since the editor
    *  loaded it. The editor loads the file again; nothing was overwritten. */
   changedOutside?: boolean;
+  /** Snapshot file name where the refused unsaved edit was kept under Versions. */
+  keptVersion?: string;
   error?: string;
 }
 

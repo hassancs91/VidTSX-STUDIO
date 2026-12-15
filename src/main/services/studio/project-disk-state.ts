@@ -4,6 +4,7 @@
 // app's own saves. The mark is the file's modification time.
 
 import path from 'path';
+import type { StudioProject } from '../../../shared/types/studio';
 
 interface StatFs {
   stat(file: string): Promise<{ mtimeMs: number }>;
@@ -61,8 +62,29 @@ export async function changedOutside(pfs: StatFs, file: string): Promise<boolean
 
 /** A save refused because the file on disk is newer than the editor's copy. */
 export class ProjectChangedOutsideError extends Error {
-  constructor() {
+  /** Snapshot file name where the dropped editor document was kept, if it differed from disk. */
+  readonly keptVersion?: string;
+
+  constructor(keptVersion?: string) {
     super('The project was changed outside the Studio.');
     this.name = 'ProjectChangedOutsideError';
+    if (keptVersion) this.keptVersion = keptVersion;
   }
+}
+
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(',')}}`;
+}
+
+/** True when `a` and `b` carry the same project content (ignoring `updatedAt` and key order). */
+export function sameProjectContent(a: StudioProject, b: unknown): boolean {
+  if (!b || typeof b !== 'object' || Array.isArray(b)) return false;
+  const { updatedAt: _a, ...restA } = a;
+  const { updatedAt: _b, ...restB } = b as Record<string, unknown>;
+  return canonicalJson(restA) === canonicalJson(restB);
 }

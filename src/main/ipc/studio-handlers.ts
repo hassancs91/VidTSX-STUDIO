@@ -230,7 +230,12 @@ export async function handleStudioProjectSave(
     return { success: true, updatedAt };
   } catch (err) {
     if (err instanceof ProjectChangedOutsideError) {
-      return { success: false, changedOutside: true, error: err.message };
+      return {
+        success: false,
+        changedOutside: true,
+        ...(err.keptVersion ? { keptVersion: err.keptVersion } : {}),
+        error: err.message,
+      };
     }
     return { success: false, error: errorMessage(err, 'Failed to save project') };
   }
