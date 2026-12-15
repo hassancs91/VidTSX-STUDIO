@@ -161,6 +161,7 @@ describe('Studio export jobs (T09)', () => {
       const outcome = await runRenderJob('job-x', { ...exportJob, exportEngine: engine, verifyAgainstEngine: verify }, recordingSink([]), () => false);
 
       expect(outcome).toEqual({ success: true, outputPath: exportJob.outputPath, fileSize: 1234, message: undefined, reportPath: 'D:/out/r.json' });
+      expect(bundleComposition).toHaveBeenCalledWith(exportJob.filePath, expect.objectContaining({ isStudioExport: true }));
       expect(engines.readExportContext).toHaveBeenCalledWith(exportJob.filePath);
       const options = vi.mocked(engines.runStudioExport).mock.calls[0][0];
       expect(options).toMatchObject({

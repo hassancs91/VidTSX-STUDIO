@@ -23,6 +23,7 @@ vi.mock('../../../logging/log-engine', () => ({
 vi.mock('../settings', () => ({ getStudioProjectsRoot: async () => dirs.library }));
 vi.mock('../settings-db', () => ({ getValue: () => undefined, setValue: vi.fn() }));
 vi.mock('./project-brand', () => ({ resolveProjectBrand: async () => null }));
+vi.mock('../render-queue-db', () => ({ peekQueueJobs: () => [] }));
 
 import type { IpcMainInvokeEvent } from 'electron';
 import { bundle } from '@remotion/bundler';

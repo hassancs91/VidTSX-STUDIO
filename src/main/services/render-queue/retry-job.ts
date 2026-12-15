@@ -30,7 +30,7 @@ function refusal(t: RetryTargets, id: string): QueueActionResult | null {
   // A feature's own work has no body left to run (T22/T23).
   if (job.attached) return { success: false, error: ATTACHED_NO_RETRY };
   // A Studio export whose prepared files are gone can never succeed on Retry.
-  if (isNonRetryableExportError(job.error)) return { success: false, error: job.error as string };
+  if (isNonRetryableExportError(job.error)) return { success: false, error: job.error };
   if (t.retrying.has(id) || (job.status !== 'error' && job.status !== 'cancelled')) {
     return { success: false, error: 'Only a failed or cancelled render can be tried again.' };
   }

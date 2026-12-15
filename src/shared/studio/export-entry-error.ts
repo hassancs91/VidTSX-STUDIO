@@ -7,7 +7,7 @@ export const STUDIO_EXPORT_ENTRY_MISSING =
 export const STUDIO_EXPORT_CONTEXT_MISSING =
   'This export was prepared by an older version. Open the project and export again.';
 
-export function isNonRetryableExportError(error: string | undefined): boolean {
+export function isNonRetryableExportError(error: string | undefined): error is string {
   return error === STUDIO_EXPORT_ENTRY_MISSING || error === STUDIO_EXPORT_CONTEXT_MISSING;
 }
 
