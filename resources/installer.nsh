@@ -8,6 +8,12 @@
 ; (the app also re-registers it at every start while the setting is on).
 ; DeleteRegValue on a missing value only sets the error flag: harmless.
 
+!macro customUnInstall
+  ${ifNot} ${isUpdated}
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "VidTSX Studio"
+  ${endIf}
+!macroend
+
 ; During an in-app update (--updated, non-silent), skip the install-mode page
 ; and keep whichever mode the existing installation used, so the progress
 ; window starts straight away without waiting for a click.
@@ -37,11 +43,5 @@
       ${StdUtils.ExecShellAsUser} $0 "$launchLink" "open" "--updated"
     ${endIf}
     !insertmacro quitSuccess
-  ${endIf}
-!macroend
-
-!macro customUnInstall
-  ${ifNot} ${isUpdated}
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "VidTSX Studio"
   ${endIf}
 !macroend

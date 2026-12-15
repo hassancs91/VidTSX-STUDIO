@@ -71,6 +71,7 @@ import {
 } from './shot-build-request';
 import { attachVersionMedia, backdropFor, shotMediaFiles, versionFileKeys, type FootageSource } from './shot-build-media';
 import { logEngine } from '../../../logging/log-engine';
+import { UserError } from '../../../shared/errors';
 
 const log = logEngine.createLogger('ShotGenerator');
 
@@ -239,13 +240,13 @@ class ShotGeneratorService {
   private async bakeAnchorWords(projectId: string, anchor: ShotAnchor): Promise<ShotAnchorWord[]> {
     const file = await readTranscriptFile(projectId, anchor.assetId);
     if (!file?.words || file.words.length === 0) {
-      throw new Error(
+      throw new UserError(
         `Asset ${anchor.assetId} has no word-level transcript — transcribe it first (word sync needs word timestamps).`,
       );
     }
     const words = sliceAnchorWords(file.words, anchor.sourceStart, anchor.sourceEnd);
     if (words.length === 0) {
-      throw new Error(
+      throw new UserError(
         `No transcript words inside ${anchor.sourceStart.toFixed(2)}–${anchor.sourceEnd.toFixed(2)} s — check the span against the transcript.`,
       );
     }

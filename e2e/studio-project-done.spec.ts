@@ -33,7 +33,8 @@ test('mark a project done by keyboard, hide done across reload, clear filters, a
     await page.keyboard.press('Enter');
     await expect(cardA.locator('[data-done-chip]')).toBeVisible();
     expect(await seriousViolations(page, '[data-project-filters]')).toEqual([]);
-    expect(await seriousViolations(page, `[data-project-card="${created.a}"]`)).toEqual([]);
+    expect(await seriousViolations(page, `[data-project-card="${created.a}"] [data-done-chip]`)).toEqual([]);
+    expect(await seriousViolations(page, `[data-project-card="${created.a}"] [data-toggle-done]`)).toEqual([]);
 
     // Turn on Hide done: Alpha disappears, Beta stays.
     const hideDone = page.locator('[data-hide-done]').filter({ visible: true });

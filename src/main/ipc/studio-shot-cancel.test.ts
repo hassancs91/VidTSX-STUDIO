@@ -2,6 +2,7 @@
 // shot, so Cancel reaches every op whoever started it; the handshake passes
 // the Inspector's budget, the registry's facts and the footage under the clip.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { UserError } from '../../shared/errors';
 
 const { edit, refine, generate, cancel, isRunning, loadProject } = vi.hoisted(() => ({
   edit: vi.fn<(req: Record<string, unknown>) => Promise<unknown>>(),
@@ -103,7 +104,7 @@ describe('shot ops', () => {
   });
 
   it('regenerates into the existing shot and fails fast before the folder exists', async () => {
-    generate.mockRejectedValueOnce(new Error('Asset talk has no word-level transcript'));
+    generate.mockRejectedValueOnce(new UserError('Asset talk has no word-level transcript'));
     const res = await handleStudioShotGenerate(ev, { projectId: 'p1', op: 'regenerate', shotId: 's1', kind: 'title', brief: 'Words.' });
     expect(res).toEqual({ success: false, error: 'Asset talk has no word-level transcript' });
     expect(generate.mock.calls[0][1]).toBe('s1');

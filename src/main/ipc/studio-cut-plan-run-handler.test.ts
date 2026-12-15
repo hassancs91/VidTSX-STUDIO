@@ -58,10 +58,10 @@ describe('handleStudioCutPlanRun', () => {
     expect(runCutPlan).toHaveBeenCalledWith('proj', 'a1', 'C:/clip.mp4', RESOLVED, keeps);
   });
 
-  it('returns a typed error instead of throwing', async () => {
+  it('returns a plain typed error instead of throwing or leaking raw file names', async () => {
     resolveProjectCutStyle.mockRejectedValue(new Error('cut-style.json: not valid JSON (x)'));
     const res = await handleStudioCutPlanRun(event, REQ);
-    expect(res).toEqual({ success: false, error: 'cut-style.json: not valid JSON (x)' });
+    expect(res).toEqual({ success: false, error: 'Failed to plan cuts' });
     expect(runCutPlan).not.toHaveBeenCalled();
   });
 });

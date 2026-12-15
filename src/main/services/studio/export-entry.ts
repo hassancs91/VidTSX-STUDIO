@@ -2,6 +2,7 @@ import fs from 'fs/promises';
 import path from 'path';
 import { createHash } from 'crypto';
 import { logEngine } from '../../../logging/log-engine';
+import { UserError } from '../../../shared/errors';
 import { getStudioExportEntriesDir } from '../../utils/paths';
 import { protectedStudioExportPaths, pruneStudioExportEntries } from './export-entry-prune';
 // Imported from the leaf modules, not the barrel: the barrel re-exports
@@ -94,10 +95,10 @@ async function prepareShotSource(
       'utf-8',
     );
   } catch {
-    throw new Error(`${label} cannot be exported. ${SHOT_FILE_MISSING_REASON}`);
+    throw new UserError(`${label} cannot be exported. ${SHOT_FILE_MISSING_REASON}`);
   }
   const { problem } = await checkShotForExport(source, `${shot.id}@${shot.activeVersion}`);
-  if (problem) throw new Error(`${label} cannot be exported. ${problem}`);
+  if (problem) throw new UserError(`${label} cannot be exported. ${problem}`);
   // Same normalization the preview transpiler applies per served file —
   // without it brand fonts hit gstatic.com from headless Chrome at export.
   return rewriteFontUrls(source, assetUrlBase);
@@ -170,11 +171,11 @@ async function prepareCaptionTemplate(
   const source = await fs.readFile(template.filePath, 'utf-8');
   const transpile = await validateTsxCode(source);
   if (!transpile.success) {
-    throw new Error(`${label} failed export validation: ${transpile.error ?? 'transpile error'}`);
+    throw new UserError(`${label} failed export validation: ${transpile.error ?? 'transpile error'}`);
   }
   const lint = await checkShotSource(source, { requireCompositionConfig: false });
   if (!lint.ok) {
-    throw new Error(`${label} failed export validation: ${lint.errors.join(' ')}`);
+    throw new UserError(`${label} failed export validation: ${lint.errors.join(' ')}`);
   }
   const ref = captionEntryRef(templateId, project.id);
   return {
