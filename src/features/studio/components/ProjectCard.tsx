@@ -37,12 +37,16 @@ export function ProjectCard({ project, posterSrc, palette, onOpen, onDelete, onE
 
   return (
     <div
-      className={`group relative flex flex-col rounded-[12px] border border-border bg-app-surface hover:border-border-hover hover:bg-app-raise transition-colors cursor-pointer overflow-hidden ${isDone ? 'opacity-75 hover:opacity-100 focus-within:opacity-100' : ''}`}
+      className="group relative flex flex-col rounded-[12px] border border-border bg-app-surface hover:border-border-hover hover:bg-app-raise transition-colors cursor-pointer overflow-hidden"
       onClick={onOpen}
       data-project-card={project.id}
       data-project-done={isDone ? 'true' : undefined}
     >
-      <div className="h-[110px] flex items-center justify-center bg-app-deep px-2">
+      <div
+        className={`h-[110px] flex items-center justify-center bg-app-deep px-2 transition-opacity ${
+          isDone ? 'opacity-60 group-hover:opacity-100 group-focus-within:opacity-100' : ''
+        }`}
+      >
         <ProjectPoster
           src={posterSrc}
           width={project.width}

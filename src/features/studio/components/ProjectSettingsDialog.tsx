@@ -84,8 +84,8 @@ export function ProjectSettingsDialog({
             >
               <span
                 aria-hidden
-                className={`w-[14px] h-[14px] rounded-full bg-white transition-transform ${
-                  project.doneAt ? 'translate-x-[14px]' : 'translate-x-0'
+                className={`w-[14px] h-[14px] rounded-full transition-transform ${
+                  project.doneAt ? 'translate-x-[14px] bg-on-accent' : 'translate-x-0 bg-text-muted'
                 }`}
               />
             </button>

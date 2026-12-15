@@ -103,8 +103,8 @@ export function ProjectFilterBar({ query, sort, tags, brands, presets, filtering
           }`}
         >
           <span
-            className={`absolute top-[2px] w-[8px] h-[8px] rounded-full bg-white transition-all ${
-              query.hideDone ? 'left-[12px]' : 'left-[2px]'
+            className={`absolute top-[2px] w-[8px] h-[8px] rounded-full transition-all ${
+              query.hideDone ? 'left-[12px] bg-on-accent' : 'left-[2px] bg-text-muted'
             }`}
           />
         </span>

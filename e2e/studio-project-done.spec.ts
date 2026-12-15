@@ -2,10 +2,11 @@
 // keyboard toggle on card, Done chip, Hide done persisted across reload,
 // Clear filters brings them back, and Project Settings Done switch.
 import { test, expect } from '@playwright/test';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { closeApp, killApp, launch, mainWindow } from './helpers/app';
+import { seriousViolations } from './helpers/a11y';
 import { openProject, openStudio, useOwnStudioRoot } from './helpers/studio-project';
 
 test('mark a project done by keyboard, hide done across reload, clear filters, and toggle in settings', async () => {
@@ -31,6 +32,8 @@ test('mark a project done by keyboard, hide done across reload, clear filters, a
     await doneBtnA.focus();
     await page.keyboard.press('Enter');
     await expect(cardA.locator('[data-done-chip]')).toBeVisible();
+    expect(await seriousViolations(page, '[data-project-filters]')).toEqual([]);
+    expect(await seriousViolations(page, `[data-project-card="${created.a}"]`)).toEqual([]);
 
     // Turn on Hide done: Alpha disappears, Beta stays.
     const hideDone = page.locator('[data-hide-done]').filter({ visible: true });
@@ -58,8 +61,10 @@ test('mark a project done by keyboard, hide done across reload, clear filters, a
     await settingsSwitch.click();
     await expect(settingsSwitch).toHaveAttribute('aria-checked', 'false');
     await page.keyboard.press('Escape');
-    // Wait for autosave (600ms debounce) before navigating back.
-    await page.waitForTimeout(900);
+    const projectFile = join(profile, 'studio', 'projects', created.a, 'project.json');
+    await expect
+      .poll(() => 'doneAt' in (JSON.parse(readFileSync(projectFile, 'utf-8')) as Record<string, unknown>), { timeout: 5_000 })
+      .toBe(false);
     await page.getByRole('button', { name: /back/i }).filter({ visible: true }).first().click();
     await expect(page.locator(`[data-project-card="${created.a}"]`).filter({ visible: true })).toBeVisible();
     await expect(page.locator(`[data-project-card="${created.a}"] [data-done-chip]`)).toHaveCount(0);
