@@ -100,8 +100,8 @@ export function UpdateInstallConfirm() {
     <Modal isOpen onClose={close} title="Restart to update">
       <div className="flex max-w-[380px] flex-col gap-4" data-update-install-confirm>
         <p className="text-[12px] leading-relaxed text-text-secondary">
-          VidTSX Studio closes while {what} installs and reopens by itself. It takes a few minutes,
-          and you won't see anything on screen until then.
+          VidTSX Studio closes while {what} installs and opens again by itself. This takes a few minutes,
+          up to 10 on a slower computer.
         </p>
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={close} disabled={starting}>

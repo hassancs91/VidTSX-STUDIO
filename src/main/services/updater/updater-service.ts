@@ -10,7 +10,7 @@
  *  - Background checks stay silent on failure; user-triggered ones always answer.
  */
 
-import { app } from 'electron';
+import { app, Notification } from 'electron';
 import { autoUpdater, CancellationToken, type UpdateInfo } from 'electron-updater';
 import { IPC } from '../../../shared/ipc/channels';
 import type {
@@ -277,6 +277,18 @@ export async function setPrefs(prefs: {
   return state;
 }
 
+function showUpdatingNotification(): void {
+  if (!Notification.isSupported()) return;
+  try {
+    new Notification({
+      title: 'Updating VidTSX Studio',
+      body: 'It opens again by itself when done.',
+    }).show();
+  } catch {
+    // A notification failure must never stop the update from starting.
+  }
+}
+
 /**
  * Quits and installs. Awaits full teardown first so the installer can never race
  * SQLite's WAL merge — see services/shutdown.ts. Waits while work is running
@@ -293,7 +305,8 @@ export async function installUpdate(opts: { force?: boolean } = {}): ReturnType<
         const { gracefulShutdown } = await import('../shutdown');
         await gracefulShutdown();
       },
-      quitAndInstall: () => (fakeUpdate ? fakeQuitAndInstall() : autoUpdater.quitAndInstall(true, true)),
+      notifyInstalling: showUpdatingNotification,
+      quitAndInstall: () => (fakeUpdate ? fakeQuitAndInstall() : autoUpdater.quitAndInstall(false, true)),
       toUserMessage,
       log: logEngine.createLogger('Updater'),
     },

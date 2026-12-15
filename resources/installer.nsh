@@ -1,4 +1,4 @@
-; VidTSX Studio: NSIS additions to electron-builder's installer (T120).
+; VidTSX Studio: NSIS additions to electron-builder's installer (T120, 1.6.2 Item 4).
 ;
 ; Start with Windows (T25) writes the value "VidTSX Studio" under
 ; HKCU\Software\Microsoft\Windows\CurrentVersion\Run (app.setLoginItemSettings,
@@ -7,6 +7,35 @@
 ; An update runs the old uninstaller with --updated: the value is kept then
 ; (the app also re-registers it at every start while the setting is on).
 ; DeleteRegValue on a missing value only sets the error flag: harmless.
+
+; During an in-app update (--updated, non-silent), skip the install-mode page
+; and keep whichever mode the existing installation used, so the progress
+; window starts straight away without waiting for a click.
+!macro customInstallMode
+  !ifndef BUILD_UNINSTALLER
+    ${if} ${isUpdated}
+      ${if} $hasPerMachineInstallation == "1"
+      ${andIf} $hasPerUserInstallation == "0"
+        StrCpy $isForceMachineInstall "1"
+      ${else}
+        StrCpy $isForceCurrentInstall "1"
+      ${endIf}
+    ${endIf}
+  !endif
+!macroend
+
+; At the end of a non-silent in-app update, skip the Finish page and relaunch
+; the app automatically (matching silent updates' --force-run behavior).
+!macro customInstall
+  ${if} ${isUpdated}
+  ${andIfNot} ${Silent}
+    ${if} ${isForceRun}
+      HideWindow
+      !insertmacro StartApp
+    ${endIf}
+    !insertmacro quitSuccess
+  ${endIf}
+!macroend
 
 !macro customUnInstall
   ${ifNot} ${isUpdated}

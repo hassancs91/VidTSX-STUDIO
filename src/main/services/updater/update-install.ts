@@ -13,6 +13,8 @@ export interface InstallDeps {
   setInstalling(on: boolean): void;
   /** Ordered teardown; puts running renders back to waiting. Never rejects. */
   shutdown(): Promise<void>;
+  /** Shows a system notification just before quitting into the installer. */
+  notifyInstalling?(): void;
   quitAndInstall(): void;
   toUserMessage(error: unknown): string;
   log: { info(msg: string, ctx?: Record<string, unknown>): void; error(msg: string, err?: unknown, ctx?: Record<string, unknown>): void };
@@ -36,6 +38,11 @@ export async function runInstall(deps: InstallDeps, opts: { force: boolean }): P
   });
   try {
     await deps.shutdown();
+    try {
+      deps.notifyInstalling?.();
+    } catch {
+      // A notification failure must never stop the update from starting.
+    }
     deps.quitAndInstall();
     return { success: true };
   } catch (error) {
