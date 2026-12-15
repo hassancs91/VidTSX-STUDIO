@@ -106,7 +106,7 @@ export function TimelinePanel({
   // Governs the Delete key, the toolbar delete button and edge trims;
   // Backspace is the explicit leave-the-gap delete regardless of the mode.
   const { rippleEnabled, rippleAllTracks, toggleRipple, toggleAllTracks } = useRippleMode();
-  const [viewport, setViewport] = useState({ left: 0, top: 0, width: 1200 });
+  const [viewport, setViewport] = useState({ left: 0, top: 0, width: 1200, height: 0 });
   const pxPerSecond = ZOOM_LEVELS[zoomIndex];
 
   // Preview-result shim: everything in this panel (playhead, clock, ruler
@@ -258,18 +258,6 @@ export function TimelinePanel({
     [joinMenu, tl, onOpenTransitions],
   );
 
-  const clearSelection = useCallback(() => tl.select(null), [tl]);
-  const { marqueeRect, onLanePointerDown } = useMarqueeSelect({
-    timeline: tl.timeline,
-    pxPerSecond,
-    trackHeight: TRACK_HEIGHT,
-    scrollRef,
-    lanesRef,
-    selectedClipIds: tl.selectedClipIds,
-    selectMany: tl.selectMany,
-    clearSelection,
-  });
-
   const timeline = previewTimeline ?? tl.timeline;
   const durationSeconds = timelineDuration(timeline);
   const contentSeconds = Math.max(
@@ -278,6 +266,21 @@ export function TimelinePanel({
   );
   const widthPx = Math.ceil(secondsToPx(contentSeconds, pxPerSecond));
   const lanesHeight = timeline.tracks.length * TRACK_HEIGHT;
+  const totalHeight = Math.max(RULER_HEIGHT + lanesHeight, viewport.height);
+
+  const clearSelection = useCallback(() => tl.select(null), [tl]);
+  const { marqueeRect, onLanePointerDown } = useMarqueeSelect({
+    timeline: tl.timeline,
+    pxPerSecond,
+    maxSeconds: contentSeconds,
+    trackHeight: TRACK_HEIGHT,
+    scrollRef,
+    lanesRef,
+    selectedClipIds: tl.selectedClipIds,
+    selectMany: tl.selectMany,
+    clearSelection,
+    onEmptyClickSeek: playback.seek,
+  });
 
   // Only draw clips near the viewport — a long auto-cut timeline can hold
   // hundreds, and off-screen canvases are pure cost.
@@ -290,7 +293,7 @@ export function TimelinePanel({
     let queued = false;
     const measure = () => {
       queued = false;
-      setViewport({ left: el.scrollLeft, top: el.scrollTop, width: el.clientWidth });
+      setViewport({ left: el.scrollLeft, top: el.scrollTop, width: el.clientWidth, height: el.clientHeight });
     };
     const onScroll = () => {
       if (queued) return;
@@ -512,31 +515,33 @@ export function TimelinePanel({
 
       <div className="flex flex-1 min-h-0">
         <div
-          className="shrink-0 bg-app-surface overflow-hidden"
+          className="shrink-0 bg-app-surface overflow-hidden flex flex-col"
           style={{ width: headerPane.size, borderRight: '0.5px solid var(--color-border)' }}
         >
           <div
-            className="flex items-center px-1"
+            className="flex items-center px-1 shrink-0 relative z-10 bg-app-surface"
             style={{ height: RULER_HEIGHT, borderBottom: '0.5px solid var(--color-border)' }}
           >
             <AddTrackButton onAdd={(kind) => tl.dispatch({ type: 'track-add', kind })} />
           </div>
           {/* Follows the lanes' vertical scroll (the ruler is sticky, headers
               can't be — they live in a sibling column). */}
-          <div style={{ transform: `translateY(${-viewport.top}px)` }}>
-            {timeline.tracks.map((track, index) => (
-              <TrackHeader
-                key={track.id}
-                track={track}
-                index={index}
-                trackCount={timeline.tracks.length}
-                selected={track.id === tl.selectedTrackId}
-                onSelect={tl.selectTrack}
-                dispatch={tl.dispatch}
-                renameRequested={renameTrackId === track.id}
-                onRenameRequestHandled={() => setRenameTrackId(null)}
-              />
-            ))}
+          <div className="flex-1 overflow-hidden">
+            <div style={{ transform: `translateY(${-viewport.top}px)` }}>
+              {timeline.tracks.map((track, index) => (
+                <TrackHeader
+                  key={track.id}
+                  track={track}
+                  index={index}
+                  trackCount={timeline.tracks.length}
+                  selected={track.id === tl.selectedTrackId}
+                  onSelect={tl.selectTrack}
+                  dispatch={tl.dispatch}
+                  renameRequested={renameTrackId === track.id}
+                  onRenameRequestHandled={() => setRenameTrackId(null)}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
@@ -548,8 +553,12 @@ export function TimelinePanel({
         />
 
         <div ref={scrollRef} className="flex-1 overflow-auto relative" onWheel={onWheel}>
-          <div className="relative" style={{ width: widthPx }}>
-            <div onPointerDown={onScrubPointerDown} className="cursor-ew-resize">
+          <div className="relative min-h-full flex flex-col" style={{ width: widthPx }}>
+            <div
+              data-timeline-ruler-wrap
+              onPointerDown={onScrubPointerDown}
+              className="sticky top-0 z-20 cursor-ew-resize shrink-0"
+            >
               <TimelineRuler
                 durationSeconds={contentSeconds}
                 pxPerSecond={pxPerSecond}
@@ -570,7 +579,15 @@ export function TimelinePanel({
               />
             </div>
 
-            <div ref={lanesRef} className="relative" style={{ height: lanesHeight }}>
+            <div
+              ref={lanesRef}
+              data-timeline-lanes
+              className="relative flex-1"
+              style={{ minHeight: lanesHeight }}
+              onPointerDown={(e) => {
+                if (e.target === e.currentTarget) onLanePointerDown(e);
+              }}
+            >
               <TimelineLanes
                 timeline={timeline}
                 pxPerSecond={pxPerSecond}
@@ -626,7 +643,7 @@ export function TimelinePanel({
                 className="absolute top-0 w-px bg-accent-light/70 pointer-events-none z-20"
                 style={{
                   left: secondsToPx(snapGuideSeconds, pxPerSecond),
-                  height: RULER_HEIGHT + lanesHeight,
+                  height: totalHeight,
                 }}
               />
             )}
@@ -634,7 +651,7 @@ export function TimelinePanel({
             <TimelinePlayhead
               subscribe={playback.subscribe}
               pxPerSecond={pxPerSecond}
-              heightPx={RULER_HEIGHT + lanesHeight}
+              heightPx={totalHeight}
               grabTopPx={RULER_HEIGHT}
               onGrabPointerDown={onScrubPointerDown}
             />

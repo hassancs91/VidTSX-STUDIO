@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StudioTimeline } from '../types';
 import { clipsInRect } from '../services/timeline-group-ops';
+import { resolveEmptyLaneUp } from '../services/empty-lane-click';
 import { startEdgeAutoScroll, type EdgeAutoScroll } from '../services/edge-autoscroll';
 
 const DRAG_THRESHOLD_PX = 4;
@@ -21,6 +22,7 @@ export interface MarqueeRect {
 interface Options {
   timeline: StudioTimeline;
   pxPerSecond: number;
+  maxSeconds: number;
   trackHeight: number;
   /** The horizontally scrolling lanes viewport — edge auto-scroll target. */
   scrollRef: React.RefObject<HTMLDivElement | null>;
@@ -28,6 +30,8 @@ interface Options {
   selectedClipIds: string[];
   selectMany: (clipIds: string[], additive: boolean) => void;
   clearSelection: () => void;
+  /** Called on a plain click (without dragging) on empty timeline space. */
+  onEmptyClickSeek?: (seconds: number) => void;
 }
 
 interface MarqueeState {
@@ -37,6 +41,8 @@ interface MarqueeState {
   y2: number;
   /** Selection to keep underneath the rectangle (Ctrl/Shift marquee). */
   base: string[];
+  /** True when Ctrl, Meta or Shift was held at pointerdown. */
+  additive: boolean;
   passedThreshold: boolean;
   /** Last pointer seen — an edge auto-scroll frame re-derives the rectangle from it. */
   lastClientX: number;
@@ -49,17 +55,19 @@ interface MarqueeState {
 export function useMarqueeSelect({
   timeline,
   pxPerSecond,
+  maxSeconds,
   trackHeight,
   scrollRef,
   lanesRef,
   selectedClipIds,
   selectMany,
   clearSelection,
+  onEmptyClickSeek,
 }: Options) {
   const stateRef = useRef<MarqueeState | null>(null);
   const [rect, setRect] = useState<MarqueeRect | null>(null);
-  const latestRef = useRef({ timeline, pxPerSecond, selectedClipIds });
-  latestRef.current = { timeline, pxPerSecond, selectedClipIds };
+  const latestRef = useRef({ timeline, pxPerSecond, maxSeconds, selectedClipIds, onEmptyClickSeek });
+  latestRef.current = { timeline, pxPerSecond, maxSeconds, selectedClipIds, onEmptyClickSeek };
 
   // Lane (content) coordinates — the lanes scroll with the content, so a
   // point stays put under a scroll. X is clamped to the visible lanes: past
@@ -129,6 +137,7 @@ export function useMarqueeSelect({
         x2: point.x,
         y2: point.y,
         base: additive ? [...latestRef.current.selectedClipIds] : [],
+        additive,
         passedThreshold: false,
         lastClientX: event.clientX,
         lastClientY: event.clientY,
@@ -163,16 +172,34 @@ export function useMarqueeSelect({
       setRect(null);
       if (!state) return;
       state.autoScroll?.stop();
-      // A motionless press on empty lane space = the classic deselect click
-      // (unless it was an additive press, which should not nuke the set).
-      if (!state.passedThreshold && state.base.length === 0) clearSelection();
+      const { pxPerSecond: pps, maxSeconds: maxSec, onEmptyClickSeek: seek } = latestRef.current;
+      const outcome = resolveEmptyLaneUp({
+        passedThreshold: state.passedThreshold,
+        additive: state.additive,
+        startX: state.x1,
+        pxPerSecond: pps,
+        maxSeconds: maxSec,
+      });
+      if (outcome.kind === 'seek-and-clear') {
+        clearSelection();
+        seek?.(outcome.seconds);
+      }
+    };
+
+    const onCancel = () => {
+      const state = stateRef.current;
+      stateRef.current = null;
+      setRect(null);
+      state?.autoScroll?.stop();
     };
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
     };
   }, [applyPointer, clearSelection]);
 

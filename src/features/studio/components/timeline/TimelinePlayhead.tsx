@@ -63,18 +63,22 @@ export function TimelinePlayhead({
     <>
       <div
         ref={grabRef}
-        className="absolute -left-[4px] w-[9px] z-[5] cursor-ew-resize"
+        data-playhead-grab
+        className="group absolute -left-[6px] w-[13px] z-[5] cursor-ew-resize flex justify-center"
         style={{ top: grabTopPx, height: Math.max(0, heightPx - grabTopPx), willChange: 'transform' }}
         onPointerDown={onGrabPointerDown}
-      />
+      >
+        <div className="w-[3px] h-full opacity-0 group-hover:opacity-100 bg-accent-red/35 transition-opacity" />
+      </div>
       <div
         ref={lineRef}
+        data-playhead-line
         className="absolute top-0 left-0 z-30 pointer-events-none"
         style={{ height: heightPx, willChange: 'transform' }}
       >
-        <div className="w-px h-full bg-accent-red" />
+        <div className="absolute inset-y-0 left-0 w-px bg-accent-red" />
         <div
-          className="absolute -top-[1px] -left-[4px] w-[9px] h-[7px] bg-accent-red"
+          className="sticky top-0 -ml-[4px] w-[9px] h-[7px] bg-accent-red"
           style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }}
         />
       </div>

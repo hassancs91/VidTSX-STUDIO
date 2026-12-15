@@ -45,7 +45,8 @@ export function TimelineRuler({
 
   return (
     <div
-      className="sticky top-0 z-20 bg-app-deep select-none"
+      data-timeline-ruler
+      className="relative bg-app-deep select-none"
       style={{
         height: RULER_HEIGHT,
         width: widthPx,
