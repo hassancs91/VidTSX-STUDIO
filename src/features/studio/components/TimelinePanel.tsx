@@ -557,7 +557,7 @@ export function TimelinePanel({
             <div
               data-timeline-ruler-wrap
               onPointerDown={onScrubPointerDown}
-              className="sticky top-0 z-20 cursor-ew-resize shrink-0"
+              className="sticky top-0 z-[25] cursor-ew-resize shrink-0"
             >
               <TimelineRuler
                 durationSeconds={contentSeconds}

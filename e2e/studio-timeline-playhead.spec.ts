@@ -14,13 +14,21 @@ import { toneWav } from './helpers/probe-media';
 const FPS = 30;
 
 const readPlayheadSeconds = (page: Page) =>
-  page.evaluate((fps) => {
-    const clock = [...document.querySelectorAll('span')].find(
-      (s) => s.offsetParent !== null && /^\d\d:\d\d\.\d\d$/.test(s.textContent ?? ''),
-    );
-    const [m, s, f] = (clock?.textContent ?? '00:00.00').split(/[:.]/).map(Number);
-    return m * 60 + s + f / fps;
-  }, FPS);
+  page.evaluate(
+    (fps) =>
+      new Promise<number>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            const clock = [...document.querySelectorAll('span')].find(
+              (s) => s.offsetParent !== null && /^\d\d:\d\d\.\d\d$/.test(s.textContent ?? ''),
+            );
+            const [m, s, f] = (clock?.textContent ?? '00:00.00').split(/[:.]/).map(Number);
+            resolve(m * 60 + s + f / fps);
+          });
+        });
+      }),
+    FPS,
+  );
 
 test('sticky ruler stays visible after vertical scroll and playhead seeks on drag or empty-space click', async () => {
   const profile = mkdtempSync(join(tmpdir(), 'vidtsx-timeline-playhead-'));

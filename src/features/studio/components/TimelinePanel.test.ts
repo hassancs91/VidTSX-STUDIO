@@ -88,8 +88,8 @@ describe('TimelinePanel playhead & sticky ruler markup (1.6.2 Item 7)', () => {
       }),
     );
 
-    // Sticky ruler sits on the direct wrapper inside the scrolling content container.
-    expect(html).toMatch(/data-timeline-ruler-wrap="true"[^>]*class="[^"]*sticky top-0 z-20/);
+    // Sticky ruler sits on the direct wrapper at z-[25] (above z-20 joins/marquee, below z-30 playhead).
+    expect(html).toMatch(/data-timeline-ruler-wrap="true"[^>]*class="[^"]*sticky top-0 z-\[25\]/);
     // Playhead grab strip widened to 13px and kept at z-[5] below clip handles.
     expect(html).toMatch(/data-playhead-grab="true"[^>]*class="[^"]*w-\[13px\][^"]*z-\[5\]/);
     // Playhead red head sticks to top when tracks scroll down.
