@@ -43,7 +43,7 @@ export const EXPORT_ENGINES: readonly ExportEngineDefinition[] = [
     id: 'passthrough',
     label: 'Fast',
     description:
-      'Copies untouched footage straight from the source files and renders only the edited parts. Needs the GPU encoder download.',
+      'Copies untouched footage straight from the source files and renders only the edited parts. Needs the graphics card (faster export) download.',
     needsFullFfmpeg: true,
     reportsCopiedShare: true,
   },
@@ -51,7 +51,7 @@ export const EXPORT_ENGINES: readonly ExportEngineDefinition[] = [
     id: 'shot-composite',
     label: 'Fastest',
     description:
-      'Copies untouched footage from the source files and lays the shots over it with the video tools — footage under a shot is never re-rendered, only the shots themselves are. Needs the GPU encoder download.',
+      'Copies untouched footage from the source files and lays the shots over it with the video tools. Footage under a shot is never re-rendered, only the shots themselves are. Needs the graphics card (faster export) download.',
     needsFullFfmpeg: true,
     reportsCopiedShare: true,
     compositesShots: true,

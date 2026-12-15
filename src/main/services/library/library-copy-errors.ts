@@ -1,7 +1,9 @@
 // Why a library copy or switch failed, in words the user can act on.
 
+import { UserError } from '../../../shared/errors';
+
 /** Its message is already plain text for the screen. */
-export class LibraryCopyError extends Error {
+export class LibraryCopyError extends UserError {
   constructor(message: string, options?: { cause?: unknown }) {
     super(message, options);
     this.name = 'LibraryCopyError';

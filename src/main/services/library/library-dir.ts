@@ -4,7 +4,9 @@
 import fs from 'fs/promises';
 import { statSync } from 'fs';
 
-export class LibraryFolderMissingError extends Error {
+import { UserError } from '../../../shared/errors';
+
+export class LibraryFolderMissingError extends UserError {
   readonly root: string;
   constructor(root: string) {
     super("Your library folder can't be found. Connect its drive, or choose another folder in Settings.");

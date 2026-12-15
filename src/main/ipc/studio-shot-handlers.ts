@@ -28,6 +28,7 @@ import { reconcileShots } from '../services/studio/shot-reconcile';
 import { listStudioShotLibrary } from '../services/studio/studio-shot-library';
 import { getProjectsDir } from '../utils/paths';
 import { logEngine } from '../../logging/log-engine';
+import { failWith, toUserMessage } from '../../shared/errors';
 
 const log = logEngine.createLogger('StudioShotIpc');
 
@@ -138,7 +139,7 @@ export async function handleStudioShotGenerate(
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to start shot generation',
+      error: failWith(log, err, 'Could not start making the shot.'),
     };
   }
 }
@@ -151,7 +152,7 @@ export async function handleStudioCreatorProjects(): Promise<StudioCreatorProjec
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Could not list your Motion projects',
+      error: failWith(log, err, 'Could not list your Motion projects.'),
     };
   }
 }
@@ -206,7 +207,8 @@ export async function handleStudioShotImport(
           if (!reserved) resolve(result);
         })
         .catch((err: unknown) => {
-          const message = err instanceof Error ? err.message : 'Import failed';
+          log.error('Shot import failed', err);
+          const message = toUserMessage(err, 'Could not import that file.');
           if (!reserved) resolve({ error: message });
           else log.warn('Shot import failed after handshake', { error: message });
         });
@@ -231,7 +233,7 @@ export async function handleStudioShotImport(
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to import the composition',
+      error: failWith(log, err, 'Could not import that file.'),
     };
   }
 }
@@ -244,7 +246,7 @@ export async function handleStudioShotLibrary(): Promise<StudioShotLibraryRespon
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to list Studio shots',
+      error: failWith(log, err, 'Could not list Studio shots.'),
     };
   }
 }
@@ -261,7 +263,7 @@ export async function handleStudioShotsReconcile(
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Shot reconcile failed',
+      error: failWith(log, err, 'Could not refresh project shots.'),
     };
   }
 }
@@ -272,7 +274,7 @@ export async function handleStudioShotVersions(
 ): Promise<StudioShotVersionsResponse> {
   try {
     if (!isValidShotId(data.shotId)) {
-      return { success: false, error: `Invalid shot id: ${data.shotId}` };
+      return { success: false, error: 'That shot could not be found.' };
     }
     const dir = path.join(await getProjectDir(data.projectId), 'shots', data.shotId);
     const entries = await fs.readdir(dir);
@@ -285,7 +287,7 @@ export async function handleStudioShotVersions(
   } catch (err) {
     return {
       success: false,
-      error: err instanceof Error ? err.message : 'Failed to list shot versions',
+      error: failWith(log, err, 'Could not list shot versions.'),
     };
   }
 }

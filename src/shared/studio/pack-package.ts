@@ -167,8 +167,10 @@ export interface SinglePackage {
   files: PackageFileDeclaration[];
 }
 
+import { UserError } from '../errors';
+
 /** A package this build refuses; the message is the dialog's text. */
-export class PackPackageError extends Error {
+export class PackPackageError extends UserError {
   constructor(message: string) {
     super(message);
     this.name = 'PackPackageError';

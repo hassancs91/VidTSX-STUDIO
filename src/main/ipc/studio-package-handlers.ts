@@ -10,6 +10,7 @@ import { dialog, type IpcMainInvokeEvent } from 'electron';
 import path from 'path';
 import { IPC } from '../../shared/ipc/channels';
 import { logEngine } from '../../logging/log-engine';
+import { failWith } from '../../shared/errors';
 import type {
   StudioPackageEvent,
   StudioPackageImportRequest,
@@ -46,7 +47,7 @@ import {
 const log = logEngine.createLogger('StudioPackageIpc');
 
 function errorMessage(err: unknown, fallback: string): string {
-  return err instanceof Error ? err.message : fallback;
+  return failWith(log, err, fallback);
 }
 
 function toSummary(plan: PackagePlan): StudioPackagePlanSummary {

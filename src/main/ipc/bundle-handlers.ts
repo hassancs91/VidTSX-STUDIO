@@ -1,6 +1,10 @@
 import type { IpcMainInvokeEvent, BrowserWindow } from 'electron';
 import { bundleComposition, invalidateCache } from '../services/remotion-bundler';
 import { IPC } from '../../shared/ipc/channels';
+import { logEngine } from '../../logging/log-engine';
+import { failWith } from '../../shared/errors';
+
+const log = logEngine.createLogger('BundleIpc');
 import type {
   BundleCreateRequest,
   BundleCreateResponse,
@@ -32,14 +36,14 @@ export async function handleBundleCreate(
         cached: result.cached,
       };
     } else {
+      log.warn('Bundle failed', { filePath: data.filePath, error: result.error });
       return {
         success: false,
-        error: result.error,
+        error: result.error ?? 'Could not prepare the video for rendering.',
       };
     }
   } catch (err) {
-    const error = err instanceof Error ? err.message : 'Failed to create bundle';
-    return { success: false, error };
+    return { success: false, error: failWith(log, err, 'Could not prepare the video for rendering.') };
   }
 }
 
@@ -51,7 +55,6 @@ export async function handleBundleInvalidate(
     invalidateCache(data.filePath);
     return { success: true };
   } catch (err) {
-    const error = err instanceof Error ? err.message : 'Failed to invalidate cache';
-    return { success: false, error };
+    return { success: false, error: failWith(log, err, 'Could not clear the render cache.') };
   }
 }

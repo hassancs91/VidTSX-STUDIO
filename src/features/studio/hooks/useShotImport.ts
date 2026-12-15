@@ -9,10 +9,12 @@
 
 import { useCallback, useState } from 'react';
 import type { StudioCreatorProject, StudioShotImportReport } from '@shared/ipc/types';
+import { rawErrorMessage, toUserMessage } from '@shared/errors';
 
 /** A failed import, with the source kept so Convert can retry it. */
 export interface ShotImportFailure {
   message: string;
+  details?: string;
   /** Only the allowlist gap failed — one conform pass would fix it. */
   conformable: boolean;
   sourcePath?: string;
@@ -40,8 +42,15 @@ export function useShotImport({ projectId, providerId, model }: Options) {
       const res = await window.api.studioCreatorProjects();
       setCreatorProjects(res.success && res.projects ? res.projects : []);
       if (!res.success) {
-        setFailure({ message: res.error ?? 'Could not list your Motion projects', conformable: false });
+        setFailure({ message: res.error ?? 'Could not list your Motion projects.', conformable: false });
       }
+    } catch (err) {
+      setCreatorProjects([]);
+      setFailure({
+        message: toUserMessage(err, 'Could not list your Motion projects.'),
+        details: rawErrorMessage(err) || undefined,
+        conformable: false,
+      });
     } finally {
       setListing(false);
     }
@@ -66,10 +75,17 @@ export function useShotImport({ projectId, providerId, model }: Options) {
           return res.success;
         }
         setFailure({
-          message: res.error ?? 'Import failed',
+          message: res.error ?? 'Could not import that file.',
           conformable: res.conformable === true,
           ...(res.sourcePath ? { sourcePath: res.sourcePath } : {}),
           ...(res.name ? { name: res.name } : {}),
+        });
+        return false;
+      } catch (err) {
+        setFailure({
+          message: toUserMessage(err, 'Could not import that file.'),
+          details: rawErrorMessage(err) || undefined,
+          conformable: false,
         });
         return false;
       } finally {

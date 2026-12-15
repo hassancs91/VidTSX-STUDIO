@@ -14,6 +14,7 @@ import { Modal } from '@shared/components/Modal';
 import { Button } from '@shared/components/Button';
 import { ProgressBar } from '@shared/components/ProgressBar';
 import { ErrorBanner } from '@shared/components/ErrorBanner';
+import { rawErrorMessage, toUserMessage } from '@shared/errors';
 import type { StudioPackagePlanSummary } from '@shared/ipc/types';
 import type { StudioProject } from '@shared/types/studio';
 import {
@@ -53,6 +54,7 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
   const [planning, setPlanning] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [done, setDone] = useState<{ filePath: string; bytes: number } | null>(null);
   const progress = usePackageProgress('export', exporting);
 
@@ -65,19 +67,27 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
       setStrategy('full');
       setIncludeChat(false);
       setError(null);
+      setErrorDetails(null);
       setDone(null);
       setExporting(false);
       return;
     }
     let cancelled = false;
     void (async () => {
-      const res = await window.api.studioProjectLoad({ id: projectId });
-      if (cancelled) return;
-      if (!res.success || !res.project) {
-        setError(res.error ?? 'Could not read this project.');
-        return;
+      try {
+        const res = await window.api.studioProjectLoad({ id: projectId });
+        if (cancelled) return;
+        if (!res.success || !res.project) {
+          setError(res.error ?? 'Could not read this project.');
+          setErrorDetails(null);
+          return;
+        }
+        setProject(res.project);
+      } catch (err) {
+        if (cancelled) return;
+        setError(toUserMessage(err, 'Could not read this project.'));
+        setErrorDetails(rawErrorMessage(err) || null);
       }
-      setProject(res.project);
     })();
     return () => {
       cancelled = true;
@@ -91,20 +101,27 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
     let cancelled = false;
     setPlanning(true);
     void (async () => {
-      const next: Plans = {};
-      for (const candidate of PACKAGE_MEDIA_STRATEGIES) {
-        const res = await window.api.studioPackagePlan({
-          project,
-          strategy: candidate,
-          ...(includeChat ? { includeChat: true } : {}),
-        });
+      try {
+        const next: Plans = {};
+        for (const candidate of PACKAGE_MEDIA_STRATEGIES) {
+          const res = await window.api.studioPackagePlan({
+            project,
+            strategy: candidate,
+            ...(includeChat ? { includeChat: true } : {}),
+          });
+          if (cancelled) return;
+          if (res.success && res.plan) next[candidate] = res.plan;
+          else if (res.error) setError(res.error);
+        }
         if (cancelled) return;
-        if (res.success && res.plan) next[candidate] = res.plan;
-        else if (res.error) setError(res.error);
+        setPlans(next);
+      } catch (err) {
+        if (cancelled) return;
+        setError(toUserMessage(err, 'Could not size the package.'));
+        setErrorDetails(rawErrorMessage(err) || null);
+      } finally {
+        if (!cancelled) setPlanning(false);
       }
-      if (cancelled) return;
-      setPlans(next);
-      setPlanning(false);
     })();
     return () => {
       cancelled = true;
@@ -115,6 +132,7 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
     if (!project || exporting) return;
     setExporting(true);
     setError(null);
+    setErrorDetails(null);
     try {
       const res = await window.api.studioPackageExport({
         project,
@@ -124,9 +142,13 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
       if (res.canceled) return;
       if (!res.success) {
         setError(res.error ?? 'The package could not be written.');
+        setErrorDetails(null);
         return;
       }
       setDone({ filePath: res.filePath ?? '', bytes: res.bytes ?? 0 });
+    } catch (err) {
+      setError(toUserMessage(err, 'The package could not be written.'));
+      setErrorDetails(rawErrorMessage(err) || null);
     } finally {
       setExporting(false);
     }
@@ -135,7 +157,7 @@ export function ExportPackageDialog({ isOpen, projectId, projectName, onClose }:
   return (
     <Modal isOpen={isOpen} onClose={exporting ? () => undefined : onClose} title="Export project package">
       <div className="flex flex-col gap-4 w-[560px]" data-export-package-dialog>
-        {error && <ErrorBanner message={error} />}
+        {error && <ErrorBanner message={error} details={errorDetails} />}
 
         {done ? (
           <div className="flex flex-col gap-3">

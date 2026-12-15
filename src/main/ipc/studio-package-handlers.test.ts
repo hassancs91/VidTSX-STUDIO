@@ -3,6 +3,7 @@
 // .vidtsx extension is enforced on whatever path the dialog returns.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StudioProject } from '../../shared/types/studio';
+import { PackageReadError } from '../services/packages/zip-reader';
 
 const service = vi.hoisted(() => ({
   planPackage: vi.fn(),
@@ -87,10 +88,10 @@ describe('handleStudioPackagePlan', () => {
     expect(service.planPackage.mock.calls[1][1]).toEqual({ strategy: 'none', includeChat: true });
   });
 
-  it('returns a typed error rather than throwing when the planner fails', async () => {
+  it('returns a plain fallback rather than throwing when the planner fails with an unknown error', async () => {
     service.planPackage.mockRejectedValue(new Error('disk gone'));
     const res = await handleStudioPackagePlan(event, { project, strategy: 'full' });
-    expect(res).toEqual({ success: false, error: 'disk gone' });
+    expect(res).toEqual({ success: false, error: 'Could not size the package' });
   });
 });
 
@@ -135,14 +136,15 @@ describe('handleStudioPackageExport', () => {
     ]);
   });
 
-  it('returns a typed error when the write fails', async () => {
-    service.writePackage.mockRejectedValue(new Error('disk full'));
+  it('returns a plain error when the write fails', async () => {
+    service.writePackage.mockRejectedValue(Object.assign(new Error('ENOSPC: no space left on device'), { code: 'ENOSPC' }));
     const res = await handleStudioPackageExport(event, {
       project,
       strategy: 'full',
       destPath: 'C:/out/demo.vidtsx',
     });
-    expect(res).toEqual({ success: false, error: 'disk full' });
+    expect(res.success).toBe(false);
+    expect(res.error).toContain('free disk space');
   });
 });
 
@@ -203,8 +205,8 @@ describe('handleStudioPackageInspect', () => {
     expect(good.info?.brandSnapshot?.name).toBe('Acme');
   });
 
-  it('turns a read failure into a typed error, never a throw', async () => {
-    importer.inspectPackage.mockRejectedValue(new Error('not a readable .vidtsx package.'));
+  it('turns a known PackageReadError into a typed error, never a throw', async () => {
+    importer.inspectPackage.mockRejectedValue(new PackageReadError('not a readable .vidtsx package.'));
     const res = await handleStudioPackageInspect(event, { filePath: 'C:/in/x.vidtsx' });
     expect(res).toEqual({ success: false, error: 'not a readable .vidtsx package.' });
   });
@@ -237,8 +239,8 @@ describe('handleStudioPackageImport', () => {
     expect(importer.importPackage.mock.calls[1][0].brand).toEqual({ mode: 'match', brandId: 'acme' });
   });
 
-  it('surfaces a refusal as a typed error', async () => {
-    importer.importPackage.mockRejectedValue(new Error('Unsafe path in the manifest: ../evil'));
+  it('surfaces a known PackageReadError refusal as a typed error', async () => {
+    importer.importPackage.mockRejectedValue(new PackageReadError('Unsafe path in the manifest: ../evil'));
     const res = await handleStudioPackageImport(event, { filePath: 'C:/in/evil.vidtsx' });
     expect(res).toEqual({ success: false, error: 'Unsafe path in the manifest: ../evil' });
   });

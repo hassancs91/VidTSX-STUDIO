@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Button, ProgressBar } from '@shared/components';
+import { Button, CopyDetailsButton, ProgressBar } from '@shared/components';
 import { requestUpdateInstall } from '../../services/update-install-request';
 import { useUpdater } from '../../hooks/useUpdater';
 
@@ -107,7 +107,10 @@ export function UpdateSection() {
         </div>
 
         {state.status === 'error' && state.error && (
-          <div className="text-[10px] text-accent-red">{state.error}</div>
+          <div className="flex items-start justify-between gap-2 rounded-[8px] border border-accent-red/25 bg-accent-red/[0.07] px-2.5 py-1.5 text-[10px] text-accent-red">
+            <span className="min-w-0 break-words">{state.error}</span>
+            <CopyDetailsButton details={state.errorDetails ?? state.error} />
+          </div>
         )}
 
         {(state.status === 'available' || state.status === 'downloading' || state.status === 'downloaded') &&

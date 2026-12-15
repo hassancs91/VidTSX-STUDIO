@@ -2,6 +2,7 @@ import { previewSourceOf } from '../services/preview-source';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { StudioMediaJobEvent } from '@shared/ipc/types';
 import { findSttEntry } from '@shared/presets/stt-models';
+import { toUserMessage } from '@shared/errors';
 import type { StudioAssetTranscript, StudioMediaAsset, StudioProject } from '../types';
 import type { ClipWaveformData } from '../components/timeline/TimelineClip';
 import { markOpen } from '../services/open-timing';
@@ -312,36 +313,40 @@ export function useStudioMedia(
       filePath?: string,
       allowMismatch = false,
     ): Promise<RelinkResult> => {
-      const res = await window.api.studioMediaRelink({
-        projectId,
-        assetId: asset.id,
-        expectedHash: asset.hash,
-        ...(filePath ? { filePath } : {}),
-        ...(allowMismatch ? { allowMismatch } : {}),
-      });
-      if (!res.success) {
-        if (res.mismatch && res.pickedPath) {
-          return { status: 'mismatch', pickedPath: res.pickedPath };
+      try {
+        const res = await window.api.studioMediaRelink({
+          projectId,
+          assetId: asset.id,
+          expectedHash: asset.hash,
+          ...(filePath ? { filePath } : {}),
+          ...(allowMismatch ? { allowMismatch } : {}),
+        });
+        if (!res.success) {
+          if (res.mismatch && res.pickedPath) {
+            return { status: 'mismatch', pickedPath: res.pickedPath };
+          }
+          return { status: 'error', message: res.error ?? 'Could not reconnect that file.' };
         }
-        return { status: 'error', message: res.error ?? 'Failed to relink media' };
+        if (res.canceled) return { status: 'canceled' };
+        const relinked = res.asset;
+        if (!relinked) return { status: 'error', message: 'No file was returned.' };
+        patchAsset(asset.id, (prev) => {
+          const next = { ...prev, path: relinked.path, probe: relinked.probe };
+          // A stale hash would poison the NEXT relink check — replace or drop.
+          if (relinked.hash) next.hash = relinked.hash;
+          else delete next.hash;
+          return next;
+        });
+        setMissingAssetIds((prev) => {
+          if (!prev.has(asset.id)) return prev;
+          const next = new Set(prev);
+          next.delete(asset.id);
+          return next;
+        });
+        return { status: 'ok' };
+      } catch (err) {
+        return { status: 'error', message: toUserMessage(err, 'Could not reconnect that file.') };
       }
-      if (res.canceled) return { status: 'canceled' };
-      const relinked = res.asset;
-      if (!relinked) return { status: 'error', message: 'Relink returned no file' };
-      patchAsset(asset.id, (prev) => {
-        const next = { ...prev, path: relinked.path, probe: relinked.probe };
-        // A stale hash would poison the NEXT relink check — replace or drop.
-        if (relinked.hash) next.hash = relinked.hash;
-        else delete next.hash;
-        return next;
-      });
-      setMissingAssetIds((prev) => {
-        if (!prev.has(asset.id)) return prev;
-        const next = new Set(prev);
-        next.delete(asset.id);
-        return next;
-      });
-      return { status: 'ok' };
     },
     [projectId, patchAsset],
   );

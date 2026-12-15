@@ -27,7 +27,9 @@ export function stallAfterMsFor(perFrameTimeoutMs: number): number {
   return Math.max(MIN_STALL_AFTER_MS, perFrameTimeoutMs + STALL_MARGIN_MS);
 }
 
-export class RenderStalledError extends Error {
+import { UserError } from '../../shared/errors';
+
+export class RenderStalledError extends UserError {
   readonly frame: number;
   readonly idleMs: number;
 
@@ -35,8 +37,8 @@ export class RenderStalledError extends Error {
     const of = totalFrames !== null ? ` of ${totalFrames}` : '';
     const where = frame > 0 ? `at frame ${frame}${of}` : `before the first frame (0${of})`;
     super(
-      `Render stalled ${where}: no new frame for ${Math.round(idleMs / 60_000)} min — ` +
-        'the renderer or its video encoder stopped responding, so the export was stopped. ' +
+      `Render stalled ${where}: no new frame for ${Math.round(idleMs / 60_000)} min. ` +
+        'The renderer or its video encoder stopped responding, so the export was stopped. ' +
         'Export again; if it stops at the same frame, check the shot or clip at that point.',
     );
     this.name = 'RenderStalledError';

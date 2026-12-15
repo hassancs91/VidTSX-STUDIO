@@ -44,7 +44,7 @@ describe('handleRenderQueueSetPaused (T18)', () => {
     });
     expect(await handleRenderQueueSetPaused(evt, { paused: true })).toEqual({
       success: false,
-      error: 'Could not pause or resume the queue. See the log for details.',
+      error: 'Could not pause or resume the queue. Try again.',
     });
   });
 });
@@ -66,7 +66,7 @@ describe('handleRenderQueueStartNow (T19)', () => {
     });
     expect(await handleRenderQueueStartNow(evt, { id: 'a' })).toEqual({
       success: false,
-      error: 'Could not start the render now. See the log for details.',
+      error: 'Could not start the render now. Try again.',
     });
   });
 });
@@ -88,8 +88,14 @@ describe('pause / resume one render (T20)', () => {
 
   it('turns a rejection into a plain message', async () => {
     queue.pauseJob.mockRejectedValue(new Error('EPERM'));
-    queue.resumeJob.mockRejectedValue(new Error('EPERM'));
-    expect(await handleRenderQueuePauseJob(evt, { id: 'a' })).toEqual({ success: false, error: 'Could not pause the render. See the log for details.' });
-    expect(await handleRenderQueueResumeJob(evt, { id: 'a' })).toEqual({ success: false, error: 'Could not resume the render. See the log for details.' });
+    queue.resumeJob.mockRejectedValue(new Error('unexpected failure'));
+    expect(await handleRenderQueuePauseJob(evt, { id: 'a' })).toEqual({
+      success: false,
+      error: "Permission denied. Check that the folder isn't protected or read-only.",
+    });
+    expect(await handleRenderQueueResumeJob(evt, { id: 'a' })).toEqual({
+      success: false,
+      error: 'Could not resume the render. Try again.',
+    });
   });
 });

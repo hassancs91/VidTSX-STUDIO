@@ -4,6 +4,7 @@
 
 import type { IpcMainInvokeEvent } from 'electron';
 import { logEngine } from '../../logging/log-engine';
+import { failWith } from '../../shared/errors';
 import { getRenderQueue, submitRenderJob } from '../services/render-queue';
 import { validateSubmit } from '../services/render-queue/validate-submit';
 import { checkMoveRequest, checkPageRequest, checkPriorityRequest } from '../services/render-queue/validate-queue-request';
@@ -24,8 +25,7 @@ function readId(data: unknown): string | null {
 }
 
 function failure(action: string, err: unknown): RenderQueueActionResponse {
-  log.error(`Render queue ${action} failed`, err);
-  return { success: false, error: `Could not ${action} the render. See the log for details.` };
+  return { success: false, error: failWith(log, err, `Could not ${action} the render. Try again.`) };
 }
 
 export async function handleRenderQueueSubmit(_e: IpcMainInvokeEvent, data: unknown): Promise<RenderQueueSubmitResponse> {
@@ -50,8 +50,7 @@ export async function handleRenderQueueList(_e: IpcMainInvokeEvent, data: unknow
     const { offset, limit } = check.value;
     return { ...getRenderQueue().page(offset, limit), offset };
   } catch (err) {
-    log.error('Render queue list failed', err);
-    return { jobs: [], total: 0, offset: 0, error: 'Could not read the render queue. See the log for details.' };
+    return { jobs: [], total: 0, offset: 0, error: failWith(log, err, 'Could not read the render queue. Try again.') };
   }
 }
 

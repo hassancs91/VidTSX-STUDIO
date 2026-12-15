@@ -88,16 +88,16 @@ export function ExportOutputSection({
             onChange={(e) => onSource(e.target.checked ? 'proxy' : 'original')}
           />
           <span>
-            Draft from the preview proxies
+            Draft from the preview copies
             <span className="block text-[10px] text-text-dim">
-              Reads the 540p preview copies instead of the camera files — the fast way to check a cut.
-              The picture is proxy quality; the audio is the original either way. On by default at 540p and under.
+              Reads the preview copies instead of the camera files, for a fast way to check a cut.
+              The picture is preview quality; the audio is the original either way. On by default at 540p and under.
             </span>
           </span>
         </label>
       ) : sourceMissing.length > 0 ? (
         <div className="text-[10px] text-text-ghost" data-export-source-missing>
-          A draft from the preview proxies becomes available once every clip has one — still missing for {sourceMissing.join(', ')}.
+          A draft from the preview copies becomes available once every clip has one. Still missing for {sourceMissing.join(', ')}.
         </div>
       ) : null}
 
@@ -109,7 +109,7 @@ export function ExportOutputSection({
           </div>
           <div className="text-[10px] text-text-dim">
             {source === 'proxy'
-              ? 'A draft skips the expensive decode: the proxies are what the preview already plays.'
+              ? 'A draft skips the expensive decode. The preview copies are what the preview already plays.'
               : 'Decoding the source is the cost, so a smaller output saves encode time and disk, not the decode.'}
             {estimateText && <> {estimateText}</>}
           </div>

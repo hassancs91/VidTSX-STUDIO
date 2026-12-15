@@ -17,6 +17,7 @@ import {
   setPrefs,
 } from '../services/updater/updater-service';
 import { checkInstallRequest } from '../services/updater/install-request';
+import { toUserMessage as toUpdateUserMessage } from '../services/updater/update-error-text';
 import { logEngine } from '../../logging/log-engine';
 
 export async function handleUpdaterGetState(): Promise<UpdaterGetStateResponse> {
@@ -31,10 +32,11 @@ export async function handleUpdaterCheck(
     const state = await checkForUpdates(data?.trigger ?? 'manual');
     return { success: true, state };
   } catch (error) {
+    logEngine.error('Updater', 'Update check failed', error);
     return {
       success: false,
       state: getUpdaterState(),
-      error: error instanceof Error ? error.message : 'Update check failed',
+      error: toUpdateUserMessage(error),
     };
   }
 }
@@ -43,9 +45,10 @@ export async function handleUpdaterDownload(): Promise<UpdaterDownloadResponse> 
   try {
     return await downloadUpdate();
   } catch (error) {
+    logEngine.error('Updater', 'Update download failed', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Download failed',
+      error: toUpdateUserMessage(error),
     };
   }
 }

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Button } from '@shared/components';
+import { Button, CopyDetailsButton } from '@shared/components';
 import { EmptyState } from '@renderer/components/EmptyState';
 import { useRenderQueue } from '../hooks/useRenderQueue';
 import { RenderItem } from './RenderItem';
@@ -75,9 +75,12 @@ export function RenderScreen() {
           style={{ borderBottom: '0.5px solid var(--color-border)' }}
         >
           <span>{notice}</span>
-          <Button variant="secondary" onClick={dismissNotice}>
-            Dismiss
-          </Button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <CopyDetailsButton details={notice} />
+            <Button variant="secondary" onClick={dismissNotice}>
+              Dismiss
+            </Button>
+          </div>
         </div>
       )}
 

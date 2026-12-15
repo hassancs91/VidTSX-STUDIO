@@ -14,16 +14,16 @@ export function plainRenderError(raw: string | undefined): string {
   const lines = (raw ?? '').split(/\r?\n/);
   if (isFfmpegLog(lines)) {
     const cause = ffmpegErrorLine(lines);
-    if (!cause) return 'The render failed. See the log for details.';
-    const short = cause.length > MAX_LENGTH - 40 ? `${cause.slice(0, MAX_LENGTH - 41).trimEnd()}…` : cause;
-    return `ffmpeg could not make the video: ${short}`;
+    if (!cause) return 'The render failed. Try again.';
+    const short = cause.length > MAX_LENGTH - 48 ? `${cause.slice(0, MAX_LENGTH - 49).trimEnd()}…` : cause;
+    return `The video encoder could not make the video: ${short}`;
   }
   const hadStack = lines.some((l) => STACK_LINE.test(l));
   const first = lines.map((l) => l.trim()).find((l) => l.length > 0 && !STACK_LINE.test(l)) ?? '';
   let message = first.replace(ERROR_PREFIX, '').trim();
-  if (!message) return 'The render failed. See the log for details.';
+  if (!message) return 'The render failed. Try again.';
   if (message.length > MAX_LENGTH) message = `${message.slice(0, MAX_LENGTH - 1).trimEnd()}…`;
   if (!hadStack) return message;
   const sentence = /[.!?…]$/.test(message) ? message : `${message}.`;
-  return `The composition stopped with an error: ${sentence} Fix it and try again; the log has the full error.`;
+  return `The video stopped with an error: ${sentence} Fix it and try again.`;
 }

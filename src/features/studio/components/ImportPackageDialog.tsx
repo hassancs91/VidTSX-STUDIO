@@ -15,6 +15,7 @@ import { Button } from '@shared/components/Button';
 import { TextInput } from '@shared/components/TextInput';
 import { ProgressBar } from '@shared/components/ProgressBar';
 import { ErrorBanner } from '@shared/components/ErrorBanner';
+import { rawErrorMessage, toUserMessage } from '@shared/errors';
 import { Select } from '@shared/components/Select';
 import type {
   StudioPackageBrandChoice,
@@ -56,6 +57,7 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
   const [inspecting, setInspecting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errorDetails, setErrorDetails] = useState<string | null>(null);
   const [report, setReport] = useState<StudioPackageImportReport | null>(null);
   const progress = usePackageProgress('import', importing);
 
@@ -68,6 +70,7 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
       setPresetMode('create');
       setMatchPresetId('');
       setError(null);
+      setErrorDetails(null);
       setReport(null);
       setImporting(false);
       return;
@@ -75,35 +78,43 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
     let cancelled = false;
     setInspecting(true);
     void (async () => {
-      const res = await window.api.studioPackageInspect(filePath ? { filePath } : {});
-      if (cancelled) return;
-      setInspecting(false);
-      if (res.canceled) {
-        onClose();
-        return;
-      }
-      if (!res.success || !res.info) {
-        setError(res.error ?? 'Could not read that package.');
-        return;
-      }
-      setInfo(res.info);
-      setName(res.info.project.name);
-      // A brand whose name already exists here is almost always the same
-      // brand coming home — preselect the match rather than making a duplicate.
-      const twin = brands.find(
-        (brand) => brand.name.toLowerCase() === res.info?.brandSnapshot?.name.toLowerCase(),
-      );
-      if (twin) {
-        setBrandMode('match');
-        setMatchBrandId(twin.id);
-      }
-      // Same for the preset: a same-named preset here is the one coming home.
-      const presetTwin = presets.find(
-        (preset) => preset.name.toLowerCase() === res.info?.presetSnapshot?.name.toLowerCase(),
-      );
-      if (presetTwin) {
-        setPresetMode('match');
-        setMatchPresetId(presetTwin.id);
+      try {
+        const res = await window.api.studioPackageInspect(filePath ? { filePath } : {});
+        if (cancelled) return;
+        setInspecting(false);
+        if (res.canceled) {
+          onClose();
+          return;
+        }
+        if (!res.success || !res.info) {
+          setError(res.error ?? 'Could not read that package.');
+          setErrorDetails(null);
+          return;
+        }
+        setInfo(res.info);
+        setName(res.info.project.name);
+        // A brand whose name already exists here is almost always the same
+        // brand coming home — preselect the match rather than making a duplicate.
+        const twin = brands.find(
+          (brand) => brand.name.toLowerCase() === res.info?.brandSnapshot?.name.toLowerCase(),
+        );
+        if (twin) {
+          setBrandMode('match');
+          setMatchBrandId(twin.id);
+        }
+        // Same for the preset: a same-named preset here is the one coming home.
+        const presetTwin = presets.find(
+          (preset) => preset.name.toLowerCase() === res.info?.presetSnapshot?.name.toLowerCase(),
+        );
+        if (presetTwin) {
+          setPresetMode('match');
+          setMatchPresetId(presetTwin.id);
+        }
+      } catch (err) {
+        if (cancelled) return;
+        setInspecting(false);
+        setError(toUserMessage(err, 'Could not read that package.'));
+        setErrorDetails(rawErrorMessage(err) || null);
       }
     })();
     return () => {
@@ -118,6 +129,7 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
     if (!info || importing) return;
     setImporting(true);
     setError(null);
+    setErrorDetails(null);
     try {
       const brand: StudioPackageBrandChoice =
         brandMode === 'match' && matchBrandId
@@ -139,9 +151,13 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
       });
       if (!res.success || !res.report) {
         setError(res.error ?? 'The package could not be imported.');
+        setErrorDetails(null);
         return;
       }
       setReport(res.report);
+    } catch (err) {
+      setError(toUserMessage(err, 'The package could not be imported.'));
+      setErrorDetails(rawErrorMessage(err) || null);
     } finally {
       setImporting(false);
     }
@@ -154,7 +170,7 @@ export function ImportPackageDialog({ isOpen, filePath, onClose, onOpenProject }
       title="Import project package"
     >
       <div className="flex flex-col gap-4 w-[560px]" data-import-package-dialog>
-        {error && <ErrorBanner message={error} />}
+        {error && <ErrorBanner message={error} details={errorDetails} />}
         {inspecting && <div className="text-[12px] text-text-dim">Reading package…</div>}
 
         {report ? (

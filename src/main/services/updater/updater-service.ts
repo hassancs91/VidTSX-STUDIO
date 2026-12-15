@@ -32,6 +32,7 @@ import { normalizeReleaseNotes } from './release-notes';
 import { configureAutoUpdater } from './updater-config';
 import { runInstall } from './update-install';
 import { toUserMessage } from './update-error-text';
+import { rawErrorMessage } from '../../../shared/errors';
 import { sendToMainWindow } from '../main-window';
 import { FAKE_UPDATE_VERSION, fakeQuitAndInstall, fakeUpdateReady } from './update-test-seam';
 
@@ -122,7 +123,7 @@ function stopBlockerPolling(): void {
 
 function wireEvents(): void {
   autoUpdater.on('checking-for-update', () => {
-    push({ status: 'checking', error: null });
+    push({ status: 'checking', error: null, errorDetails: null });
   });
 
   autoUpdater.on('update-available', (info: UpdateInfo) => {
@@ -133,6 +134,7 @@ function wireEvents(): void {
       releaseDate: info.releaseDate ?? null,
       lastCheckedAt: Date.now(),
       error: null,
+      errorDetails: null,
     });
     logEngine.info('Updater', `Update available: ${info.version} (current ${state.currentVersion})`);
     void maybeAutoDownload();
@@ -145,6 +147,7 @@ function wireEvents(): void {
       progress: null,
       lastCheckedAt: Date.now(),
       error: null,
+      errorDetails: null,
     });
   });
 
@@ -168,6 +171,7 @@ function wireEvents(): void {
       releaseNotes: normalizeReleaseNotes(info),
       progress: null,
       error: null,
+      errorDetails: null,
     });
     logEngine.info('Updater', `Update ${info.version} staged — will install on restart or next quit`);
     void refreshBlockers();
@@ -182,6 +186,7 @@ function wireEvents(): void {
     push({
       status: 'error',
       error: message,
+      errorDetails: rawErrorMessage(error) || null,
       progress: null,
       lastCheckedAt: Date.now(),
     });
@@ -229,14 +234,14 @@ export async function downloadUpdate(): Promise<{ success: boolean; error?: stri
 
   try {
     downloadToken = new CancellationToken();
-    push({ status: 'downloading', progress: null, error: null });
+    push({ status: 'downloading', progress: null, error: null, errorDetails: null });
     await autoUpdater.downloadUpdate(downloadToken);
     return { success: true };
   } catch (error) {
     downloadToken = null;
     logEngine.warn('Updater', `downloadUpdate failed: ${error instanceof Error ? error.message : String(error)}`);
     const message = toUserMessage(error);
-    push({ status: 'error', error: message, progress: null });
+    push({ status: 'error', error: message, errorDetails: rawErrorMessage(error) || null, progress: null });
     return { success: false, error: message };
   }
 }

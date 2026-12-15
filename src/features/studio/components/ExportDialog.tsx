@@ -195,9 +195,9 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, shot
     if (measured) {
       const seconds = measured.secondsPerFrame * analysis.plan.totalFrames;
       const fps = 1 / measured.secondsPerFrame;
-      return `Last export of this project at these settings ran at ${fps >= 10 ? Math.round(fps) : fps.toFixed(1)} frames per second — ${formatEstimate(seconds)} for this one.`;
+      return `Last export of this project at these settings ran at ${fps >= 10 ? Math.round(fps) : fps.toFixed(1)} frames per second, about ${formatEstimate(seconds)} for this one.`;
     }
-    if (effectiveSource === 'proxy') return 'No draft of this project has been measured yet — the first one records its rate for the next estimate.';
+    if (effectiveSource === 'proxy') return 'No draft of this project has been measured yet. The first one records its rate for the next estimate.';
     if (!analysis.staticEstimate) return null;
     return `Standard: ${formatEstimate(analysis.staticEstimate.standardSeconds)} · Fast: ${formatEstimate(analysis.staticEstimate.fastSeconds)}.`;
   }, [analysis, project, jobs, selected, source, sourceAvailable]);
@@ -254,14 +254,14 @@ export function ExportDialog({ isOpen, onClose, rangeLabel, project, range, shot
                   <div className="text-[10px] text-text-muted mt-0.5" data-export-copied={copied}>
                     {copied > 0
                       ? `Copies ${copied} % of this timeline.`
-                      : 'Copies nothing on this timeline — every frame renders, as with Standard.'}
+                      : 'Copies nothing on this timeline. Every frame renders, as with Standard.'}
                   </div>
                 )}
                 {def.compositesShots && analysis && (
                   <div className="text-[10px] text-text-muted mt-0.5" data-export-copied={analysis.composite.copied} data-export-composited={analysis.composite.composited}>
                     {analysis.composite.copied + analysis.composite.composited > 0
                       ? `Copies ${analysis.composite.copied} % of this timeline and composites shots over another ${analysis.composite.composited} %.`
-                      : 'Copies and composites nothing on this timeline — every frame renders, as with Standard.'}
+                      : 'Copies and composites nothing on this timeline. Every frame renders, as with Standard.'}
                   </div>
                 )}
                 {!status.available && status.unavailableReason && (

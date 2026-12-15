@@ -40,6 +40,8 @@ export interface UpdaterState {
   progress: UpdateDownloadProgress | null;
   /** Human-readable — never a raw stack trace. */
   error: string | null;
+  /** Technical detail for "Copy details" (never printed directly on screen). */
+  errorDetails?: string | null;
   lastCheckedAt: number | null;
   /**
    * Drives visibility: an `auto` check that finds nothing or fails stays silent,

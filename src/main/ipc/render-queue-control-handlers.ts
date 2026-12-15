@@ -5,6 +5,7 @@
 
 import type { IpcMainInvokeEvent } from 'electron';
 import { logEngine } from '../../logging/log-engine';
+import { failWith } from '../../shared/errors';
 import { getRenderQueue } from '../services/render-queue';
 import { checkJobRequest } from '../services/render-queue/validate-queue-request';
 import type { RenderQueueActionResponse } from '../../shared/ipc/types';
@@ -23,8 +24,7 @@ export async function handleRenderQueueSetPaused(_e: IpcMainInvokeEvent, data: u
     if (paused === null) return { success: false, error: 'Say whether the queue should be paused (true or false).' };
     return getRenderQueue().setPaused(paused);
   } catch (err) {
-    log.error('Render queue pause failed', err);
-    return { success: false, error: 'Could not pause or resume the queue. See the log for details.' };
+    return { success: false, error: failWith(log, err, 'Could not pause or resume the queue. Try again.') };
   }
 }
 
@@ -35,8 +35,7 @@ export async function handleRenderQueueStartNow(_e: IpcMainInvokeEvent, data: un
     if (!check.ok) return { success: false, error: check.error };
     return getRenderQueue().startNow(check.value.id);
   } catch (err) {
-    log.error('Render queue start now failed', err);
-    return { success: false, error: 'Could not start the render now. See the log for details.' };
+    return { success: false, error: failWith(log, err, 'Could not start the render now. Try again.') };
   }
 }
 
@@ -47,8 +46,7 @@ export async function handleRenderQueuePauseJob(_e: IpcMainInvokeEvent, data: un
     if (!check.ok) return { success: false, error: check.error };
     return await getRenderQueue().pauseJob(check.value.id);
   } catch (err) {
-    log.error('Render job pause failed', err);
-    return { success: false, error: 'Could not pause the render. See the log for details.' };
+    return { success: false, error: failWith(log, err, 'Could not pause the render. Try again.') };
   }
 }
 
@@ -59,7 +57,6 @@ export async function handleRenderQueueResumeJob(_e: IpcMainInvokeEvent, data: u
     if (!check.ok) return { success: false, error: check.error };
     return await getRenderQueue().resumeJob(check.value.id);
   } catch (err) {
-    log.error('Render job resume failed', err);
-    return { success: false, error: 'Could not resume the render. See the log for details.' };
+    return { success: false, error: failWith(log, err, 'Could not resume the render. Try again.') };
   }
 }

@@ -11,6 +11,7 @@ import type {
 } from '../../../shared/types/studio';
 import { extensionsOfKind, isPlayableMediaKind, mediaKindOf } from '../../../shared/media-kinds';
 import { getProjectCacheDir, getProjectDir } from './studio-paths';
+import { isUserError, rawErrorMessage, toUserMessage } from '../../../shared/errors';
 import { parseSvgDimensions } from './svg-dimensions';
 import { gaplessDuration, readMp3Gapless } from './mp3-gapless';
 import { streamHasAlpha } from './probe-alpha';
@@ -235,9 +236,15 @@ export async function importMediaFiles(
         ...(thumbPath ? { thumbnail: { path: thumbPath, status: 'ready' as const } } : {}),
       });
     } catch (err) {
-      errors.push(
-        `${path.basename(filePath)}: ${err instanceof Error ? err.message : 'probe failed'}`,
-      );
+      const fileName = path.basename(filePath);
+      log.warn('Media import failed', { file: fileName, error: rawErrorMessage(err) });
+      if (isUserError(err)) {
+        errors.push(`${fileName}: ${err.message}`);
+      } else {
+        const fallback = `${fileName} couldn't be read. The file may be damaged or in a format VidTSX doesn't support.`;
+        const mapped = toUserMessage(err, '');
+        errors.push(mapped ? `${fileName}: ${mapped}` : fallback);
+      }
     }
   }
   return { assets, errors };

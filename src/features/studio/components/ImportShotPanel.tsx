@@ -1,4 +1,5 @@
 import { Clapperboard, Import, Package, TriangleAlert, Wand2 } from 'lucide-react';
+import { CopyDetailsButton } from '@shared/components';
 import { describeImportReport } from '@shared/studio/shot-import';
 import type { useShotImport } from '../hooks/useShotImport';
 import { LOOK } from './prism-look';
@@ -76,7 +77,8 @@ export function ImportShotPanel({ shotImport }: { shotImport: ReturnType<typeof 
         >
           <div className="flex items-start gap-1.5">
             <TriangleAlert size={11} strokeWidth={1.75} className="text-accent-red shrink-0 mt-px" />
-            <span className="text-[10px] text-text-secondary leading-snug">{failure.message}</span>
+            <span className="flex-1 min-w-0 text-[10px] text-text-secondary leading-snug break-words">{failure.message}</span>
+            <CopyDetailsButton details={failure.details ?? failure.message} />
           </div>
           {failure.conformable && (
             <div className="flex justify-end">

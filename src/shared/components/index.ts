@@ -13,6 +13,7 @@ export type { RenderSettings } from "./RenderSettingsModal";
 export { SkeletonLoader } from "./SkeletonLoader";
 export { SectionHeader } from "./SectionHeader";
 export { ErrorBanner } from "./ErrorBanner";
+export { CopyDetailsButton } from "./CopyDetailsButton";
 export { ReferenceImageLibrary } from "./ReferenceImageLibrary";
 export { ReferenceImageDropZone } from "./ReferenceImageDropZone";
 export { VideoModelFields } from "./VideoModelFields";

@@ -82,7 +82,7 @@ describe('render queue IPC', () => {
       throw new Error('disk');
     });
     expect(await handleRenderQueueList(evt, {})).toEqual({
-      jobs: [], total: 0, offset: 0, error: 'Could not read the render queue. See the log for details.',
+      jobs: [], total: 0, offset: 0, error: 'Could not read the render queue. Try again.',
     });
   });
 
@@ -108,7 +108,7 @@ describe('render queue IPC', () => {
       throw new Error('SQLITE_CONSTRAINT forced');
     });
     const res = await handleRenderQueueMove(evt, { id: 'a', direction: 'down' });
-    expect(res).toEqual({ success: false, error: 'Could not move the render. See the log for details.' });
+    expect(res).toEqual({ success: false, error: 'Could not move the render. Try again.' });
   });
 
   it('passes cancel and retry on, and refuses a bad id', async () => {

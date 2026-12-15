@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bot, ChevronLeft, FileText, Loader2, MessageSquare, Settings2, SlidersHorizontal, StickyNote, Upload } from 'lucide-react';
 import { Button } from '@shared/components/Button';
 import { ErrorBanner } from '@shared/components/ErrorBanner';
+import { toUserMessage } from '@shared/errors';
 import { useToast } from '@renderer/contexts/ToastContext';
 import { isFeatureEnabled } from '@shared/feature-flags';
 import { useRenderQueue, WaitingRenderNotice } from '@features/render-queue';
@@ -1146,7 +1147,7 @@ export function EditorShell({ projectId, onBack }: Props) {
       if (blockers.length > 0) {
         const [first] = blockers;
         const more = blockers.length > 1 ? ` (+${blockers.length - 1} more)` : '';
-        showToast(`Export waits for ${analysisNoun(first.kind)}: “${first.label}” — ${first.reason}${more}`, 'error');
+        showToast(`Export waits for ${analysisNoun(first.kind)}: "${first.label}". ${first.reason}${more}`, 'error');
         return false;
       }
       setExporting(true);
@@ -1195,7 +1196,7 @@ export function EditorShell({ projectId, onBack }: Props) {
         showToast('Export added to the render queue', 'success');
         return true;
       } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Failed to start export', 'error');
+        showToast(toUserMessage(err, 'Could not start the export.'), 'error');
         return false;
       } finally {
         setExporting(false);

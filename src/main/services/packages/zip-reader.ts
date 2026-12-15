@@ -33,9 +33,11 @@ import { pipeline } from 'stream/promises';
 import { Transform } from 'stream';
 import type { File as ZipFile } from 'unzipper';
 
+import { UserError } from '../../../shared/errors';
+
 /** Thrown for every "this package is not acceptable" outcome — the message is
  *  the card the user reads, so callers surface it verbatim. */
-export class PackageReadError extends Error {
+export class PackageReadError extends UserError {
   constructor(message: string) {
     super(message);
     this.name = 'PackageReadError';

@@ -12,8 +12,10 @@ import {
   type StudioFeedbackSyncChange,
 } from '../../../shared/types/studio-feedback';
 
+import { UserError } from '../../../shared/errors';
+
 /** A refusal whose message is safe to show the user as it is. */
-export class FeedbackInputError extends Error {
+export class FeedbackInputError extends UserError {
   constructor(message: string) {
     super(message);
     this.name = 'FeedbackInputError';

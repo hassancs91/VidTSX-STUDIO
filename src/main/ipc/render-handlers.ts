@@ -4,6 +4,10 @@ import fs from 'fs/promises';
 import { getActiveJobs } from '../services/remotion-renderer';
 import { listHistoryEntries } from '../services/render-queue-db';
 import { getOutputFolder } from '../services/settings';
+import { logEngine } from '../../logging/log-engine';
+import { failWith } from '../../shared/errors';
+
+const log = logEngine.createLogger('RenderIpc');
 import type {
   RenderQueueGetRequest,
   RenderQueueGetResponse,
@@ -36,19 +40,18 @@ export async function handleRenderOpenFile(
 ): Promise<RenderOpenFileResponse> {
   try {
     if (!data.filePath) {
-      return { success: false, error: 'Missing filePath' };
+      return { success: false, error: 'The file path is missing.' };
     }
 
     const result = await shell.openPath(data.filePath);
     if (result) {
-      // openPath returns an error string if failed, empty string on success
-      return { success: false, error: result };
+      log.warn('Could not open rendered file', { filePath: data.filePath, error: result });
+      return { success: false, error: 'Could not open the file. It may have been moved or deleted.' };
     }
 
     return { success: true };
   } catch (err) {
-    const error = err instanceof Error ? err.message : 'Failed to open file';
-    return { success: false, error };
+    return { success: false, error: failWith(log, err, 'Could not open the file.') };
   }
 }
 
@@ -58,14 +61,13 @@ export async function handleRenderOpenFolder(
 ): Promise<RenderOpenFolderResponse> {
   try {
     if (!data.filePath) {
-      return { success: false, error: 'Missing filePath' };
+      return { success: false, error: 'The file path is missing.' };
     }
 
     shell.showItemInFolder(data.filePath);
     return { success: true };
   } catch (err) {
-    const error = err instanceof Error ? err.message : 'Failed to open folder';
-    return { success: false, error };
+    return { success: false, error: failWith(log, err, 'Could not open the folder.') };
   }
 }
 
@@ -97,7 +99,6 @@ export async function handleRenderHistoryLoad(
     );
     return { entries: verified };
   } catch (err) {
-    const error = err instanceof Error ? err.message : 'Failed to load render history';
-    return { entries: [], error };
+    return { entries: [], error: failWith(log, err, 'Could not load render history.') };
   }
 }

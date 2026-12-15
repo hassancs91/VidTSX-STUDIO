@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button } from '@shared/components';
+import { Button, CopyDetailsButton } from '@shared/components';
 import type { RenderJobPriority, RenderQueueJob } from '@shared/ipc/types';
 import { RenderProgress } from './RenderProgress';
 import { QueueOrderControls } from './QueueOrderControls';
@@ -105,7 +105,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
           const label =
             phase === 'preparing' ? 'Preparing' :
             phase === 'extracting_audio' ? 'Extracting audio' :
-            phase === 'bundling' ? 'Bundling' :
+            phase === 'bundling' ? 'Preparing' :
             phase === 'finishing' ? 'Finishing' :
             phase === 'verifying' ? 'Verifying' : 'Working';
           return `${label}… ${clampPercent(progress)}%`;
@@ -176,7 +176,7 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
             {job.exportSource === 'proxy' && (
               <>
                 <span className="text-text-ghost">/</span>
-                <span title="Read from the preview proxies, not the originals" data-export-draft>
+                <span title="Read from the preview copies, not the originals" data-export-draft>
                   draft
                 </span>
               </>
@@ -285,10 +285,11 @@ export function RenderItem({ job, onCancel, onRetry, onOpenFile, onOpenFolder, o
           style={{ marginLeft: 76 }}
         >
           <div
-            className="text-[10px] text-accent-red font-mono whitespace-pre-line p-2 rounded-[8px] border border-accent-red/25"
+            className="flex items-start justify-between gap-2 text-[11px] text-accent-red whitespace-pre-line p-2 rounded-[8px] border border-accent-red/25"
             style={{ backgroundColor: 'color-mix(in srgb, var(--color-accent-red) 7%, transparent)' }}
           >
-            {job.error}
+            <span className="min-w-0 break-words">{job.error}</span>
+            <CopyDetailsButton details={`${job.fileName} (${job.compositionId}): ${job.error}`} />
           </div>
         </div>
       )}

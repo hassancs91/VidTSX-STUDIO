@@ -4,6 +4,7 @@
 
 import type { IpcMainInvokeEvent } from 'electron';
 import { logEngine } from '../../logging/log-engine';
+import { failWith } from '../../shared/errors';
 import { getRenderQueueLimits, setRenderQueueLimits } from '../services/render-queue';
 import type { RenderQueueLimitsResponse } from '../../shared/ipc/types';
 
@@ -13,8 +14,7 @@ export async function handleRenderQueueLimitsGet(): Promise<RenderQueueLimitsRes
   try {
     return { success: true, limits: getRenderQueueLimits() };
   } catch (err) {
-    log.error('Reading the render queue limits failed', err);
-    return { success: false, error: 'Could not read the render queue settings. See the log for details.' };
+    return { success: false, error: failWith(log, err, 'Could not read the render queue settings. Try again.') };
   }
 }
 
@@ -22,7 +22,6 @@ export async function handleRenderQueueLimitsSet(_e: IpcMainInvokeEvent, data: u
   try {
     return setRenderQueueLimits(data);
   } catch (err) {
-    log.error('Saving the render queue limits failed', err);
-    return { success: false, error: 'Could not save the render queue settings. See the log for details.' };
+    return { success: false, error: failWith(log, err, 'Could not save the render queue settings. Try again.') };
   }
 }

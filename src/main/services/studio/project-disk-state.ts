@@ -5,6 +5,7 @@
 
 import path from 'path';
 import type { StudioProject } from '../../../shared/types/studio';
+import { UserError } from '../../../shared/errors';
 
 interface StatFs {
   stat(file: string): Promise<{ mtimeMs: number }>;
@@ -61,7 +62,7 @@ export async function changedOutside(pfs: StatFs, file: string): Promise<boolean
 }
 
 /** A save refused because the file on disk is newer than the editor's copy. */
-export class ProjectChangedOutsideError extends Error {
+export class ProjectChangedOutsideError extends UserError {
   /** Snapshot file name where the dropped editor document was kept, if it differed from disk. */
   readonly keptVersion?: string;
 

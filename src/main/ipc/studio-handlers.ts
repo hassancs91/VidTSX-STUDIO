@@ -108,9 +108,13 @@ import { ensureAssetServerUrl } from '../services/remotion-bundler';
 import { ensureModuleServer, getModuleServerBaseUrl } from '../services/module-server';
 import { timelineDuration } from '../../shared/studio/time-math';
 import { rangeDurationInFrames, trimTimelineToRange } from '../../shared/studio/trim-range';
+import { failWith } from '../../shared/errors';
+import { logEngine } from '../../logging/log-engine';
+
+const log = logEngine.createLogger('StudioIpc');
 
 function errorMessage(err: unknown, fallback: string): string {
-  return err instanceof Error ? err.message : fallback;
+  return failWith(log, err, fallback);
 }
 
 export async function handleStudioRootGet(): Promise<StudioRootGetResponse> {
@@ -527,7 +531,7 @@ export async function handleStudioExportPrepare(
   try {
     let project = data.project;
     if (!project?.timeline || timelineDuration(project.timeline) <= 0) {
-      return { success: false, error: 'The timeline is empty — add a clip before exporting' };
+      return { success: false, error: 'The timeline is empty. Add a clip before exporting.' };
     }
     // Range export (D2): trim the document to the I→O window and serialize the
     // result exactly like a full export — serializeTimeline stays the single

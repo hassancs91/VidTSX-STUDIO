@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toUserMessage } from '@shared/errors';
 import type { StudioSnapshotRestoreResponse } from '@shared/ipc/types';
 import type { StudioMediaAsset, StudioProject } from '../types';
 import { markOpen, resetOpenMarks } from '../services/open-timing';
@@ -254,14 +255,23 @@ export function useStudioProject(projectId: string) {
     /** The assets this import added (the A4 4K card reads their probes). */
     assets: StudioMediaAsset[];
   }> => {
-    const res = await window.api.studioMediaImport({ projectId });
-    if (!res.success) return { added: 0, errors: [res.error ?? 'Import failed'], canceled: false, assets: [] };
-    if (res.canceled || !res.assets) return { added: 0, errors: [], canceled: true, assets: [] };
-    const assets = res.assets;
-    if (assets.length > 0) {
-      updateProject((prev) => ({ ...prev, assets: [...prev.assets, ...assets] }));
+    try {
+      const res = await window.api.studioMediaImport({ projectId });
+      if (!res.success) return { added: 0, errors: [res.error ?? 'Could not import media.'], canceled: false, assets: [] };
+      if (res.canceled || !res.assets) return { added: 0, errors: [], canceled: true, assets: [] };
+      const assets = res.assets;
+      if (assets.length > 0) {
+        updateProject((prev) => ({ ...prev, assets: [...prev.assets, ...assets] }));
+      }
+      return { added: assets.length, errors: res.errors ?? [], canceled: false, assets };
+    } catch (err) {
+      return {
+        added: 0,
+        errors: [toUserMessage(err, 'Could not import media.')],
+        canceled: false,
+        assets: [],
+      };
     }
-    return { added: assets.length, errors: res.errors ?? [], canceled: false, assets };
   }, [projectId, updateProject]);
 
   const removeAsset = useCallback(

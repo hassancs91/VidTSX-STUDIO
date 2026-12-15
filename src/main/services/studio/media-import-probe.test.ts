@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // NOT video: the mp3 gapless trim still applies, and the picture's width / codec are
 // not recorded as the audio file's.
 
-const ffprobe = vi.hoisted(() => ({ json: '' }));
+const ffprobe = vi.hoisted(() => ({ json: '', code: 0, stderr: '' }));
 const gapless = vi.hoisted(() => ({ calls: 0 }));
 
 vi.mock('child_process', async (importOriginal) => {
@@ -19,13 +19,18 @@ vi.mock('child_process', async (importOriginal) => {
         stderr: new EventEmitter(),
       });
       setImmediate(() => {
-        proc.stdout.emit('data', Buffer.from(ffprobe.json));
-        proc.emit('close', 0);
+        if (ffprobe.stderr) proc.stderr.emit('data', Buffer.from(ffprobe.stderr));
+        if (ffprobe.json) proc.stdout.emit('data', Buffer.from(ffprobe.json));
+        proc.emit('close', ffprobe.code);
       });
       return proc;
     }),
   };
 });
+vi.mock('./studio-paths', () => ({
+  getProjectDir: vi.fn(async () => 'C:/projects/p1'),
+  getProjectCacheDir: vi.fn(async () => 'C:/projects/p1/cache'),
+}));
 vi.mock('@remotion/renderer', () => ({ RenderInternals: { getExecutablePath: () => 'ffprobe.exe' } }));
 vi.mock('../../utils/paths', () => ({ getRemotionBinariesDir: () => 'binaries' }));
 vi.mock('./mp3-gapless', async (importOriginal) => {
@@ -40,7 +45,7 @@ vi.mock('./mp3-gapless', async (importOriginal) => {
   };
 });
 
-import { probeMedia } from './media-import';
+import { importMediaFiles, probeMedia } from './media-import';
 
 const coverPic = {
   codec_type: 'video',
@@ -59,6 +64,8 @@ function setProbe(streams: object[], duration: string): void {
 describe('probeMedia — attached pictures are not video (E1 V1-1 / V1-2)', () => {
   beforeEach(() => {
     gapless.calls = 0;
+    ffprobe.code = 0;
+    ffprobe.stderr = '';
   });
 
   it('trims an mp3 with embedded cover art to its gapless length', async () => {
@@ -90,5 +97,16 @@ describe('probeMedia — attached pictures are not video (E1 V1-1 / V1-2)', () =
     const probe = await probeMedia('C:/lib/clip.mp4', 'video');
     expect(probe).toMatchObject({ codec: 'h264', width: 1920, height: 1080, fps: 30, duration: 2, hasAudio: true });
     expect(gapless.calls).toBe(0);
+  });
+
+  it('importMediaFiles returns a plain message without raw ffprobe output on a bad file', async () => {
+    ffprobe.json = '';
+    ffprobe.code = 1;
+    ffprobe.stderr = 'Invalid data found when processing input at C:\\secret\\clip.mov';
+    const res = await importMediaFiles('p1', ['C:/secret/clip.mov']);
+    expect(res.assets).toEqual([]);
+    expect(res.errors).toEqual([
+      "clip.mov couldn't be read. The file may be damaged or in a format VidTSX doesn't support.",
+    ]);
   });
 });

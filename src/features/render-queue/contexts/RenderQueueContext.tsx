@@ -3,6 +3,7 @@ import type { RenderJobPriority, RenderQueueJob, RenderPhase } from '@shared/ipc
 import type { AddJobOptions } from '../types';
 import { readQueuePages } from '../services/queue-pages';
 import { createRendererLogger } from '@renderer/utils/logger';
+import { toUserMessage } from '@shared/errors';
 
 const log = createRendererLogger('render-queue');
 
@@ -167,8 +168,9 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
     let res: { success: boolean; error?: string };
     try {
       res = await window.api.renderQueueSubmit(options);
-    } catch {
-      throw new Error('Could not add the render. See the log for details.');
+    } catch (err) {
+      log.error('Render queue submit failed', err);
+      throw new Error(toUserMessage(err, 'Could not add the render. Try again.'));
     }
     if (!res.success) throw new Error(res.error ?? 'The render queue refused that render.');
   }, []);
@@ -177,37 +179,39 @@ export function RenderQueueProvider({ children }: { children: ReactNode }) {
   const command = useCallback(async (call: () => Promise<{ success: boolean; error?: string }>, failure: string) => {
     try {
       report(await call());
-    } catch {
-      setNotice(failure);
+    } catch (err) {
+      log.error(failure, err);
+      setNotice(toUserMessage(err, failure));
     }
   }, [report]);
 
   const cancelJob = useCallback((id: string) =>
-    command(() => window.api.renderQueueCancel({ id }), 'Could not cancel the render. See the log for details.'), [command]);
+    command(() => window.api.renderQueueCancel({ id }), 'Could not cancel the render. Try again.'), [command]);
   const retryJob = useCallback((id: string) =>
-    command(() => window.api.renderQueueRetry({ id }), 'Could not retry the render. See the log for details.'), [command]);
+    command(() => window.api.renderQueueRetry({ id }), 'Could not retry the render. Try again.'), [command]);
   const moveJob = useCallback((id: string, direction: 'up' | 'down') =>
-    command(() => window.api.renderQueueMove({ id, direction }), 'Could not move the render. See the log for details.'), [command]);
+    command(() => window.api.renderQueueMove({ id, direction }), 'Could not move the render. Try again.'), [command]);
   const setJobPriority = useCallback((id: string, priority: RenderJobPriority) =>
-    command(() => window.api.renderQueueSetPriority({ id, priority }), 'Could not change the priority. See the log for details.'), [command]);
+    command(() => window.api.renderQueueSetPriority({ id, priority }), 'Could not change the priority. Try again.'), [command]);
   const startJobNow = useCallback((id: string) =>
-    command(() => window.api.renderQueueStartNow({ id }), 'Could not start the render now. See the log for details.'), [command]);
+    command(() => window.api.renderQueueStartNow({ id }), 'Could not start the render now. Try again.'), [command]);
   const pauseJob = useCallback((id: string) =>
-    command(() => window.api.renderQueuePauseJob({ id }), 'Could not pause the render. See the log for details.'), [command]);
+    command(() => window.api.renderQueuePauseJob({ id }), 'Could not pause the render. Try again.'), [command]);
   const resumeJob = useCallback((id: string) =>
-    command(() => window.api.renderQueueResumeJob({ id }), 'Could not resume the render. See the log for details.'), [command]);
+    command(() => window.api.renderQueueResumeJob({ id }), 'Could not resume the render. Try again.'), [command]);
   const setPaused = useCallback((next: boolean) =>
     command(
       () => window.api.renderQueueSetPaused({ paused: next }),
-      next ? 'Could not pause the queue. See the log for details.' : 'Could not resume the queue. See the log for details.',
+      next ? 'Could not pause the queue. Try again.' : 'Could not resume the queue. Try again.',
     ), [command]);
 
   const clearCompleted = useCallback(() => {
     void (async () => {
       try {
         report(await window.api.renderQueueClearFinished());
-      } catch {
-        setNotice('Could not clear finished renders. See the log for details.');
+      } catch (err) {
+        log.error('Could not clear finished renders', err);
+        setNotice(toUserMessage(err, 'Could not clear finished renders. Try again.'));
       }
     })();
   }, [report]);

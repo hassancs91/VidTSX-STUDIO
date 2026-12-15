@@ -5,8 +5,10 @@
  * sherpa sees it. Pure: the voice's files are read by the caller.
  */
 
+import { UserError } from '../shared/errors';
+
 /** Thrown for text a voice cannot read; `message` is plain and safe to show. */
-export class TtsTextError extends Error {
+export class TtsTextError extends UserError {
   readonly code: 'empty-text' | 'unsayable-text';
 
   constructor(code: TtsTextError['code'], message: string) {

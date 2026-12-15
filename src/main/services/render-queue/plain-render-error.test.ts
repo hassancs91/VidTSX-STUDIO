@@ -16,9 +16,9 @@ describe('plainRenderError', () => {
   });
 
   it('gives a plain message for an empty or stack-only error', () => {
-    expect(plainRenderError('')).toBe('The render failed. See the log for details.');
-    expect(plainRenderError(undefined)).toBe('The render failed. See the log for details.');
-    expect(plainRenderError('    at x (y.js:1:1)')).toBe('The render failed. See the log for details.');
+    expect(plainRenderError('')).toBe('The render failed. Try again.');
+    expect(plainRenderError(undefined)).toBe('The render failed. Try again.');
+    expect(plainRenderError('    at x (y.js:1:1)')).toBe('The render failed. Try again.');
   });
 
   it('shows the failing line of ffmpeg\'s output, not its version banner (2026-12-09)', () => {
@@ -31,12 +31,12 @@ describe('plainRenderError', () => {
       'Conversion failed!',
     ].join('\r\n');
     const msg = plainRenderError(raw);
-    expect(msg).toBe('ffmpeg could not make the video: h264_nvenc: Cannot load nvcuda.dll');
+    expect(msg).toBe('The video encoder could not make the video: h264_nvenc: Cannot load nvcuda.dll');
     expect(msg).not.toMatch(/ffmpeg version|Copyright/);
   });
 
   it('keeps an ffmpeg message plain and short when it names nothing', () => {
-    expect(plainRenderError('ffmpeg version n7.1 Copyright (c) 2000-2024\n')).toBe('The render failed. See the log for details.');
+    expect(plainRenderError('ffmpeg version n7.1 Copyright (c) 2000-2024\n')).toBe('The render failed. Try again.');
     expect(plainRenderError(`ffmpeg version n7.1\n[x @ 0] Error ${'y'.repeat(500)}`).length).toBeLessThanOrEqual(240);
   });
 
