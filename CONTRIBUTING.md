@@ -8,7 +8,7 @@ matching the house rules".
 ## Before a pull request
 
 - **Open an issue first** for anything bigger than a bug fix. Most of the
-  architecture is written down in `PLAN.md` and `docs/`; a two-line issue
+  architecture is written down in [PLAN.md](PLAN.md) and [docs/](docs/README.md); a two-line issue
   saves a two-day PR that cannot land.
 - **Sign the [CLA](CLA.md)** when the bot asks on your first PR. You keep
   the copyright in your work. The CLA lets every release become MIT after
@@ -26,8 +26,8 @@ pnpm install
 pnpm run dev
 ```
 
-If `pnpm run dev` fails on a missing native module, see `BUGS.md` — the first
-three entries cover every known Windows install trap.
+If `pnpm run dev` fails on a missing native module, see
+[docs/dev-setup-issues.md](docs/dev-setup-issues.md): the first three entries cover every known Windows install trap.
 
 ## The gates
 

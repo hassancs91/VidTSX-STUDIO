@@ -47,7 +47,7 @@
 
 ## 1. Evidence: the `studio-unlock-01` experiment [measured]
 
-Location: `D:\repos\ai-video-lab\experiments\studio-unlock-01\` (private lab repo).
+Location: a private lab repo.
 `reference/` and `runs/` are gitignored and exist on Hasan's PC only.
 - Read `FINDINGS-R0.md` and `FINDINGS-R0b.md` there.
 - The wall is a Remotion Studio: `cd reference && npx remotion studio src/index.ts --port 3920 --no-open`.
@@ -1234,7 +1234,7 @@ offline after the first use. The builder prompt teaches the field. `check` warns
 > API-key run); T6's token numbers updated · **P5-6** a deep link applies once per token; the load trap is a driver
 > rule (`agentSessionsList`) in TESTING.md and ui-automation-cdp.md · **P5-7** AGENT_PACKAGE_SPEC
 > generate/edit_composition section, TESTING.md §17 TSX Builder, a draft `docs/release-notes/1.2.0.md` (version
-> his), PACKS_DESIGN `craft`, SKILLS.md `builder: true`; Status.md left to Hasan · **P5-8** exit = vitest +
+> his), PACKS_DESIGN `craft`, SKILLS.md `builder: true`; internal/STATUS.md left to Hasan · **P5-8** exit = vitest +
 > check:types baseline, the $0 bench (RACE on E2 and R2; E1, E3, R1 and both P3 builds keep their P4-12 verdicts), the
 > $0 UI check of the "+" fix, and one paid B1 + Blueprint Creator re-run (≈ $0.45). Parts: 1 race + badge + numbersOk
 > + bench · 2 text_overlaps · 3 cost estimate · 4 traps · 5 docs · 6 exit.
@@ -1302,7 +1302,7 @@ offline after the first use. The builder prompt teaches the field. `check` warns
 >   (applied if the session exists, ignored if not) and keeps it in a ref, so a later list change ("+" creates a
 >   session and refreshes the list) no longer snaps back to the linked session; a new token (Continue clicked
 >   again, `Date.now()` in AgentsScreen) applies again. Driver rule in `docs/ui-automation-cdp.md` "Agents" and a
->   note atop `docs/studio/TESTING.md`: list sessions with `agentSessionsList`; `agentSessionLoad` is the open path
+>   note atop `internal/studio/TESTING.md`: list sessions with `agentSessionsList`; `agentSessionLoad` is the open path
 >   (rewrites `lastOpenedAt`, registers the run, starts the video watch). Tests: deep-link.test.ts 7 new; agents +
 >   main agents + renderer 422/422; check:types 26/10. **$0 UI check** (dev app, throwaway profile, `runs/P5/ui-p54`,
 >   0 turns): deep link to the Assistant's s-2588ed17 → its row highlighted; "+" → a new session s-4a67796e created
@@ -1310,7 +1310,7 @@ offline after the first use. The builder prompt teaches the field. `check` warns
 >   errors. **Judgment call:** checked on the Assistant (no starter, so "+" creates at once: the same create → list
 >   refresh that caused the trap) rather than finishing a starter on Infographic Loop, which would have opened a
 >   session there; s-23ef7a41 and s-a864bd64 not opened. The empty test session is left in the throwaway profile.
-> - **Part 5 DONE `64872cb`, $0** (docs only: no code, no signed file, no resources/, no EditorShell; Status.md left to
+> - **Part 5 DONE `64872cb`, $0** (docs only: no code, no signed file, no resources/, no EditorShell; internal/STATUS.md left to
 >   Hasan). P5-7 (a). **AGENT_PACKAGE_SPEC** "`generate_composition` and `edit_composition` — the TSX builder": the
 >   arguments (generate-composition.ts:49-105, edit-composition.ts:30-42), budgets (composition-args.ts:109-114),
 >   craft packs and their refusals (composition-packs.ts:179-186, 234-249), `from` (composition-plan.ts:58-89,

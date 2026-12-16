@@ -1,5 +1,5 @@
 // Suspend and resume a render's own processes with everything they started
-// (T20; method measured by the pause spike, docs/release-1.6/pause-spike.md).
+// (T20; method measured by the pause spike, internal/release-1.6/pause-spike.md).
 // Windows: ntdll's NtSuspendProcess / NtResumeProcess through one PowerShell
 // call (no admin rights needed: the processes belong to the user). Elsewhere:
 // SIGSTOP / SIGCONT. The app's own processes are never passed in.

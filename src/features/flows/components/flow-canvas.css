@@ -2,8 +2,8 @@
  * The Flows canvas in the calm Prism look: React Flow's own chrome (wires, zoom
  * buttons, minimap, selection box) restyled onto the app tokens. Everything is
  * scoped under `.flow-canvas` (the wrapper FlowCanvas.tsx renders), so no rule
- * here reaches another screen. Spec: docs/ui-v2/PRISM_RESTYLE_PLAN.md and
- * docs/ui-v2/mockups/batch-3-flows-agents.html.
+ * here reaches another screen. Spec: internal/ui-v2/PRISM_RESTYLE_PLAN.md and
+ * internal/ui-v2/mockups/batch-3-flows-agents.html.
  */
 
 /* The dot grid. `color` on <Background> sets the same value as an attribute;

@@ -1,6 +1,6 @@
 /**
  * One Google Fonts download, with ONE retry on a transient failure
- * (docs/studio/END_TO_END_PLAN.md part A5, step 0.2).
+ * (internal/studio/END_TO_END_PLAN.md part A5, step 0.2).
  *
  * Why: the A4 verifier's cold export preflight fetched ~100 font files and 2 died mid-body
  * with undici's `terminated` while the rest downloaded; with no retry the strict preflight

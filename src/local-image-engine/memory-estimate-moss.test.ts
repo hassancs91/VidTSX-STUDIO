@@ -18,7 +18,7 @@ const budget = estimateSdMemory(input);
 
 const NONE: OffloadFlags = { offloadToCpu: false, clipOnCpu: false, vaeOnCpu: false };
 
-/** [flags, measured run peak in MiB] — docs/release-1.6/moss-image-measurements.md. */
+/** [flags, measured run peak in MiB] — internal/release-1.6/moss-image-measurements.md. */
 const MEASURED: Array<[string, OffloadFlags, number]> = [
   ['everything on the GPU', NONE, 11_385],
   ['text encoder on the CPU', { ...NONE, clipOnCpu: true }, 6_618],

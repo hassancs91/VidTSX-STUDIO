@@ -3,7 +3,7 @@
  * `leejet/stable-diffusion.cpp` release, downloaded on first use, nothing self-hosted. The
  * release, its builds and the build choice are data in `sdcli-builds.ts`.
  *
- * Two builds (docs/v2-models/PLAN.md, E1): CUDA 12 for NVIDIA cards (the engine zip plus
+ * Two builds (internal/v2-models/PLAN.md, E1): CUDA 12 for NVIDIA cards (the engine zip plus
  * upstream's CUDA runtime zip, two downloads) and Vulkan for everything else (one download, any
  * GPU, CPU fallback through the ggml-cpu-* variants). After a CUDA install the engine is asked
  * for its devices; when it lists no CUDA device (an old driver, a missing DLL) the Vulkan build

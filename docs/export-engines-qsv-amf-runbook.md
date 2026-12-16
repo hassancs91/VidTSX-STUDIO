@@ -211,6 +211,6 @@ queue row showed, the per-span `realtime` factors, the D5 verify rows
 (max % over 24 at the seven frames, the audio offsets), the determinism
 verdict (two exports' video hashes), the nine references' `t1-diff` rows, the
 slow4 frame map, anything from step 7 — and then remove QSV/AMF from the
-"Not done, by design" sentence. Status.md gets a dated entry. If AMF turned
+"Not done, by design" sentence. internal/STATUS.md gets a dated entry. If AMF turned
 out non-deterministic or wrote wrong tags, the builder change goes in with a
 unit test and this runbook's table gets the fact.

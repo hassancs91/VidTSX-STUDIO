@@ -1,7 +1,7 @@
 // Colours and labels the canvas, palette and thumbnail share for the shared
 // port and node vocabulary (`@shared/types/flows`). Data only.
 //
-// The colour values are the Prism data-type palette (docs/ui-v2/
+// The colour values are the Prism data-type palette (internal/ui-v2/
 // PRISM_RESTYLE_PLAN.md section 4). They are literals on purpose: the
 // thumbnail is an SVG data URL and React Flow takes some as attributes, so
 // neither can read a CSS variable. text = accent-blue, image = accent-lilac,

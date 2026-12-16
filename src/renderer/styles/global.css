@@ -5,7 +5,7 @@
 @source "../../shared/**/*.tsx";
 
 /*
- * The app's tokens: the calm Prism look (2.0). Spec: docs/ui-v2/PRISM_RESTYLE_PLAN.md
+ * The app's tokens: the calm Prism look (2.0). Spec: internal/ui-v2/PRISM_RESTYLE_PLAN.md
  * section 4. Token NAMES are stable (about 4,800 places read them); only values
  * changed in the restyle. `static`: every token is emitted even when no class
  * uses it, because many are read from inline styles as var(--color-*).

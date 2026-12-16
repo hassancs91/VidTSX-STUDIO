@@ -1,6 +1,6 @@
 # Slice E design — basic transitions (crossfade · dip-to-black)
 
-> Session 5 of `docs/studio/CORE_PARITY_PLAN.md`. Written before the code, per
+> Session 5 of `internal/studio/CORE_PARITY_PLAN.md`. Written before the code, per
 > the plan's "design first" rule — this is the reviewable artifact. Decisions
 > here are v1; anything marked *(v2)* is deliberately out.
 

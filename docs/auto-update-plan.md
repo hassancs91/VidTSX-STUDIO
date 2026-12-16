@@ -584,7 +584,7 @@ public auto-updating release on Windows.
 ### E2E test result — 2026-08-17: PASSED
 
 The full flow was exercised for real via a throwaway releases-only public repo
-(`docs/auto-update-e2e-test-plan.md`; repo created, used, and deleted the same day —
+(`internal/auto-update-e2e-test-plan.md`; repo created, used, and deleted the same day —
 no source ever pushed). 0.9.0 installed → 0.9.1 via Restart chip → 0.9.2 via
 install-on-quit, all on this machine. Every §11 matrix item passed:
 

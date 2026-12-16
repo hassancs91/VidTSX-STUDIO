@@ -1,6 +1,6 @@
 # Assistant timeline read — `get_timeline`, the cuts line, the cut anchor (design note + THE ACCEPTANCE BAR)
 
-> T1 of the slice in `docs/studio/assistant-timeline/ORCHESTRATOR.md`, written by the orchestrator 2026-10-30 before any builder.
+> T1 of the slice in `internal/studio/assistant-timeline/ORCHESTRATOR.md`, written by the orchestrator 2026-10-30 before any builder.
 > Branch `library-search`, from `0df9e9c`. §8 is THE ACCEPTANCE BAR: T3 FAILS only by it. Function and file names are the design's
 > suggestion; the BEHAVIOUR and every quoted string are the bar (a builder who must change a string records why in HANDOFF.md and the
 > orchestrator rules before the verifier).
@@ -237,7 +237,7 @@ with two video tracks — not this slice); the fixed-time fallback; markers are 
 2. The request field, the renderer, the state line (§8.1 3).
 3. `source-span-map` (+ the wrapper), `cut-anchor`, `insert_asset`'s cut path, `atLabel`, the `insert_asset` prompt line and description
    (§8.1 4, 5, 6, 7) — the number / word characterization tests FIRST.
-4. Rebuild `wt/out`; the smoke (§8.3 1); the full gates (§8.2). No Status.md / TESTING.md records in T2.
+4. Rebuild `wt/out`; the smoke (§8.3 1); the full gates (§8.2). No internal/STATUS.md / TESTING.md records in T2.
 
 ## 10. Not in this slice
 

@@ -34,7 +34,7 @@ async function initVideoEngine(): Promise<void> {
  * Lazy engine init (Wan / LTX / LingBot via sd-cli vid_gen; shares the sd-cli
  * binary with the image engine). Runs on the first listing or generation
  * through the video engine's local provider instead of at app startup
- * (V1_RELEASE_PLAN.md Phase B).
+ * (internal/old-plans/V1_RELEASE_PLAN.md Phase B).
  */
 export function ensureSdVideoEngine(): Promise<void> {
   enginePromise ??= initVideoEngine().catch((err: unknown) => {

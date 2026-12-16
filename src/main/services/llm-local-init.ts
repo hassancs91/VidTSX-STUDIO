@@ -29,7 +29,7 @@ async function initLocalLlmEngine(): Promise<void> {
 
 /**
  * Lazy init: importing node-llama-cpp and probing the GPU backend is too
- * expensive for app startup (V1_RELEASE_PLAN.md Phase B). The first local-LLM
+ * expensive for app startup (internal/old-plans/V1_RELEASE_PLAN.md Phase B). The first local-LLM
  * IPC call pays it once instead — registrations/local-llm.ts wraps the
  * handlers that touch the engine runtime with this.
  */

@@ -59,7 +59,7 @@ numbers. Anyone extending this should know them.
    for every configuration, including ones that visibly lag. The fix is
    `requestVideoFrameCallback`, which fires on actual presentation and reports
    *which* frame was presented — so it measures cost and correctness together.
-   The `57 ms` figure in the code comment and the `17–25 ms` in Status.md's S2
+   The `57 ms` figure in the code comment and the `17–25 ms` in internal/STATUS.md's S2
    checkpoint may well have the same limitation; treat them as not comparable
    with the numbers here.
 2. **The expected-time math must mirror the fixture's rounding.** Clips store

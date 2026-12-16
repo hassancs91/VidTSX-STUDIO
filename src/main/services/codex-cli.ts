@@ -73,7 +73,7 @@ class CodexCliService implements CodexCliBridge {
   /**
    * `--ephemeral` keeps app runs out of `codex resume` (no session file).
    * Verified 2026-09-17 on codex-cli 0.154.0: the image tool still writes
-   * generated_images/<thread_id>/exec-*.png with it (38 s, DONE) — Status.md,
+   * generated_images/<thread_id>/exec-*.png with it (38 s, DONE) — internal/STATUS.md,
    * AI MODELS REDESIGN P5.
    */
   ephemeral = true;

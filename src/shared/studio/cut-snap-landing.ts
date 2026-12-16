@@ -1,4 +1,4 @@
-// Where an authored cut's far edge lands (B7, docs/studio/end-to-end/B7/HANDOFF.md).
+// Where an authored cut's far edge lands (B7, internal/studio/end-to-end/B7/HANDOFF.md).
 // The editorial pass and Transcript deletes author spans at word bounds; the
 // planner's clamp (cut-planner.ts planClip: `segStart = cut.end` when the cut
 // ends inside the next atom's lead-in) then treats the authored end as the end

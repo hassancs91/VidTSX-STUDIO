@@ -1,6 +1,6 @@
 // Guard for plain-wording P2: IPC handlers under `src/main/ipc` must not return
 // raw `err.message` strings to the screen. Use `failWith(log, err, fallback)`
-// from `src/shared/errors/` instead (docs/plain-wording/PLAN.md).
+// from `src/shared/errors/` instead (internal/plain-wording/PLAN.md).
 //
 // `node scripts/check/ipc-raw-errors.mjs` lists every hit; `--update` lowers the
 // baseline to today's counts and refuses to raise it.

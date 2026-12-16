@@ -2,7 +2,7 @@
  * The startup splash page as one self-contained HTML string: inline CSS, one
  * inline script for status updates, the app icon as a data URL. Nothing is
  * read from disk by the page itself, so it paints as soon as its process is up.
- * The look is Prism (docs/ui-v2/mockups/batch-5…, "Splash window"): the app's
+ * The look is Prism (internal/ui-v2/mockups/batch-5…, "Splash window"): the app's
  * own near-black ground, no glow, the spectrum on the bar. The page cannot read
  * the app's CSS, so every colour is a COPY of a token value from
  * src/renderer/styles/global.css, named beside it: change both together. The

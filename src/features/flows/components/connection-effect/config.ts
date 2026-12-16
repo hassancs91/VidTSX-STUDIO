@@ -1,4 +1,4 @@
-// The Flows connection effect (docs/ui-v2/PRISM_RESTYLE_PLAN.md section 7): a
+// The Flows connection effect (internal/ui-v2/PRISM_RESTYLE_PLAN.md section 7): a
 // look layer on React Flow. It only SHOWS what the canvas's own
 // `isValidConnection` decides; it never decides what may connect.
 

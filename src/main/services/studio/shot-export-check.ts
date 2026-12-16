@@ -1,5 +1,5 @@
 // Can this shot be exported? The ONE check behind the export's pre-flight and
-// the early warning in the editor (docs/release-1.6.1/PLAN.md step 1), so the
+// the early warning in the editor (internal/release-1.6.1/PLAN.md step 1), so the
 // two always give the same answer: it compiles, its imports and its default
 // export pass the shot rules, and its compositionConfig can be read.
 

@@ -4,10 +4,10 @@
 > testing the app; the decisions in §4 were answered the same day (D1 rail, D2 the
 > eight image rows, D3 five video rows AND local video becomes an engine provider,
 > D4 Codex spike run — results in §3.7; D5–D9 took the recommendation). Parent list:
-> `docs/UI_POLISH_PLAN.md` item 1. Companion docs: `UI_SPEC.md` (visual kit),
-> `V1_RELEASE_PLAN.md` Phase C/D/H (how the page got its current shape),
-> `docs/NEXT_FEATURES_DESIGN.md` Q1 (the CLI-bridge image provider pattern),
-> `docs/local-video-models-research.md` (the video VRAM ladder).
+> `internal/UI_POLISH_PLAN.md` item 1. Companion docs: `UI_SPEC.md` (visual kit),
+> `internal/old-plans/V1_RELEASE_PLAN.md` Phase C/D/H (how the page got its current shape),
+> `internal/NEXT_FEATURES_DESIGN.md` Q1 (the CLI-bridge image provider pattern),
+> `internal/local-video-models-research.md` (the video VRAM ladder).
 
 ## 0. What Hasan asked for (2026-09-16)
 
@@ -181,7 +181,7 @@ Eight rows, the other 26 one search away (D2). Re-run the links test before ship
   Dense 1.3B (structured-prompt model), Wan 2.1 T2V 14B (D3: keep as a sixth?).
 - **"Verified" is earned, not declared.** The dev laptop (RTX A3000, 6 GB) can run
   tiers 1–2; tiers 3–5 need the rented-GPU leg already pending for the AI runtime
-  (`docs/gpu-cloud-testing-plan.md`). Each entry gets `verifiedOn` only after a
+  (`internal/gpu-cloud-testing-plan.md`). Each entry gets `verifiedOn` only after a
   real clip; the UI shows "Tested" on those and nothing on the rest.
 - **Local video is a provider of the video engine, not a panel on this page** (D3,
   Hasan: "this is the intended use — in Videos, in agents, in Studio, in flows, like
@@ -304,13 +304,13 @@ What the spike settles for the build:
 
 | Phase | Scope | Size |
 |---|---|---|
-| P1 quick wins | full width; hide minimax / kimi / local; filter hidden presets out of the catalogs; Video flag on; `recommended` + tier fields on both registries | ½ session — **DONE 2026-09-16** (Status.md entry) |
-| P2 shell + Providers | rail (or pills), key table, Subscriptions group with the Gemini card folded in, Defaults, catalogs accordion, Usage entry | 1 session — **BUILT 2026-09-16** (Status.md entry; live pass in P6) |
-| P3 local-model template | shared template; Image (short list + All), Video (short list, Tested badge), Audio (whisper as a family), 3D adopts it | 1 session — **BUILT 2026-09-17** (Status.md entry; live pass in P6) |
-| P3b local video provider | `LocalSdVideoProvider` over the sd-cli runner, `registerInstance` from `video-init.ts`, rescan re-registration, progress mapping, the Videos screen / Studio / agents / flows verified against it, `VideoGeneratePanel` removed from AI Models | 1 session — **BUILT 2026-09-17** (Status.md entry; the click test is P6's) |
-| P4 Overview | Hardware · Runtimes table · Storage | ½ session — **BUILT 2026-09-17** (Status.md entry; live pass in P6) |
-| P5 Codex provider | provider + service + protocol tests → Providers row → picker (the spike is done, §3.7) | 1 session — **BUILT 2026-09-17** (Status.md entry: `--ephemeral` verified, image still harvested; live pass in P6) |
-| P6 verification | CDP screenshots at 1280×800 and 1920×1080 maximized per section; vitest for the pure bits; `check:types` at baseline; TESTING rows; video click test on the laptop tiers, the rest on the GPU-VM leg | ½ session — **RUN 2026-09-17** (§8 log; Status.md entry) |
+| P1 quick wins | full width; hide minimax / kimi / local; filter hidden presets out of the catalogs; Video flag on; `recommended` + tier fields on both registries | ½ session — **DONE 2026-09-16** (internal/STATUS.md entry) |
+| P2 shell + Providers | rail (or pills), key table, Subscriptions group with the Gemini card folded in, Defaults, catalogs accordion, Usage entry | 1 session — **BUILT 2026-09-16** (internal/STATUS.md entry; live pass in P6) |
+| P3 local-model template | shared template; Image (short list + All), Video (short list, Tested badge), Audio (whisper as a family), 3D adopts it | 1 session — **BUILT 2026-09-17** (internal/STATUS.md entry; live pass in P6) |
+| P3b local video provider | `LocalSdVideoProvider` over the sd-cli runner, `registerInstance` from `video-init.ts`, rescan re-registration, progress mapping, the Videos screen / Studio / agents / flows verified against it, `VideoGeneratePanel` removed from AI Models | 1 session — **BUILT 2026-09-17** (internal/STATUS.md entry; the click test is P6's) |
+| P4 Overview | Hardware · Runtimes table · Storage | ½ session — **BUILT 2026-09-17** (internal/STATUS.md entry; live pass in P6) |
+| P5 Codex provider | provider + service + protocol tests → Providers row → picker (the spike is done, §3.7) | 1 session — **BUILT 2026-09-17** (internal/STATUS.md entry: `--ephemeral` verified, image still harvested; live pass in P6) |
+| P6 verification | CDP screenshots at 1280×800 and 1920×1080 maximized per section; vitest for the pure bits; `check:types` at baseline; TESTING rows; video click test on the laptop tiers, the rest on the GPU-VM leg | ½ session — **RUN 2026-09-17** (§8 log; internal/STATUS.md entry) |
 
 Order: P1 → P2 → P3 → P3b → P4 → P5 → P6. P5 is independent of P2–P4 and can
 run in parallel once P1 lands; P3b needs P3's `recommended` list only for its

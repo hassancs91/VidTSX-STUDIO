@@ -2,7 +2,7 @@
 
 > Feature module: `src/features/studio/` · Flags: `studio` (nav) / `studio-editor` (screen body)
 > Companion ledger: `docs/studio/STATUS.md` (create when S1 starts; S0 is tracked in root STATUS.md).
-> Reference implementation of the editing pipeline: `C:\Users\Malak\Documents\GitHub\claude-youtube-editor` (skills + Python tools + Remotion shots). We port its data model and engine knowledge; we do not depend on it at runtime.
+> Reference implementation of the editing pipeline: a separate private project, `claude-youtube-editor` (skills + Python tools + Remotion shots). We port its data model and engine knowledge; we do not depend on it at runtime.
 
 ## 1. Vision
 
@@ -31,7 +31,7 @@ project that is simultaneously the UI's data model and the agent's work surface*
 | Milestone path | **Solid core, then auto-cut**: S2 ships scrub/split/trim/ripple/undo — enough to review and adjust AI cuts by hand — then S3 is auto-cut. Advanced manual tools come later alongside AI phases. |
 | Storage | **User-chosen projects root** (settings-configurable; default `~/Videos/VidTSX Studio`). Source media referenced in place; each project folder holds `project.json` + caches. Folder-as-truth for project listing (no DB unless listing gets slow). |
 | Transcription default | **Local whisper by default, AssemblyAI opt-in** (BYOK) recommended in the UI for best word-timestamp accuracy — the original cut pipeline was calibrated on AssemblyAI with verbatim disfluencies + keyterms. |
-| Naming | Screen id `studio`, label "Studio". Was Coming Soon in production (Flows-style: nav visible, teaser screen) until the flip on 2026-09-10 (`docs/v1-completion-plan.md` §3.1) — `studio-editor: true` now, the teaser remains as the flag's off branch. |
+| Naming | Screen id `studio`, label "Studio". Was Coming Soon in production (Flows-style: nav visible, teaser screen) until the flip on 2026-09-10 (`internal/v1-completion-plan.md` §3.1) — `studio-editor: true` now, the teaser remains as the flag's off branch. |
 
 ## 3. What we reuse
 

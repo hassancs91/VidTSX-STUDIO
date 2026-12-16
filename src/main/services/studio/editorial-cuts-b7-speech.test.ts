@@ -1,5 +1,5 @@
 // B7 step 7 (b) — the six editorial cuts of the step-6 live run that started
-// unchecked by QA (docs/studio/end-to-end/B7/HANDOFF.md, Done › Step 6 "Where
+// unchecked by QA (internal/studio/end-to-end/B7/HANDOFF.md, Done › Step 6 "Where
 // the overlap went"): the model authored their ends in continuous speech —
 // inside a word, in a 43 ms gap, or (0376) before a word whose onset starts
 // 0.3 s before its token. Fixtures: the real 20 ms buckets and words around

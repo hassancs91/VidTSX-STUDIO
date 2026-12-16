@@ -268,7 +268,7 @@ export async function setCrashReportingEnabled(enabled: boolean): Promise<void> 
   setValue('crashReportingEnabled', enabled === true);
 }
 
-// First-launch consent prompt (docs/v1-go-live-runbook.md D3): the app asks once, and
+// First-launch consent prompt (internal/v1-go-live-runbook.md D3): the app asks once, and
 // any explicit answer, from the prompt or from the Settings toggle, counts as asked.
 export async function getCrashReportingPrompted(): Promise<boolean> {
   return getValue<boolean>('crashReportingPrompted') === true;

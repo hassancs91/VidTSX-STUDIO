@@ -41,7 +41,7 @@ We ship the `hardwareAcceleration` setting end-to-end (Settings default + per-re
 - [src/main/services/settings.ts](../src/main/services/settings.ts) — persisted default `'if-possible'`
 - [src/main/services/remotion-renderer.ts](../src/main/services/remotion-renderer.ts) — passed to `renderMedia`
 - [src/shared/components/RenderSettingsModal.tsx](../src/shared/components/RenderSettingsModal.tsx) — dropdown
-- [src/renderer/components/SettingsScreen.tsx](../src/renderer/components/SettingsScreen.tsx) — default
+- [src/renderer/hooks/useSettings.ts](../src/renderer/hooks/useSettings.ts) — default
 
 On Windows this is a no-op at the ffmpeg layer, but the plumbing is correct and macOS users will benefit. Keeping it wired avoids a breaking schema change when Remotion eventually adds Windows support.
 

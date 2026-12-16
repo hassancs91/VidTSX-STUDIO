@@ -6,7 +6,7 @@
  * `providerModels[<preset>].llm`, the image/video shape).
  *
  * Every id below was VERIFIED with a real call by the session that landed it
- * (docs/v1-completion-plan.md, W1 outcome) — a stale id is worse than a short
+ * (internal/v1-completion-plan.md, W1 outcome) — a stale id is worse than a short
  * list. Presets whose key was unavailable for verification carry only the
  * preset's own `defaultModel`, which the app already runs on.
  *

@@ -53,7 +53,7 @@ class TsxJobEngine {
   private persistTimer: ReturnType<typeof setTimeout> | null = null;
   private shuttingDown = false;
   // Jobs restored from the last quit stay queued-but-held: restarting the app
-  // must not silently spawn LLM work (V1_RELEASE_PLAN.md Phase B). The next
+  // must not silently spawn LLM work (internal/old-plans/V1_RELEASE_PLAN.md Phase B). The next
   // user-initiated start() releases the hold.
   private queueHeld = false;
   private restoring = false;

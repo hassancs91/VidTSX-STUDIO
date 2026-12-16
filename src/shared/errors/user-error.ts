@@ -1,4 +1,4 @@
-// Plain-wording error helpers (docs/plain-wording/PLAN.md phase P2).
+// Plain-wording error helpers (internal/plain-wording/PLAN.md phase P2).
 //
 // Errors thrown deep inside services carry paths, exit codes, and stack traces.
 // Only `UserError` (and classes that extend it after their messages are checked)

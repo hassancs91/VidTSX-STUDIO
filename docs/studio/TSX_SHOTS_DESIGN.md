@@ -656,7 +656,7 @@ D11.
 ## D14. Import from TSX Creator *(added 2026-08-14, Rev 1 — SHIPPED 2026-08-16)*
 
 > Shipped as one source-agnostic accept path (`shot-import.ts`) plus a Creator
-> source adapter (`creator-projects.ts`) and an OS file picker — see Status.md.
+> source adapter (`creator-projects.ts`) and an OS file picker — see internal/STATUS.md.
 
 
 Users build compositions in the Creator; Studio should take them in as

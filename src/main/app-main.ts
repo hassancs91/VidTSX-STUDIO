@@ -276,7 +276,7 @@ export async function startApp(splashHandle: SplashHandle | null, boot: BootMark
 
   // Local AI engines (sherpa-onnx audio, sd-cli image/video, node-llama-cpp)
   // are NOT initialized here — no native addons, GPU probes, or model-folder
-  // scans at startup (V1_RELEASE_PLAN.md Phase B). Each engine lazy-inits via
+  // scans at startup (internal/old-plans/V1_RELEASE_PLAN.md Phase B). Each engine lazy-inits via
   // its ensure* function on the first IPC call that needs it. Only the
   // model-library categories register now so on-demand scans work.
   await initSdImageCategory();

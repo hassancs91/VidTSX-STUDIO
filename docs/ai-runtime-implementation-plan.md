@@ -4,7 +4,7 @@
 > This document is the **step-by-step build plan** for putting the downloadable Python runtime
 > into the app with its first two models. It **replaces Stages 1–5** of the runtime plan; the
 > design (§0–§2), the Stage 0 record (§3.4) and the risks (§10) there still apply.
-> Model facts: `docs/local-3d-models-research.md`. Lab evidence: `C:\Users\Malak\Documents\ai-runtime-lab\RESULTS.md`.
+> Model facts: `internal/local-3d-models-research.md`. The measurements came from a lab folder outside the repo.
 
 ## 0. What we are building, in one paragraph
 
@@ -257,11 +257,11 @@ the file shows up in the Assets screen.
    version removed after success. Repair (re-extract) and Remove (runtime only vs runtime + models).
 3. Error matrix walked through the UI: corrupt weights, OOM, missing package (Repair prompt), path
    too long, runtime removed while a job is queued, cancel at every stage. Messages copy-checked.
-4. One rented Windows GPU VM (`docs/gpu-cloud-testing-plan.md`, 8–12 GB card): install, both
+4. One rented Windows GPU VM (`internal/gpu-cloud-testing-plan.md`, 8–12 GB card): install, both
    models, `mc 512`, and the update path. This is also the box for validating model #3.
 5. Flags: `ai-system-runtimes`, `ai-3d-models`, `threed-studio` → on for release; the Image Studio
    "Remove background" action ships un-flagged once Stage 3 E2E passes.
-6. `STATUS.md`, `V1_RELEASE_PLAN.md` (feature row + the "optional 2.6 GB download" wording for the
+6. `STATUS.md`, `internal/old-plans/V1_RELEASE_PLAN.md` (feature row + the "optional 2.6 GB download" wording for the
    release notes), progress log in this doc, memory note.
 
 ## 7. Cross-cutting rules (from Stage 0 evidence)
@@ -543,7 +543,7 @@ the shared runtime; TripoSG / Hunyuan3D-2mini need the 8 GB VM to validate.
   - **Left for Stage 5 (plan §6):** cu126 download through the row on a clean box; Repair + update path (`2026.09.2` fake bump); the error matrix through
     both UIs (OOM at 512 on 4 GB, path-too-long, disk, runtime removed while queued); `isnet-general-use` quality check; "about a minute on the CPU"
     copy vs the measured 95–125 s; sha256 on whisper/SD downloads (Stage 2 leftover); flags `ai-system-runtimes` / `ai-3d-models` / `threed-studio` on for
-    release and the Image Studio action un-flagged (it already is); STATUS.md + V1_RELEASE_PLAN.md rows; GPU VM run (`docs/gpu-cloud-testing-plan.md`).
+    release and the Image Studio action un-flagged (it already is); STATUS.md + internal/old-plans/V1_RELEASE_PLAN.md rows; GPU VM run (`internal/gpu-cloud-testing-plan.md`).
   - Commits this session: `b9b9f30` `86daf46` `03b81a0` (Stage 3), `520aa8e` `ade4647` `d5eb7bb` (Stage 4), `c72d514` `9ff132c` (log), `b5571d0` (runtime refresh).
     Gates at every commit: check:types 26/22 (baseline), vitest 1,298 passing (+98 this session).
 - 2026-09-05 — **Stage 5 DONE (hardening + release).** Nine pathspec commits, gates at every one (check:types 26/22 baseline,
@@ -615,10 +615,10 @@ the shared runtime; TripoSG / Hunyuan3D-2mini need the 8 GB VM to validate.
     + a "Library meshes" section (useGLTF + staticFile + delayRender recipe, TripoSR Euler) — **no caller fills the field yet**
     (`useMotionGenerator.ts` is mid-edit in a parallel session; wiring = `libraryIndexGet()` → `.glb` entries) (`4cd63cd`).
   - **Step 6 — rented GPU VM: NOT RUN.** No TensorDock / Paperspace account or key exists on this box. The exact runbook (install through
-    the row, both models, 512³ with `peakVramMb`, the update path, timings to record) is in `docs/gpu-cloud-testing-plan.md`; ~45 min once
+    the row, both models, 512³ with `peakVramMb`, the update path, timings to record) is in `internal/gpu-cloud-testing-plan.md`; ~45 min once
     an account exists. Nothing in the code waits for it.
   - **Step 7 — release wiring**: `ai-system-runtimes`, `ai-3d-models`, `threed-studio` are plain `FEATURE_FLAGS: true` (`ec35745`); the
     three `VITE_FF_*` names left `env.d.ts` / `.env.example`. Final launch with no `.env` flags: sidebar "3D", row "Installed · GPU",
-    Image tools lists u2net (Ready) + ISNet (Download), rembg run 26 s (first launch of the re-copied files). STATUS.md + V1_RELEASE_PLAN.md
+    Image tools lists u2net (Ready) + ISNet (Download), rembg run 26 s (first launch of the re-copied files). STATUS.md + internal/old-plans/V1_RELEASE_PLAN.md
     rows carry the release-notes wording ("optional download: 280 MB / 2.8 GB runtime + 176 MB / 1.7 GB models").
   - Commits: `0242148` `9557da0` `6060af7` `b1d770f` `6b8b0da` `36951df` `4cd63cd` `2f6be0e` `ec35745` + this log.

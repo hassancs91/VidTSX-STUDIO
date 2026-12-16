@@ -205,7 +205,7 @@ export function MotionPreviewPanel({
   const tabs: { id: Tab; label: string }[] = [
     { id: 'preview', label: 'Preview' },
     { id: 'code', label: 'Code' },
-    // Raw model output, for development only (docs/plain-wording D3).
+    // Raw model output, for development only (internal/plain-wording D3).
     ...(import.meta.env.DEV ? [{ id: 'debug' as const, label: 'Debug' }] : []),
     { id: 'rendered', label: 'Rendered' },
   ];

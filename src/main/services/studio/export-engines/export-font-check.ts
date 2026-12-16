@@ -1,5 +1,5 @@
 /**
- * The export font preflight, against the real cache (docs/studio/END_TO_END_PLAN.md §2 T7,
+ * The export font preflight, against the real cache (internal/studio/END_TO_END_PLAN.md §2 T7,
  * part A4): every Google Fonts URL the export's shot copies carry (`entry.fontUrls`, collected
  * by `createExportEntry`) is warmed into `<userData>/font-cache` BEFORE the render starts, so
  * the render is served from disk and never reaches Google Fonts. What cannot be cached is

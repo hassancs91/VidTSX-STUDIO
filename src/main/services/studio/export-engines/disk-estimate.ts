@@ -1,5 +1,5 @@
 /**
- * How much disk one Studio export needs (docs/studio/END_TO_END_PLAN.md §2 T7, part A2):
+ * How much disk one Studio export needs (internal/studio/END_TO_END_PLAN.md §2 T7, part A2):
  * the finished file on the output drive, and the peak of the job's scratch folder in
  * `%TEMP%` — the engine's intermediate, the audio WAV, Fastest's shot layer, and
  * Remotion's own copy of every source file a browser render reads

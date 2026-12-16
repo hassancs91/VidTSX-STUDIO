@@ -1,5 +1,5 @@
 // B7 — the six hard entries the track-B exit found on the produced cut
-// (docs/studio/end-to-end/ORCHESTRATOR.md "TRACK B EXIT"), as fixtures: the
+// (internal/studio/end-to-end/ORCHESTRATOR.md "TRACK B EXIT"), as fixtures: the
 // real transcript words, the real 20 ms RMS/ZCR buckets around each join (the
 // rest of the clip padded at its measured noise floor), and the editorial
 // spans the B6 assistant's cards carried. Every case must come out with no

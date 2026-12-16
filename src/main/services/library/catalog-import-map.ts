@@ -7,7 +7,7 @@ import { normalizeTags } from './library-filing';
  * The catalog importer's pure half (END_TO_END_PLAN T6 "Importer", E4): parse the
  * reference editor's `media/library/{sfx,music}/catalog.json` and map one clip to
  * the index fields. No IO here — `catalog-import.ts` reads, copies and upserts.
- * The field mapping table lives in docs/studio/end-to-end/E4/HANDOFF.md.
+ * The field mapping table lives in internal/studio/end-to-end/E4/HANDOFF.md.
  */
 
 export type CatalogSection = 'sfx' | 'music';

@@ -2,7 +2,7 @@
  * The pinned sd-cli (stable-diffusion.cpp) release and its Windows builds: pure data and pure
  * decisions, no I/O. The install flow that uses them lives in `sdcli-install.ts`.
  *
- * Two builds ship (docs/v2-models/PLAN.md, E1): CUDA 12 for NVIDIA cards (the engine zip plus
+ * Two builds ship (internal/v2-models/PLAN.md, E1): CUDA 12 for NVIDIA cards (the engine zip plus
  * upstream's CUDA runtime zip, both extracted into the same folder) and Vulkan for everything else.
  *
  * Sizes and SHA-256 values are the asset `digest` / `size` fields of GitHub's releases API for

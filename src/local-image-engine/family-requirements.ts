@@ -42,7 +42,7 @@ export const FAMILY_REQUIREMENTS: Record<SdModelFamily, FamilyRequirement> = {
   // FLUX.2 loads a Qwen3 LLM text encoder + VAE alongside the transformer.
   flux2: { minVramGB: 5, minRamGB: 12 },
   // MOSS-Image: Qwen3.5 9B encoder (5.7 GB) + 5B transformer. Measured floors
-  // (T04, docs/release-1.6/moss-image-measurements.md): the 6 GB laptop runs it
+  // (T04, internal/release-1.6/moss-image-measurements.md): the 6 GB laptop runs it
   // (text encoder on the CPU, ~3.0 GiB GPU); with the encoder on the CPU or the
   // weights offloaded, sd-cli itself holds 5.5-9.7 GB of RAM, so 16 GB. From a
   // 12 GB card the plan keeps the encoder on the GPU (1.08 GB of RAM on the

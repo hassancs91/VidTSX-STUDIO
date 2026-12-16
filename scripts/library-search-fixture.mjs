@@ -196,7 +196,7 @@ async function main() {
   const vecFile = path.join(FIXTURE_DIR, `vectors-${MODEL_ID}.json`);
   fs.writeFileSync(vecFile, fixtureJson(header, itemsOut, queriesOut));
   const setFile = path.join(FIXTURE_DIR, 'labelled-set.json');
-  fs.writeFileSync(setFile, `{\n  "from": "S1 spike labelled set (docs/studio/search/S1-spike-report.md §1)",\n  "rows": [\n${rows.map((r) => `    ${JSON.stringify(r)}`).join(',\n')}\n  ]\n}\n`);
+  fs.writeFileSync(setFile, `{\n  "from": "S1 spike labelled set (internal/studio/search/S1-spike-report.md §1)",\n  "rows": [\n${rows.map((r) => `    ${JSON.stringify(r)}`).join(',\n')}\n  ]\n}\n`);
 
   const report = [
     `# library-search fixture — ${new Date().toISOString()}`, '',

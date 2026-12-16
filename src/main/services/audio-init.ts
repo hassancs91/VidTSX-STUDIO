@@ -28,7 +28,7 @@ async function initAudioEngine(): Promise<void> {
 
 /**
  * Lazy init: `isSherpaAvailable` loads the sherpa-onnx native addon, which is
- * too expensive for app startup (V1_RELEASE_PLAN.md Phase B). The first audio
+ * too expensive for app startup (internal/old-plans/V1_RELEASE_PLAN.md Phase B). The first audio
  * IPC call pays it once instead — registrations/audio.ts wraps the handlers
  * that touch the engine with this.
  */

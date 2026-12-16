@@ -241,7 +241,7 @@ function buildVideoDescriptor(): ModelCategoryDescriptor<VideoModelMeta, Resolve
 
 /**
  * Register the video category with the model-library core. No disk scan —
- * startup must not touch model folders (V1_RELEASE_PLAN.md Phase B); the first
+ * startup must not touch model folders (internal/old-plans/V1_RELEASE_PLAN.md Phase B); the first
  * consumer runs scanVideoLibrary on demand (ensureSdVideoEngine or the
  * model-library scan IPC).
  */

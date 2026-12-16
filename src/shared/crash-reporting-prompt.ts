@@ -1,4 +1,4 @@
-// First-launch crash-reporting consent (docs/v1-go-live-runbook.md, decision D3).
+// First-launch crash-reporting consent (internal/v1-go-live-runbook.md, decision D3).
 // The renderer decides whether to show the one-time prompt from the settings it
 // already reads; this is the whole rule, kept pure so it can be tested.
 

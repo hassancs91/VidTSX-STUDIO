@@ -1,5 +1,5 @@
 /**
- * Per-model image generation parameters (docs/v1-completion-plan.md §2.2
+ * Per-model image generation parameters (internal/v1-completion-plan.md §2.2
  * W2c). One value shape serves every image provider: the local sd-cli
  * runtime reads all of it, the cloud dialects read the subset their API has
  * (`ImageParamSchema` says which). Users store overrides per model in the

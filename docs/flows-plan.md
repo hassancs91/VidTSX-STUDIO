@@ -2,14 +2,14 @@
 
 > Status: IN PROGRESS (plan written 2026-09-04; discussion answered
 > 2026-09-10, see §0.1; all seven stages ship in V1 as W8 of
-> `docs/v1-completion-plan.md`). The agents plan's Stages 0–6 are done, so
+> `internal/v1-completion-plan.md`). The agents plan's Stages 0–6 are done, so
 > the tool registry, runner, artifact store, interaction broker and package
-> code this plan builds on all exist. Companion designs: `docs/agents-plan.md`, `docs/NEXT_FEATURES_DESIGN.md`
+> code this plan builds on all exist. Companion designs: `docs/agents-plan.md`, `internal/NEXT_FEATURES_DESIGN.md`
 > (Q7 packages, Q8 packs), `docs/SKILLS.md`.
 
 ## Discussion for Hasan (parked 2026-09-10 — ANSWERED the same day, §0.1)
 
-W8 is parked until this discussion has happened (`docs/v1-completion-plan.md`
+W8 is parked until this discussion has happened (`internal/v1-completion-plan.md`
 §0 decision 2). Nothing below has been built. A: what only you can decide.
 B: what the other workstreams already need from flows. C: what is settled.
 D: cost, and what can run in a parallel session. E: lines of this plan that
@@ -279,7 +279,7 @@ subagent per stage; commits by explicit pathspec only (never stash, never
 `add -A`, never `commit --only`; messages via a file + `git commit -F`);
 `check:types` at baseline (web 26 / node 10); `npx vitest run` green (2035 at
 the start); `electron-vite build --outDir .vidtsx-temp/w8-build`; an outcome
-subsection per stage below; a byte-safe Status.md entry per stage; the app
+subsection per stage below; a byte-safe internal/STATUS.md entry per stage; the app
 driven on the second instance (CDP 9223 / inspector 9229, the W3 profile).
 Files another session has dirty (`src/main/services/studio/export-engines/`,
 `src/main/ipc/render-handlers.ts`, the render-queue context,

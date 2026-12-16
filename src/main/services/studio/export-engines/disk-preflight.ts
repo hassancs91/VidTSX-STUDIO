@@ -1,5 +1,5 @@
 /**
- * The export disk preflight's verdict (docs/studio/END_TO_END_PLAN.md §2 T7, part A2):
+ * The export disk preflight's verdict (internal/studio/END_TO_END_PLAN.md §2 T7, part A2):
  * the estimate (`disk-estimate.ts`) against the free space of the output drive and the
  * `%TEMP%` drive. When both are one volume their needs add up. A refusal carries the
  * numbers — what each drive needs, of which what, and what it has.

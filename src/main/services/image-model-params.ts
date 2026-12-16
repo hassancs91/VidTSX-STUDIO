@@ -1,5 +1,5 @@
 /**
- * Per-model image parameter overrides (docs/v1-completion-plan.md §2.2 W2c).
+ * Per-model image parameter overrides (internal/v1-completion-plan.md §2.2 W2c).
  * One settings key, `imageModelParamOverrides`, holds `provider/model` →
  * ImageModelParams. The cloud image engine reads it through its param
  * resolver (installed by image-init) so every caller gets `request ⊕

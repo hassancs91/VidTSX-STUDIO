@@ -4,12 +4,12 @@
 > `docs/ai-runtime-implementation-plan.md`** (background removal in Image Studio + a 3D Studio);
 > §0–§3 (design, test box, Stage 0 record) and §9–§11 remain the reference.
 >
-> **Supersedes** `docs/local-3d-models-plan.md` §2 "Python subprocess protocol — Envs" and
+> **Supersedes** `internal/local-3d-models-plan.md` §2 "Python subprocess protocol — Envs" and
 > the whole of **Phase 4** there (per-pipeline `pip install --target` environments built on
 > the user's machine). Everything else in that plan — the 3D category, tiers, license
 > policy, the 3D tab, the GLB viewer, composition integration — still stands and is
 > referenced below rather than repeated. Model facts come from
-> `docs/local-3d-models-research.md` (2026-07-16) plus a re-check on 2026-09-03.
+> `internal/local-3d-models-research.md` (2026-07-16) plus a re-check on 2026-09-03.
 
 ## 0. Decisions recorded on 2026-09-03
 
@@ -107,7 +107,7 @@ If it works here without compiling anything, it works on most users' machines.
 
 ## 3. Stage 0 — Prove it outside the app (tests first) — ~1 session
 
-Everything lives in `C:\Users\Malak\Documents\ai-runtime-lab\` (outside the repo, survives
+Everything lives in a lab folder, `ai-runtime-lab\` (outside the repo, survives
 sessions). **No app source is touched.** Results go into `lab\RESULTS.md` and, when done, into
 §3.4 of this doc.
 
@@ -167,7 +167,7 @@ fixed by the lock; record them in RESULTS.md.
 **Go / no-go:** all rows pass → Stage 1. Any row fails → fix in the lab, re-run; if 4 GB GPU cannot
 pass at 128, the GPU floor becomes 6 GB and this box tests the `cpu` variant (still a valid product).
 
-#### Stage 0 results (2026-09-04) — measured in `C:\Users\Malak\Documents\ai-runtime-lab\` (full log: `lab\RESULTS.md`)
+#### Stage 0 results (2026-09-04) — measured in the lab folder (full log: `lab\RESULTS.md`)
 
 Box: GTX 1650 Ti Max-Q 4 GB (sm_75), driver 592.82, i7-10750H, 16 GB, no VS, no CUDA toolkit.
 Stack: python-build-standalone **3.11.15**, **torch 2.14.0+cu126 / +cpu**, torchvision 0.29.0 (not needed — drop),
@@ -269,7 +269,7 @@ Follows `local-3d-models-plan.md` §3 and Phases 1–3, with the PyTorch tier fi
 
 - Preflight (§1.4), disk guard, Repair (re-extract stack), Remove (weights only vs runtime).
 - Manual E2E checklist on this box (GPU) and with `CUDA_VISIBLE_DEVICES=` (CPU path), then one
-  rented Windows GPU VM from `docs/gpu-cloud-testing-plan.md` for an 8–12 GB card.
+  rented Windows GPU VM from `internal/gpu-cloud-testing-plan.md` for an 8–12 GB card.
 - `STATUS.md`, progress log in this doc, memory note.
 
 **Total ≈ 6–7 sessions.** User-visible value: runtime row @ Stage 2, first generation @ Stage 4.

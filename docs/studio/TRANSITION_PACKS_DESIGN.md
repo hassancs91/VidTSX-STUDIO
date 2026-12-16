@@ -11,7 +11,7 @@
 > transitions in `core`, nineteen in the importable `vidtsx-transitions` pack
 > — see "Content split (P6)". Every phase is built; nothing is committed** —
 > see "Phases". This is
-> row 9 of the V1 build order in `docs/NEXT_FEATURES_DESIGN.md` and the
+> row 9 of the V1 build order in `internal/NEXT_FEATURES_DESIGN.md` and the
 > implementation design for its §Q8a/§Q8b. It lifts the "transition packs: NOT
 > a pack type yet" line in `PACKS_DESIGN.md`. `TRANSITIONS_DESIGN.md` (Slice E)
 > stays the reference for the document invariant, prune rules and handle

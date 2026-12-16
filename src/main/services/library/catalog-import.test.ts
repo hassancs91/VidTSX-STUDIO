@@ -10,7 +10,7 @@ import type { LibraryIndexEntry, LibraryIndexFile } from '../../../shared/types/
  * store (`upsertEntry`, the per-root chain) and the REAL bundled ffprobe — only
  * `electron` (and, defensively, the settings store) is mocked. Fixtures are WAVs
  * written from JS (a unit suite must not depend on another repo on disk); the 51
- * real mp3s go through the live run (docs/studio/end-to-end/E4/HANDOFF.md).
+ * real mp3s go through the live run (internal/studio/end-to-end/E4/HANDOFF.md).
  */
 
 let tmpDir = '';

@@ -17,7 +17,7 @@ export const GPU_PROXY_MEASURED = { gpuSecondsPerMinute: 12, cpuSecondsPerMinute
 /**
  * The line under "ready" when the encoder only applies after a restart; null
  * when the next import uses it straight away. Decided by A4 step 4's live
- * run (docs/studio/end-to-end/A4/HANDOFF.md).
+ * run (internal/studio/end-to-end/A4/HANDOFF.md).
  */
 export const GPU_PROXY_RESTART_NOTE: string | null = null;
 

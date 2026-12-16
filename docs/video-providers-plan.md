@@ -8,7 +8,7 @@
 > structured today, (2) the target architecture, (3) the provider facts
 > verified on the web, (4) the build stages, (5) the decisions taken.
 >
-> Companion docs: `V1_RELEASE_PLAN.md` (goal 11 points here; Phase C is the
+> Companion docs: `internal/old-plans/V1_RELEASE_PLAN.md` (goal 11 points here; Phase C is the
 > Providers restructure this builds on), `docs/CONTENT_SAFETY_DESIGN.md` (gates
 > the engine must keep), `docs/flows-plan.md` (the node that consumes the
 > engine), `docs/agents-plan.md` (the `generate_video` tool consumes the same
@@ -246,7 +246,7 @@ The BytePlus request-body field names above come from third-party write-ups (the
 
 **Stage 4 — Videos generation panel.** Move `ReferenceImageLibrary` to `src/shared/`; `useVideoProviders` / `useVideoModels` / `useVideoGeneration` / `useVideoJobs` hooks; `VideoControlPanel` (provider, model, prompt, constrained duration/aspect/resolution, audio, first/last frame, reference images/video/audio with limits shown); job cards in the gallery; cancel; errors incl. Content Safety block copy. Empty-state copy updated.
 
-**Stage 5 — Flows node, flag flip, agent tool stub, docs, E2E.** Flows node reads provider + `VideoModelInfo` and gains reference inputs; `video-studio` flag on for V1 (D1); `generate_video` tool definition written against `generateVideoAsset` (registered when agents Stage 1 lands); `V1_RELEASE_PLAN.md` checklist rows ("cloud video: fal Seedance + BytePlus Seedance generated, gated, saved, logged"); `STATUS.md`; manual E2E on real keys for each provider × (t2v, i2v, reference) with the usage dashboard checked; update `docs/CONTENT_SAFETY_DESIGN.md` call-site list (input frames, reference videos, download-then-return).
+**Stage 5 — Flows node, flag flip, agent tool stub, docs, E2E.** Flows node reads provider + `VideoModelInfo` and gains reference inputs; `video-studio` flag on for V1 (D1); `generate_video` tool definition written against `generateVideoAsset` (registered when agents Stage 1 lands); `internal/old-plans/V1_RELEASE_PLAN.md` checklist rows ("cloud video: fal Seedance + BytePlus Seedance generated, gated, saved, logged"); `STATUS.md`; manual E2E on real keys for each provider × (t2v, i2v, reference) with the usage dashboard checked; update `docs/CONTENT_SAFETY_DESIGN.md` call-site list (input frames, reference videos, download-then-return).
 
 Rough total: five sessions. Stages 1–2 are pure structure and can be reviewed on their own; nothing user-visible changes until Stage 3.
 
@@ -782,7 +782,7 @@ against the shipped engine, and brings the two release documents up to date.
   video input-media gate written out in its real order (resolve → Gate B on
   frames and reference images, frame sampler on reference clips → only then host
   what cannot travel inline) and a paragraph on download-then-return.
-  `V1_RELEASE_PLAN.md` gains the cloud-video checklist rows and a note on the
+  `internal/old-plans/V1_RELEASE_PLAN.md` gains the cloud-video checklist rows and a note on the
   flipped flag.
 
 **Verified**

@@ -59,7 +59,7 @@ async function initSdImageEngine(): Promise<void> {
 
 /**
  * Lazy engine init: the models-folder scan and active-model restore run on the
- * first IPC call that needs the local image engine (V1_RELEASE_PLAN.md Phase B)
+ * first IPC call that needs the local image engine (internal/old-plans/V1_RELEASE_PLAN.md Phase B)
  * — image generation, model activation, or the AI page's Image tab — instead
  * of at app startup.
  */

@@ -1,5 +1,5 @@
 /*
- * The Flows connection effect (docs/ui-v2/PRISM_RESTYLE_PLAN.md section 7).
+ * The Flows connection effect (internal/ui-v2/PRISM_RESTYLE_PLAN.md section 7).
  * Scoped under `.flow-canvas`. Every class here is added only by the effect
  * layer (components/connection-effect/), so with the switch off none of these
  * rules matches anything.

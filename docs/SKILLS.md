@@ -172,8 +172,7 @@ Make it a skill when at least one is true:
 - Has companion files (reference docs, schemas, templates) → folder format.
 
 Otherwise, keep it inline — a constant in the feature's services folder is
-fine. See [src/features/prototyper/services/html-system-prompt.ts](../src/features/prototyper/services/html-system-prompt.ts)
-for the inline pattern.
+fine.
 
 ## Public API
 

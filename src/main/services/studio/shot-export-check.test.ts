@@ -1,5 +1,5 @@
 // The whole export check on one source, with the words the user reads. Each row
-// of the table in docs/release-1.6.1/PLAN.md step 1 is here.
+// of the table in internal/release-1.6.1/PLAN.md step 1 is here.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import os from 'node:os';
 

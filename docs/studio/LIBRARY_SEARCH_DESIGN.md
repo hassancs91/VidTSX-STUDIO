@@ -1,7 +1,7 @@
 # Library search — one shared, meaning-aware search service (design note)
 
-> S2 of the library-search run (`docs/studio/search/ORCHESTRATOR.md`), written by the orchestrator on 2026-10-29 from the S1 spike
-> (`docs/studio/search/S1-spike-report.md`, "the report" below — every number here is quoted from it, with its §) and the code as of
+> S2 of the library-search run (`internal/studio/search/ORCHESTRATOR.md`), written by the orchestrator on 2026-10-29 from the S1 spike
+> (`internal/studio/search/S1-spike-report.md`, "the report" below — every number here is quoted from it, with its §) and the code as of
 > `040717f` (`src/` = `c5a6124`). **§9 THE ACCEPTANCE BAR is fixed here, before any builder or verifier; S4 fails only by it.** A change
 > to §9 after this commit needs Hasan's word, recorded in ORCHESTRATOR.md.
 
@@ -318,4 +318,4 @@ embeddings (CLIP); a labelled set for images / videos; re-labelling E3's corpus 
   app-default text provider through `llmEngine.generate` + the usage log (`featureSource: 'library-search-rerank'`), for Assets-box requests
   only, behind the explicit Smart + AI rerank choice, the row's choice enabled; unit tests with an injected generator; the live call is
   DEFERRED-HASAN (§9.4).
-- **Records** (Status.md entry at the top + TESTING.md **§19**) are written after S4's PASS, per Hasan's paste-in.
+- **Records** (internal/STATUS.md entry at the top + TESTING.md **§19**) are written after S4's PASS, per Hasan's paste-in.

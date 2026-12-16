@@ -7,7 +7,7 @@
 > and the `.vidtsxtemplate` importer are built** (§7, log). The rest of P4 (packs,
 > list controls, save-as-project) is planned in §7. Decisions in §1 were taken with Hasan on
 > 2026-09-17. Batch 2's work order, per-template specs, survey of all 90 addons
-> templates and build log: `docs/templates-batch-2.md`.
+> templates and build log: `internal/templates-batch-2.md`.
 
 TSX Creator has three modes: **Prompt** (one generation), **Agent** (TSX
 Composer) and **Templates**. A template is a finished TSX composition with a
@@ -287,7 +287,7 @@ preview-only behaviour), and that a job's `width`/`height` size the render (§4
 fact 2).
 
 **2026-09-17 — batch 2: ten built-ins.** Full log, deviations and open items in
-`docs/templates-batch-2.md` §9. In short: batch 1 committed (`560ea19`) and its
+`internal/templates-batch-2.md` §9. In short: batch 1 committed (`560ea19`) and its
 UI click-through done over CDP with nothing to fix, autosave checked across a
 real restart; nine templates added (three of them overlays); C2 overlay support
 (`RenderSettingsModal` `initial`, the preview page's `setBackdrop`,

@@ -66,7 +66,7 @@ const FEATURE_FLAGS: Record<string, boolean> = {
   // builds force every plain flag on). Plan: docs/studio/PLAN.md.
   studio: true,
   'studio-editor': true,
-  // Text-based editing (docs/NEXT_FEATURES_DESIGN.md Q5a, build-order row 8): the
+  // Text-based editing (internal/NEXT_FEATURES_DESIGN.md Q5a, build-order row 8): the
   // Transcript tab of the editor's left pane — click a word to seek, select words
   // and delete them, restore deleted text. A dev-preview: on in dev builds, hidden
   // in production until it has had its testing pass on real footage.
@@ -102,7 +102,7 @@ const FEATURE_FLAGS: Record<string, boolean> = {
   // compiled for possible future reuse; flip this to resurface the section.
   'license-ui': false,
   // Local video is labelled "experimental" in the UI (release 2.0, plan C2:
-  // docs/v2-models/PLAN.md section 0, "Gate (test H1)"). SHIPS ON. Hasan sets
+  // internal/v2-models/PLAN.md section 0, "Gate (test H1)"). SHIPS ON. Hasan sets
   // it to false once his GPU test meets the target: a 5-second 480p clip in
   // 5–8 minutes on a 6–8 GB card. It only draws a label: nothing is hidden or
   // blocked by it. Read it with isLocalVideoExperimental() below, NOT with

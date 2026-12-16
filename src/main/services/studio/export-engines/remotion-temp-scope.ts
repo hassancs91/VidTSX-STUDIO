@@ -1,6 +1,6 @@
 /**
  * Puts the temporary folders Remotion makes during one export inside that export's own
- * scratch folder (docs/studio/END_TO_END_PLAN.md §2 T7, part A2).
+ * scratch folder (internal/studio/END_TO_END_PLAN.md §2 T7, part A2).
  *
  * Remotion 4.0.435 names its per-render assets folder `os.tmpdir()/remotion-v<ver>-assets
  * <random>` (`@remotion/renderer` `tmp-dir.js` + `assets/download-map.js`), holding a full

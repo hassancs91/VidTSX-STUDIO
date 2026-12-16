@@ -1,5 +1,5 @@
 // Verify built-in templates through the app's REAL render path, headless, and
-// make their gallery thumbnails (docs/templates-batch-2.md §5 T1).
+// make their gallery thumbnails (internal/templates-batch-2.md §5 T1).
 //
 //   node scripts/template-verify.mjs --id vidtsx/github-stars [--format all|portrait] [--no-presets]
 //   node scripts/template-verify.mjs --all

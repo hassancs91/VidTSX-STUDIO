@@ -515,7 +515,7 @@ background (the rule in "Launch" above). The one used all day:
 
 ```bash
 #!/bin/bash
-cd /d/repos/VidTSX-STUDIO || exit 1
+cd <your checkout> || exit 1
 unset ELECTRON_RUN_AS_NODE
 exec pnpm exec electron-vite dev -- --remote-debugging-port=9222 \
   --disable-features=CalculateNativeWinOcclusion \

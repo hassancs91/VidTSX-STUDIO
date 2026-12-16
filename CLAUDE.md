@@ -1,14 +1,33 @@
 # CLAUDE.md — Instructions for Claude Code
 
-> **Read PLAN.md first.** It contains the full architecture, folder structure, and phase breakdown.
+> **Read PLAN.md first.** It contains the architecture, the folder layout and the settled decisions.
 > **Read UI_SPEC.md** before building any UI component. It defines every color, spacing value, and layout.
-> **Read STATUS.md** to know what has been completed and what to work on next.
+> **Read `internal/STATUS.md`** (when the folder is there) to know what has been completed and what to work on next.
+> **This repo is public.** Read "Public and private files" below before you write any plan, log or note.
 
 ## Project context
 
 This is VidTSX Studio, an Electron desktop app for rendering TSX video compositions using Remotion. The codebase follows a strict modular architecture. Every decision should favor modularity and maintainability over cleverness.
 
 **We are developing on Windows.** All paths, commands, and file operations must work on Windows. Use `path.join()` for file paths, forward slashes in imports, and test with PowerShell commands. Do not assume macOS/Linux behavior.
+
+## Public and private files
+
+Everything tracked here is public on GitHub. Plans, status and work logs live in a separate private
+repo, cloned into the git-ignored `internal/` folder of the main checkout. A git worktree does not
+have that folder: use the one in the main checkout. If it is missing, ask before you write a plan or log.
+
+| Goes in `internal/` (private) | Goes in this repo (public) |
+|---|---|
+| `STATUS.md`, release plans and tasks, session logs, handoffs | Code, tests, scripts |
+| Research, mockups, test records, launch checklists | User guides, package specs, release notes |
+| Ideas and plans for features that are not built | Design docs for features that are built (`docs/`, `docs/studio/`) |
+
+- Commit `internal/` on its own; it has its own git history and remote.
+- Public docs hold no machine paths, host names, account details, incident notes or session logs.
+- A new public doc gets a line in `docs/README.md`.
+- `scripts/check/public-files.test.ts` fails when a file lands in the wrong place.
+- Old notes may say `Status.md` or `docs/<path>` for a file that is now `internal/STATUS.md` or `internal/<path>`.
 
 ## Critical rules
 
@@ -59,13 +78,11 @@ This is VidTSX Studio, an Electron desktop app for rendering TSX video compositi
 
 ## How to work on this project
 
-### Starting a new phase
+### Starting a piece of work
 
-1. Read `STATUS.md` to confirm the current phase.
-2. Read the relevant phase section in `PLAN.md`.
-3. Create all files for that phase with proper folder structure.
-4. Implement feature by feature, testing each before moving to the next.
-5. Update `STATUS.md` when the phase is complete.
+1. Read the top of `internal/STATUS.md` and the plan it names (`internal/release-<version>/PLAN.md`).
+2. Implement feature by feature, testing each before moving to the next.
+3. Add an entry at the top of `internal/STATUS.md` when the work is done.
 
 ### Adding a new feature module
 
@@ -144,7 +161,7 @@ When a phase requires new packages:
 
 ## Rules every change follows
 
-For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (tasks in `docs/release-1.6/tasks/`). The check command is `pnpm run check` (added by task T00). These rules apply to new code; old code is not restructured to meet them.
+The check command is `pnpm run check`. These rules apply to new code; old code is not restructured to meet them.
 
 - (Testing) Every feature has tests for the normal case and at least one failure case, and the check command runs them all.
 - (Error handling) A failure shows the user a plain message and is logged with detail. No raw error or stack trace reaches the screen.
@@ -164,5 +181,5 @@ For the work planned in [docs/release-1.6/PLAN.md](docs/release-1.6/PLAN.md) (ta
 The two scans in `pnpm run check` ignore only what is listed here; nothing else is ignored.
 
 - **Secret scan** (`scripts/check/secret-allowlist.json`): no findings in the tracked files or HEAD's history on 2026-12-04 (main 33dcc9d7), so nothing is ignored.
-- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 21 high/critical advisories, all in `tar` (every other package from T00's scan was fixed by T44 to T74 in `docs/release-1.6/tasks/`). All but GHSA-9239-v992-p74f and the two T93 ids were already on main 33dcc9d7; remove the ids here and in the allowlist when the tar 8 port (T75) lands. GHSA-343g-5v7x-x325 and GHSA-5qxq-cgm8-6j7r (published after 1.5.3) were accepted by Hasan 2026-12-09 until T75 (port to tar 8), task T93 option a.
+- **Dependency scan** (`scripts/check/audit-allowlist.json`, ignored by advisory id): 21 high/critical advisories, all in `tar` (every other package from T00's scan was fixed by T44 to T74 in `internal/release-1.6/tasks/`). All but GHSA-9239-v992-p74f and the two T93 ids were already on main 33dcc9d7; remove the ids here and in the allowlist when the tar 8 port (T75) lands. GHSA-343g-5v7x-x325 and GHSA-5qxq-cgm8-6j7r (published after 1.5.3) were accepted by Hasan 2026-12-09 until T75 (port to tar 8), task T93 option a.
   - `tar` (21 incl. critical): GHSA-23hp-3jrh-7fpw, GHSA-343g-5v7x-x325, GHSA-3wwj-8j6r-q339, GHSA-4pf9-5fpx-xmr6, GHSA-5qxq-cgm8-6j7r, GHSA-7c32-79xj-j3jp, GHSA-8x88-c5mf-7j5w, GHSA-9239-v992-p74f, GHSA-9hmx-4f52-v64x, GHSA-ffhw-4r4q-5cwv, GHSA-gvrf-jx37-rjv5, GHSA-hqgx-p3r3-2cfg, GHSA-jmj2-9c5q-vw73, GHSA-mhqm-9wj8-w7r4, GHSA-mpg7-vg3p-wc3m, GHSA-ph3c-p786-j4rp, GHSA-qv2w-fc3h-pm27, GHSA-r292-9mhp-454m, GHSA-rgjp-p5j7-w36x, GHSA-wpwg-r92p-fjjh, GHSA-xm6h-2993-3ch9. Reason: pre-existing on main 33dcc9d7 (tar, direct), plus GHSA-9239-v992-p74f published after T00 and the two T93 ids published after 1.5.3. Every one is fixed only in tar 8, an API rewrite that breaks the archive extractor and the build tools; Hasan kept tar on 7.5.13 for 1.5.3 (2026-12-05). Port tracked in T75.

@@ -5,7 +5,7 @@ import type { VideoCompanionRequirement, VideoModelMeta } from './types';
 
 /**
  * Few-step LoRAs for the Wan models already in the catalogue (plan C2,
- * docs/v2-models/research/03-video-models.md §2). With its LoRA a model
+ * internal/v2-models/research/03-video-models.md §2). With its LoRA a model
  * samples in 3–4 steps at guidance 1 (one pass per step) in place of 20 steps
  * with guidance (40 passes).
  *

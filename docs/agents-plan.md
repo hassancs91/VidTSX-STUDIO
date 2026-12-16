@@ -2,7 +2,7 @@
 
 > Status: PLAN (written 2026-09-04, after the V1 code freeze). Nothing here
 > changes V1. Work starts after the V1 flip. Companion designs:
-> `docs/NEXT_FEATURES_DESIGN.md` (Q7 packages, Q8 packs, Q11 CLI),
+> `internal/NEXT_FEATURES_DESIGN.md` (Q7 packages, Q8 packs, Q11 CLI),
 > `docs/studio/AGENT_MEMORY_DESIGN.md` (memory + skills as one mechanism),
 > `docs/SKILLS.md`, `docs/flows-plan.md` (flows are built on the tool registry
 from Stage 1; nodes are tools with ports, `run_flow` is a tool, sessions can

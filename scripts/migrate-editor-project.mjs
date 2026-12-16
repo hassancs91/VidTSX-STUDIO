@@ -20,7 +20,7 @@
 //                      for a literal `export default` / `export const
 //                      compositionConfig =`.
 // All three are cosmetic — the module's actual exports are unchanged — so the
-// gate is satisfied rather than weakened. See docs/studio/CAPABILITY_GAPS.md.
+// gate is satisfied rather than weakened. See internal/studio/CAPABILITY_GAPS.md.
 //
 // What does NOT migrate is recorded, not silently dropped: reference `split`
 // and `insert` shots have no Studio equivalent (crop and time-insertion), so
@@ -148,7 +148,7 @@ function normaliseExports(code) {
  * asymmetry is exactly what Studio's "never hardcode a path, use the `assets`
  * prop" rule exists to prevent, and closing it properly means registering the
  * media as project assets + `shot.assetRefs`. Recorded as a capability gap
- * rather than papered over: see docs/studio/CAPABILITY_GAPS.md.
+ * rather than papered over: see internal/studio/CAPABILITY_GAPS.md.
  */
 const LIB_DEF = 'var lib = (name) => staticFile(`${name}`);';
 function rewriteLibRoot(code, mediaRoot) {
@@ -385,7 +385,7 @@ async function main() {
     `(${Math.round((covered / probe.duration) * 100)}%)`,
   );
   if (skipped.length > 0) {
-    console.log(`\n  SKIPPED — no Studio equivalent (docs/studio/CAPABILITY_GAPS.md):`);
+    console.log(`\n  SKIPPED — no Studio equivalent (internal/studio/CAPABILITY_GAPS.md):`);
     for (const s of skipped) {
       const why =
         s.type === 'split'

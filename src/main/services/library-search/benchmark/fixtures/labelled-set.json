@@ -1,5 +1,5 @@
 {
-  "from": "S1 spike labelled set (docs/studio/search/S1-spike-report.md §1)",
+  "from": "S1 spike labelled set (internal/studio/search/S1-spike-report.md §1)",
   "rows": [
     {"id":0,"source":"sound-match-corpus.test.ts","prompt":"a quick whoosh when the slide changes","expected":"whoosh-soft|whoosh-wind|whoosh-reverse|whoosh-data-burst","named":["whoosh-soft","whoosh-wind","whoosh-reverse","whoosh-data-burst"],"hasNull":false,"kind":"named","cls":"sfx","labelledBy":"corpus (E3, committed)"},
     {"id":1,"source":"sound-match-corpus.test.ts","prompt":"a whoosh while the card flies in","expected":"whoosh-soft|whoosh-wind|whoosh-reverse|whoosh-data-burst","named":["whoosh-soft","whoosh-wind","whoosh-reverse","whoosh-data-burst"],"hasNull":false,"kind":"named","cls":"sfx","labelledBy":"corpus (E3, committed)"},

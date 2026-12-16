@@ -1,5 +1,5 @@
 /**
- * The export font preflight's verdict (docs/studio/END_TO_END_PLAN.md §2 T7, part A4) — pure.
+ * The export font preflight's verdict (internal/studio/END_TO_END_PLAN.md §2 T7, part A4) — pure.
  *
  * `export-font-check.ts` warms the font cache for every Google Fonts URL the shot copies
  * carry; this turns what could not be cached into "go" or one readable refusal, so an

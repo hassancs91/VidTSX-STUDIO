@@ -1,4 +1,4 @@
-// Stand-in footage for OVERLAY templates (docs/templates-batch-2.md §5 C2).
+// Stand-in footage for OVERLAY templates (internal/templates-batch-2.md §5 C2).
 //
 // An overlay renders on a transparent background, so on the preview page's
 // near-black it is a dark plate on dark, and in a thumbnail it is nothing at

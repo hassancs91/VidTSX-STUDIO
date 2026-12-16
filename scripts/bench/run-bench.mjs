@@ -127,7 +127,7 @@ async function loadSources({ fromProject, media, proxyDir }) {
 // ---------------------------------------------------------------------------
 
 /**
- * Scrub speeds are named after how the S2 checkpoint in Status.md described
+ * Scrub speeds are named after how the S2 checkpoint in internal/STATUS.md described
  * them, so today's numbers stay comparable with the ones already on file.
  */
 function buildScenarios({ sources, clips, layers, engine, mediaLog, clipSeconds }) {

@@ -1,12 +1,12 @@
 # Decision models — one shared decision service (design note)
 
 > **status: D2 — ACCEPTED by Hasan 2026-10-31 with his six answers (§16), amended the same day.** Written from D1's numbers
-> (`docs/studio/decisions/D1-spike-report.md`; every number names its kit file under `D:\repos\VidTSX-STUDIO\.vidtsx-temp\decisions\D1\reports\`).
+> (`internal/studio/decisions/D1-spike-report.md`; every number names its kit file in the local test kit).
 > Hasan's words: "lets build a shared decision engine like in images and videos and so on, so we can use anywhere, and we have a section in
 > providers for them" — so the service is an ENGINE shaped like `src/image-engine/` (§4), with a Decisions section in AI → Providers (§8); OpenAI
 > is dropped (§5.2); Mapika decider-2b is spiked for the local rung in session 2 (§5.3). The acceptance bar (§15) is fixed here before any
 > verifier. Branch `decision-models` (cut from `library-search` @ `efa5e0b`). No product code exists yet; session 2's paste-in is
-> `docs/studio/decisions/NEXT-SESSION-2.md`. Pattern mirrored: `docs/studio/LIBRARY_SEARCH_DESIGN.md`.
+> `internal/studio/decisions/NEXT-SESSION-2.md`. Pattern mirrored: `docs/studio/LIBRARY_SEARCH_DESIGN.md`.
 
 ## 1. Why, and the decision
 
@@ -59,7 +59,7 @@ verification pairs from the app's own template / caption-style / library-clip de
   the hosted providers (held, D-r9).
 - **Calibration that can be used:** Jev's top-bin accuracy (P ≥ 0.9): T2 100 % (33 / 33), T3 100 % (19 / 19), T1 92.9 % (127 rows); below 0.8
   it is under-confident (right more often than it says). MSD1 is over-confident on T1 (P ≥ 0.9 → 84.5 %) but perfect on T2 / T3. Jev rounds
-  probabilities to hundredths (P24). Hasan's own 2026-10-05 experiment (`D:\repos\ai-video-lab\youtube-videos\01-jev-vs-clef`, 200 + 200 bank
+  probabilities to hundredths (P24). Hasan's own 2026-10-05 experiment (200 + 200 bank
   emails, 6 teams): Jev ≥ 0.95 → 96.5 % right, below → 33–62 %; "decide when ≥ 0.85 sure, else the LLM" held on fresh emails at ~1/6 of the LLM
   bill; Arabic 12 / 12; deciders slip on judgment that needs arithmetic or reference; Jev rejects images, Clef-flash reads them.
 - **Contracts (primary docs, `a-sources.md`):** Jev and OpenRouter's Decisions API are System One (`state` + keyed `questions`; OpenRouter
@@ -179,7 +179,7 @@ are a preset each, later ("no need now, we can add more providers later").
   export is faithful); d1-omni (does not load in node-llama-cpp; its runtime is `llama-server`; parked).
 - **What fills it — Mapika decider-2b (Hasan: "yes, we can"):** in his 2026-10-05 experiment 83.5–87.5 % routing with honest confidence
   (P ≥ 0.9 → 96.8–98.8 % right) at 152–162 ms on this laptop's GPU; Apache-2.0; 3.76 GB bf16; System One API; a Python / torch runtime
-  (`decider-ai`, torch cu130, `TORCHDYNAMO_DISABLE=1`; weights already on disk at `D:\repos\ai-video-lab\tools\deciders\models\Mapika\decider-2b`).
+  (`decider-ai`, torch cu130, `TORCHDYNAMO_DISABLE=1`; weights already on disk).
   The app's `python-models` service spawns Python PER REQUEST (`src/local-python-engine/python-runner.ts:102`) for image / 3-D models — a decider
   needs a **persistent** Python worker (spawn once, JSONL over stdio, idle unload), which `src/local-decider-engine/decider-host.ts` hosts. Session
   2's **D3 spikes it** on T2 / T3 (+ T1 as a note) through such a worker, measures cold / warm / RSS / VRAM, and judges it against §15.1's bar for
@@ -336,7 +336,7 @@ check against §15; then D5, the independent verifier (≤ 20 live requests, ≤
 
 ### 15.2 The gates
 
-`node D:/repos/VidTSX-STUDIO/node_modules/vitest/vitest.mjs run` from the worktree green except the known worktree-only resolution suites
+`pnpm exec vitest run` from the worktree green except the known worktree-only resolution suites
 (the LS-r1b / LS-r1c list, each proven in a fresh detached worktree) and DRIVING's load rules; `tsc` web / node at or below the baseline at the
 cut (`25 / 10` at `efa5e0b`); the house rules (feature isolation — `decisions/` imports nothing from `studio/`, `asset-library/` or the
 renderer; ≤ ~300 lines per file; no `any`; named exports); `package.json` / lock unchanged; the preload exposes only the four `decisions:*`

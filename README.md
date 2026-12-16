@@ -9,7 +9,7 @@
   &nbsp;·&nbsp;
   <a href="https://discord.gg/7Pbt6mWSyD">💬 Join the Discord</a>
   &nbsp;·&nbsp;
-  <a href="docs/release-notes/1.5.1.md">What's new in 1.5</a>
+  <a href="docs/release-notes/1.6.2.md">What's new in 1.6.2</a>
   &nbsp;·&nbsp;
   <a href="https://github.com/hassancs91/VidTSX-STUDIO/releases">All releases</a>
 </p>
@@ -149,7 +149,7 @@ pnpm test           # unit tests
 pnpm run check:types
 ```
 
-Built with Electron + electron-vite, React 19, TypeScript (strict), Tailwind CSS 4, and Remotion 4. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request and [SECURITY.md](SECURITY.md) to report a vulnerability.
+Built with Electron + electron-vite, React 19, TypeScript (strict), Tailwind CSS 4, and Remotion 4. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request, [docs](docs/README.md) for guides and design docs, and [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## Launch-time network requests
 

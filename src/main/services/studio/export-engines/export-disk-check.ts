@@ -1,5 +1,5 @@
 /**
- * The export disk preflight, against the real disks (docs/studio/END_TO_END_PLAN.md §2 T7,
+ * The export disk preflight, against the real disks (internal/studio/END_TO_END_PLAN.md §2 T7,
  * part A2): stat the files the export reads, estimate (`disk-estimate.ts`), probe the free
  * space of the output drive and the `%TEMP%` drive, and judge (`disk-preflight.ts`).
  *

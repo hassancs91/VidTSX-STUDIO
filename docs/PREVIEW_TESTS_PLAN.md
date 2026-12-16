@@ -83,7 +83,7 @@ Both produced *beautiful* numbers, and both are recorded in
    `requestVideoFrameCallback`, which fires on real presentation and reports
    *which* frame arrived — so it measures cost and correctness together.
    **Consequence: the `57 ms` in `proxy-generator.ts` and the `17–25 ms` in
-   Status.md's S2 checkpoint may measure the same wrong thing. Treat them as
+   internal/STATUS.md's S2 checkpoint may measure the same wrong thing. Treat them as
    not comparable with anything below.**
 2. **Expected-time math must mirror the fixture's frame rounding**, or 78/150
    steps look like decoder misses that are really the harness's fault.
@@ -675,7 +675,7 @@ H.264 master, old proxy kept as the control, run first and last):
 | **new · 540p all-intra, 11 windows joined** | **26.3 ms** | 16.6 ms | 59.9 fps | 7.2 ms |
 
 The joined file scrubs and plays exactly like a single-pass one — which is
-the point of the frame-exact join work described in Status.md.
+the point of the frame-exact join work described in internal/STATUS.md.
 
 ---
 
@@ -761,7 +761,7 @@ win is CPU relief only.
 first use for NVENC/QSV/AMF). With decode on the GPU the remaining cost is
 x264 at 720p, which the per-file CPU numbers put at roughly 2 CPU-seconds
 per source second — real but no longer the wall. That is Hasan's call, made
-with these numbers rather than by default (see Status.md).
+with these numbers rather than by default (see internal/STATUS.md).
 
 ---
 

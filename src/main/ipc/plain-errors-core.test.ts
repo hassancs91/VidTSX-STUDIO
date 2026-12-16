@@ -1,4 +1,4 @@
-// Plain-wording P2 core area tests (docs/release-1.6.2/PLAN.md Item 5):
+// Plain-wording P2 core area tests (internal/release-1.6.2/PLAN.md Item 5):
 // Each converted area (Studio import/export, render queue & bundler, updates)
 // returns plain text for known failures, returns its fallback and logs the full
 // error for unknown failures, and never leaks raw stack traces or file paths.

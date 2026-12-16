@@ -54,7 +54,7 @@ export interface SdComputeProfile {
  *   doubled for tile overlap/blend buffers → 1.5 GiB.
  */
 /**
- * MOSS-Image (T04, docs/release-1.6/moss-image-measurements.md): CUDA 12
+ * MOSS-Image (T04, internal/release-1.6/moss-image-measurements.md): CUDA 12
  * sd-cli on the T4, Q4_0 at 1024². sd-cli's own buffer log: MOSS sampling
  * compute 587 MiB, Qwen3.5 encode 8 MiB, FLUX.2 VAE decode 2,816 MiB. On top,
  * nvidia-smi shows ~0.45 GiB of context while sampling and ~0.8 GiB more at the
